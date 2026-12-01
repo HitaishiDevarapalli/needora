@@ -19,6 +19,7 @@ import {
   PlusCircle,
 } from 'lucide-react';
 import { CATEGORIES } from '@/data/mockData';
+import NeedoraLogo from '@/components/NeedoraLogo';
 import { getCurrentUser, logoutUser, UserProfile } from '@/lib/storage';
 import {
   CITIES_LIST,
@@ -140,13 +141,8 @@ export default function Header({ onOpenAuth }: HeaderProps) {
           <div className="flex items-center justify-between h-16 md:h-20 gap-4">
             {/* Left: Logo + Location Picker */}
             <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-              <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-brand-600 flex items-center justify-center shadow-sm group-hover:bg-brand-700 transition-colors">
-                  <span className="text-white font-bold text-lg sm:text-xl tracking-tight">N</span>
-                </div>
-                <span className="text-xl font-bold text-slate-900 tracking-tight leading-none group-hover:text-brand-700 transition-colors">
-                  Needora
-                </span>
+              <Link href="/" className="flex items-center group shrink-0">
+                <NeedoraLogo variant="light" size="md" className="group-hover:opacity-90 transition-opacity" />
               </Link>
 
               <button

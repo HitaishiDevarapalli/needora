@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import NeedoraLogo from '@/components/NeedoraLogo';
 
 interface BottomCtaSectionProps {
   onOpenAuth?: (mode: 'login' | 'signup') => void;
@@ -15,14 +16,9 @@ export default function BottomCtaSection({ onOpenAuth }: BottomCtaSectionProps) 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col lg:flex-row items-center justify-between gap-8 pb-10 border-b border-slate-800">
           {/* Brand */}
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center shadow-sm">
-              <span className="text-white font-bold text-xl tracking-tight">N</span>
-            </div>
-            <div className="flex flex-col">
-              <span className="text-xl font-bold tracking-tight text-white">Needora</span>
-              <span className="text-xs text-slate-400">Everything you need, nearby.</span>
-            </div>
+          <div className="flex flex-col items-start gap-1.5">
+            <NeedoraLogo variant="dark" size="md" />
+            <span className="text-xs text-slate-400">Discover. Connect. Get It Done.</span>
           </div>
 
           {/* Merchant CTA */}

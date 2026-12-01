@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import NeedoraLogo from '@/components/NeedoraLogo';
 import { 
   Store, 
   Package, 
@@ -128,11 +129,8 @@ export default function MerchantDashboard() {
       {/* Top Merchant Workspace Bar */}
       <header className="bg-white border-b border-slate-200 px-4 sm:px-8 py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-xs">
         <div className="flex items-center gap-4">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-xl bg-blue-600 text-white font-bold flex items-center justify-center text-sm shadow-xs">
-              N
-            </div>
-            <span className="font-bold text-slate-900 hidden sm:inline">Needora</span>
+          <Link href="/" className="flex items-center">
+            <NeedoraLogo variant="light" size="sm" />
           </Link>
           <div className="h-5 w-px bg-slate-200 hidden sm:block" />
           <div className="flex items-center gap-2">

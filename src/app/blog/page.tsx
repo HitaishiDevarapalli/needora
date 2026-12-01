@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import NeedoraLogo from '@/components/NeedoraLogo';
 import { 
   Heart, 
   MessageCircle, 
@@ -109,8 +110,8 @@ export default function BlogReelsPage() {
 
         {/* Brand center */}
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center text-xs font-black">N</div>
-          <span className="font-bold tracking-tight text-sm">Needora Reels & Stories</span>
+          <NeedoraLogo variant="dark" size="sm" className="!h-6" />
+          <span className="font-semibold tracking-tight text-xs text-white/80 hidden sm:inline">Reels & Stories</span>
         </div>
 
         {/* Audio Mute/Unmute */}
