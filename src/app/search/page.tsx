@@ -18,7 +18,8 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import BookingModal from '@/components/BookingModal';
 import { getStoredBusinesses, StoredBusiness } from '@/lib/storage';
-import { CATEGORIES } from '@/data/mockData';
+import { CATEGORIES, MOCK_MERCHANT_LISTINGS } from '@/data/mockData';
+import { getCityKey } from '@/lib/preferences';
 
 export default function SearchPage() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -29,8 +30,41 @@ export default function SearchPage() {
   const [selectedBusinessForEnquiry, setSelectedBusinessForEnquiry] = useState<{ id: string; name: string; category: string } | null>(null);
 
   useEffect(() => {
-    const list = getStoredBusinesses();
-    setBusinesses(list);
+    const params = new URLSearchParams(window.location.search);
+    const qParam = params.get('q');
+    const cityParam = params.get('city');
+    if (qParam) setSearchTerm(qParam);
+    if (cityParam) {
+      const ck = getCityKey(cityParam);
+      if (ck !== 'default') setSelectedCity(ck);
+    }
+
+    const stored = getStoredBusinesses();
+    const mappedMocks: StoredBusiness[] = MOCK_MERCHANT_LISTINGS.map((m) => ({
+      id: m.id,
+      name: m.name,
+      slug: m.slug,
+      category: m.services.join(', ') || m.categorySlug,
+      city: m.city,
+      pincode: '',
+      address: m.address,
+      phone: m.phone,
+      ownerName: m.name,
+      verified: m.verified,
+      status: 'active',
+      description: `${m.services.join(' • ')} (${m.location})`,
+      hours: '9:00 AM - 8:00 PM',
+      coverImage: m.image,
+      followersCount: m.ratingCount,
+      createdAt: new Date().toISOString(),
+    }));
+    const merged = [...stored];
+    for (const mm of mappedMocks) {
+      if (!merged.some((b) => b.id === mm.id)) {
+        merged.push(mm);
+      }
+    }
+    setBusinesses(merged);
   }, []);
 
   const filteredBusinesses = businesses.filter(b => {

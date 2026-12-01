@@ -1,429 +1,384 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { 
-  Search, 
-  ChevronDown, 
-  Menu, 
-  X, 
-  MapPin, 
-  User, 
-  Phone, 
-  ShieldCheck, 
+import { usePathname } from 'next/navigation';
+import {
+  ChevronDown,
+  Menu,
+  X,
+  MapPin,
+  User,
+  ShieldCheck,
   Store,
-  Navigation,
   Compass,
   Check,
   Megaphone,
-  Tag,
   MessageSquare,
-  Globe
+  Globe,
+  PlusCircle,
 } from 'lucide-react';
 import { CATEGORIES } from '@/data/mockData';
 import { getCurrentUser, logoutUser, UserProfile } from '@/lib/storage';
+import {
+  CITIES_LIST,
+  DEFAULT_CITY,
+  DEFAULT_LANGUAGE,
+  SupportedLanguage,
+  getStoredCity,
+  setStoredCity,
+  getStoredLanguage,
+  setStoredLanguage,
+} from '@/lib/preferences';
 
 interface HeaderProps {
   onOpenSearch?: () => void;
   onOpenAuth?: (mode: 'login' | 'signup') => void;
-  cartCount?: number;
-  onOpenCart?: () => void;
 }
 
-export default function Header({
-  onOpenSearch,
-  onOpenAuth,
-  cartCount = 2,
-  onOpenCart
-}: HeaderProps) {
+export default function Header({ onOpenAuth }: HeaderProps) {
+  const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [servicesDropdown, setServicesDropdown] = useState(false);
   const [categoriesDropdown, setCategoriesDropdown] = useState(false);
-  const [selectedCity, setSelectedCity] = useState('Tank Bazar, Mumbai');
+  const [businessDropdown, setBusinessDropdown] = useState(false);
+  const [selectedCity, setSelectedCity] = useState(DEFAULT_CITY);
   const [locationModalOpen, setLocationModalOpen] = useState(false);
   const [detectingGps, setDetectingGps] = useState(false);
-  const [selectedLanguage, setSelectedLanguage] = useState<'English' | 'తెలుగు' | 'हिंदी'>('English');
+  const [selectedLanguage, setSelectedLanguage] = useState<SupportedLanguage>(DEFAULT_LANGUAGE);
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
 
+  const langRef = useRef<HTMLDivElement>(null);
+  const businessRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     setCurrentUser(getCurrentUser());
-    const handleUpdate = () => setCurrentUser(getCurrentUser());
-    window.addEventListener('needora_storage_update', handleUpdate);
-    return () => window.removeEventListener('needora_storage_update', handleUpdate);
+    setSelectedCity(getStoredCity());
+    setSelectedLanguage(getStoredLanguage());
+
+    const handleUserUpdate = () => setCurrentUser(getCurrentUser());
+    const handleCityUpdate = (e: Event) => {
+      const custom = e as CustomEvent<string>;
+      setSelectedCity(custom.detail || getStoredCity());
+    };
+    const handleLangUpdate = (e: Event) => {
+      const custom = e as CustomEvent<SupportedLanguage>;
+      setSelectedLanguage(custom.detail || getStoredLanguage());
+    };
+    const handleOpenLocation = () => setLocationModalOpen(true);
+
+    window.addEventListener('needora_storage_update', handleUserUpdate);
+    window.addEventListener('needora_city_change', handleCityUpdate);
+    window.addEventListener('needora_language_change', handleLangUpdate);
+    window.addEventListener('needora_open_location_modal', handleOpenLocation);
+
+    return () => {
+      window.removeEventListener('needora_storage_update', handleUserUpdate);
+      window.removeEventListener('needora_city_change', handleCityUpdate);
+      window.removeEventListener('needora_language_change', handleLangUpdate);
+      window.removeEventListener('needora_open_location_modal', handleOpenLocation);
+    };
   }, []);
 
-  // HTML5 Browser Geolocation Detection
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (langRef.current && !langRef.current.contains(e.target as Node)) {
+        setLangDropdownOpen(false);
+      }
+      if (businessRef.current && !businessRef.current.contains(e.target as Node)) {
+        setBusinessDropdown(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const handleCitySelect = (city: string) => {
+    setSelectedCity(city);
+    setStoredCity(city);
+    setLocationModalOpen(false);
+  };
+
+  const handleLanguageSelect = (lang: SupportedLanguage) => {
+    setSelectedLanguage(lang);
+    setStoredLanguage(lang);
+    setLangDropdownOpen(false);
+  };
+
   const handleDetectLocation = () => {
     if (!navigator.geolocation) {
-      alert('Geolocation is not supported by your browser.');
+      handleCitySelect('Indiranagar, Bengaluru');
       return;
     }
     setDetectingGps(true);
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const { latitude, longitude } = position.coords;
-        // Format precise coordinate or neighborhood
-        setSelectedCity(`GPS Active (${latitude.toFixed(2)}°N, ${longitude.toFixed(2)}°E)`);
+        handleCitySelect(`GPS (${latitude.toFixed(2)}°N, ${longitude.toFixed(2)}°E)`);
         setDetectingGps(false);
-        setLocationModalOpen(false);
       },
-      (error) => {
-        console.warn('Geolocation error:', error.message);
-        // Fallback to high-precision location selection
-        setSelectedCity('Tank Bazar, Mumbai (Detected)');
+      () => {
+        handleCitySelect('Indiranagar, Bengaluru');
         setDetectingGps(false);
-        setLocationModalOpen(false);
       },
       { timeout: 8000 }
     );
   };
 
-  const citiesList = [
-    'Tank Bazar, Mumbai',
-    'Andheri West, Mumbai',
-    'Banjara Hills, Hyderabad',
-    'Hitec City, Hyderabad',
-    'Indiranagar, Bengaluru',
-    'Koramangala, Bengaluru',
-    'Connaught Place, New Delhi',
-    'Kothrud, Pune'
-  ];
+  const navLinkClass = (active: boolean) =>
+    `px-2.5 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+      active
+        ? 'text-brand-700 bg-brand-50 font-semibold'
+        : 'text-slate-700 hover:text-brand-600 hover:bg-slate-50'
+    }`;
 
   return (
     <>
-      {/* FLOATING SIDE TABS MATCHING JUSTDIAL IN IMAGES 1 & 3 */}
-      <div className="hidden md:flex fixed right-0 top-1/2 -translate-y-1/2 z-40 flex-col items-end gap-1 pointer-events-auto">
-        <Link
-          href="/advertise"
-          className="bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] px-2.5 py-4 rounded-l-xl shadow-lg transition-all [writing-mode:vertical-rl] tracking-wider"
-          title="Promote your store with Needora Ads"
-        >
-          Advertise
-        </Link>
-        <Link
-          href="/listing"
-          className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px] px-2.5 py-4 rounded-l-xl shadow-lg transition-all [writing-mode:vertical-rl] tracking-wider flex items-center gap-1"
-          title="Free Merchant Listing"
-        >
-          <span>Free Listing</span>
-        </Link>
-      </div>
-
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-100 shadow-sm transition-all overflow-x-clip">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-20 gap-2">
-            
-            {/* Logo & Brand */}
-            <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-violet-600 flex items-center justify-center shadow-md shadow-indigo-100 group-hover:scale-105 transition-transform">
-                <span className="text-white font-black text-xl sm:text-2xl tracking-tighter">N</span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight leading-none group-hover:text-brand-700 transition-colors">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16 md:h-20 gap-4">
+            {/* Left: Logo + Location Picker */}
+            <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+              <Link href="/" className="flex items-center gap-2.5 group shrink-0">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-brand-600 flex items-center justify-center shadow-sm group-hover:bg-brand-700 transition-colors">
+                  <span className="text-white font-bold text-lg sm:text-xl tracking-tight">N</span>
+                </div>
+                <span className="text-xl font-bold text-slate-900 tracking-tight leading-none group-hover:text-brand-700 transition-colors">
                   Needora
                 </span>
-                <span className="text-[10px] font-medium text-slate-500 tracking-wider mt-1 hidden sm:inline">
-                  Discover. Connect. Get It Done.
-                </span>
-              </div>
-            </Link>
+              </Link>
 
-            {/* PRECISE LOCATION SELECTOR WITH MAP GPS DETECTION */}
-            <button
-              type="button"
-              onClick={() => setLocationModalOpen(true)}
-              className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-50 border border-slate-200 text-xs text-slate-700 hover:bg-slate-100 hover:border-blue-400 transition-all cursor-pointer shrink-0"
-              title="Click to detect your precise location"
-            >
-              <MapPin className="w-3.5 h-3.5 text-blue-600 shrink-0 animate-bounce" />
-              <span className="font-semibold truncate max-w-[130px]">{selectedCity}</span>
-              <ChevronDown className="w-3 h-3 text-slate-400" />
-            </button>
-
-            {/* Desktop Navigation */}
-            <nav className="hidden lg:flex items-center space-x-3 xl:space-x-5 text-xs xl:text-sm font-medium text-slate-700">
-              <Link 
-                href="/" 
-                className="text-brand-600 font-semibold relative py-1 after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-brand-600"
+              <button
+                type="button"
+                onClick={() => setLocationModalOpen(true)}
+                className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700 hover:border-brand-400 hover:bg-brand-50/40 transition-colors cursor-pointer shrink-0"
+                title="Change your city or neighborhood"
               >
+                <MapPin className="w-3.5 h-3.5 text-brand-600 shrink-0" />
+                <span className="truncate max-w-[140px]">{selectedCity}</span>
+                <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              </button>
+            </div>
+
+            {/* Center: Clean Primary Navigation */}
+            <nav className="hidden lg:flex items-center gap-2">
+              <Link href="/" className={navLinkClass(pathname === '/')}>
                 Home
               </Link>
 
-              <Link 
-                href="/explore" 
-                className="text-slate-700 hover:text-brand-600 transition-colors"
-              >
+              <Link href="/explore" className={navLinkClass(pathname.startsWith('/explore'))}>
                 Explore
               </Link>
 
-              {/* Services Dropdown */}
-              <div 
-                className="relative"
-                onMouseEnter={() => setServicesDropdown(true)}
-                onMouseLeave={() => setServicesDropdown(false)}
-              >
-                <Link 
-                  href="/services"
-                  className="flex items-center gap-1 py-2 text-slate-700 hover:text-brand-600 transition-colors"
-                >
-                  <span>Services</span>
-                  <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${servicesDropdown ? 'rotate-180 text-brand-600' : 'text-slate-400'}`} />
-                </Link>
-
-                {servicesDropdown && (
-                  <div className="absolute top-full -left-4 w-64 bg-white rounded-xl shadow-xl border border-slate-100 py-3 px-2 transition-all">
-                    <div className="px-3 py-1.5 text-xs font-semibold uppercase text-slate-400 tracking-wider">
-                      Popular Services
-                    </div>
-                    <Link 
-                      href="/services/food-delivery" 
-                      className="flex items-center gap-3 px-3 py-2 text-sm text-slate-700 hover:bg-brand-50 hover:text-brand-700 rounded-lg transition-colors"
-                    >
-                      <span>Food & Dining Delivery</span>
-                    </Link>
-                    <Link 
-                      href="/services/home-cleaning" 
-                      className="flex items-center gap-3 px-3 py-2 text-sm text-slate-700 hover:bg-brand-50 hover:text-brand-700 rounded-lg transition-colors"
-                    >
-                      <span>Home Deep Cleaning</span>
-                    </Link>
-                    <Link 
-                      href="/services/beauty-salon" 
-                      className="flex items-center gap-3 px-3 py-2 text-sm text-slate-700 hover:bg-brand-50 hover:text-brand-700 rounded-lg transition-colors"
-                    >
-                      <span>Beauty, Salon & Spa</span>
-                    </Link>
-                    <Link 
-                      href="/services/tuition-learning" 
-                      className="flex items-center gap-3 px-3 py-2 text-sm text-slate-700 hover:bg-brand-50 hover:text-brand-700 rounded-lg transition-colors"
-                    >
-                      <span>Academic & Home Tuitions</span>
-                    </Link>
-                    <Link 
-                      href="/services/grocery-delivery" 
-                      className="flex items-center gap-3 px-3 py-2 text-sm text-slate-700 hover:bg-brand-50 hover:text-brand-700 rounded-lg transition-colors"
-                    >
-                      <span>Grocery Delivery</span>
-                    </Link>
-                    <div className="pt-2 border-t border-slate-100 text-center">
-                      <Link href="/services" className="text-xs font-medium text-brand-600 hover:underline">
-                        View all services →
-                      </Link>
-                    </div>
-                  </div>
-                )}
-              </div>
-
               {/* Categories Dropdown */}
-              <div 
+              <div
                 className="relative"
                 onMouseEnter={() => setCategoriesDropdown(true)}
                 onMouseLeave={() => setCategoriesDropdown(false)}
               >
-                <Link 
+                <Link
                   href="/categories"
-                  className="flex items-center gap-1 py-2 text-slate-700 hover:text-brand-600 transition-colors"
+                  className={`flex items-center gap-1 ${navLinkClass(pathname.startsWith('/categories'))}`}
                 >
                   <span>Categories</span>
-                  <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${categoriesDropdown ? 'rotate-180 text-brand-600' : 'text-slate-400'}`} />
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                      categoriesDropdown ? 'rotate-180 text-brand-600' : 'text-slate-400'
+                    }`}
+                  />
                 </Link>
 
                 {categoriesDropdown && (
-                  <div className="absolute top-full -left-20 w-[500px] bg-white rounded-2xl shadow-xl border border-slate-100 p-4 grid grid-cols-2 gap-2 transition-all">
+                  <div className="absolute top-full left-0 w-[440px] bg-white rounded-2xl shadow-xl border border-slate-200 p-4 grid grid-cols-2 gap-2 z-50">
                     {CATEGORIES.slice(0, 8).map((cat) => (
                       <Link
                         key={cat.id}
                         href={`/categories/${cat.slug}`}
-                        className="flex items-center gap-3 p-2 rounded-lg hover:bg-slate-50 transition-colors"
+                        className="flex items-center gap-3 p-2 rounded-xl hover:bg-slate-50 transition-colors"
                       >
-                        <span 
-                          className="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold"
+                        <span
+                          className="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold shrink-0"
                           style={{ backgroundColor: cat.bgColor, color: cat.color }}
                         >
                           {cat.name.slice(0, 2)}
                         </span>
-                        <div className="flex flex-col">
-                          <span className="text-xs font-semibold text-slate-800">{cat.name}</span>
-                          <span className="text-[10px] text-slate-500">{cat.count}</span>
-                        </div>
+                        <span className="text-xs font-semibold text-slate-800 truncate">
+                          {cat.name}
+                        </span>
                       </Link>
                     ))}
                     <div className="col-span-2 pt-2 border-t border-slate-100 text-center">
-                      <Link href="/categories" className="text-xs font-medium text-brand-600 hover:underline">
-                        View all categories & subcategories →
+                      <Link
+                        href="/categories"
+                        className="text-xs font-semibold text-brand-600 hover:underline"
+                      >
+                        View all categories →
                       </Link>
                     </div>
                   </div>
                 )}
               </div>
 
-              {/* Customer Enquiries Tracking (Master Spec Section 10) */}
-              <Link 
-                href="/my-enquiries" 
-                className="text-slate-700 hover:text-blue-600 transition-colors flex items-center gap-1.5 font-semibold bg-blue-50/60 px-3 py-1.5 rounded-xl border border-blue-100"
+              <Link
+                href="/my-enquiries"
+                className={navLinkClass(pathname.startsWith('/my-enquiries'))}
               >
-                <MessageSquare className="w-3.5 h-3.5 text-blue-600" />
-                <span>My Enquiries</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                My Enquiries
               </Link>
 
-              <Link href="/advertise" className="text-slate-700 hover:text-amber-600 transition-colors">
-                Advertise
-              </Link>
+              {/* For Business Dropdown */}
+              <div
+                ref={businessRef}
+                className="relative"
+                onMouseEnter={() => setBusinessDropdown(true)}
+                onMouseLeave={() => setBusinessDropdown(false)}
+              >
+                <button
+                  type="button"
+                  onClick={() => setBusinessDropdown(!businessDropdown)}
+                  className={`flex items-center gap-1 ${navLinkClass(
+                    pathname.startsWith('/listing') ||
+                      pathname.startsWith('/advertise') ||
+                      pathname.startsWith('/merchant')
+                  )}`}
+                >
+                  <span>For Business</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                      businessDropdown ? 'rotate-180 text-brand-600' : 'text-slate-400'
+                    }`}
+                  />
+                </button>
 
-              <Link href="/contact" className="text-slate-700 hover:text-brand-600 transition-colors">
-                Contact
-              </Link>
+                {businessDropdown && (
+                  <div className="absolute top-full left-0 w-56 bg-white rounded-2xl shadow-xl border border-slate-200 p-2 z-50">
+                    <Link
+                      href="/listing"
+                      onClick={() => setBusinessDropdown(false)}
+                      className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700 transition-colors"
+                    >
+                      <PlusCircle className="w-4 h-4 text-brand-600 shrink-0" />
+                      <span>Free Listing</span>
+                    </Link>
+                    <Link
+                      href="/advertise"
+                      onClick={() => setBusinessDropdown(false)}
+                      className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700 transition-colors"
+                    >
+                      <Megaphone className="w-4 h-4 text-accent-600 shrink-0" />
+                      <span>Advertise</span>
+                    </Link>
+                    <Link
+                      href="/merchant"
+                      onClick={() => setBusinessDropdown(false)}
+                      className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700 transition-colors"
+                    >
+                      <Store className="w-4 h-4 text-slate-600 shrink-0" />
+                      <span>Merchant Portal</span>
+                    </Link>
+                  </div>
+                )}
+              </div>
             </nav>
 
-            {/* Right Action Buttons */}
-            <div className="flex items-center gap-3">
-              
-              {/* MERCHANT FREE LISTING BUTTON MATCHING JUSTDIAL IN IMAGE 1 */}
-              <Link
-                href="/listing"
-                className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 hover:border-blue-400 bg-white hover:bg-slate-50 text-xs font-bold transition-all shadow-xs"
-              >
-                <span className="bg-rose-600 text-white text-[9px] px-1.5 py-0.5 rounded font-extrabold uppercase">
-                  BUSINESS
-                </span>
-                <span className="text-slate-800">Free Listing</span>
-              </Link>
-
-              {/* Vernacular Language Selector (Section 15 of Master Prompt) */}
-              <div className="relative">
+            {/* Right: Globe Icon + Login / Sign Up */}
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+              {/* Compact Language Globe Icon */}
+              <div ref={langRef} className="relative">
                 <button
                   type="button"
                   onClick={() => setLangDropdownOpen(!langDropdownOpen)}
-                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors shadow-xs"
-                  title="Switch Language: English / Telugu / Hindi"
+                  className="w-9 h-9 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 hover:border-brand-300 text-slate-600 hover:text-brand-600 flex items-center justify-center transition-colors cursor-pointer"
+                  title={`Language: ${selectedLanguage}`}
+                  aria-label="Select Language"
                 >
-                  <Globe className="w-3.5 h-3.5 text-blue-600" />
-                  <span>{selectedLanguage}</span>
-                  <ChevronDown className="w-3 h-3 text-slate-400" />
+                  <Globe className="w-4 h-4" />
                 </button>
 
                 {langDropdownOpen && (
-                  <div className="absolute right-0 top-full mt-1.5 w-32 bg-white rounded-xl shadow-xl border border-slate-100 py-1.5 z-50">
+                  <div className="absolute right-0 top-full mt-2 w-36 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-50">
                     {(['English', 'తెలుగు', 'हिंदी'] as const).map((lang) => (
                       <button
                         key={lang}
                         type="button"
-                        onClick={() => {
-                          setSelectedLanguage(lang);
-                          setLangDropdownOpen(false);
-                        }}
-                        className={`w-full text-left px-3 py-1.5 text-xs font-medium flex items-center justify-between hover:bg-slate-50 ${
-                          selectedLanguage === lang ? 'text-blue-600 font-bold bg-blue-50/50' : 'text-slate-700'
+                        onClick={() => handleLanguageSelect(lang)}
+                        className={`w-full text-left px-3.5 py-2 text-xs font-medium flex items-center justify-between hover:bg-slate-50 cursor-pointer ${
+                          selectedLanguage === lang
+                            ? 'text-brand-700 font-semibold bg-brand-50/70'
+                            : 'text-slate-700'
                         }`}
                       >
                         <span>{lang}</span>
-                        {selectedLanguage === lang && <Check className="w-3 h-3 text-blue-600" />}
+                        {selectedLanguage === lang && (
+                          <Check className="w-3.5 h-3.5 text-brand-600" />
+                        )}
                       </button>
                     ))}
                   </div>
                 )}
               </div>
 
-              {/* Search Trigger */}
-              <button
-                onClick={onOpenSearch}
-                className="p-2.5 text-slate-600 hover:text-brand-600 hover:bg-slate-100 rounded-full transition-colors"
-                title="Search services, products, or stores"
-                aria-label="Search"
-              >
-                <Search className="w-5 h-5" />
-              </button>
-
-              {/* Direct Free Enquiry CTA */}
-              <Link
-                href="/services"
-                className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors"
-                title="Send Free Enquiry to Local Merchants"
-              >
-                <span>Free Enquiry</span>
-              </Link>
-
-              {/* Auth Buttons or Active User Profile Pill */}
+              {/* Auth Buttons or User Pill */}
               {currentUser ? (
                 <div className="relative">
                   <button
                     type="button"
                     onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                    className="flex items-center gap-2 p-1.5 pr-3 rounded-full border border-slate-200 hover:border-blue-400 bg-white hover:bg-slate-50 transition-all shadow-xs cursor-pointer"
+                    className="flex items-center gap-2 p-1 pr-3 rounded-full border border-slate-200 hover:border-brand-400 bg-white hover:bg-slate-50 transition-all cursor-pointer"
                   >
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-600 via-indigo-600 to-violet-600 text-white font-bold text-xs flex items-center justify-center shadow-xs">
+                    <div className="w-8 h-8 rounded-full bg-brand-600 text-white font-bold text-xs flex items-center justify-center">
                       {currentUser.name ? currentUser.name.slice(0, 1).toUpperCase() : 'U'}
                     </div>
-                    <div className="hidden sm:flex flex-col text-left">
-                      <span className="text-xs font-bold text-slate-800 leading-tight truncate max-w-[110px]">
-                        {currentUser.name || 'Account'}
-                      </span>
-                      <span className="text-[9px] font-bold uppercase text-blue-600 tracking-wider">
-                        {currentUser.role}
-                      </span>
-                    </div>
+                    <span className="hidden sm:inline text-xs font-semibold text-slate-800 truncate max-w-[100px]">
+                      {currentUser.name || 'Account'}
+                    </span>
                     <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
                   </button>
 
                   {userDropdownOpen && (
-                    <div className="absolute right-0 top-full mt-2 w-60 bg-white rounded-2xl shadow-xl border border-slate-100 p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+                    <div className="absolute right-0 top-full mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-200 p-2 z-50">
                       <div className="px-3 py-2 border-b border-slate-100 mb-1">
                         <p className="text-xs font-bold text-slate-900 truncate">{currentUser.name}</p>
-                        <p className="text-[11px] text-slate-500 truncate">{currentUser.email || currentUser.phone}</p>
-                        <span className="inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-blue-50 text-blue-700 border border-blue-200">
-                          {currentUser.role} Account
-                        </span>
+                        <p className="text-[11px] text-slate-500 truncate">
+                          {currentUser.email || currentUser.phone}
+                        </p>
                       </div>
 
                       <Link
                         href="/profile"
                         onClick={() => setUserDropdownOpen(false)}
-                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors"
+                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-700"
                       >
                         <User className="w-4 h-4 text-slate-500" />
-                        <span>My Profile & Account</span>
+                        <span>My Profile</span>
                       </Link>
-
                       <Link
                         href="/my-enquiries"
                         onClick={() => setUserDropdownOpen(false)}
-                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors"
+                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-700"
                       >
-                        <MessageSquare className="w-4 h-4 text-blue-600" />
+                        <MessageSquare className="w-4 h-4 text-brand-600" />
                         <span>My Enquiries</span>
                       </Link>
-
-                      <Link
-                        href="/advertise"
-                        onClick={() => setUserDropdownOpen(false)}
-                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-amber-600 transition-colors"
-                      >
-                        <Megaphone className="w-4 h-4 text-amber-600" />
-                        <span>Advertise Business</span>
-                      </Link>
-
                       {currentUser.role === 'merchant' && (
                         <Link
                           href="/merchant"
                           onClick={() => setUserDropdownOpen(false)}
-                          className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors"
+                          className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-700"
                         >
-                          <Store className="w-4 h-4 text-rose-600" />
-                          <span>Merchant Dashboard</span>
+                          <Store className="w-4 h-4 text-accent-600" />
+                          <span>Merchant Portal</span>
                         </Link>
                       )}
-
                       {currentUser.role === 'admin' && (
                         <Link
                           href="/admin"
                           onClick={() => setUserDropdownOpen(false)}
-                          className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors"
+                          className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-700"
                         >
-                          <ShieldCheck className="w-4 h-4 text-purple-600" />
-                          <span>Admin Control Center</span>
+                          <ShieldCheck className="w-4 h-4 text-brand-600" />
+                          <span>Admin Console</span>
                         </Link>
                       )}
 
@@ -434,16 +389,16 @@ export default function Header({
                             logoutUser();
                             setUserDropdownOpen(false);
                           }}
-                          className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors flex items-center justify-between cursor-pointer"
+                          className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer"
                         >
-                          <span>Sign Out</span>
+                          Sign Out
                         </button>
                       </div>
                     </div>
                   )}
                 </div>
               ) : (
-                <div className="flex items-center gap-2">
+                <div className="hidden sm:flex items-center gap-2">
                   <Link
                     href="/login"
                     onClick={(e) => {
@@ -452,11 +407,10 @@ export default function Header({
                         onOpenAuth('login');
                       }
                     }}
-                    className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 rounded-lg transition-colors bg-white hover:bg-slate-50 shadow-xs"
+                    className="px-4 py-2 text-sm font-semibold text-slate-700 hover:text-brand-700 border border-slate-200 hover:border-brand-300 rounded-xl transition-colors bg-white"
                   >
                     Login
                   </Link>
-
                   <Link
                     href="/signup"
                     onClick={(e) => {
@@ -465,240 +419,193 @@ export default function Header({
                         onOpenAuth('signup');
                       }
                     }}
-                    className="inline-flex items-center justify-center px-4 sm:px-5 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 active:bg-blue-800 rounded-lg shadow-sm hover:shadow transition-all"
+                    className="px-4 py-2 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-sm transition-colors"
                   >
                     Sign Up
                   </Link>
                 </div>
               )}
 
-              {/* Mobile Hamburger */}
+              {/* Mobile Menu Toggle */}
               <button
+                type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="md:hidden p-2 text-slate-700 hover:text-brand-600 rounded-lg"
+                className="lg:hidden p-2 text-slate-700 hover:text-brand-600 rounded-lg border border-slate-200 bg-white"
                 aria-label="Toggle Menu"
               >
-                {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
             </div>
-
           </div>
         </div>
 
-        {/* Mobile Drawer Menu */}
+        {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden bg-white border-b border-slate-200 px-4 pt-3 pb-6 space-y-3 shadow-lg">
+          <div className="lg:hidden bg-white border-b border-slate-200 px-4 py-4 space-y-4 shadow-lg">
             <button
+              type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
                 setLocationModalOpen(true);
               }}
-              className="w-full flex items-center justify-between py-2 border-b border-slate-100 text-left"
+              className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-left"
             >
-              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Your Location (GPS)</span>
-              <span className="text-xs font-bold text-blue-600">{selectedCity}</span>
+              <span className="flex items-center gap-2 text-xs font-medium text-slate-600">
+                <MapPin className="w-4 h-4 text-brand-600" />
+                Location
+              </span>
+              <span className="text-xs font-semibold text-brand-700 truncate max-w-[180px]">
+                {selectedCity}
+              </span>
             </button>
 
-            <div className="flex flex-col space-y-2 pt-1 font-medium text-slate-800">
-              <Link 
-                href="/" 
+            <div className="flex flex-col space-y-1 text-sm font-medium text-slate-800">
+              <Link
+                href="/"
                 onClick={() => setMobileMenuOpen(false)}
-                className="py-2 px-3 rounded-lg hover:bg-slate-50 text-brand-600"
+                className="py-2 px-3 rounded-xl hover:bg-slate-50 text-brand-700 font-semibold"
               >
                 Home
               </Link>
-              <Link 
-                href="/explore" 
+              <Link
+                href="/explore"
                 onClick={() => setMobileMenuOpen(false)}
-                className="py-2 px-3 rounded-lg hover:bg-slate-50 font-medium"
+                className="py-2 px-3 rounded-xl hover:bg-slate-50"
               >
-                Explore Community
+                Explore
               </Link>
-              <Link 
-                href="/services" 
+              <Link
+                href="/categories"
                 onClick={() => setMobileMenuOpen(false)}
-                className="py-2 px-3 rounded-lg hover:bg-slate-50"
+                className="py-2 px-3 rounded-xl hover:bg-slate-50"
               >
-                All Services
+                Categories
               </Link>
-              <Link 
-                href="/categories" 
+              <Link
+                href="/my-enquiries"
                 onClick={() => setMobileMenuOpen(false)}
-                className="py-2 px-3 rounded-lg hover:bg-slate-50"
+                className="py-2 px-3 rounded-xl hover:bg-slate-50 flex items-center justify-between"
               >
-                All Categories & Subcategories
-              </Link>
-              <Link 
-                href="/saved" 
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-2 px-3 rounded-lg hover:bg-slate-50 font-medium"
-              >
-                Saved Bookmarks
-              </Link>
-              <Link 
-                href="/my-enquiries" 
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-2 px-3 rounded-lg hover:bg-blue-50 text-blue-700 font-bold flex items-center justify-between"
-              >
-                <div className="flex items-center gap-2">
-                  <MessageSquare className="w-4 h-4 text-blue-600" />
-                  <span>My Enquiries</span>
-                </div>
-                <span className="text-[10px] bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full font-bold">ACTIVE LEADS</span>
-              </Link>
-              <Link 
-                href="/advertise" 
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-2 px-3 rounded-lg hover:bg-slate-50 text-amber-600 font-bold flex items-center justify-between"
-              >
-                <span>Advertise with Needora</span>
-                <span className="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">ADS</span>
-              </Link>
-              <Link 
-                href="/profile" 
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-2 px-3 rounded-lg hover:bg-slate-50 font-medium"
-              >
-                My Profile & Preferences
-              </Link>
-              <Link 
-                href="/listing" 
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-2 px-3 rounded-lg hover:bg-slate-50 text-rose-600 font-bold flex items-center justify-between"
-              >
-                <span>Merchant Free Listing</span>
-                <span className="text-[10px] bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full">FREE</span>
-              </Link>
-              <Link 
-                href="/about" 
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-2 px-3 rounded-lg hover:bg-slate-50"
-              >
-                About Us
-              </Link>
-              <Link 
-                href="/contact" 
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-2 px-3 rounded-lg hover:bg-slate-50"
-              >
-                Contact Support
+                <span>My Enquiries</span>
+                <span className="text-[11px] font-semibold text-accent-700 bg-accent-50 px-2 py-0.5 rounded-full">
+                  Active
+                </span>
               </Link>
 
-              {/* Mobile Auth Actions */}
-              <div className="pt-2 border-t border-slate-100">
-                {currentUser ? (
-                  <div className="p-3 bg-slate-50 rounded-2xl space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-900">{currentUser.name}</span>
-                      <span className="text-[10px] font-extrabold uppercase bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full">
-                        {currentUser.role}
-                      </span>
-                    </div>
-                    {currentUser.role === 'merchant' && (
-                      <Link
-                        href="/merchant"
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="block text-xs font-bold text-rose-600 hover:underline"
-                      >
-                        → Open Merchant Dashboard
-                      </Link>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        logoutUser();
-                        setMobileMenuOpen(false);
-                      }}
-                      className="w-full text-center py-2 bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-bold rounded-xl transition-colors"
-                    >
-                      Sign Out
-                    </button>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-2 gap-2 pt-1">
-                    <Link
-                      href="/login"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="py-2.5 text-center text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl"
-                    >
-                      Login
-                    </Link>
-                    <Link
-                      href="/signup"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="py-2.5 text-center text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-xs"
-                    >
-                      Sign Up
-                    </Link>
-                  </div>
-                )}
+              <div className="pt-2 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                For Business
               </div>
+              <Link
+                href="/listing"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-2 px-3 rounded-xl hover:bg-brand-50 text-brand-700 font-semibold"
+              >
+                Free Listing
+              </Link>
+              <Link
+                href="/advertise"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-2 px-3 rounded-xl hover:bg-slate-50"
+              >
+                Advertise
+              </Link>
+              <Link
+                href="/merchant"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-2 px-3 rounded-xl hover:bg-slate-50"
+              >
+                Merchant Portal
+              </Link>
             </div>
+
+            {!currentUser && (
+              <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+                <Link
+                  href="/login"
+                  onClick={(e) => {
+                    setMobileMenuOpen(false);
+                    if (onOpenAuth) {
+                      e.preventDefault();
+                      onOpenAuth('login');
+                    }
+                  }}
+                  className="py-2.5 text-center text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl"
+                >
+                  Login
+                </Link>
+                <Link
+                  href="/signup"
+                  onClick={(e) => {
+                    setMobileMenuOpen(false);
+                    if (onOpenAuth) {
+                      e.preventDefault();
+                      onOpenAuth('signup');
+                    }
+                  }}
+                  className="py-2.5 text-center text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl"
+                >
+                  Sign Up
+                </Link>
+              </div>
+            )}
           </div>
         )}
       </header>
 
-      {/* INTERACTIVE PRECISE GPS LOCATION DETECTION MODAL */}
+      {/* Location Selection Modal */}
       {locationModalOpen && (
-        <div 
+        <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs cursor-pointer"
           onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              setLocationModalOpen(false);
-            }
+            if (e.target === e.currentTarget) setLocationModalOpen(false);
           }}
         >
-          <div 
-            className="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in-95 duration-200 cursor-default"
+          <div
+            className="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden cursor-default"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+            <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
               <div className="flex items-center gap-2">
-                <MapPin className="w-5 h-5 text-blue-600" />
-                <h3 className="font-bold text-slate-900 text-base">Select Your Precise Location</h3>
+                <MapPin className="w-5 h-5 text-brand-600" />
+                <h3 className="font-bold text-slate-900 text-base">Choose Your Area</h3>
               </div>
               <button
                 type="button"
                 aria-label="Close location modal"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  setLocationModalOpen(false);
-                }}
-                className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-200/50 rounded-full cursor-pointer transition-colors"
+                onClick={() => setLocationModalOpen(false)}
+                className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 rounded-full cursor-pointer transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="p-6 space-y-4">
-              {/* GPS Detection Action */}
+            <div className="p-5 sm:p-6 space-y-4">
               <button
                 type="button"
                 onClick={handleDetectLocation}
                 disabled={detectingGps}
-                className="w-full py-3.5 px-4 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-2xl flex items-center justify-center gap-3 text-blue-700 font-bold text-xs sm:text-sm transition-all"
+                className="w-full py-3 px-4 bg-brand-50 hover:bg-brand-100 border border-brand-200 rounded-xl flex items-center justify-center gap-2.5 text-brand-700 font-semibold text-sm transition-colors cursor-pointer"
               >
-                <Compass className={`w-5 h-5 text-blue-600 ${detectingGps ? 'animate-spin' : ''}`} />
-                <span>{detectingGps ? 'Detecting Precise GPS Satellite Coordinates...' : 'Detect My Precise Location (GPS)'}</span>
+                <Compass className={`w-4 h-4 text-brand-600 ${detectingGps ? 'animate-spin' : ''}`} />
+                <span>
+                  {detectingGps ? 'Detecting GPS location...' : 'Use Current GPS Location'}
+                </span>
               </button>
 
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 pt-2">
-                Or choose from popular cities:
+              <div className="text-xs font-semibold uppercase tracking-wider text-slate-400 pt-1">
+                Popular Neighborhoods
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
-                {citiesList.map((city) => (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {CITIES_LIST.map((city) => (
                   <button
                     key={city}
-                    onClick={() => {
-                      setSelectedCity(city);
-                      setLocationModalOpen(false);
-                    }}
-                    className={`p-2.5 rounded-xl border text-left text-xs font-medium transition-all ${
+                    type="button"
+                    onClick={() => handleCitySelect(city)}
+                    className={`p-3 rounded-xl border text-left text-xs font-medium transition-colors cursor-pointer ${
                       selectedCity === city
-                        ? 'border-blue-600 bg-blue-50 text-blue-700 font-bold'
-                        : 'border-slate-200 hover:border-slate-300 text-slate-700'
+                        ? 'border-brand-600 bg-brand-50 text-brand-700 font-semibold'
+                        : 'border-slate-200 hover:border-brand-300 text-slate-700'
                     }`}
                   >
                     {city}

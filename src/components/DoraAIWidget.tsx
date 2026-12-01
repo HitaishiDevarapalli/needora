@@ -2,10 +2,12 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Sparkles, X, Send, ChevronRight, MessageSquare, ExternalLink, Mic } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { Sparkles, X, Send, ChevronRight, ExternalLink, Mic } from 'lucide-react';
 import { getStoredBusinesses } from '@/lib/storage';
 
 export default function DoraAIWidget() {
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
   const [selectedLanguage, setSelectedLanguage] = useState<'English' | 'తెలుగు' | 'हिंदी'>('English');
@@ -17,29 +19,35 @@ export default function DoraAIWidget() {
     },
   ]);
 
+  if (pathname === '/dora') {
+    return null;
+  }
+
   const handleLanguageSwitch = (lang: 'English' | 'తెలుగు' | 'हिंदी') => {
     setSelectedLanguage(lang);
     if (lang === 'తెలుగు') {
-      setMessages(prev => [
+      setMessages((prev) => [
         ...prev,
         {
           sender: 'dora',
           text: 'నమస్కారం! హోమ్ డెకర్, క్లీనింగ్, స్థానిక దుకాణాలు లేదా ఉచిత వ్యాపార నమోదు గురించి ఏదైనా అడగండి.',
-        }
+        },
       ]);
     } else if (lang === 'हिंदी') {
-      setMessages(prev => [
+      setMessages((prev) => [
         ...prev,
         {
           sender: 'dora',
           text: 'नमस्ते! होम डेकोर, क्लीनिंग, स्थानीय दुकानों या मुफ्त दुकान जोड़ने के बारे में कुछ भी पूछें।',
-        }
+        },
       ]);
     }
   };
 
   const handleToggleVoice = () => {
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const SpeechRecognition =
+      (window as unknown as Record<string, unknown>).SpeechRecognition ||
+      (window as unknown as Record<string, unknown>).webkitSpeechRecognition;
     if (!SpeechRecognition) {
       alert('Speech recognition is not supported in this browser.');
       return;
@@ -49,15 +57,29 @@ export default function DoraAIWidget() {
       return;
     }
 
-    const rec = new SpeechRecognition();
+    const RecConstructor = SpeechRecognition as new () => {
+      continuous: boolean;
+      interimResults: boolean;
+      lang: string;
+      start: () => void;
+      onresult: (ev: { results: { [key: number]: { [key: number]: { transcript: string } } } }) => void;
+      onerror: () => void;
+      onend: () => void;
+    };
+    const rec = new RecConstructor();
     rec.continuous = false;
     rec.interimResults = false;
-    rec.lang = selectedLanguage === 'తెలుగు' ? 'te-IN' : selectedLanguage === 'हिंदी' ? 'hi-IN' : 'en-IN';
+    rec.lang =
+      selectedLanguage === 'తెలుగు'
+        ? 'te-IN'
+        : selectedLanguage === 'हिंदी'
+        ? 'hi-IN'
+        : 'en-IN';
 
     setIsListening(true);
     rec.start();
 
-    rec.onresult = (ev: any) => {
+    rec.onresult = (ev) => {
       const text = ev.results[0][0].transcript;
       setInput(text);
       setIsListening(false);
@@ -72,52 +94,68 @@ export default function DoraAIWidget() {
     const query = queryText.trim();
     if (!query) return;
 
-    setMessages(prev => [...prev, { sender: 'user', text: query }]);
+    setMessages((prev) => [...prev, { sender: 'user', text: query }]);
     setInput('');
 
     setTimeout(() => {
       const q = query.toLowerCase();
 
-      // Vernacular payment queries
       if (
-        q.includes('pay') || q.includes('upi') || q.includes('price') ||
-        q.includes('డబ్బు') || q.includes('చెల్లింపు') || q.includes('ఫీజు') ||
-        q.includes('पैसा') || q.includes('भुगतान') || q.includes('फीस')
+        q.includes('pay') ||
+        q.includes('upi') ||
+        q.includes('price') ||
+        q.includes('డబ్బు') ||
+        q.includes('చెల్లింపు') ||
+        q.includes('ఫీజు') ||
+        q.includes('पैसा') ||
+        q.includes('भुगतान') ||
+        q.includes('फीस')
       ) {
-        setMessages(prev => [
+        setMessages((prev) => [
           ...prev,
           {
             sender: 'dora',
-            text: selectedLanguage === 'తెలుగు'
-              ? 'Needora లో 100% ఆన్‌లైన్ పేమెంట్లు ఉండవు! స్థానిక వ్యాపారులకు ఉచితంగా ఎంక్వైరీలు పంపవచ్చు.'
-              : selectedLanguage === 'हिंदी'
-              ? 'Needora पर 100% मुफ्त इन्క్వాయరీ పద్ధతి! కస్టమర్ల నుండి ఎలాంటి పేమెంట్ తీసుకోము.'
-              : 'Needora is 100% free of online payments! You submit free enquiries directly to local businesses.',
+            text:
+              selectedLanguage === 'తెలుగు'
+                ? 'Needora లో 100% ఆన్‌లైన్ పేమెంట్లు ఉండవు! స్థానిక వ్యాపారులకు ఉచితంగా ఎంక్వైరీలు పంపవచ్చు.'
+                : selectedLanguage === 'हिंदी'
+                ? 'Needora पर पूछताछ 100% मुफ्त है! कोई मध्यस्थ शुल्क नहीं लिया जाता।'
+                : 'Needora enquiries are 100% free with zero platform fees! You connect directly with local businesses.',
             link: '/services',
           },
         ]);
       } else if (
-        q.includes('list') || q.includes('register') || q.includes('business') ||
-        q.includes('నమోదు') || q.includes('షాప్') || q.includes('రజిస్టర్') ||
-        q.includes('दुकान') || q.includes('लिस्ट')
+        q.includes('list') ||
+        q.includes('register') ||
+        q.includes('business') ||
+        q.includes('నమోదు') ||
+        q.includes('షాప్') ||
+        q.includes('రజిస్టర్') ||
+        q.includes('दुकान') ||
+        q.includes('लिस्ट')
       ) {
-        setMessages(prev => [
+        setMessages((prev) => [
           ...prev,
           {
             sender: 'dora',
-            text: selectedLanguage === 'తెలుగు'
-              ? 'మీ దుకాణాన్ని Needora లో 2 నిమిషాల్లో ఉచితంగా నమోదు చేసుకోవచ్చు!'
-              : selectedLanguage === 'हिंदी'
-              ? 'अपनी दुकान को Needora पर 2 मिनट में बिल्कुल मुफ्त लिस्ट करें!'
-              : 'You can list your business on Needora completely free in 2 minutes!',
+            text:
+              selectedLanguage === 'తెలుగు'
+                ? 'మీ దుకాణాన్ని Needora లో 2 నిమిషాల్లో ఉచితంగా నమోదు చేసుకోవచ్చు!'
+                : selectedLanguage === 'हिंदी'
+                ? 'अपनी दुकान को Needora पर 2 मिनट में बिल्कुल मुफ्त लिस्ट करें!'
+                : 'You can list your business on Needora completely free in 2 minutes!',
             link: '/listing',
           },
         ]);
       } else {
         const businesses = getStoredBusinesses();
-        const found = businesses.filter(b => b.name.toLowerCase().includes(q) || b.category.toLowerCase().includes(q));
+        const found = businesses.filter(
+          (b) =>
+            b.name.toLowerCase().includes(q) ||
+            b.category.toLowerCase().includes(q)
+        );
         if (found.length > 0) {
-          setMessages(prev => [
+          setMessages((prev) => [
             ...prev,
             {
               sender: 'dora',
@@ -126,21 +164,22 @@ export default function DoraAIWidget() {
             },
           ]);
         } else {
-          setMessages(prev => [
+          setMessages((prev) => [
             ...prev,
             {
               sender: 'dora',
-              text: selectedLanguage === 'తెలుగు'
-                ? 'మా వద్ద ధృవీకరించబడిన హోమ్ డెకర్, క్లీనింగ్, రిపేర్ సర్వీసులు అందుబాటులో ఉన్నాయి!'
-                : selectedLanguage === 'हिंदी'
-                ? 'हमारे पास सत्यापित होम डेकोर, क्लीनिंग और रिपेयर सेवाएं उपलब्ध हैं!'
-                : 'You can explore all our verified local categories or ask me more specific questions!',
+              text:
+                selectedLanguage === 'తెలుగు'
+                  ? 'మా వద్ద ధృవీకరించబడిన హోమ్ డెకర్, క్లీనింగ్, రిపేర్ సర్వీసులు అందుబాటులో ఉన్నాయి!'
+                  : selectedLanguage === 'हिंदी'
+                  ? 'हमारे पास सत्यापित होम डेकोर, क्लीनिंग और रिपेयर सेवाएं उपलब्ध हैं!'
+                  : 'Explore our verified local categories or ask me for any neighborhood service!',
               link: '/categories',
             },
           ]);
         }
       }
-    }, 450);
+    }, 350);
   };
 
   const handleSend = (e: React.FormEvent) => {
@@ -149,43 +188,40 @@ export default function DoraAIWidget() {
   };
 
   return (
-    <div className="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-40 font-sans">
-      {/* Floating Launcher Button */}
+    <div className="fixed bottom-4 right-4 md:bottom-6 md:right-6 z-40 font-sans">
+      {/* Single Floating Ask Dora Element */}
       {!isOpen && (
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="group flex items-center gap-2.5 px-4 py-3 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:from-blue-700 hover:to-violet-700 text-white rounded-full shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105"
+          className="flex items-center gap-2 px-4 py-3 bg-brand-600 hover:bg-brand-700 text-white rounded-full shadow-lg hover:shadow-xl transition-all cursor-pointer"
+          aria-label="Ask Dora AI"
         >
-          <div className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center animate-spin-slow">
-            <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-          </div>
-          <span className="text-xs font-bold tracking-wide">Ask Dora AI</span>
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+          <Sparkles className="w-4 h-4 text-accent-100" />
+          <span className="text-xs sm:text-sm font-semibold">Ask Dora</span>
         </button>
       )}
 
       {/* Floating Chat Drawer */}
       {isOpen && (
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-[320px] sm:w-[360px] overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200">
-          {/* Header */}
-          <div className="p-3.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 text-white flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center">
-                <Sparkles className="w-4 h-4 text-amber-300" />
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-[320px] sm:w-[360px] overflow-hidden flex flex-col">
+          <div className="p-4 bg-brand-600 text-white flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center">
+                <Sparkles className="w-4 h-4 text-accent-100" />
               </div>
               <div>
                 <h4 className="text-xs font-bold leading-tight">Dora AI Assistant</h4>
-                <div className="flex items-center gap-1 mt-0.5">
-                  {(['English', 'తెలుగు', 'हिंदी'] as const).map(l => (
+                <div className="flex items-center gap-1 mt-1">
+                  {(['English', 'తెలుగు', 'हिंदी'] as const).map((l) => (
                     <button
                       key={l}
                       type="button"
                       onClick={() => handleLanguageSwitch(l)}
-                      className={`text-[9px] px-1.5 py-0.2 rounded font-bold transition-all ${
+                      className={`text-[10px] px-1.5 py-0.5 rounded font-semibold transition-colors cursor-pointer ${
                         selectedLanguage === l
-                          ? 'bg-white text-blue-900'
-                          : 'text-white/70 hover:text-white'
+                          ? 'bg-white text-brand-800'
+                          : 'text-white/80 hover:text-white'
                       }`}
                     >
                       {l}
@@ -194,36 +230,37 @@ export default function DoraAIWidget() {
                 </div>
               </div>
             </div>
+
             <div className="flex items-center gap-1">
               <Link
                 href="/dora"
                 className="p-1.5 hover:bg-white/20 rounded-lg text-white transition-colors"
                 title="Open Fullscreen Page"
               >
-                <ExternalLink className="w-3.5 h-3.5" />
+                <ExternalLink className="w-4 h-4" />
               </Link>
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="p-1.5 hover:bg-white/20 rounded-lg text-white transition-colors"
+                aria-label="Close Dora chat"
+                className="p-1.5 hover:bg-white/20 rounded-lg text-white transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
           </div>
 
-          {/* Messages */}
-          <div className="p-3.5 space-y-2.5 max-h-[300px] overflow-y-auto bg-slate-50 text-xs">
+          <div className="p-4 space-y-2.5 max-h-[280px] overflow-y-auto bg-slate-50 text-xs">
             {messages.map((m, i) => (
               <div
                 key={i}
                 className={`flex flex-col ${m.sender === 'user' ? 'items-end' : 'items-start'}`}
               >
                 <div
-                  className={`p-2.5 rounded-2xl max-w-[85%] leading-relaxed ${
+                  className={`p-3 rounded-2xl max-w-[85%] leading-relaxed ${
                     m.sender === 'user'
-                      ? 'bg-blue-600 text-white rounded-br-xs'
-                      : 'bg-white border border-slate-200 text-slate-800 rounded-bl-xs shadow-2xs'
+                      ? 'bg-brand-600 text-white'
+                      : 'bg-white border border-slate-200 text-slate-800'
                   }`}
                 >
                   <p>{m.text}</p>
@@ -231,9 +268,9 @@ export default function DoraAIWidget() {
                     <Link
                       href={m.link}
                       onClick={() => setIsOpen(false)}
-                      className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 hover:underline"
+                      className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-brand-600 hover:underline"
                     >
-                      <span>Explore this now</span>
+                      <span>Explore now</span>
                       <ChevronRight className="w-3 h-3" />
                     </Link>
                   )}
@@ -242,14 +279,18 @@ export default function DoraAIWidget() {
             ))}
           </div>
 
-          {/* Quick Input Form with Mic */}
-          <form onSubmit={handleSend} className="p-2.5 border-t border-slate-100 bg-white flex items-center gap-1.5">
+          <form
+            onSubmit={handleSend}
+            className="p-2.5 border-t border-slate-100 bg-white flex items-center gap-2"
+          >
             <button
               type="button"
               onClick={handleToggleVoice}
               title={`Voice in ${selectedLanguage}`}
-              className={`p-1.5 rounded-lg border transition-all ${
-                isListening ? 'bg-rose-600 text-white animate-pulse' : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200'
+              className={`p-2 rounded-xl border transition-colors cursor-pointer ${
+                isListening
+                  ? 'bg-rose-600 text-white border-rose-600 animate-pulse'
+                  : 'bg-slate-50 hover:bg-slate-100 text-slate-600 border-slate-200'
               }`}
             >
               <Mic className="w-4 h-4" />
@@ -263,16 +304,17 @@ export default function DoraAIWidget() {
                   ? 'స్థానిక దుకాణాలు లేదా సర్వీసులు...'
                   : selectedLanguage === 'हिंदी'
                   ? 'स्थानीय दुकानें या सेवाएं...'
-                  : 'Ask about local stores or services...'
+                  : 'Ask about local services...'
               }
-              className="flex-1 px-3 py-1.5 bg-slate-100 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 text-slate-800"
+              className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 text-slate-800"
             />
             <button
               type="submit"
               disabled={!input.trim()}
-              className="p-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white rounded-xl transition-all"
+              className="p-2 bg-brand-600 hover:bg-brand-700 disabled:opacity-40 text-white rounded-xl transition-colors cursor-pointer"
+              aria-label="Send message"
             >
-              <Send className="w-3.5 h-3.5" />
+              <Send className="w-4 h-4" />
             </button>
           </form>
         </div>

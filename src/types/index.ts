@@ -41,6 +41,7 @@ export interface MerchantListing {
   callPickUpRate?: string;
   verified: boolean;
   yearsInBusiness?: number;
+  distanceKm?: number;
   propertyType?: 'Residential' | 'Commercial' | 'Both';
   priceRange?: string;
 }

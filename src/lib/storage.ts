@@ -371,12 +371,7 @@ const INITIAL_MERCHANT_REELS: StoredVideo[] = [
 
 // REAL VIDEO UPLOADS API
 export function getStoredVideos(): StoredVideo[] {
-  const stored = getStorage<StoredVideo[]>(STORAGE_KEYS.VIDEOS, []);
-  if (stored.length === 0) {
-    setStorage(STORAGE_KEYS.VIDEOS, INITIAL_MERCHANT_REELS);
-    return INITIAL_MERCHANT_REELS;
-  }
-  return stored;
+  return getStorage<StoredVideo[]>(STORAGE_KEYS.VIDEOS, []);
 }
 
 export function saveVideo(video: Omit<StoredVideo, 'id' | 'createdAt' | 'likes' | 'comments' | 'views'> & { isPremium?: boolean }): StoredVideo {

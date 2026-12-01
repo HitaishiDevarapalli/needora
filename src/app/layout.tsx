@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import RoleBar from '@/components/RoleBar';
-import MobileBottomNav from '@/components/MobileBottomNav';
 import DoraAIWidget from '@/components/DoraAIWidget';
 
 export const metadata: Metadata = {
-  title: 'Needora — Find. Connect. Get It Done',
-  description: 'From local services to offline shops, Needora connects you with trusted providers — making your life easier, faster and smarter.',
+  title: 'Needora — Find Trusted Local Services Near You',
+  description:
+    'Connect directly with verified neighborhood shops, technicians, and everyday services near you — 100% free, zero middleman fees.',
 };
 
 export default function RootLayout({
@@ -16,11 +16,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="scroll-smooth">
-      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased selection:bg-brand-500 selection:text-white pb-16 md:pb-0">
+      <body className="min-h-screen bg-white text-slate-900 antialiased selection:bg-brand-600 selection:text-white">
         <RoleBar />
         {children}
         <DoraAIWidget />
-        <MobileBottomNav />
       </body>
     </html>
   );

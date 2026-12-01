@@ -8,6 +8,10 @@ import { Store, ShieldCheck, ShoppingBag, ArrowRight } from 'lucide-react';
 export default function RoleBar() {
   const pathname = usePathname();
 
+  if (process.env.NODE_ENV !== 'development') {
+    return null;
+  }
+
   const isCustomer = pathname === '/';
   const isMerchant = pathname.startsWith('/merchant');
   const isAdmin = pathname.startsWith('/admin');

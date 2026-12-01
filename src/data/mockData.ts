@@ -194,6 +194,7 @@ export const MOCK_MERCHANT_LISTINGS: MerchantListing[] = [
     ],
     verified: true,
     yearsInBusiness: 12,
+    distanceKm: 1.8,
     propertyType: 'Both',
     callPickUpRate: '98% High Call Response Rate'
   },
@@ -221,6 +222,7 @@ export const MOCK_MERCHANT_LISTINGS: MerchantListing[] = [
     ],
     verified: true,
     yearsInBusiness: 15,
+    distanceKm: 2.4,
     propertyType: 'Both',
     callPickUpRate: 'High call pick up rate'
   },
@@ -247,6 +249,7 @@ export const MOCK_MERCHANT_LISTINGS: MerchantListing[] = [
     ],
     verified: true,
     yearsInBusiness: 20,
+    distanceKm: 3.1,
     propertyType: 'Commercial',
     callPickUpRate: 'Instant WhatsApp & Call Support'
   },
@@ -276,6 +279,7 @@ export const MOCK_MERCHANT_LISTINGS: MerchantListing[] = [
     ],
     verified: true,
     yearsInBusiness: 18,
+    distanceKm: 0.9,
     priceRange: '₹12,000 - ₹1,80,000',
     callPickUpRate: 'Verified Showroom'
   },
@@ -303,6 +307,7 @@ export const MOCK_MERCHANT_LISTINGS: MerchantListing[] = [
     ],
     verified: true,
     yearsInBusiness: 9,
+    distanceKm: 1.5,
     priceRange: '₹8,500 - ₹95,000',
     callPickUpRate: 'Quick Quotation Support'
   },
@@ -332,6 +337,7 @@ export const MOCK_MERCHANT_LISTINGS: MerchantListing[] = [
     ],
     verified: true,
     yearsInBusiness: 14,
+    distanceKm: 1.1,
     callPickUpRate: 'Free 3D Estimate Consultation'
   },
 
@@ -360,7 +366,166 @@ export const MOCK_MERCHANT_LISTINGS: MerchantListing[] = [
     ],
     verified: true,
     yearsInBusiness: 22,
+    distanceKm: 2.2,
     priceRange: '₹1,500 - ₹3,50,000'
+  },
+
+  // BENGALURU & HYDERABAD & VIJAYAWADA HYPERLOCAL PROS
+  {
+    id: 'm-blr-1',
+    name: 'QuickFix Electrical & Appliance Care',
+    slug: 'quickfix-electrical-appliance',
+    categorySlug: 'contractors',
+    subCategorySlug: 'electricians',
+    rating: 4.9,
+    ratingCount: 148,
+    tag: 'Top Rated',
+    location: '12th Main Road, Indiranagar, Bengaluru',
+    city: 'Bengaluru',
+    address: 'Shop 9, BDA Complex, Indiranagar, Bengaluru - 560038',
+    phone: '09811099887',
+    displayPhone: '09811099887',
+    whatsapp: '919811099887',
+    image: 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=600&auto=format&fit=crop&q=80',
+    services: [
+      'Split & Window AC Repair',
+      'Home Electrical Wiring & MCB Upgrades',
+      'Inverter & UPS Installation'
+    ],
+    verified: true,
+    yearsInBusiness: 11,
+    distanceKm: 0.7,
+    callPickUpRate: 'Responds in 10 mins'
+  },
+  {
+    id: 'm-blr-2',
+    name: 'UrbanSpark Deep Cleaning Solutions',
+    slug: 'urbanspark-cleaning',
+    categorySlug: 'home-decor',
+    subCategorySlug: 'room-furniture',
+    rating: 4.8,
+    ratingCount: 94,
+    tag: 'Popular',
+    location: 'HAL 2nd Stage, Indiranagar, Bengaluru',
+    city: 'Bengaluru',
+    address: 'No 44, 1st Cross, HAL 2nd Stage, Indiranagar, Bengaluru - 560008',
+    phone: '09848111223',
+    displayPhone: '09848111223',
+    whatsapp: '919848111223',
+    image: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=600&auto=format&fit=crop&q=80',
+    services: [
+      'Full 2BHK & 3BHK Deep Cleaning',
+      'Kitchen Chimney & Exhaust Degreasing',
+      'Sofa & Mattress Shampooing'
+    ],
+    verified: true,
+    yearsInBusiness: 7,
+    distanceKm: 1.3,
+    callPickUpRate: 'Verified Background-Checked Crew'
+  },
+  {
+    id: 'm-blr-3',
+    name: 'GlowCraft Unisex Salon & Wellness',
+    slug: 'glowcraft-salon-koramangala',
+    categorySlug: 'beauty-spa',
+    subCategorySlug: 'hair-salons',
+    rating: 4.7,
+    ratingCount: 118,
+    tag: 'Trending',
+    location: '4th Block, Koramangala, Bengaluru',
+    city: 'Bengaluru',
+    address: '80 Feet Road, 4th Block, Koramangala, Bengaluru - 560034',
+    phone: '09845022334',
+    displayPhone: '09845022334',
+    whatsapp: '919845022334',
+    image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?w=600&auto=format&fit=crop&q=80',
+    services: [
+      'Hair Styling & Keratin Spa',
+      'Home Salon Services',
+      'Bridal & Party Makeup'
+    ],
+    verified: true,
+    yearsInBusiness: 8,
+    distanceKm: 1.9,
+    callPickUpRate: 'Instant Appointment Slots'
+  },
+  {
+    id: 'm-blr-4',
+    name: 'Namma Fresh Organic Mart',
+    slug: 'namma-fresh-organic-mart',
+    categorySlug: 'restaurants',
+    subCategorySlug: 'sweets-confectioneries',
+    rating: 4.8,
+    ratingCount: 76,
+    tag: 'Quick Response',
+    location: '100 Feet Road, Indiranagar, Bengaluru',
+    city: 'Bengaluru',
+    address: 'Ground Floor, 100 Feet Road, Indiranagar, Bengaluru - 560038',
+    phone: '09845566778',
+    displayPhone: '09845566778',
+    whatsapp: '919845566778',
+    image: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=600&auto=format&fit=crop&q=80',
+    services: [
+      'Farm Fresh Vegetables & Fruits',
+      'Cold-Pressed Cooking Oils',
+      'Same-Hour Neighborhood Delivery'
+    ],
+    verified: true,
+    yearsInBusiness: 6,
+    distanceKm: 1.1,
+    callPickUpRate: 'Direct WhatsApp Order'
+  },
+  {
+    id: 'm-hyd-1',
+    name: 'Sri Balaji Sweets & Savories',
+    slug: 'sri-balaji-sweets-banjara',
+    categorySlug: 'restaurants',
+    subCategorySlug: 'sweets-confectioneries',
+    rating: 4.9,
+    ratingCount: 214,
+    tag: 'Top Rated',
+    location: 'Road No 10, Banjara Hills, Hyderabad',
+    city: 'Hyderabad',
+    address: 'Shop 12, Road No 10, Banjara Hills, Hyderabad - 500034',
+    phone: '09849012345',
+    displayPhone: '09849012345',
+    whatsapp: '919849012345',
+    image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&auto=format&fit=crop&q=80',
+    services: [
+      'Pure Ghee Traditional Sweets',
+      'Festive & Corporate Gift Hampers',
+      'Event Catering Boxes'
+    ],
+    verified: true,
+    yearsInBusiness: 24,
+    distanceKm: 0.8,
+    callPickUpRate: 'Direct Store Pickup & Delivery'
+  },
+  {
+    id: 'm-vja-1',
+    name: 'Vijay Digitals — Electronics & Appliances',
+    slug: 'vijay-digitals-nidamanuru',
+    categorySlug: 'home-decor',
+    subCategorySlug: 'lamps-lights',
+    rating: 4.9,
+    ratingCount: 164,
+    tag: 'Top Rated',
+    location: 'Nidamanuru, Vijayawada',
+    city: 'Vijayawada',
+    address: 'Main Road, Near Bus Stand, Nidamanuru, Vijayawada - 521104',
+    phone: '09848210101',
+    displayPhone: '09848210101',
+    whatsapp: '919848210101',
+    image: 'https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=600&auto=format&fit=crop&q=80',
+    services: [
+      'Smart TVs & Home Appliances',
+      'AC & Refrigerator Sales & Service',
+      'Direct Store Warranty Support'
+    ],
+    verified: true,
+    yearsInBusiness: 16,
+    distanceKm: 0.6,
+    callPickUpRate: 'Same-Day Local Dispatch'
   }
 ];
 
@@ -370,20 +535,20 @@ export const POPULAR_SERVICES: ServiceItem[] = [
     slug: 'food-delivery',
     title: 'Food Delivery',
     category: 'Food & Dining',
-    tagline: 'Order from your favorite restaurants',
+    tagline: 'Order directly from trusted local kitchens',
     image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&auto=format&fit=crop&q=80',
-    rating: 4.6,
-    reviewCount: '2.5M+',
+    rating: 4.8,
+    reviewCount: '142',
     priceStart: 149,
     duration: '25-35 mins',
-    providerName: 'Over 2,400 neighborhood restaurants',
+    providerName: 'Verified neighborhood restaurants',
     badge: 'Popular',
     description: 'Get hot, authentic regional delicacies, biryanis, pure ghee sweets, and thalis delivered right to your doorstep from hygiene-certified local kitchens.',
     features: [
-      'Live temperature tracking & sealed tamper-proof packaging',
-      'No minimum order limit with free doorstep delivery above ₹299',
-      'Direct order dispatch to top regional chefs & sweet marts',
-      'Instant refund guarantee on any spill or transit delays'
+      'Direct order dispatch to nearby chefs & sweet marts',
+      'Tamper-proof fresh kitchen packaging',
+      'Zero commission charged to local eateries',
+      'Direct phone and WhatsApp order support'
     ],
     packages: [
       { id: 'p-1', name: 'South Indian Tiffin Combo', price: 149, description: '2 Ghee Masala Dosas, 2 Steamed Idlis, Vada with 3 varieties of chutneys & sambar.', popular: true },
@@ -396,29 +561,29 @@ export const POPULAR_SERVICES: ServiceItem[] = [
     slug: 'grocery-delivery',
     title: 'Grocery Delivery',
     category: 'Shopping',
-    tagline: 'Fresh groceries at your doorstep',
+    tagline: 'Fresh groceries from nearby kirana stores',
     image: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=800&auto=format&fit=crop&q=80',
-    rating: 4.5,
-    reviewCount: '1.8M+',
+    rating: 4.7,
+    reviewCount: '98',
     priceStart: 99,
     duration: '15-30 mins',
-    providerName: 'Direct from verified farm marts',
+    providerName: 'Direct from neighborhood marts',
     badge: 'Daily Fresh',
-    description: 'Handpicked fresh farm vegetables, seasonal fruits, organic cold-pressed oils, premium grains, and everyday pantry essentials delivered in under 30 minutes.'
+    description: 'Handpicked fresh farm vegetables, seasonal fruits, organic cold-pressed oils, premium grains, and everyday pantry essentials from local kiranas.'
   },
   {
     id: 'serv-3',
     slug: 'home-cleaning',
     title: 'Home Cleaning',
     category: 'Home Services',
-    tagline: 'Professional & trusted cleaning services',
+    tagline: 'Verified & trusted deep cleaning pros',
     image: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=800&auto=format&fit=crop&q=80',
-    rating: 4.7,
-    reviewCount: '1.2M+',
+    rating: 4.8,
+    reviewCount: '184',
     priceStart: 499,
     duration: '2-4 hours',
-    providerName: 'Police-verified cleaning partners',
-    badge: 'Best Seller',
+    providerName: 'Background-verified cleaning specialists',
+    badge: 'Top Rated',
     description: 'Comprehensive residential deep cleaning by background-verified professionals using industrial-grade scrubbers, eco-friendly detergents, and hospital-grade sanitizers.'
   },
   {
@@ -426,65 +591,65 @@ export const POPULAR_SERVICES: ServiceItem[] = [
     slug: 'beauty-salon',
     title: 'Beauty & Salon',
     category: 'Beauty & Wellness',
-    tagline: 'Look good, feel great',
+    tagline: 'Certified local stylists & home spa',
     image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?w=800&auto=format&fit=crop&q=80',
-    rating: 4.6,
-    reviewCount: '980K+',
+    rating: 4.7,
+    reviewCount: '76',
     priceStart: 349,
     duration: '45-90 mins',
     providerName: 'Certified estheticians & stylists',
-    badge: 'Top Rated',
-    description: 'Pamper yourself with premium salon & spa services in the comfort and privacy of your home. Delivered exclusively by certified beauticians with single-use sterile kits.'
+    badge: 'Verified',
+    description: 'Book trusted salon & spa specialists in your neighborhood or in the comfort of your home with single-use sterile kits.'
   },
   {
     id: 'serv-5',
     slug: 'tuition-learning',
     title: 'Tuition & Learning',
     category: 'Education',
-    tagline: 'Learn from expert tutors',
+    tagline: 'Learn from vetted local tutors',
     image: 'https://images.unsplash.com/photo-1577896851231-70ef18881754?w=800&auto=format&fit=crop&q=80',
-    rating: 4.5,
-    reviewCount: '760K+',
+    rating: 4.6,
+    reviewCount: '64',
     priceStart: 600,
     duration: 'Per month',
     providerName: 'CBSE, ICSE & State Board tutors',
     badge: 'Verified',
-    description: 'Find verified, compassionate home tutors and subject-matter experts for K-12 academics, engineering competitive exams, classical music, and spoken English.'
+    description: 'Find verified, compassionate home tutors and subject-matter experts for K-12 academics, competitive exams, classical music, and spoken English.'
   }
 ];
 
 export const FEATURED_ITEMS: FeaturedItem[] = [
   {
     id: 'feat-1',
-    title: 'Top 10 Food Delivery Apps',
-    description: 'Best food apps for quick & tasty meals',
+    title: 'Neighborhood Dining & Sweets',
+    description: 'Connect directly with verified local kitchens',
     image: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&auto=format&fit=crop&q=80',
     category: 'Food & Dining',
-    linkText: 'Explore Food Partners',
+    linkText: 'Explore Local Kitchens',
     badgeIcon: 'Utensils'
   },
   {
     id: 'feat-2',
-    title: 'Best Home Service Providers',
-    description: 'Trusted professionals near you',
+    title: 'Verified Home Service Pros',
+    description: 'Plumbers, electricians & cleaners near you',
     image: 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=600&auto=format&fit=crop&q=80',
     category: 'Home Services',
-    linkText: 'Book Certified Pros',
+    linkText: 'Find Local Pros',
     badgeIcon: 'Home'
   },
   {
     id: 'feat-3',
-    title: 'Top Online Shopping Deals',
-    description: 'Save more with exclusive offers',
+    title: 'Local Retail & Showrooms',
+    description: 'Zero-commission neighborhood shopping',
     image: 'https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=600&auto=format&fit=crop&q=80',
     category: 'Shopping',
-    linkText: 'View Today Deals',
+    linkText: 'Browse Local Shops',
     badgeIcon: 'ShoppingBag'
   },
   {
     id: 'feat-4',
-    title: 'Best Beauty & Wellness Services',
-    description: 'Feel your best, always',
+    title: 'Beauty & Wellness Salons',
+    description: 'Trusted neighborhood salons near you',
     image: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=600&auto=format&fit=crop&q=80',
     category: 'Beauty & Wellness',
     linkText: 'Find Salons Near You',
@@ -499,16 +664,16 @@ export const TESTIMONIALS: Testimonial[] = [
     role: 'Resident, Indiranagar',
     avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
     rating: 5,
-    text: 'Needora made my life so much easier! Found a great home cleaning service in minutes. Super reliable!',
+    text: 'Needora made finding a trusted deep cleaning team in Indiranagar effortless. Got a WhatsApp response in five minutes with zero extra charges.',
     serviceUsed: 'Deep Home Cleaning'
   },
   {
     id: 't-2',
     name: 'Rahul Mehta',
-    role: 'Software Engineer, Hitec City',
+    role: 'Resident, Hitec City',
     avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
     rating: 5,
-    text: 'Love the variety of services and the seamless booking process. Highly recommend!',
+    text: 'Found an AC repair technician two streets away. Direct call, transparent quote, and quick doorstep visit.',
     serviceUsed: 'AC Repair & Servicing'
   },
   {
@@ -517,16 +682,16 @@ export const TESTIMONIALS: Testimonial[] = [
     role: 'Architect, Jubilee Hills',
     avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80',
     rating: 5,
-    text: 'Great platform with trusted providers. I use it for everything — from food to shopping!',
+    text: 'Being able to contact neighborhood stores directly on WhatsApp without middleman markups makes Needora my go-to local directory.',
     serviceUsed: 'Organic Grocery Delivery'
   }
 ];
 
 export const STATS = [
-  { value: '500K+', label: 'Active Users', icon: 'Users' },
-  { value: '10K+', label: 'Service Providers', icon: 'Store' },
-  { value: '50+', label: 'Categories', icon: 'Grid' },
-  { value: '4.8 ★', label: 'Average Rating', icon: 'Star' },
+  { value: '100% Free', label: 'Customer Enquiries', icon: 'Users' },
+  { value: 'Zero Fees', label: 'No Middleman Cut', icon: 'Store' },
+  { value: '12+ Sectors', label: 'Local Categories', icon: 'Grid' },
+  { value: 'WhatsApp', label: 'Direct Merchant Alerts', icon: 'Star' },
 ];
 
 export const MOCK_MERCHANTS: Merchant[] = [
