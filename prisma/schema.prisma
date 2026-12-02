@@ -264,6 +264,7 @@ model Category {
   children    Category[] @relation("CategoryHierarchy")
   name        String
   slug        String     @unique
+  categoryType String    @default("shop") // "shop" | "product" | "service"
   description String?
   icon        String?
   status      String     @default("active")
@@ -297,10 +298,14 @@ model Product {
   businessId         String
   business           Business       @relation(fields: [businessId], references: [id], onDelete: Cascade)
   name               String
+  brand              String?
+  modelName          String?
+  categorySlug       String?
   description        String?
   indicativePrice    Float?         // Nullable: "Contact for price" displayed when null
   currency           String         @default("INR")
   availabilityStatus String         @default("available")
+  listingStatus      String         @default("published") // "pending" | "published" | "rejected"
   createdAt          DateTime       @default(now())
   updatedAt          DateTime       @updatedAt
 
@@ -380,8 +385,9 @@ model Post {
   business          Business?     @relation(fields: [businessId], references: [id], onDelete: SetNull)
   caption           String?
   contentType       String        @default("post") // "post" | "announcement" | "reel"
+  reelType          String?       // "shop" | "product" | "service"
   visibility        String        @default("public")
-  publicationStatus String        @default("published")
+  publicationStatus String        @default("published") // "pending" | "published" | "rejected" | "removed"
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
 
@@ -903,4 +909,75 @@ model AdminSetting {
   updatedAt   DateTime @updatedAt
 
   @@map("admin_settings")
+}
+
+// -------------------------------------------------------------
+// 11. LOCAL EVENTS, PROVIDER MATCHING & SERVICE AGREEMENTS
+// -------------------------------------------------------------
+
+model LocalEvent {
+  id              String   @id @default(uuid())
+  title           String
+  category        String
+  description     String?
+  bannerUrl       String?
+  venue           String
+  city            String
+  offerTag        String?
+  startDate       DateTime
+  endDate         DateTime
+  status          String   @default("published") // "draft" | "published" | "archived"
+  engagementCount Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([city])
+  @@index([status])
+  @@map("local_events")
+}
+
+model ProviderMatch {
+  id                 String   @id @default(uuid())
+  enquiryRef         String?
+  customerId         String?
+  customerName       String
+  city               String
+  locality           String?
+  categorySlug       String
+  requirement        String
+  requiredSkills     String[]
+  matchedProviderId  String?
+  matchedProviderName String?
+  distanceKm         Float?
+  availabilityStatus String   @default("available")
+  matchStatus        String   @default("pending") // "pending" | "matched" | "accepted" | "failed"
+  failureReason      String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  agreements         ServiceAgreement[]
+
+  @@index([matchStatus])
+  @@index([city])
+  @@map("provider_matches")
+}
+
+model ServiceAgreement {
+  id              String         @id @default(uuid())
+  matchId         String?
+  match           ProviderMatch? @relation(fields: [matchId], references: [id], onDelete: SetNull)
+  customerId      String?
+  customerName    String
+  providerId      String?
+  providerName    String
+  serviceTitle    String
+  scopeSummary    String
+  agreementStatus String         @default("pending") // "pending" | "confirmed" | "completed" | "cancelled"
+  customerSigned  Boolean        @default(false)
+  providerSigned  Boolean        @default(false)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([agreementStatus])
+  @@map("service_agreements")
 }
