@@ -1,35 +1,28 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  ChevronDown,
   Menu,
   X,
   MapPin,
+  Search,
+  Bell,
   User,
-  ShieldCheck,
-  Store,
-  Compass,
   Check,
-  Megaphone,
-  MessageSquare,
-  Globe,
-  PlusCircle,
+  Store,
+  ShieldCheck,
+  Sparkles,
+  ChevronDown,
 } from 'lucide-react';
-import { CATEGORIES } from '@/data/mockData';
 import NeedoraLogo from '@/components/NeedoraLogo';
 import { getCurrentUser, logoutUser, UserProfile } from '@/lib/storage';
 import {
   CITIES_LIST,
   DEFAULT_CITY,
-  DEFAULT_LANGUAGE,
-  SupportedLanguage,
   getStoredCity,
   setStoredCity,
-  getStoredLanguage,
-  setStoredLanguage,
 } from '@/lib/preferences';
 
 interface HeaderProps {
@@ -37,397 +30,243 @@ interface HeaderProps {
   onOpenAuth?: (mode: 'login' | 'signup') => void;
 }
 
-export default function Header({ onOpenAuth }: HeaderProps) {
+const NAV_LINKS = [
+  { label: 'Home', href: '/' },
+  { label: 'Explore', href: '/explore' },
+  { label: 'Shops', href: '/shops' },
+  { label: 'Products', href: '/products' },
+  { label: 'Services', href: '/services' },
+  { label: 'Reels', href: '/videos' },
+  { label: 'Events', href: '/events' },
+  { label: 'Dora AI', href: '/dora' },
+];
+
+export default function Header({ onOpenSearch, onOpenAuth }: HeaderProps) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [categoriesDropdown, setCategoriesDropdown] = useState(false);
-  const [businessDropdown, setBusinessDropdown] = useState(false);
   const [selectedCity, setSelectedCity] = useState(DEFAULT_CITY);
   const [locationModalOpen, setLocationModalOpen] = useState(false);
   const [detectingGps, setDetectingGps] = useState(false);
-  const [selectedLanguage, setSelectedLanguage] = useState<SupportedLanguage>(DEFAULT_LANGUAGE);
-  const [langDropdownOpen, setLangDropdownOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
-
-  const langRef = useRef<HTMLDivElement>(null);
-  const businessRef = useRef<HTMLDivElement>(null);
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
     setCurrentUser(getCurrentUser());
     setSelectedCity(getStoredCity());
-    setSelectedLanguage(getStoredLanguage());
 
     const handleUserUpdate = () => setCurrentUser(getCurrentUser());
     const handleCityUpdate = (e: Event) => {
       const custom = e as CustomEvent<string>;
       setSelectedCity(custom.detail || getStoredCity());
     };
-    const handleLangUpdate = (e: Event) => {
-      const custom = e as CustomEvent<SupportedLanguage>;
-      setSelectedLanguage(custom.detail || getStoredLanguage());
-    };
     const handleOpenLocation = () => setLocationModalOpen(true);
+    const handleScroll = () => setScrolled(window.scrollY > 12);
 
     window.addEventListener('needora_storage_update', handleUserUpdate);
     window.addEventListener('needora_city_change', handleCityUpdate);
-    window.addEventListener('needora_language_change', handleLangUpdate);
     window.addEventListener('needora_open_location_modal', handleOpenLocation);
+    window.addEventListener('scroll', handleScroll, { passive: true });
 
     return () => {
       window.removeEventListener('needora_storage_update', handleUserUpdate);
       window.removeEventListener('needora_city_change', handleCityUpdate);
-      window.removeEventListener('needora_language_change', handleLangUpdate);
       window.removeEventListener('needora_open_location_modal', handleOpenLocation);
+      window.removeEventListener('scroll', handleScroll);
     };
   }, []);
 
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (langRef.current && !langRef.current.contains(e.target as Node)) {
-        setLangDropdownOpen(false);
-      }
-      if (businessRef.current && !businessRef.current.contains(e.target as Node)) {
-        setBusinessDropdown(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
-  const handleCitySelect = (city: string) => {
+  const handleSelectCity = (city: string) => {
     setSelectedCity(city);
     setStoredCity(city);
     setLocationModalOpen(false);
   };
 
-  const handleLanguageSelect = (lang: SupportedLanguage) => {
-    setSelectedLanguage(lang);
-    setStoredLanguage(lang);
-    setLangDropdownOpen(false);
-  };
-
-  const handleDetectLocation = () => {
+  const handleAutoDetectLocation = () => {
     if (!navigator.geolocation) {
-      handleCitySelect('Indiranagar, Bengaluru');
+      handleSelectCity('Vijayawada, Andhra Pradesh');
       return;
     }
     setDetectingGps(true);
     navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const { latitude, longitude } = position.coords;
-        handleCitySelect(`GPS (${latitude.toFixed(2)}°N, ${longitude.toFixed(2)}°E)`);
+      () => {
         setDetectingGps(false);
+        handleSelectCity('Vijayawada, Andhra Pradesh');
       },
       () => {
-        handleCitySelect('Indiranagar, Bengaluru');
         setDetectingGps(false);
+        handleSelectCity('Vijayawada, Andhra Pradesh');
       },
-      { timeout: 8000 }
+      { timeout: 3500 }
     );
   };
 
-  const navLinkClass = (active: boolean) =>
-    `px-2.5 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
-      active
-        ? 'text-brand-700 bg-brand-50 font-semibold'
-        : 'text-slate-700 hover:text-brand-600 hover:bg-slate-50'
-    }`;
+  const handleLogout = () => {
+    logoutUser();
+    setUserDropdownOpen(false);
+    setCurrentUser(null);
+  };
+
+  const shortCity = selectedCity.split(',')[0];
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+      <header
+        className={`sticky top-0 z-40 transition-all duration-300 ${
+          scrolled
+            ? 'bg-white/95 backdrop-blur-md shadow-[0_8px_28px_-10px_rgba(13,27,62,0.09)] border-b border-slate-100'
+            : 'bg-white/90 backdrop-blur-sm border-b border-slate-100/80'
+        }`}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 md:h-20 gap-4">
-            {/* Left: Logo + Location Picker */}
-            <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-              <Link href="/" className="flex items-center group shrink-0">
-                <NeedoraLogo variant="light" size="md" className="group-hover:opacity-90 transition-opacity" />
-              </Link>
+          <div className="flex items-center justify-between h-16 lg:h-[72px] gap-3">
+            {/* Left: Official Needora Logo */}
+            <Link href="/" className="flex items-center shrink-0 group">
+              <NeedoraLogo
+                variant="light"
+                size="md"
+                className="group-hover:opacity-90 transition-opacity"
+              />
+            </Link>
 
+            {/* Center: Single Clean Nav matching Reference */}
+            <nav className="hidden xl:flex items-center gap-1" aria-label="Main navigation">
+              {NAV_LINKS.map((item) => {
+                const isActive =
+                  item.href === '/'
+                    ? pathname === '/'
+                    : pathname?.startsWith(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`px-3.5 py-2 rounded-full text-[13px] font-medium whitespace-nowrap transition-all ${
+                      isActive
+                        ? 'bg-brand-50 text-brand-600 font-semibold shadow-[inset_0_0_0_1px_rgba(255,107,26,0.16)]'
+                        : 'text-navy-800/85 hover:text-brand-600 hover:bg-brand-50/50'
+                    }`}
+                  >
+                    {item.label === 'Dora AI' ? (
+                      <span className="inline-flex items-center gap-1">
+                        <Sparkles className="w-3.5 h-3.5 text-brand-500" />
+                        <span>{item.label}</span>
+                      </span>
+                    ) : (
+                      item.label
+                    )}
+                  </Link>
+                );
+              })}
+            </nav>
+
+            {/* Right Controls */}
+            <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+              {/* Location Pill */}
               <button
                 type="button"
                 onClick={() => setLocationModalOpen(true)}
-                className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700 hover:border-brand-400 hover:bg-brand-50/40 transition-colors cursor-pointer shrink-0"
-                title="Change your city or neighborhood"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-slate-50 hover:bg-brand-50/70 border border-slate-200/80 text-xs font-semibold text-navy-900 transition-colors cursor-pointer"
+                aria-label="Select city location"
               >
-                <MapPin className="w-3.5 h-3.5 text-brand-600 shrink-0" />
-                <span className="truncate max-w-[140px]">{selectedCity}</span>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                <MapPin className="w-3.5 h-3.5 text-brand-500 shrink-0" />
+                <span className="truncate max-w-[90px] sm:max-w-[120px]">{shortCity}</span>
+                <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
               </button>
-            </div>
 
-            {/* Center: Clean Primary Navigation */}
-            <nav className="hidden lg:flex items-center gap-2">
-              <Link href="/" className={navLinkClass(pathname === '/')}>
-                Home
-              </Link>
-
-              <Link href="/explore" className={navLinkClass(pathname.startsWith('/explore'))}>
-                Explore
-              </Link>
-
-              {/* Categories Dropdown */}
-              <div
-                className="relative"
-                onMouseEnter={() => setCategoriesDropdown(true)}
-                onMouseLeave={() => setCategoriesDropdown(false)}
+              {/* Quick Search Trigger */}
+              <button
+                type="button"
+                onClick={() => (onOpenSearch ? onOpenSearch() : (window.location.href = '/search'))}
+                className="hidden sm:flex w-9 h-9 rounded-full bg-slate-50 hover:bg-brand-50 border border-slate-200/80 items-center justify-center text-navy-800 transition-colors cursor-pointer"
+                aria-label="Search or voice assistant"
               >
-                <Link
-                  href="/categories"
-                  className={`flex items-center gap-1 ${navLinkClass(pathname.startsWith('/categories'))}`}
-                >
-                  <span>Categories</span>
-                  <ChevronDown
-                    className={`w-3.5 h-3.5 transition-transform duration-150 ${
-                      categoriesDropdown ? 'rotate-180 text-brand-600' : 'text-slate-400'
-                    }`}
-                  />
-                </Link>
+                <Search className="w-4 h-4" />
+              </button>
 
-                {categoriesDropdown && (
-                  <div className="absolute top-full left-0 w-[440px] bg-white rounded-2xl shadow-xl border border-slate-200 p-4 grid grid-cols-2 gap-2 z-50">
-                    {CATEGORIES.slice(0, 8).map((cat) => (
-                      <Link
-                        key={cat.id}
-                        href={`/categories/${cat.slug}`}
-                        className="flex items-center gap-3 p-2 rounded-xl hover:bg-slate-50 transition-colors"
-                      >
-                        <span
-                          className="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold shrink-0"
-                          style={{ backgroundColor: cat.bgColor, color: cat.color }}
-                        >
-                          {cat.name.slice(0, 2)}
-                        </span>
-                        <span className="text-xs font-semibold text-slate-800 truncate">
-                          {cat.name}
-                        </span>
-                      </Link>
-                    ))}
-                    <div className="col-span-2 pt-2 border-t border-slate-100 text-center">
-                      <Link
-                        href="/categories"
-                        className="text-xs font-semibold text-brand-600 hover:underline"
-                      >
-                        View all categories →
-                      </Link>
-                    </div>
-                  </div>
-                )}
-              </div>
-
+              {/* Notifications */}
               <Link
-                href="/my-enquiries"
-                className={navLinkClass(pathname.startsWith('/my-enquiries'))}
+                href="/notifications"
+                className="hidden sm:flex relative w-9 h-9 rounded-full bg-slate-50 hover:bg-brand-50 border border-slate-200/80 items-center justify-center text-navy-800 transition-colors"
+                aria-label="Notifications"
               >
-                My Enquiries
+                <Bell className="w-4 h-4" />
+                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-brand-500 ring-2 ring-white" />
               </Link>
 
-              {/* For Business Dropdown */}
-              <div
-                ref={businessRef}
-                className="relative"
-                onMouseEnter={() => setBusinessDropdown(true)}
-                onMouseLeave={() => setBusinessDropdown(false)}
-              >
-                <button
-                  type="button"
-                  onClick={() => setBusinessDropdown(!businessDropdown)}
-                  className={`flex items-center gap-1 ${navLinkClass(
-                    pathname.startsWith('/listing') ||
-                      pathname.startsWith('/advertise') ||
-                      pathname.startsWith('/merchant')
-                  )}`}
-                >
-                  <span>For Business</span>
-                  <ChevronDown
-                    className={`w-3.5 h-3.5 transition-transform duration-150 ${
-                      businessDropdown ? 'rotate-180 text-brand-600' : 'text-slate-400'
-                    }`}
-                  />
-                </button>
-
-                {businessDropdown && (
-                  <div className="absolute top-full left-0 w-56 bg-white rounded-2xl shadow-xl border border-slate-200 p-2 z-50">
-                    <Link
-                      href="/listing"
-                      onClick={() => setBusinessDropdown(false)}
-                      className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700 transition-colors"
-                    >
-                      <PlusCircle className="w-4 h-4 text-brand-600 shrink-0" />
-                      <span>Free Listing</span>
-                    </Link>
-                    <Link
-                      href="/advertise"
-                      onClick={() => setBusinessDropdown(false)}
-                      className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700 transition-colors"
-                    >
-                      <Megaphone className="w-4 h-4 text-accent-600 shrink-0" />
-                      <span>Advertise</span>
-                    </Link>
-                    <Link
-                      href="/merchant"
-                      onClick={() => setBusinessDropdown(false)}
-                      className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700 transition-colors"
-                    >
-                      <Store className="w-4 h-4 text-slate-600 shrink-0" />
-                      <span>Merchant Portal</span>
-                    </Link>
-                  </div>
-                )}
-              </div>
-            </nav>
-
-            {/* Right: Globe Icon + Login / Sign Up */}
-            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-              {/* Compact Language Globe Icon */}
-              <div ref={langRef} className="relative">
-                <button
-                  type="button"
-                  onClick={() => setLangDropdownOpen(!langDropdownOpen)}
-                  className="w-9 h-9 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 hover:border-brand-300 text-slate-600 hover:text-brand-600 flex items-center justify-center transition-colors cursor-pointer"
-                  title={`Language: ${selectedLanguage}`}
-                  aria-label="Select Language"
-                >
-                  <Globe className="w-4 h-4" />
-                </button>
-
-                {langDropdownOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-36 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-50">
-                    {(['English', 'తెలుగు', 'हिंदी'] as const).map((lang) => (
-                      <button
-                        key={lang}
-                        type="button"
-                        onClick={() => handleLanguageSelect(lang)}
-                        className={`w-full text-left px-3.5 py-2 text-xs font-medium flex items-center justify-between hover:bg-slate-50 cursor-pointer ${
-                          selectedLanguage === lang
-                            ? 'text-brand-700 font-semibold bg-brand-50/70'
-                            : 'text-slate-700'
-                        }`}
-                      >
-                        <span>{lang}</span>
-                        {selectedLanguage === lang && (
-                          <Check className="w-3.5 h-3.5 text-brand-600" />
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Auth Buttons or User Pill */}
+              {/* Sign In / Profile */}
               {currentUser ? (
                 <div className="relative">
                   <button
                     type="button"
                     onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                    className="flex items-center gap-2 p-1 pr-3 rounded-full border border-slate-200 hover:border-brand-400 bg-white hover:bg-slate-50 transition-all cursor-pointer"
+                    className="flex items-center justify-center w-9 h-9 rounded-full bg-navy-900 text-white text-xs font-bold shadow-sm hover:bg-brand-600 transition-colors cursor-pointer"
+                    aria-label="Account menu"
                   >
-                    <div className="w-8 h-8 rounded-full bg-brand-600 text-white font-bold text-xs flex items-center justify-center">
-                      {currentUser.name ? currentUser.name.slice(0, 1).toUpperCase() : 'U'}
-                    </div>
-                    <span className="hidden sm:inline text-xs font-semibold text-slate-800 truncate max-w-[100px]">
-                      {currentUser.name || 'Account'}
-                    </span>
-                    <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                    {currentUser.name.charAt(0).toUpperCase()}
                   </button>
 
                   {userDropdownOpen && (
-                    <div className="absolute right-0 top-full mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-200 p-2 z-50">
-                      <div className="px-3 py-2 border-b border-slate-100 mb-1">
-                        <p className="text-xs font-bold text-slate-900 truncate">{currentUser.name}</p>
-                        <p className="text-[11px] text-slate-500 truncate">
-                          {currentUser.email || currentUser.phone}
-                        </p>
+                    <div className="absolute right-0 mt-2 w-52 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-50">
+                      <div className="px-4 py-2 border-b border-slate-100">
+                        <div className="text-xs font-bold text-navy-900 truncate">
+                          {currentUser.name}
+                        </div>
+                        <div className="text-[11px] text-slate-500 capitalize">
+                          {currentUser.role} Account
+                        </div>
                       </div>
-
                       <Link
                         href="/profile"
                         onClick={() => setUserDropdownOpen(false)}
-                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-700"
+                        className="flex items-center gap-2 px-4 py-2 text-xs font-medium text-navy-800 hover:bg-brand-50"
                       >
-                        <User className="w-4 h-4 text-slate-500" />
+                        <User className="w-3.5 h-3.5 text-brand-500" />
                         <span>My Profile</span>
                       </Link>
                       <Link
-                        href="/my-enquiries"
+                        href="/merchant"
                         onClick={() => setUserDropdownOpen(false)}
-                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-700"
+                        className="flex items-center gap-2 px-4 py-2 text-xs font-medium text-navy-800 hover:bg-brand-50"
                       >
-                        <MessageSquare className="w-4 h-4 text-brand-600" />
-                        <span>My Enquiries</span>
+                        <Store className="w-3.5 h-3.5 text-brand-500" />
+                        <span>Merchant Portal</span>
                       </Link>
-                      {currentUser.role === 'merchant' && (
-                        <Link
-                          href="/merchant"
-                          onClick={() => setUserDropdownOpen(false)}
-                          className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-700"
-                        >
-                          <Store className="w-4 h-4 text-accent-600" />
-                          <span>Merchant Portal</span>
-                        </Link>
-                      )}
                       {currentUser.role === 'admin' && (
                         <Link
                           href="/admin"
                           onClick={() => setUserDropdownOpen(false)}
-                          className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-700"
+                          className="flex items-center gap-2 px-4 py-2 text-xs font-medium text-navy-800 hover:bg-brand-50"
                         >
-                          <ShieldCheck className="w-4 h-4 text-brand-600" />
+                          <ShieldCheck className="w-3.5 h-3.5 text-brand-500" />
                           <span>Admin Console</span>
                         </Link>
                       )}
-
-                      <div className="pt-1 mt-1 border-t border-slate-100">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            logoutUser();
-                            setUserDropdownOpen(false);
-                          }}
-                          className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer"
-                        >
-                          Sign Out
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="w-full text-left px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer"
+                      >
+                        Sign Out
+                      </button>
                     </div>
                   )}
                 </div>
               ) : (
-                <div className="hidden sm:flex items-center gap-2">
-                  <Link
-                    href="/login"
-                    onClick={(e) => {
-                      if (onOpenAuth) {
-                        e.preventDefault();
-                        onOpenAuth('login');
-                      }
-                    }}
-                    className="px-4 py-2 text-sm font-semibold text-slate-700 hover:text-brand-700 border border-slate-200 hover:border-brand-300 rounded-xl transition-colors bg-white"
-                  >
-                    Login
-                  </Link>
-                  <Link
-                    href="/signup"
-                    onClick={(e) => {
-                      if (onOpenAuth) {
-                        e.preventDefault();
-                        onOpenAuth('signup');
-                      }
-                    }}
-                    className="px-4 py-2 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-sm transition-colors"
-                  >
-                    Sign Up
-                  </Link>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => (onOpenAuth ? onOpenAuth('login') : (window.location.href = '/login'))}
+                  className="hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-full bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold shadow-sm transition-all cursor-pointer"
+                >
+                  Sign In
+                </button>
               )}
 
-              {/* Mobile Menu Toggle */}
+              {/* Mobile / Tablet Hamburger */}
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="lg:hidden p-2 text-slate-700 hover:text-brand-600 rounded-lg border border-slate-200 bg-white"
-                aria-label="Toggle Menu"
+                className="xl:hidden p-2 rounded-full bg-slate-50 border border-slate-200/80 text-navy-900 hover:bg-brand-50 transition-colors cursor-pointer"
+                aria-label="Toggle navigation menu"
               >
                 {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
@@ -435,179 +274,112 @@ export default function Header({ onOpenAuth }: HeaderProps) {
           </div>
         </div>
 
-        {/* Mobile Drawer */}
+        {/* Tablet & Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden bg-white border-b border-slate-200 px-4 py-4 space-y-4 shadow-lg">
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                setLocationModalOpen(true);
-              }}
-              className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-left"
-            >
-              <span className="flex items-center gap-2 text-xs font-medium text-slate-600">
-                <MapPin className="w-4 h-4 text-brand-600" />
-                Location
-              </span>
-              <span className="text-xs font-semibold text-brand-700 truncate max-w-[180px]">
-                {selectedCity}
-              </span>
-            </button>
+          <div className="xl:hidden bg-white border-t border-slate-100 shadow-xl px-4 py-4 space-y-2">
+            <div className="grid grid-cols-2 gap-1.5">
+              {NAV_LINKS.map((item) => {
+                const isActive =
+                  item.href === '/'
+                    ? pathname === '/'
+                    : pathname?.startsWith(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                      isActive
+                        ? 'bg-brand-50 text-brand-600 font-semibold'
+                        : 'text-navy-800 hover:bg-slate-50'
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </div>
 
-            <div className="flex flex-col space-y-1 text-sm font-medium text-slate-800">
-              <Link
-                href="/"
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-2 px-3 rounded-xl hover:bg-slate-50 text-brand-700 font-semibold"
-              >
-                Home
-              </Link>
-              <Link
-                href="/explore"
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-2 px-3 rounded-xl hover:bg-slate-50"
-              >
-                Explore
-              </Link>
-              <Link
-                href="/categories"
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-2 px-3 rounded-xl hover:bg-slate-50"
-              >
-                Categories
-              </Link>
-              <Link
-                href="/my-enquiries"
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-2 px-3 rounded-xl hover:bg-slate-50 flex items-center justify-between"
-              >
-                <span>My Enquiries</span>
-                <span className="text-[11px] font-semibold text-accent-700 bg-accent-50 px-2 py-0.5 rounded-full">
-                  Active
-                </span>
-              </Link>
-
-              <div className="pt-2 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                For Business
-              </div>
+            <div className="pt-3 border-t border-slate-100 flex flex-wrap gap-2">
               <Link
                 href="/listing"
                 onClick={() => setMobileMenuOpen(false)}
-                className="py-2 px-3 rounded-xl hover:bg-brand-50 text-brand-700 font-semibold"
+                className="flex-1 text-center py-2.5 rounded-xl bg-brand-50 text-brand-600 text-xs font-semibold"
               >
-                Free Listing
-              </Link>
-              <Link
-                href="/advertise"
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-2 px-3 rounded-xl hover:bg-slate-50"
-              >
-                Advertise
+                Become a Partner
               </Link>
               <Link
                 href="/merchant"
                 onClick={() => setMobileMenuOpen(false)}
-                className="py-2 px-3 rounded-xl hover:bg-slate-50"
+                className="flex-1 text-center py-2.5 rounded-xl bg-slate-100 text-navy-900 text-xs font-semibold"
               >
                 Merchant Portal
               </Link>
+              {!currentUser && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    if (onOpenAuth) onOpenAuth('login');
+                    else window.location.href = '/login';
+                  }}
+                  className="w-full py-2.5 rounded-xl bg-navy-900 text-white text-xs font-semibold cursor-pointer"
+                >
+                  Sign In
+                </button>
+              )}
             </div>
-
-            {!currentUser && (
-              <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-100">
-                <Link
-                  href="/login"
-                  onClick={(e) => {
-                    setMobileMenuOpen(false);
-                    if (onOpenAuth) {
-                      e.preventDefault();
-                      onOpenAuth('login');
-                    }
-                  }}
-                  className="py-2.5 text-center text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl"
-                >
-                  Login
-                </Link>
-                <Link
-                  href="/signup"
-                  onClick={(e) => {
-                    setMobileMenuOpen(false);
-                    if (onOpenAuth) {
-                      e.preventDefault();
-                      onOpenAuth('signup');
-                    }
-                  }}
-                  className="py-2.5 text-center text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl"
-                >
-                  Sign Up
-                </Link>
-              </div>
-            )}
           </div>
         )}
       </header>
 
-      {/* Location Selection Modal */}
+      {/* City Selection Modal */}
       {locationModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs cursor-pointer"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setLocationModalOpen(false);
-          }}
-        >
-          <div
-            className="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden cursor-default"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-              <div className="flex items-center gap-2">
-                <MapPin className="w-5 h-5 text-brand-600" />
-                <h3 className="font-bold text-slate-900 text-base">Choose Your Area</h3>
-              </div>
+        <div className="fixed inset-0 z-50 bg-navy-950/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl w-full max-w-md shadow-2xl border border-slate-100 p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-base font-display font-bold text-navy-900 flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-brand-500" />
+                <span>Select Your Neighborhood</span>
+              </h3>
               <button
                 type="button"
-                aria-label="Close location modal"
                 onClick={() => setLocationModalOpen(false)}
-                className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 rounded-full cursor-pointer transition-colors"
+                className="p-1.5 rounded-full text-slate-400 hover:bg-slate-100 hover:text-navy-900 cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-5 sm:p-6 space-y-4">
-              <button
-                type="button"
-                onClick={handleDetectLocation}
-                disabled={detectingGps}
-                className="w-full py-3 px-4 bg-brand-50 hover:bg-brand-100 border border-brand-200 rounded-xl flex items-center justify-center gap-2.5 text-brand-700 font-semibold text-sm transition-colors cursor-pointer"
-              >
-                <Compass className={`w-4 h-4 text-brand-600 ${detectingGps ? 'animate-spin' : ''}`} />
-                <span>
-                  {detectingGps ? 'Detecting GPS location...' : 'Use Current GPS Location'}
-                </span>
-              </button>
+            <button
+              type="button"
+              onClick={handleAutoDetectLocation}
+              disabled={detectingGps}
+              className="w-full mb-4 py-2.5 px-3 rounded-2xl bg-brand-50 hover:bg-brand-100 border border-brand-200 text-brand-700 text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            >
+              <MapPin className="w-3.5 h-3.5" />
+              <span>{detectingGps ? 'Detecting GPS location...' : 'Auto-detect my city'}</span>
+            </button>
 
-              <div className="text-xs font-semibold uppercase tracking-wider text-slate-400 pt-1">
-                Popular Neighborhoods
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {CITIES_LIST.map((city) => (
+            <div className="grid grid-cols-1 gap-1.5 max-h-60 overflow-y-auto pr-1">
+              {CITIES_LIST.map((city) => {
+                const isSelected = selectedCity === city;
+                return (
                   <button
                     key={city}
                     type="button"
-                    onClick={() => handleCitySelect(city)}
-                    className={`p-3 rounded-xl border text-left text-xs font-medium transition-colors cursor-pointer ${
-                      selectedCity === city
-                        ? 'border-brand-600 bg-brand-50 text-brand-700 font-semibold'
-                        : 'border-slate-200 hover:border-brand-300 text-slate-700'
+                    onClick={() => handleSelectCity(city)}
+                    className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-medium flex items-center justify-between transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'bg-brand-50 text-brand-700 border border-brand-200 font-semibold'
+                        : 'hover:bg-slate-50 text-navy-800 border border-transparent'
                     }`}
                   >
-                    {city}
+                    <span>{city}</span>
+                    {isSelected && <Check className="w-4 h-4 text-brand-500" />}
                   </button>
-                ))}
-              </div>
+                );
+              })}
             </div>
           </div>
         </div>

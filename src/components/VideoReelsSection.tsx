@@ -1,247 +1,302 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useRef, useState } from 'react';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import {
   Play,
-  Eye,
   Heart,
+  Share2,
+  Bookmark,
+  ChevronLeft,
+  ChevronRight,
   ArrowRight,
   X,
-  Sparkles,
+  Eye,
+  Check,
+  Store,
 } from 'lucide-react';
-import {
-  getStoredVideos,
-  toggleVideoLike,
-  getCurrentUser,
-  StoredVideo,
-} from '@/lib/storage';
+import { LOCAL_REELS, LocalReelItem, LocalReelType } from '@/data/futuristicCatalog';
+
+type ReelTab = 'All' | 'Shop Reels' | 'Product Reels' | 'Service Reels';
+
+const REEL_TABS: ReelTab[] = ['All', 'Shop Reels', 'Product Reels', 'Service Reels'];
 
 export default function VideoReelsSection() {
-  const [videos, setVideos] = useState<StoredVideo[]>([]);
-  const [selectedVideo, setSelectedVideo] = useState<StoredVideo | null>(null);
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const [currentUser, setCurrentUser] = useState(getCurrentUser());
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const [activeTab, setActiveTab] = useState<ReelTab>('All');
+  const [likedIds, setLikedIds] = useState<Record<string, boolean>>({});
+  const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
+  const [sharedId, setSharedId] = useState<string | null>(null);
+  const [selectedReel, setSelectedReel] = useState<LocalReelItem | null>(null);
 
-  const loadVideos = async () => {
-    const localVideos = getStoredVideos();
-    setCurrentUser(getCurrentUser());
-
-    try {
-      const res = await fetch('/api/videos');
-      if (res.ok) {
-        const json = await res.json();
-        const remoteVideos: StoredVideo[] = Array.isArray(json.data) ? json.data : [];
-        const merged = [...localVideos];
-        for (const rv of remoteVideos) {
-          if (!merged.some((lv) => lv.id === rv.id)) {
-            merged.push(rv);
-          }
-        }
-        setVideos(merged);
-        return;
-      }
-    } catch {
-      // Fallback to local storage videos
-    }
-    setVideos(localVideos);
+  const tabToType: Record<Exclude<ReelTab, 'All'>, LocalReelType> = {
+    'Shop Reels': 'Shop',
+    'Product Reels': 'Product',
+    'Service Reels': 'Service',
   };
 
-  useEffect(() => {
-    loadVideos();
-    const onUpdate = () => loadVideos();
-    window.addEventListener('needora_storage_update', onUpdate);
-    return () => window.removeEventListener('needora_storage_update', onUpdate);
-  }, []);
+  const displayedReels =
+    activeTab === 'All'
+      ? LOCAL_REELS
+      : LOCAL_REELS.filter((r) => r.type === tabToType[activeTab]);
 
-  // Hide the Reels section completely when there are no videos
-  if (videos.length === 0) {
-    return null;
-  }
+  const scrollStrip = (dir: 'left' | 'right') => {
+    if (!scrollContainerRef.current) return;
+    const offset = dir === 'left' ? -320 : 320;
+    scrollContainerRef.current.scrollBy({ left: offset, behavior: 'smooth' });
+  };
 
-  const REEL_CATEGORIES = [
-    'All',
-    ...Array.from(new Set(videos.map((v) => v.category).filter(Boolean))),
-  ];
-
-  const displayedVideos =
-    selectedCategory === 'All'
-      ? videos
-      : videos.filter(
-          (v) =>
-            v.category.toLowerCase().includes(selectedCategory.toLowerCase()) ||
-            selectedCategory.toLowerCase().includes(v.category.toLowerCase())
-        );
-
-  const handleLike = (e: React.MouseEvent, vidId: string) => {
+  const toggleLike = (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
-    const uid = currentUser?.id || 'guest_user';
-    toggleVideoLike(vidId, uid);
-    loadVideos();
+    setLikedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const toggleSave = (e: React.MouseEvent, id: string) => {
+    e.stopPropagation();
+    setSavedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const handleShare = (e: React.MouseEvent, reel: LocalReelItem) => {
+    e.stopPropagation();
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(`${window.location.origin}/videos#${reel.id}`).catch(() => {});
+    }
+    setSharedId(reel.id);
+    setTimeout(() => setSharedId(null), 1800);
   };
 
   return (
-    <section className="py-16 bg-slate-50 border-t border-slate-100 overflow-hidden">
+    <section id="local-reels" className="py-12 sm:py-16 bg-white border-t border-slate-100/80 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-              Local Merchant Reels
+        {/* Header Row matching Reference */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-7">
+          <div className="flex items-center gap-2.5">
+            <span className="w-6 h-[2.5px] bg-brand-500 rounded-full" />
+            <h2 className="font-display text-2xl sm:text-[26px] font-bold text-navy-900 tracking-tight">
+              Local Reels
             </h2>
-            <p className="text-sm sm:text-base text-slate-600 mt-1">
-              Short walkthroughs and offers shared directly by neighborhood stores.
-            </p>
           </div>
 
-          <Link
-            href="/videos"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700 transition-colors self-start sm:self-auto group"
-          >
-            <span>Watch All Reels</span>
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+            {REEL_TABS.map((tab) => {
+              const isActive = activeTab === tab;
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setActiveTab(tab)}
+                  className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                    isActive
+                      ? 'bg-brand-500 text-white shadow-glow'
+                      : 'bg-slate-100 hover:bg-brand-50 text-navy-800'
+                  }`}
+                >
+                  {tab === 'All' ? 'All Reels' : tab}
+                </button>
+              );
+            })}
+
+            <Link
+              href="/videos"
+              className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-navy-900 hover:text-brand-600 transition-colors ml-1 group"
+            >
+              <span>View All</span>
+              <ArrowRight className="w-4 h-4 text-brand-500 group-hover:translate-x-1 transition-transform" />
+            </Link>
+          </div>
         </div>
 
-        {REEL_CATEGORIES.length > 1 && (
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-6 no-scrollbar">
-            {REEL_CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                  selectedCategory === cat
-                    ? 'bg-brand-600 text-white shadow-xs'
-                    : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-        )}
+        {/* Horizontal Carousel with Swipe + Arrow Controls */}
+        <div className="relative group/strip">
+          {/* Left Arrow */}
+          <button
+            type="button"
+            onClick={() => scrollStrip('left')}
+            aria-label="Scroll reels left"
+            className="hidden md:flex absolute -left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white shadow-lg border border-slate-100 items-center justify-center text-navy-900 hover:bg-brand-500 hover:text-white transition-all cursor-pointer"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {displayedVideos.map((vid) => {
-            const isLiked = vid.likes.includes(currentUser?.id || 'guest_user');
-            return (
-              <div
-                key={vid.id}
-                onClick={() => setSelectedVideo(vid)}
-                className="group relative h-[360px] rounded-2xl overflow-hidden bg-slate-900 shadow-sm hover:shadow-lg transition-all cursor-pointer flex flex-col justify-between p-4"
-              >
-                <video
-                  src={vid.videoUrl}
-                  className="absolute inset-0 w-full h-full object-cover"
-                  muted
-                  playsInline
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-black/30 pointer-events-none" />
+          {/* Right Arrow */}
+          <button
+            type="button"
+            onClick={() => scrollStrip('right')}
+            aria-label="Scroll reels right"
+            className="hidden md:flex absolute -right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white shadow-lg border border-slate-100 items-center justify-center text-navy-900 hover:bg-brand-500 hover:text-white transition-all cursor-pointer"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
 
-                <div className="relative z-10 flex items-center justify-between text-white text-xs font-semibold">
-                  {vid.isPremium ? (
-                    <span className="bg-amber-400 text-slate-950 font-bold text-[10px] px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                      <Sparkles className="w-3 h-3 fill-current" />
-                      <span>Featured</span>
-                    </span>
-                  ) : (
-                    <span className="bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full flex items-center gap-1 text-[11px]">
-                      <Eye className="w-3 h-3 text-slate-300" />
-                      <span>{vid.views}</span>
-                    </span>
-                  )}
-                  <span className="bg-brand-600/90 px-2.5 py-0.5 rounded-full text-[11px]">
-                    {vid.category}
-                  </span>
-                </div>
+          <div
+            ref={scrollContainerRef}
+            className="flex gap-5 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2"
+          >
+            {displayedReels.map((reel, idx) => {
+              const isLiked = !!likedIds[reel.id];
+              const isSaved = !!savedIds[reel.id];
+              const wasShared = sharedId === reel.id;
 
-                <div className="relative z-10 flex items-center justify-center my-auto pointer-events-none">
-                  <div className="w-12 h-12 rounded-full bg-white/25 backdrop-blur-md group-hover:bg-brand-600 text-white flex items-center justify-center transition-colors border border-white/40">
-                    <Play className="w-5 h-5 fill-current ml-0.5" />
-                  </div>
-                </div>
+              return (
+                <motion.div
+                  key={reel.id}
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.35, delay: idx * 0.05 }}
+                  onClick={() => setSelectedReel(reel)}
+                  className="snap-start shrink-0 w-[260px] sm:w-[285px] lg:w-[295px] aspect-[10/11] relative rounded-2xl overflow-hidden bg-navy-900 shadow-card hover:shadow-glass transition-all cursor-pointer group"
+                >
+                  <img
+                    src={reel.thumbnail}
+                    alt={reel.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
 
-                <div className="relative z-10 space-y-2 text-white">
-                  <h3 className="text-sm font-bold line-clamp-2 leading-snug">
-                    {vid.title}
-                  </h3>
-                  <div className="flex items-center justify-between pt-2 border-t border-white/15 text-xs text-slate-200">
-                    <span className="truncate max-w-[140px] font-medium">
-                      {vid.merchantName}
-                    </span>
+                  {/* Subtle Dark Vignette */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/15 to-black/15" />
+
+                  {/* Top Action Icons (Like, Save, Share) */}
+                  <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
                     <button
                       type="button"
-                      onClick={(e) => handleLike(e, vid.id)}
-                      className={`flex items-center gap-1 font-semibold cursor-pointer ${
-                        isLiked ? 'text-rose-400' : 'text-slate-200 hover:text-rose-300'
+                      onClick={(e) => toggleSave(e, reel.id)}
+                      aria-label="Save reel"
+                      className={`w-8 h-8 rounded-full backdrop-blur-md flex items-center justify-center transition-colors cursor-pointer ${
+                        isSaved
+                          ? 'bg-brand-500 text-white'
+                          : 'bg-white/90 text-navy-900 hover:bg-white'
+                      }`}
+                    >
+                      <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-current' : ''}`} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => handleShare(e, reel)}
+                      aria-label="Share reel"
+                      className="w-8 h-8 rounded-full bg-white/90 hover:bg-white backdrop-blur-md flex items-center justify-center text-navy-900 transition-colors cursor-pointer"
+                    >
+                      {wasShared ? (
+                        <Check className="w-3.5 h-3.5 text-emerald-600" />
+                      ) : (
+                        <Share2 className="w-3.5 h-3.5" />
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => toggleLike(e, reel.id)}
+                      aria-label="Like reel"
+                      className={`w-8 h-8 rounded-full backdrop-blur-md flex items-center justify-center transition-colors cursor-pointer ${
+                        isLiked
+                          ? 'bg-rose-500 text-white'
+                          : 'bg-white/90 text-navy-900 hover:bg-white'
                       }`}
                     >
                       <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-current' : ''}`} />
-                      <span>{vid.likes.length}</span>
                     </button>
                   </div>
-                </div>
-              </div>
-            );
-          })}
+
+                  {/* Animated Center Play Button */}
+                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <div className="relative flex items-center justify-center">
+                      <span className="absolute -inset-2 rounded-full bg-white/25 group-hover:scale-125 opacity-0 group-hover:opacity-100 transition-all duration-300" />
+                      <div className="w-12 h-12 rounded-full bg-black/45 group-hover:bg-brand-500 backdrop-blur-sm border border-white/70 flex items-center justify-center text-white shadow-lg transition-colors duration-300">
+                        <Play className="w-5 h-5 fill-current ml-0.5" />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Bottom Details matching Reference */}
+                  <div className="absolute bottom-3.5 left-3.5 right-3.5 text-white space-y-1.5">
+                    <span
+                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold shadow-xs ${reel.badgeBg}`}
+                    >
+                      {reel.badgeLabel}
+                    </span>
+
+                    <h3 className="text-base font-bold leading-tight drop-shadow-xs line-clamp-1">
+                      {reel.title}
+                    </h3>
+
+                    <div className="flex items-center justify-between text-[11px] text-white/85">
+                      <span className="truncate pr-2 font-medium">{reel.businessName}</span>
+                      <span className="shrink-0 flex items-center gap-1 text-white/75">
+                        <Eye className="w-3 h-3" />
+                        {reel.views}
+                      </span>
+                    </div>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
         </div>
       </div>
 
-      {/* Video Player Modal */}
-      {selectedVideo && (
+      {/* Interactive Reel Player Modal */}
+      {selectedReel && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md cursor-pointer"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setSelectedVideo(null);
-          }}
+          className="fixed inset-0 z-50 bg-navy-950/80 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setSelectedReel(null)}
         >
           <div
-            className="relative w-full max-w-sm sm:max-w-md h-[85vh] bg-slate-900 rounded-2xl overflow-hidden shadow-2xl border border-slate-800 flex flex-col justify-end cursor-default"
             onClick={(e) => e.stopPropagation()}
+            className="bg-navy-900 rounded-3xl w-full max-w-md overflow-hidden border border-white/15 shadow-2xl text-white"
           >
-            <video
-              src={selectedVideo.videoUrl}
-              className="absolute inset-0 w-full h-full object-cover"
-              controls
-              autoPlay
-              playsInline
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-black/40 pointer-events-none" />
+            <div className="relative h-80 bg-black">
+              <img
+                src={selectedReel.thumbnail}
+                alt={selectedReel.title}
+                className="w-full h-full object-cover opacity-90"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-navy-950 via-transparent to-black/30" />
 
-            <button
-              type="button"
-              aria-label="Close video player"
-              onClick={() => setSelectedVideo(null)}
-              className="absolute top-4 right-4 z-30 p-2 rounded-full bg-black/60 hover:bg-black/90 text-white cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
+              <button
+                type="button"
+                onClick={() => setSelectedReel(null)}
+                aria-label="Close reel preview"
+                className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-black/50 hover:bg-black/75 flex items-center justify-center text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
 
-            <div className="relative z-10 p-5 space-y-3 text-white bg-gradient-to-t from-black via-black/80 to-transparent">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs font-bold bg-brand-600 px-2.5 py-0.5 rounded-md">
-                  {selectedVideo.merchantName}
-                </span>
-                <span className="text-xs text-slate-300 bg-white/10 px-2 py-0.5 rounded-md">
-                  {selectedVideo.category}
-                </span>
+              <span
+                className={`absolute top-3.5 left-3.5 px-3 py-1 rounded-full text-xs font-bold ${selectedReel.badgeBg}`}
+              >
+                {selectedReel.badgeLabel} &bull; {selectedReel.duration}
+              </span>
+
+              <div className="absolute bottom-4 left-4 right-4">
+                <h3 className="text-xl font-bold">{selectedReel.title}</h3>
+                <p className="text-xs text-white/80 mt-0.5 flex items-center gap-1.5">
+                  <Store className="w-3.5 h-3.5 text-brand-400" />
+                  <span>
+                    {selectedReel.businessName} &bull; {selectedReel.subjectName}
+                  </span>
+                </p>
               </div>
+            </div>
 
-              <h3 className="text-base font-bold leading-snug">{selectedVideo.title}</h3>
-              <p className="text-xs text-slate-300 leading-relaxed">{selectedVideo.caption}</p>
+            <div className="p-5 space-y-4">
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                {selectedReel.description}
+              </p>
 
-              <div className="pt-2 flex gap-2">
-                <Link
-                  href={`/services?category=${encodeURIComponent(selectedVideo.category)}`}
-                  className="flex-1 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-semibold text-center transition-colors"
-                >
-                  Send Free Enquiry
-                </Link>
+              <div className="flex items-center justify-between pt-2 border-t border-white/10">
+                <div className="flex items-center gap-3 text-xs text-slate-300">
+                  <span>{selectedReel.views}</span>
+                  <span>&bull;</span>
+                  <span>
+                    {selectedReel.likes + (likedIds[selectedReel.id] ? 1 : 0)} likes
+                  </span>
+                </div>
+
                 <Link
                   href="/videos"
-                  className="py-2.5 px-4 bg-white/20 hover:bg-white/30 text-white rounded-xl text-xs font-semibold text-center transition-colors"
+                  className="px-4 py-2 rounded-full bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition-colors"
                 >
-                  Full Feed
+                  Open Full Feed
                 </Link>
               </div>
             </div>

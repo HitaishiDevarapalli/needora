@@ -37,11 +37,11 @@ export const POPULAR_CHIPS_BY_CITY: Record<string, string[]> = {
     'Home tutors',
   ],
   Vijayawada: [
-    'AC repair in Vijayawada',
-    'Electricians near me',
-    'Grocery & rice stores',
-    'Wedding planners',
-    'Dentists near me',
+    'Pharmacy',
+    'Restaurants',
+    'Home Services',
+    'Electronics',
+    'Grocery Stores',
   ],
   Delhi: [
     'AC service Connaught Place',
@@ -84,7 +84,7 @@ export function getPopularChipsForCity(locationLabel: string): string[] {
 
 const CITY_KEY = 'needora_selected_city';
 const LANG_KEY = 'needora_selected_language';
-export const DEFAULT_CITY = 'Indiranagar, Bengaluru';
+export const DEFAULT_CITY = 'Vijayawada, Andhra Pradesh';
 export const DEFAULT_LANGUAGE: SupportedLanguage = 'English';
 
 export function getStoredCity(): string {
