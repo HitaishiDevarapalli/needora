@@ -4,11 +4,11 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Header from '@/components/Header';
 import Hero from '@/components/Hero';
-import ExploreCategoriesShowcase from '@/components/ExploreCategoriesShowcase';
+import PillarCardsSection from '@/components/PillarCardsSection';
 import VideoReelsSection from '@/components/VideoReelsSection';
-import OneEventBanner from '@/components/OneEventBanner';
+import DoraEventSplitSection from '@/components/DoraEventSplitSection';
+import ExploreCategoriesShowcase from '@/components/ExploreCategoriesShowcase';
 import NearbyDiscoverySection from '@/components/NearbyDiscoverySection';
-import DoraSection from '@/components/DoraSection';
 import PartnerSection from '@/components/PartnerSection';
 import Footer from '@/components/Footer';
 import BookingModal from '@/components/BookingModal';
@@ -87,7 +87,7 @@ export default function Home() {
         </div>
       )}
 
-      {/* 1. Navigation Bar */}
+      {/* 1. Clean Top Nav */}
       <Header
         onOpenSearch={() => setVoiceSearchOpen(true)}
         onOpenAuth={handleOpenAuth}
@@ -95,28 +95,28 @@ export default function Home() {
 
       {/* Main Content */}
       <main className="flex-1">
-        {/* 2. Futuristic 3D Hero Section */}
+        {/* 2. Futuristic 3D Hero with Smartphone + Dora + Floating Tiles */}
         <Hero
           onSearchSubmit={handleSearchSubmit}
           onOpenVoiceSearch={() => setVoiceSearchOpen(true)}
         />
 
-        {/* 3. Explore Categories (Shops, Products & Services) */}
-        <ExploreCategoriesShowcase onEnquireExpert={handleEnquireExpert} />
+        {/* 3. 3-Pillar Feature Row: Shops, Products, Services */}
+        <PillarCardsSection />
 
-        {/* 4. Local Reels with Filterable Tabs */}
+        {/* 4. Local Reels: Watch. Discover. Connect. */}
         <VideoReelsSection />
 
-        {/* 5. One Event – Get All Access (Interactive 3D Gift Box) */}
-        <OneEventBanner />
+        {/* 5. Split Banner: Meet Dora AI + One Event 3D Gift Box */}
+        <DoraEventSplitSection />
 
-        {/* 6. Nearby Discovery & Interactive Map */}
+        {/* 6. Explore Categories: Separate Shop, Product & Service Sections */}
+        <ExploreCategoriesShowcase onEnquireExpert={handleEnquireExpert} />
+
+        {/* 7. Nearby Discovery + Interactive Neighborhood Map */}
         <NearbyDiscoverySection />
 
-        {/* 7. Dora AI – 3D Mascot Assistant */}
-        <DoraSection onOpenVoiceSearch={() => setVoiceSearchOpen(true)} />
-
-        {/* 8. Partner Section (Retailer & Service Provider) */}
+        {/* 8. Partner With Us (Retailer & Service Provider) */}
         <PartnerSection />
       </main>
 
@@ -137,7 +137,9 @@ export default function Home() {
         businessId={selectedExpertForEnquiry?.id}
         category={selectedExpertForEnquiry?.category}
         onOrderPlaced={(enquiryData) =>
-          setRecentEnquirySuccess(enquiryData?.id || 'ND-' + Math.floor(1000 + Math.random() * 9000))
+          setRecentEnquirySuccess(
+            enquiryData?.id || 'ND-' + Math.floor(1000 + Math.random() * 9000)
+          )
         }
       />
 

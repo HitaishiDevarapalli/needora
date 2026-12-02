@@ -12,7 +12,6 @@ import {
   ChevronRight,
   ArrowRight,
   X,
-  Eye,
   Check,
   Store,
 } from 'lucide-react';
@@ -43,7 +42,7 @@ export default function VideoReelsSection() {
 
   const scrollStrip = (dir: 'left' | 'right') => {
     if (!scrollContainerRef.current) return;
-    const offset = dir === 'left' ? -320 : 320;
+    const offset = dir === 'left' ? -280 : 280;
     scrollContainerRef.current.scrollBy({ left: offset, behavior: 'smooth' });
   };
 
@@ -67,18 +66,24 @@ export default function VideoReelsSection() {
   };
 
   return (
-    <section id="local-reels" className="py-12 sm:py-16 bg-white border-t border-slate-100/80 overflow-hidden">
+    <section id="local-reels" className="py-10 sm:py-12 bg-white overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header Row matching Reference */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-7">
-          <div className="flex items-center gap-2.5">
-            <span className="w-6 h-[2.5px] bg-brand-500 rounded-full" />
+        {/* Top Row matching Reference */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+          <div>
+            <div className="inline-flex items-center gap-2 text-xs font-bold text-brand-500 mb-1">
+              <span className="w-5 h-[2px] bg-brand-500 rounded-full" />
+              <span>Local Reels</span>
+            </div>
             <h2 className="font-display text-2xl sm:text-[26px] font-bold text-navy-900 tracking-tight">
-              Local Reels
+              Watch. Discover. Connect.
             </h2>
+            <p className="text-xs sm:text-sm text-slate-600 mt-1">
+              Explore trending shops, products and services near you.
+            </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             {REEL_TABS.map((tab) => {
               const isActive = activeTab === tab;
               return (
@@ -88,7 +93,7 @@ export default function VideoReelsSection() {
                   onClick={() => setActiveTab(tab)}
                   className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                     isActive
-                      ? 'bg-brand-500 text-white shadow-glow'
+                      ? 'bg-navy-900 text-white shadow-sm'
                       : 'bg-slate-100 hover:bg-brand-50 text-navy-800'
                   }`}
                 >
@@ -107,46 +112,36 @@ export default function VideoReelsSection() {
           </div>
         </div>
 
-        {/* Horizontal Carousel with Swipe + Arrow Controls */}
-        <div className="relative group/strip">
-          {/* Left Arrow */}
+        {/* Horizontal 5-Card Reel Strip matching Reference */}
+        <div className="relative flex items-center gap-3">
           <button
             type="button"
             onClick={() => scrollStrip('left')}
             aria-label="Scroll reels left"
-            className="hidden md:flex absolute -left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white shadow-lg border border-slate-100 items-center justify-center text-navy-900 hover:bg-brand-500 hover:text-white transition-all cursor-pointer"
+            className="hidden sm:flex shrink-0 w-9 h-9 rounded-full bg-white shadow-md border border-slate-100 items-center justify-center text-navy-900 hover:bg-brand-500 hover:text-white transition-all cursor-pointer"
           >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-
-          {/* Right Arrow */}
-          <button
-            type="button"
-            onClick={() => scrollStrip('right')}
-            aria-label="Scroll reels right"
-            className="hidden md:flex absolute -right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white shadow-lg border border-slate-100 items-center justify-center text-navy-900 hover:bg-brand-500 hover:text-white transition-all cursor-pointer"
-          >
-            <ChevronRight className="w-5 h-5" />
+            <ChevronLeft className="w-4 h-4" />
           </button>
 
           <div
             ref={scrollContainerRef}
-            className="flex gap-5 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2"
+            className="flex-1 flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory py-1"
           >
             {displayedReels.map((reel, idx) => {
               const isLiked = !!likedIds[reel.id];
               const isSaved = !!savedIds[reel.id];
               const wasShared = sharedId === reel.id;
+              const shortViews = reel.views.replace(' views', '');
 
               return (
                 <motion.div
                   key={reel.id}
-                  initial={{ opacity: 0, y: 12 }}
+                  initial={{ opacity: 0, y: 10 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: 0.35, delay: idx * 0.05 }}
+                  transition={{ duration: 0.3, delay: idx * 0.04 }}
                   onClick={() => setSelectedReel(reel)}
-                  className="snap-start shrink-0 w-[260px] sm:w-[285px] lg:w-[295px] aspect-[10/11] relative rounded-2xl overflow-hidden bg-navy-900 shadow-card hover:shadow-glass transition-all cursor-pointer group"
+                  className="snap-start shrink-0 w-[200px] sm:w-[215px] h-[136px] relative rounded-2xl overflow-hidden bg-navy-900 shadow-card hover:shadow-glass hover:-translate-y-0.5 transition-all cursor-pointer group"
                 >
                   <img
                     src={reel.thumbnail}
@@ -154,83 +149,66 @@ export default function VideoReelsSection() {
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
 
-                  {/* Subtle Dark Vignette */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/15 to-black/15" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-navy-950/85 via-black/15 to-black/20" />
 
-                  {/* Top Action Icons (Like, Save, Share) */}
-                  <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
+                  {/* Top-Left Frosted Play Badge matching Reference */}
+                  <div className="absolute top-2.5 left-2.5 w-7 h-7 rounded-full bg-white/30 backdrop-blur-md border border-white/60 flex items-center justify-center text-white group-hover:bg-brand-500 transition-colors">
+                    <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+                  </div>
+
+                  {/* Top-Right Compact Action Icons */}
+                  <div className="absolute top-2.5 right-2.5 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                     <button
                       type="button"
                       onClick={(e) => toggleSave(e, reel.id)}
                       aria-label="Save reel"
-                      className={`w-8 h-8 rounded-full backdrop-blur-md flex items-center justify-center transition-colors cursor-pointer ${
-                        isSaved
-                          ? 'bg-brand-500 text-white'
-                          : 'bg-white/90 text-navy-900 hover:bg-white'
+                      className={`w-6 h-6 rounded-full flex items-center justify-center cursor-pointer ${
+                        isSaved ? 'bg-brand-500 text-white' : 'bg-white/90 text-navy-900'
                       }`}
                     >
-                      <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-current' : ''}`} />
+                      <Bookmark className="w-3 h-3" />
                     </button>
                     <button
                       type="button"
                       onClick={(e) => handleShare(e, reel)}
                       aria-label="Share reel"
-                      className="w-8 h-8 rounded-full bg-white/90 hover:bg-white backdrop-blur-md flex items-center justify-center text-navy-900 transition-colors cursor-pointer"
+                      className="w-6 h-6 rounded-full bg-white/90 text-navy-900 flex items-center justify-center cursor-pointer"
                     >
-                      {wasShared ? (
-                        <Check className="w-3.5 h-3.5 text-emerald-600" />
-                      ) : (
-                        <Share2 className="w-3.5 h-3.5" />
-                      )}
+                      {wasShared ? <Check className="w-3 h-3 text-emerald-600" /> : <Share2 className="w-3 h-3" />}
                     </button>
+                  </div>
+
+                  {/* Bottom Metrics & Title matching Reference */}
+                  <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-white">
                     <button
                       type="button"
                       onClick={(e) => toggleLike(e, reel.id)}
-                      aria-label="Like reel"
-                      className={`w-8 h-8 rounded-full backdrop-blur-md flex items-center justify-center transition-colors cursor-pointer ${
-                        isLiked
-                          ? 'bg-rose-500 text-white'
-                          : 'bg-white/90 text-navy-900 hover:bg-white'
-                      }`}
+                      className="inline-flex items-center gap-1 text-[11px] font-bold cursor-pointer"
                     >
-                      <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-current' : ''}`} />
+                      <Heart
+                        className={`w-3.5 h-3.5 ${
+                          isLiked ? 'fill-rose-500 text-rose-500' : 'text-white fill-white/85'
+                        }`}
+                      />
+                      <span>{shortViews}</span>
                     </button>
-                  </div>
-
-                  {/* Animated Center Play Button */}
-                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <div className="relative flex items-center justify-center">
-                      <span className="absolute -inset-2 rounded-full bg-white/25 group-hover:scale-125 opacity-0 group-hover:opacity-100 transition-all duration-300" />
-                      <div className="w-12 h-12 rounded-full bg-black/45 group-hover:bg-brand-500 backdrop-blur-sm border border-white/70 flex items-center justify-center text-white shadow-lg transition-colors duration-300">
-                        <Play className="w-5 h-5 fill-current ml-0.5" />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Bottom Details matching Reference */}
-                  <div className="absolute bottom-3.5 left-3.5 right-3.5 text-white space-y-1.5">
-                    <span
-                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold shadow-xs ${reel.badgeBg}`}
-                    >
-                      {reel.badgeLabel}
+                    <span className="text-[10px] font-medium text-white/85 truncate max-w-[95px]">
+                      {reel.type}
                     </span>
-
-                    <h3 className="text-base font-bold leading-tight drop-shadow-xs line-clamp-1">
-                      {reel.title}
-                    </h3>
-
-                    <div className="flex items-center justify-between text-[11px] text-white/85">
-                      <span className="truncate pr-2 font-medium">{reel.businessName}</span>
-                      <span className="shrink-0 flex items-center gap-1 text-white/75">
-                        <Eye className="w-3 h-3" />
-                        {reel.views}
-                      </span>
-                    </div>
                   </div>
                 </motion.div>
               );
             })}
           </div>
+
+          <button
+            type="button"
+            onClick={() => scrollStrip('right')}
+            aria-label="Scroll reels right"
+            className="hidden sm:flex shrink-0 w-9 h-9 rounded-full bg-white shadow-md border border-slate-100 items-center justify-center text-navy-900 hover:bg-brand-500 hover:text-white transition-all cursor-pointer"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
         </div>
       </div>
 

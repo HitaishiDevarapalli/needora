@@ -140,19 +140,18 @@ export default function Header({ onOpenSearch, onOpenAuth }: HeaderProps) {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`px-3.5 py-2 rounded-full text-[13px] font-medium whitespace-nowrap transition-all ${
+                    className={`px-3.5 py-2 rounded-full text-[13px] font-medium whitespace-nowrap transition-all inline-flex items-center gap-1 ${
                       isActive
                         ? 'bg-brand-50 text-brand-600 font-semibold shadow-[inset_0_0_0_1px_rgba(255,107,26,0.16)]'
                         : 'text-navy-800/85 hover:text-brand-600 hover:bg-brand-50/50'
                     }`}
                   >
-                    {item.label === 'Dora AI' ? (
-                      <span className="inline-flex items-center gap-1">
-                        <Sparkles className="w-3.5 h-3.5 text-brand-500" />
-                        <span>{item.label}</span>
-                      </span>
-                    ) : (
-                      item.label
+                    {item.label === 'Dora AI' && (
+                      <Sparkles className="w-3.5 h-3.5 text-brand-500" />
+                    )}
+                    <span>{item.label}</span>
+                    {item.label === 'Explore' && (
+                      <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
                     )}
                   </Link>
                 );

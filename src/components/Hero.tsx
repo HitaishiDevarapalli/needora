@@ -9,20 +9,29 @@ import {
   Mic,
   MapPin,
   Store,
-  Play,
-  Handshake,
-  ChevronDown,
+  Gift,
+  Calendar,
+  Sparkles,
   ArrowRight,
+  ShoppingBag,
+  Utensils,
+  Cross,
+  Clapperboard,
 } from 'lucide-react';
+import NeedoraLogo from '@/components/NeedoraLogo';
 import {
   DEFAULT_CITY,
-  getPopularChipsForCity,
   getStoredCity,
   setStoredCity,
   CITIES_LIST,
 } from '@/lib/preferences';
 
 const Hero3DScene = dynamic(() => import('@/components/three/Hero3DScene'), {
+  ssr: false,
+  loading: () => null,
+});
+
+const DoraMascot3D = dynamic(() => import('@/components/three/DoraMascot3D'), {
   ssr: false,
   loading: () => null,
 });
@@ -35,6 +44,7 @@ interface HeroProps {
 export default function Hero({ onSearchSubmit, onOpenVoiceSearch }: HeroProps) {
   const [query, setQuery] = useState('');
   const [city, setCity] = useState(DEFAULT_CITY);
+  const [mouseTilt, setMouseTilt] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
     setCity(getStoredCity());
@@ -46,6 +56,13 @@ export default function Hero({ onSearchSubmit, onOpenVoiceSearch }: HeroProps) {
     return () => window.removeEventListener('needora_city_change', handleCityChange);
   }, []);
 
+  const handleHeroMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    setMouseTilt({ x: nx * 10, y: ny * -8 });
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onSearchSubmit(query, city);
@@ -56,67 +73,63 @@ export default function Hero({ onSearchSubmit, onOpenVoiceSearch }: HeroProps) {
     setStoredCity(val);
   };
 
-  const chips = getPopularChipsForCity(city).slice(0, 3);
-
   return (
-    <section className="relative bg-white overflow-hidden pt-8 pb-12 sm:pt-12 sm:pb-16 lg:pt-14 lg:pb-20">
-      {/* Soft warm-peach & sky organic ambient blobs matching reference */}
+    <section
+      onMouseMove={handleHeroMouseMove}
+      onMouseLeave={() => setMouseTilt({ x: 0, y: 0 })}
+      className="relative overflow-hidden bg-gradient-to-br from-[#FFFFFF] via-[#F6FAFF] to-[#EAF2FF] pt-7 pb-10 sm:pt-10 sm:pb-12"
+    >
+      {/* Panoramic Cityscape softly faded on Right side matching reference */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 right-0 w-[620px] h-[620px] rounded-full bg-gradient-to-br from-brand-50 via-orange-50/60 to-accent-50/70 blur-3xl opacity-80"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-32 -left-24 w-[360px] h-[360px] rounded-full bg-accent-50/60 blur-3xl opacity-70"
-      />
+        className="pointer-events-none absolute inset-y-0 right-0 w-full lg:w-[62%] opacity-45 sm:opacity-65"
+      >
+        <img
+          src="/images/hero-cityscape.jpg"
+          alt=""
+          className="w-full h-full object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#F9FBFF] via-[#F6FAFF]/80 to-white/25" />
+        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-white to-transparent" />
+      </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+      {/* Interactive Ambient R3F Floating 3D Layer */}
+      <Hero3DScene />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
           {/* LEFT COLUMN */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, ease: 'easeOut' }}
-            className="lg:col-span-6 space-y-6"
+            transition={{ duration: 0.5, ease: 'easeOut' }}
+            className="lg:col-span-6 space-y-5"
           >
-            {/* Eyebrow */}
-            <div className="inline-flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-navy-800/80 tracking-wide">
-              <span className="w-6 h-[2.5px] rounded-full bg-brand-500 inline-block" />
+            {/* Glass Eyebrow Pill matching Reference */}
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-slate-200/80 shadow-xs text-xs font-semibold text-navy-900">
+              <span className="w-5 h-5 rounded-full bg-brand-100 text-brand-500 flex items-center justify-center">
+                <Sparkles className="w-3 h-3" />
+              </span>
               <span>Discover &bull; Connect &bull; Grow</span>
             </div>
 
-            {/* Bold Navy & Orange Headline with signature curved orange stroke */}
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-tight text-navy-900 leading-[1.08]">
+            {/* Bold Headline matching Reference */}
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight text-navy-900 leading-[1.07]">
               Discover Everything{' '}
-              <span className="relative inline-block text-brand-500">
-                Around You.
-                <svg
-                  className="absolute -bottom-2 left-0 w-full h-3 text-brand-400/90"
-                  viewBox="0 0 260 14"
-                  fill="none"
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M3 10.5C65 3.5 170 2 257 9.5"
-                    stroke="currentColor"
-                    strokeWidth="4.2"
-                    strokeLinecap="round"
-                  />
-                </svg>
+              <span className="block">
+                <span className="text-brand-500">Around</span> You.
               </span>
             </h1>
 
-            <p className="text-base sm:text-lg text-slate-600 max-w-xl leading-relaxed">
-              Explore local shops, products and services with the power of Needora.
+            <p className="text-sm sm:text-base text-slate-600 max-w-md leading-relaxed">
+              Shops, products and services &mdash; all in one place, powered by Needora.
             </p>
 
-            {/* Combined Pill Search Bar (Query + Mic + Location + Orange Search CTA) */}
+            {/* Combined Pill Search Bar matching Reference */}
             <form
               onSubmit={handleSubmit}
-              className="flex flex-col sm:flex-row items-stretch sm:items-center bg-white rounded-2xl sm:rounded-full p-2 border border-slate-200/80 shadow-glass focus-within:border-brand-400 focus-within:ring-4 focus-within:ring-brand-500/10 transition-all gap-2 sm:gap-0"
+              className="flex flex-col sm:flex-row items-stretch sm:items-center bg-white/95 backdrop-blur-md rounded-2xl sm:rounded-full p-1.5 border border-slate-200/80 shadow-[0_14px_38px_-10px_rgba(13,27,62,0.13)] focus-within:border-brand-400 transition-all gap-2 sm:gap-0 max-w-xl"
             >
-              {/* Search Query + Voice */}
               <div className="flex items-center flex-1 min-w-0 px-3">
                 <Search className="w-4 h-4 text-slate-400 shrink-0 mr-2.5" />
                 <input
@@ -125,29 +138,28 @@ export default function Hero({ onSearchSubmit, onOpenVoiceSearch }: HeroProps) {
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search for shops, products or ask Dora..."
                   aria-label="Search for shops, products, and services"
-                  className="w-full py-2 text-sm text-navy-900 placeholder:text-slate-400 bg-transparent focus:outline-none min-w-0"
+                  className="w-full py-2 text-xs sm:text-sm text-navy-900 placeholder:text-slate-400 bg-transparent focus:outline-none min-w-0"
                 />
                 <button
                   type="button"
                   onClick={onOpenVoiceSearch}
                   aria-label="Voice search"
-                  className="p-2 rounded-full text-slate-500 hover:text-brand-600 hover:bg-brand-50 transition-colors cursor-pointer shrink-0"
+                  className="p-1.5 rounded-full text-slate-500 hover:text-brand-600 hover:bg-brand-50 transition-colors cursor-pointer shrink-0"
                 >
                   <Mic className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="hidden sm:block w-px h-7 bg-slate-200 mx-1" />
+              <div className="hidden sm:block w-px h-6 bg-slate-200 mx-1" />
 
-              {/* City selector + Orange circular/pill submit */}
               <div className="flex items-center justify-between gap-2 pl-3 sm:pl-2 pr-0.5">
-                <div className="flex items-center gap-1.5 min-w-0">
+                <div className="flex items-center gap-1 min-w-0">
                   <MapPin className="w-4 h-4 text-brand-500 shrink-0" />
                   <select
                     value={city}
                     onChange={(e) => handleCitySelect(e.target.value)}
-                    aria-label="Choose city"
-                    className="bg-transparent text-xs sm:text-sm font-semibold text-navy-900 focus:outline-none cursor-pointer truncate max-w-[130px]"
+                    aria-label="Select city"
+                    className="bg-transparent text-xs sm:text-sm font-semibold text-navy-900 focus:outline-none cursor-pointer truncate max-w-[125px]"
                   >
                     {CITIES_LIST.map((c) => (
                       <option key={c} value={c}>
@@ -160,112 +172,184 @@ export default function Hero({ onSearchSubmit, onOpenVoiceSearch }: HeroProps) {
                 <button
                   type="submit"
                   aria-label="Search"
-                  className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-brand-500 hover:bg-brand-600 text-white shadow-glow transition-all cursor-pointer shrink-0 group"
+                  className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-gradient-to-br from-brand-400 to-brand-600 hover:from-brand-500 hover:to-brand-700 text-white shadow-glow transition-all cursor-pointer shrink-0 group"
                 >
-                  <ArrowRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                 </button>
               </div>
             </form>
 
-            {/* Quick Category Pills matching Reference */}
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              {chips.map((chip) => (
-                <button
-                  key={chip}
-                  type="button"
-                  onClick={() => onSearchSubmit(chip, city)}
-                  className="px-4 py-1.5 rounded-full bg-white hover:bg-brand-50 border border-slate-200/90 hover:border-brand-300 text-xs font-medium text-navy-800 shadow-2xs transition-all cursor-pointer"
-                >
-                  {chip}
-                </button>
-              ))}
+            {/* 4 Pastel Action Pills matching Reference */}
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <Link
-                href="/categories"
-                className="inline-flex items-center gap-1 px-4 py-1.5 rounded-full bg-white hover:bg-brand-50 border border-slate-200/90 text-xs font-semibold text-navy-800 transition-all"
+                href="/shops"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/90 hover:bg-white border border-slate-200/80 shadow-xs text-xs font-semibold text-navy-900 hover:-translate-y-0.5 transition-all"
               >
-                <span>More</span>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                <span className="w-5 h-5 rounded-md bg-blue-100 text-blue-600 flex items-center justify-center">
+                  <Store className="w-3.5 h-3.5" />
+                </span>
+                <span>Nearby Stores</span>
+              </Link>
+
+              <Link
+                href="/events"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/90 hover:bg-white border border-slate-200/80 shadow-xs text-xs font-semibold text-navy-900 hover:-translate-y-0.5 transition-all"
+              >
+                <span className="w-5 h-5 rounded-md bg-rose-100 text-rose-500 flex items-center justify-center">
+                  <Gift className="w-3.5 h-3.5" />
+                </span>
+                <span>Top Offers</span>
+              </Link>
+
+              <Link
+                href="/events"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/90 hover:bg-white border border-slate-200/80 shadow-xs text-xs font-semibold text-navy-900 hover:-translate-y-0.5 transition-all"
+              >
+                <span className="w-5 h-5 rounded-md bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                  <Calendar className="w-3.5 h-3.5" />
+                </span>
+                <span>Live Events</span>
+              </Link>
+
+              <Link
+                href="/dora"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/90 hover:bg-white border border-slate-200/80 shadow-xs text-xs font-semibold text-navy-900 hover:-translate-y-0.5 transition-all"
+              >
+                <span className="w-5 h-5 rounded-md bg-brand-100 text-brand-500 flex items-center justify-center">
+                  <Sparkles className="w-3.5 h-3.5" />
+                </span>
+                <span>Dora AI</span>
               </Link>
             </div>
           </motion.div>
 
-          {/* RIGHT COLUMN: Curved Golden Cityscape + Interactive 3D Floating Objects + Glass Badges */}
+          {/* RIGHT COLUMN: 3D Tilted Needora Smartphone Stage + Dora Mascot + Orbiting Category Tiles */}
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.65, ease: 'easeOut', delay: 0.1 }}
-            className="lg:col-span-6 relative flex items-center justify-center"
+            transition={{ duration: 0.6, ease: 'easeOut', delay: 0.08 }}
+            className="lg:col-span-6 relative flex items-center justify-center min-h-[340px] sm:min-h-[390px]"
           >
-            <div className="relative w-full max-w-[560px] aspect-[4/3] sm:aspect-[16/12]">
-              {/* Soft curved organic background frame */}
-              <div className="absolute inset-4 rounded-[40px] bg-gradient-to-br from-brand-100/80 via-white to-accent-100/70 blur-xl" />
+            {/* Glowing Holographic Pedestal Rings */}
+            <div
+              aria-hidden="true"
+              className="absolute bottom-3 w-[320px] sm:w-[400px] h-20 rounded-[100%] bg-gradient-to-r from-sky-300/35 via-white/75 to-brand-300/35 blur-md border border-white/80 shadow-lg"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute bottom-6 w-[250px] sm:w-[320px] h-14 rounded-[100%] border-2 border-sky-400/50"
+            />
 
-              {/* Main Rounded Cityscape Showcase Card */}
-              <div className="relative w-full h-full rounded-[38px] overflow-hidden border-[6px] border-white shadow-[0_24px_60px_-15px_rgba(13,27,62,0.18)] bg-brand-50">
-                <img
-                  src="/images/hero-cityscape.jpg"
-                  alt="Hyperlocal neighborhood view on Needora"
-                  className="w-full h-full object-cover scale-[1.03]"
-                />
-                {/* Soft sunlit edge mist */}
-                <div className="absolute inset-0 bg-gradient-to-t from-navy-900/20 via-transparent to-white/20 pointer-events-none" />
+            {/* Mouse-Parallax 3D Phone Container */}
+            <div
+              style={{
+                transform: `perspective(1000px) rotateY(${-6 + mouseTilt.x * 0.45}deg) rotateX(${
+                  3 + mouseTilt.y * 0.45
+                }deg)`,
+                transition: 'transform 0.2s ease-out',
+              }}
+              className="relative z-10 w-[210px] sm:w-[235px] rounded-[34px] bg-gradient-to-b from-slate-800 to-navy-950 p-2 shadow-[0_28px_65px_-14px_rgba(13,27,62,0.38)] border border-white/30"
+            >
+              {/* Notch */}
+              <div className="w-16 h-3.5 bg-navy-950 rounded-full mx-auto mb-1.5" />
 
-                {/* Interactive R3F Floating 3D Objects with mouse parallax */}
-                <Hero3DScene />
+              {/* Bright White Glass Screen */}
+              <div className="rounded-[26px] bg-gradient-to-b from-white via-[#F5FAFF] to-[#E6F1FF] px-3.5 pt-3 pb-3.5 flex flex-col items-center relative overflow-hidden">
+                <NeedoraLogo variant="light" size="sm" className="!h-5 mb-1" />
 
-                {/* Pulsing Location Radar Pin */}
-                <div className="absolute left-1/2 top-[44%] -translate-x-1/2 -translate-y-1/2 pointer-events-none z-10">
-                  <span className="absolute -inset-6 rounded-full border border-white/60 animate-ping opacity-45" />
-                  <span className="absolute -inset-3 rounded-full bg-brand-500/25 backdrop-blur-xs" />
-                  <div className="relative w-10 h-10 rounded-full bg-white shadow-lg flex items-center justify-center">
-                    <MapPin className="w-5 h-5 text-brand-500 fill-brand-500/20" />
-                  </div>
+                {/* Interactive 3D Dora inside phone stage */}
+                <div className="w-40 h-44 sm:w-44 sm:h-48 relative -my-2">
+                  <DoraMascot3D />
                 </div>
+
+                {/* Phone bottom mini CTA */}
+                <Link
+                  href="/dora"
+                  className="w-full rounded-full bg-white border border-slate-200/80 shadow-xs px-3 py-1.5 flex items-center justify-between text-[10px] font-semibold text-navy-800 hover:border-brand-300 transition-colors"
+                >
+                  <span className="inline-flex items-center gap-1">
+                    <Sparkles className="w-3 h-3 text-brand-500" />
+                    Chat with Dora AI
+                  </span>
+                  <span className="w-4 h-4 rounded-full bg-brand-500 text-white flex items-center justify-center text-[9px]">
+                    &rarr;
+                  </span>
+                </Link>
               </div>
-
-              {/* Floating Glass Badge 1: Local Shops Nearby (Top Left) */}
-              <Link
-                href="/shops"
-                className="animate-float-slow glass-badge absolute -top-2 sm:top-2 left-2 sm:-left-4 z-20 rounded-2xl px-3.5 py-2.5 flex items-center gap-2.5 hover:scale-105 transition-transform"
-              >
-                <div className="w-9 h-9 rounded-xl bg-brand-500 text-white flex items-center justify-center shadow-sm">
-                  <Store className="w-4 h-4" />
-                </div>
-                <div>
-                  <div className="text-xs font-bold text-navy-900 leading-tight">Local Shops</div>
-                  <div className="text-[11px] text-slate-500 leading-tight">Nearby</div>
-                </div>
-              </Link>
-
-              {/* Floating Glass Badge 2: Explore Reels (Top Right) */}
-              <Link
-                href="/videos"
-                style={{ animationDelay: '0.8s' }}
-                className="animate-float-slow glass-badge absolute top-8 sm:top-12 right-1 sm:-right-4 z-20 rounded-2xl px-3.5 py-2.5 flex items-center gap-2 hover:scale-105 transition-transform"
-              >
-                <div className="w-7 h-7 rounded-lg bg-navy-900 text-white flex items-center justify-center">
-                  <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
-                </div>
-                <span className="text-xs font-bold text-navy-900">Explore Reels</span>
-              </Link>
-
-              {/* Floating Glass Badge 3: Find Service Experts (Bottom Right) */}
-              <Link
-                href="/services"
-                style={{ animationDelay: '1.5s' }}
-                className="animate-float-slow glass-badge absolute -bottom-2 sm:bottom-3 right-2 sm:-right-4 z-20 rounded-2xl px-4 py-2.5 flex items-center gap-2.5 hover:scale-105 transition-transform"
-              >
-                <div className="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center">
-                  <Handshake className="w-5 h-5" />
-                </div>
-                <div>
-                  <div className="text-xs font-bold text-navy-900 leading-tight">Find</div>
-                  <div className="text-[11px] font-semibold text-slate-600 leading-tight">
-                    Service Experts
-                  </div>
-                </div>
-              </Link>
             </div>
+
+            {/* Floating Chat Bubble emerging from Dora */}
+            <motion.div
+              initial={{ opacity: 0, x: 16 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.35, duration: 0.45 }}
+              className="animate-float-slow glass-badge hidden sm:flex flex-col gap-1.5 absolute top-14 sm:top-16 right-2 sm:right-6 z-20 rounded-2xl px-3.5 py-2.5 max-w-[185px]"
+            >
+              <div className="text-[11px] font-bold text-navy-900 leading-snug">
+                Hi! I&apos;m Dora &#128075;
+                <span className="block font-medium text-slate-600">How can I help you?</span>
+              </div>
+              <div className="flex items-center gap-0.5 pt-0.5">
+                {[8, 14, 10, 16, 9, 13, 7, 12, 8].map((h, i) => (
+                  <span
+                    key={i}
+                    style={{ height: `${h}px` }}
+                    className="w-1 rounded-full bg-gradient-to-t from-sky-500 to-indigo-500 opacity-85"
+                  />
+                ))}
+              </div>
+            </motion.div>
+
+            {/* 5 Floating 3D App/Category Icon Tiles around the Phone matching Reference */}
+            {/* 1. Orange Shopping Bag (Top Left) */}
+            <Link
+              href="/shops"
+              style={{ animationDelay: '0.2s' }}
+              className="animate-float-slow absolute top-5 left-4 sm:left-14 z-20 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-brand-400 to-brand-600 text-white shadow-glow flex items-center justify-center -rotate-6 hover:scale-110 transition-transform"
+              aria-label="Explore Shops"
+            >
+              <ShoppingBag className="w-6 h-6" />
+            </Link>
+
+            {/* 2. White Dining Tile (Mid Left) */}
+            <Link
+              href="/shops?category=restaurants"
+              style={{ animationDelay: '0.9s' }}
+              className="animate-float-slow glass-badge absolute top-28 sm:top-32 left-1 sm:left-6 z-20 w-12 h-12 sm:w-13 sm:h-13 rounded-2xl text-navy-900 flex items-center justify-center rotate-3 hover:scale-110 transition-transform"
+              aria-label="Explore Restaurants"
+            >
+              <Utensils className="w-5 h-5 text-navy-800" />
+            </Link>
+
+            {/* 3. Healthcare Tile (Bottom Left) */}
+            <Link
+              href="/shops?category=pharmacies"
+              style={{ animationDelay: '1.4s' }}
+              className="animate-float-slow glass-badge absolute bottom-12 sm:bottom-14 left-5 sm:left-14 z-20 w-12 h-12 sm:w-13 sm:h-13 rounded-2xl text-emerald-500 flex items-center justify-center -rotate-3 hover:scale-110 transition-transform"
+              aria-label="Explore Healthcare"
+            >
+              <Cross className="w-5 h-5 fill-emerald-500 text-emerald-500" />
+            </Link>
+
+            {/* 4. Location Pin Tile (Bottom Right-Center) */}
+            <Link
+              href="/explore"
+              style={{ animationDelay: '0.6s' }}
+              className="animate-float-slow glass-badge absolute bottom-10 sm:bottom-12 right-16 sm:right-24 z-20 w-12 h-12 rounded-2xl flex items-center justify-center rotate-6 hover:scale-110 transition-transform"
+              aria-label="Nearby Map"
+            >
+              <MapPin className="w-6 h-6 text-brand-500 fill-brand-500/20" />
+            </Link>
+
+            {/* 5. Video Reels Clapperboard Tile (Right) */}
+            <Link
+              href="/videos"
+              style={{ animationDelay: '1.1s' }}
+              className="animate-float-slow glass-badge absolute bottom-16 sm:bottom-20 right-2 sm:right-4 z-20 w-12 h-12 sm:w-13 sm:h-13 rounded-2xl flex items-center justify-center -rotate-6 hover:scale-110 transition-transform"
+              aria-label="Explore Reels"
+            >
+              <Clapperboard className="w-6 h-6 text-blue-600" />
+            </Link>
           </motion.div>
         </div>
       </div>
