@@ -2,88 +2,63 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { Store, ShoppingBag, Wrench, ArrowRight } from 'lucide-react';
 
 const PILLARS = [
   {
-    title: 'Shops',
-    subtitle: 'Explore local stores near you',
+    title: 'Local Shops',
+    subtitle: 'Verified neighborhood stores, hours, directions & catalogs.',
     href: '/shops',
-    image: '/images/pillar-shops.jpg',
-    bgClass: 'from-[#FFF4EB] via-[#FFF6EE] to-[#FFFDFB]',
-    borderClass: 'border-orange-100',
-    imgBg: '#FFF4EB',
+    icon: Store,
+    cta: 'Browse Shops',
   },
   {
     title: 'Products',
-    subtitle: 'Discover the best products',
+    subtitle: 'Compare prices, stock availability, and order directly from stores.',
     href: '/products',
-    image: '/images/pillar-products.jpg',
-    bgClass: 'from-[#EEF4FF] via-[#F2F7FF] to-[#F8FBFF]',
-    borderClass: 'border-blue-100',
-    imgBg: '#EEF4FF',
+    icon: ShoppingBag,
+    cta: 'Shop Products',
   },
   {
-    title: 'Services',
-    subtitle: 'Find trusted service providers',
+    title: 'Service Partners',
+    subtitle: 'Connect with verified electricians, plumbers, AC techs & pros.',
     href: '/services',
-    image: '/images/pillar-services.jpg',
-    bgClass: 'from-[#EBF9F5] via-[#EFFBF7] to-[#F7FDFB]',
-    borderClass: 'border-emerald-100',
-    imgBg: '#EBF9F5',
+    icon: Wrench,
+    cta: 'Find Experts',
   },
 ];
 
 export default function PillarCardsSection() {
   return (
-    <section className="relative z-20 -mt-3 sm:-mt-5 pb-6 bg-transparent">
+    <section className="bg-slate-50/70 py-8 border-b border-slate-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-          {PILLARS.map((pillar, idx) => (
-            <motion.div
-              key={pillar.title}
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.1 + idx * 0.08 }}
-            >
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {PILLARS.map((pillar) => {
+            const Icon = pillar.icon;
+            return (
               <Link
+                key={pillar.title}
                 href={pillar.href}
-                className={`group flex items-center justify-between gap-3 rounded-[22px] bg-gradient-to-r ${pillar.bgClass} border ${pillar.borderClass} shadow-[0_12px_34px_-10px_rgba(13,27,62,0.10)] hover:shadow-glass hover:-translate-y-1 transition-all overflow-hidden pr-4 sm:pr-5 min-h-[116px]`}
+                className="group bg-white rounded-xl border border-slate-200/80 p-5 shadow-2xs hover:shadow-card hover:border-navy-200 transition-all flex items-start justify-between gap-4"
               >
-                {/* Left 3D Visual */}
-                <div
-                  className="w-28 sm:w-32 h-[116px] shrink-0 overflow-hidden relative"
-                  style={{ backgroundColor: pillar.imgBg }}
-                >
-                  <img
-                    src={pillar.image}
-                    alt={pillar.title}
-                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-y-0 right-0 w-6 bg-gradient-to-r from-transparent to-white/40"
-                  />
+                <div className="space-y-1.5">
+                  <div className="inline-flex items-center gap-2 text-navy-900">
+                    <div className="w-8 h-8 rounded-lg bg-navy-50 text-navy-900 flex items-center justify-center">
+                      <Icon className="w-4 h-4 text-brand-500" />
+                    </div>
+                    <h2 className="font-display text-base font-bold group-hover:text-brand-600 transition-colors">
+                      {pillar.title}
+                    </h2>
+                  </div>
+                  <p className="text-xs text-slate-600 leading-relaxed">{pillar.subtitle}</p>
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-navy-900 pt-1">
+                    <span>{pillar.cta}</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-brand-500 group-hover:translate-x-0.5 transition-transform" />
+                  </span>
                 </div>
-
-                {/* Middle Copy */}
-                <div className="flex-1 min-w-0 py-3">
-                  <h2 className="font-display text-lg sm:text-xl font-bold text-navy-900 leading-tight group-hover:text-brand-600 transition-colors">
-                    {pillar.title}
-                  </h2>
-                  <p className="text-xs text-slate-600 mt-1 leading-snug line-clamp-2">
-                    {pillar.subtitle}
-                  </p>
-                </div>
-
-                {/* Right Circular Arrow */}
-                <span className="w-9 h-9 rounded-full bg-white border border-slate-200/70 shadow-xs flex items-center justify-center text-navy-900 group-hover:bg-brand-500 group-hover:text-white group-hover:border-brand-500 transition-colors shrink-0">
-                  <ArrowRight className="w-4 h-4 text-brand-500 group-hover:text-white transition-colors" />
-                </span>
               </Link>
-            </motion.div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

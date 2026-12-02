@@ -46,6 +46,10 @@ model User {
   auditLogs     AuditLog[]
   mediaAssets   MediaAsset[]
   staffProfiles BusinessStaff[]
+  addresses     CustomerAddress[]
+  cart          Cart?
+  orders        Order[]
+  deletedAt     DateTime?
 
   @@index([email])
   @@index([phone])
@@ -135,8 +139,11 @@ model Business {
   logo          String?
   coverImage    String?
   gstin         String?
+  businessType  String    @default("retailer") // "retailer" | "service" | "both"
+  kycStatus     String    @default("pending")  // "pending" | "verified" | "rejected"
   verified      Boolean   @default(false)
   status        String    @default("active") // "active" | "pending" | "suspended"
+  deletedAt     DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -153,6 +160,7 @@ model Business {
   enquiries     Enquiry[]
   reviews       Review[]
   profileEvents BusinessProfileEvent[]
+  orders        Order[]
 
   @@index([ownerId])
   @@index([slug])
@@ -302,14 +310,20 @@ model Product {
   modelName          String?
   categorySlug       String?
   description        String?
-  indicativePrice    Float?         // Nullable: "Contact for price" displayed when null
+  indicativePrice    Float?         // Selling price (INR)
+  originalPrice      Float?         // MRP / strike-through price
   currency           String         @default("INR")
-  availabilityStatus String         @default("available")
+  stockQuantity      Int            @default(25)
+  availabilityStatus String         @default("available") // "available" | "out_of_stock"
   listingStatus      String         @default("published") // "pending" | "published" | "rejected"
+  deletedAt          DateTime?
   createdAt          DateTime       @default(now())
   updatedAt          DateTime       @updatedAt
 
   images             ProductImage[]
+  variants           ProductVariant[]
+  cartItems          CartItem[]
+  orderItems         OrderItem[]
 
   @@index([businessId])
   @@map("products")
@@ -321,9 +335,12 @@ model Service {
   business        Business      @relation(fields: [businessId], references: [id], onDelete: Cascade)
   name            String
   description     String?
-  indicativePrice Float?        // Nullable: "Contact for price" displayed when null
+  skills          String[]
+  workingHours    String?
+  indicativePrice Float?
   priceRange      String?
-  serviceStatus   String        @default("active")
+  serviceStatus   String        @default("active") // "active" | "pending" | "suspended"
+  deletedAt       DateTime?
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
@@ -980,4 +997,134 @@ model ServiceAgreement {
 
   @@index([agreementStatus])
   @@map("service_agreements")
+}
+
+// -------------------------------------------------------------
+// 12. CUSTOMER ADDRESSES, VARIANTS, CARTS & ORDERS
+// -------------------------------------------------------------
+
+model CustomerAddress {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label      String   @default("Home")
+  address    String
+  locality   String?
+  city       String
+  pincode    String
+  latitude   Float?
+  longitude  Float?
+  isDefault  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([userId])
+  @@map("customer_addresses")
+}
+
+model ProductVariant {
+  id            String   @id @default(uuid())
+  productId     String
+  product       Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name          String   // e.g. "256GB Obsidian" or "Size M"
+  sku           String?
+  priceDelta    Float    @default(0)
+  stockQuantity Int      @default(10)
+  createdAt     DateTime @default(now())
+
+  cartItems     CartItem[]
+  orderItems    OrderItem[]
+
+  @@index([productId])
+  @@map("product_variants")
+}
+
+model Cart {
+  id        String     @id @default(uuid())
+  userId    String     @unique
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  items     CartItem[]
+
+  @@map("carts")
+}
+
+model CartItem {
+  id        String          @id @default(uuid())
+  cartId    String
+  cart      Cart            @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variantId String?
+  variant   ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  quantity  Int             @default(1)
+  createdAt DateTime        @default(now())
+
+  @@index([cartId])
+  @@index([productId])
+  @@map("cart_items")
+}
+
+model Order {
+  id                 String               @id @default(uuid())
+  orderNumber        String               @unique
+  customerId         String
+  customer           User                 @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  businessId         String
+  business           Business             @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  customerName       String
+  customerPhone      String
+  deliveryAddress    String
+  city               String
+  latitude           Float?
+  longitude          Float?
+  subtotal           Float
+  totalAmount        Float
+  status             String               @default("pending") // "pending" | "accepted" | "rejected" | "packed" | "out_for_delivery" | "delivered" | "cancelled"
+  cancellationReason String?
+  deletedAt          DateTime?
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+
+  items              OrderItem[]
+  history            OrderStatusHistory[]
+
+  @@index([customerId])
+  @@index([businessId])
+  @@index([status])
+  @@map("orders")
+}
+
+model OrderItem {
+  id          String          @id @default(uuid())
+  orderId     String
+  order       Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String
+  product     Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variantId   String?
+  variant     ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  productName String
+  variantName String?
+  unitPrice   Float
+  quantity    Int
+
+  @@index([orderId])
+  @@index([productId])
+  @@map("order_items")
+}
+
+model OrderStatusHistory {
+  id             String   @id @default(uuid())
+  orderId        String
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  previousStatus String?
+  newStatus      String
+  changedById    String?
+  note           String?
+  createdAt      DateTime @default(now())
+
+  @@index([orderId])
+  @@map("order_status_history")
 }

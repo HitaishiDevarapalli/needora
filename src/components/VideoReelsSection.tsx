@@ -1,8 +1,7 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
 import {
   Play,
   Heart,
@@ -28,7 +27,43 @@ export default function VideoReelsSection() {
   const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
   const [sharedId, setSharedId] = useState<string | null>(null);
   const [selectedReel, setSelectedReel] = useState<LocalReelItem | null>(null);
+  const [liveReels, setLiveReels] = useState<LocalReelItem[]>([]);
 
+  useEffect(() => {
+    fetch('/api/discovery', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((json) => {
+        if (json.dbConnected && Array.isArray(json.reels) && json.reels.length > 0) {
+          setLiveReels(
+            json.reels.map((r: any) => ({
+              id: r.id,
+              type:
+                r.reelType === 'product'
+                  ? 'Product'
+                  : r.reelType === 'service'
+                  ? 'Service'
+                  : 'Shop',
+              badgeLabel: `${(r.reelType || 'shop').toUpperCase()} REEL`,
+              badgeBg: 'bg-navy-900 text-white',
+              title: r.caption,
+              businessName: r.businessName || 'Verified Store',
+              subjectName: r.caption,
+              city: 'Local',
+              views: `${r.views || 0} views`,
+              likes: r.likes || 0,
+              duration: '0:30',
+              thumbnail:
+                r.thumbnailUrl ||
+                'https://images.unsplash.com/photo-1567401893414-76b7b1e5a7a5?w=600&auto=format&fit=crop&q=80',
+              description: r.caption,
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const pool = liveReels.length > 0 ? liveReels : LOCAL_REELS;
   const tabToType: Record<Exclude<ReelTab, 'All'>, LocalReelType> = {
     'Shop Reels': 'Shop',
     'Product Reels': 'Product',
@@ -36,9 +71,7 @@ export default function VideoReelsSection() {
   };
 
   const displayedReels =
-    activeTab === 'All'
-      ? LOCAL_REELS
-      : LOCAL_REELS.filter((r) => r.type === tabToType[activeTab]);
+    activeTab === 'All' ? pool : pool.filter((r) => r.type === tabToType[activeTab]);
 
   const scrollStrip = (dir: 'left' | 'right') => {
     if (!scrollContainerRef.current) return;
@@ -127,21 +160,17 @@ export default function VideoReelsSection() {
             ref={scrollContainerRef}
             className="flex-1 flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory py-1"
           >
-            {displayedReels.map((reel, idx) => {
+            {displayedReels.map((reel) => {
               const isLiked = !!likedIds[reel.id];
               const isSaved = !!savedIds[reel.id];
               const wasShared = sharedId === reel.id;
               const shortViews = reel.views.replace(' views', '');
 
               return (
-                <motion.div
+                <div
                   key={reel.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: 0.3, delay: idx * 0.04 }}
                   onClick={() => setSelectedReel(reel)}
-                  className="snap-start shrink-0 w-[200px] sm:w-[215px] h-[136px] relative rounded-2xl overflow-hidden bg-navy-900 shadow-card hover:shadow-glass hover:-translate-y-0.5 transition-all cursor-pointer group"
+                  className="snap-start shrink-0 w-[200px] sm:w-[215px] h-[136px] relative rounded-xl overflow-hidden bg-navy-900 shadow-xs hover:shadow-card transition-all cursor-pointer group"
                 >
                   <img
                     src={reel.thumbnail}
@@ -196,7 +225,7 @@ export default function VideoReelsSection() {
                       {reel.type}
                     </span>
                   </div>
-                </motion.div>
+                </div>
               );
             })}
           </div>

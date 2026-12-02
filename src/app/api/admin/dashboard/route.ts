@@ -70,6 +70,11 @@ export async function GET(request: Request) {
       adminUsers: [],
       auditLogs: [],
       settings: [],
+      orders: [],
+      enquiries: [],
+      retailerApplications: [],
+      serviceApplications: [],
+      mapPins: [],
     });
   }
 
@@ -93,6 +98,8 @@ export async function GET(request: Request) {
       searchHistoryList,
       settingsList,
       businessEventsCount,
+      ordersList,
+      enquiriesList,
     ] = await Promise.all([
       prisma.user.findMany({
         include: {
@@ -220,6 +227,20 @@ export async function GET(request: Request) {
         orderBy: { key: 'asc' },
       }),
       prisma.businessProfileEvent.count(),
+      prisma.order.findMany({
+        where: { deletedAt: null },
+        include: { business: { select: { id: true, name: true } }, items: true },
+        orderBy: { createdAt: 'desc' },
+        take: 100,
+      }),
+      prisma.enquiry.findMany({
+        include: {
+          customer: { select: { name: true, phone: true } },
+          business: { select: { name: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 100,
+      }),
     ]);
 
     const customers = usersList.filter((u) => {
@@ -547,6 +568,74 @@ export async function GET(request: Request) {
         createdAt: log.createdAt,
       })),
       settings: settingsList,
+      orders: ordersList.map((o) => ({
+        id: o.id,
+        orderNumber: o.orderNumber,
+        customerName: o.customerName,
+        customerPhone: o.customerPhone,
+        shopName: o.business.name,
+        totalAmount: o.totalAmount,
+        itemsCount: o.items.reduce((s, i) => s + i.quantity, 0),
+        status: o.status,
+        city: o.city,
+        createdAt: o.createdAt,
+      })),
+      enquiries: enquiriesList.map((e) => ({
+        id: e.id,
+        enquiryRef: e.enquiryRef,
+        customerName: e.customer.name,
+        customerPhone: e.customer.phone || '—',
+        businessName: e.business.name,
+        requirement: e.requirement,
+        status: e.status,
+        createdAt: e.createdAt,
+      })),
+      retailerApplications: businessesList
+        .filter((b) => b.businessType === 'retailer' || b.businessType === 'both')
+        .map((b) => ({
+          id: b.id,
+          businessName: b.name,
+          ownerName: b.owner.name,
+          ownerEmail: b.owner.email,
+          ownerPhone: b.owner.phone || '—',
+          city: b.branches[0]?.city || '—',
+          address: b.branches[0]?.address || '—',
+          latitude: b.branches[0]?.latitude ?? null,
+          longitude: b.branches[0]?.longitude ?? null,
+          kycStatus: b.kycStatus,
+          status: b.status,
+          verified: b.verified,
+          createdAt: b.createdAt,
+        })),
+      serviceApplications: businessesList
+        .filter((b) => b.businessType === 'service' || b.businessType === 'both')
+        .map((b) => ({
+          id: b.id,
+          providerName: b.name,
+          contactPerson: b.owner.name,
+          phone: b.owner.phone || '—',
+          email: b.owner.email,
+          city: b.branches[0]?.city || '—',
+          address: b.branches[0]?.address || '—',
+          latitude: b.branches[0]?.latitude ?? null,
+          longitude: b.branches[0]?.longitude ?? null,
+          status: b.status,
+          verified: b.verified,
+          createdAt: b.createdAt,
+        })),
+      mapPins: businessesList
+        .filter((b) => b.branches[0]?.latitude != null && b.branches[0]?.longitude != null)
+        .map((b) => ({
+          id: b.id,
+          name: b.name,
+          businessType: b.businessType,
+          category: b.category?.name || 'Local Store',
+          city: b.branches[0]?.city || '',
+          address: b.branches[0]?.address || '',
+          latitude: b.branches[0]!.latitude!,
+          longitude: b.branches[0]!.longitude!,
+          verified: b.verified,
+        })),
     });
   } catch (err: any) {
     return NextResponse.json(

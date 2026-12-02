@@ -50,29 +50,19 @@ export default function AuthModal({ isOpen, mode: initialMode, onClose, onSucces
       return;
     }
 
-    if (mode === 'signup' && authRole === 'merchant' && !businessName.trim()) {
-      setError('Please enter your store or business name.');
-      return;
-    }
-
     setLoading(true);
 
     try {
-      const endpoint = mode === 'login' ? '/api/auth/login' : '/api/auth/register';
-      const payload = mode === 'login'
-        ? { email: email.trim(), password: password.trim() }
-        : {
-            name: fullName.trim(),
-            email: email.trim(),
-            phone: phone.trim() || undefined,
-            password: password.trim(),
-            role: authRole,
-          };
-
-      const res = await fetch(endpoint, {
+      const res = await fetch('/api/auth/session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          mode,
+          name: fullName.trim() || undefined,
+          email: email.trim(),
+          phone: phone.trim() || undefined,
+          password: password.trim(),
+        }),
       });
 
       const data = await res.json();
@@ -81,30 +71,12 @@ export default function AuthModal({ isOpen, mode: initialMode, onClose, onSucces
         throw new Error(data.error || 'Authentication failed.');
       }
 
-      let bizId = undefined;
-      if (mode === 'signup' && authRole === 'merchant') {
-        const createdBiz = saveBusiness({
-          name: businessName.trim(),
-          slug: businessName.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-          category: 'Retail & Local Services',
-          city: 'Mumbai',
-          pincode: '400001',
-          address: 'Main Market Road',
-          phone: phone.trim() || '9876543210',
-          ownerName: fullName.trim(),
-          description: 'Verified merchant providing quality products and responsive local customer services.',
-          hours: '09:00 AM - 09:00 PM',
-        });
-        bizId = createdBiz.id;
-      }
-
       const userObj = {
-        id: data.user.id,
-        name: data.user.name,
-        email: data.user.email,
-        phone: data.user.phone || phone.trim(),
-        role: authRole,
-        businessId: bizId,
+        id: data.session.userId,
+        name: data.session.name,
+        email: data.session.email,
+        phone: data.session.phone || phone.trim(),
+        role: 'customer' as const,
         following: [],
         savedBusinesses: [],
         savedPosts: [],
@@ -112,7 +84,8 @@ export default function AuthModal({ isOpen, mode: initialMode, onClose, onSucces
       };
 
       setCurrentUser(userObj);
-      onSuccess(authRole);
+      window.dispatchEvent(new Event('needora_storage_update'));
+      onSuccess('customer');
       onClose();
 
     } catch (err: any) {
@@ -161,31 +134,8 @@ export default function AuthModal({ isOpen, mode: initialMode, onClose, onSucces
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          
-          {/* Role selector */}
-          <div className="flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
-            <button
-              type="button"
-              onClick={() => setAuthRole('customer')}
-              className={`flex-1 py-2 rounded-lg transition-all cursor-pointer ${
-                authRole === 'customer'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Customer
-            </button>
-            <button
-              type="button"
-              onClick={() => setAuthRole('merchant')}
-              className={`flex-1 py-2 rounded-lg transition-all cursor-pointer ${
-                authRole === 'merchant'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Merchant / Business Owner
-            </button>
+          <div className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
+            Every Needora account begins as a Customer. Apply anytime from your Profile to become a Retailer or Service Partner.
           </div>
 
           {error && (
@@ -198,7 +148,7 @@ export default function AuthModal({ isOpen, mode: initialMode, onClose, onSucces
           {mode === 'signup' && (
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {authRole === 'customer' ? 'Full Name' : 'Owner Name'}
+                Full Name
               </label>
               <div className="relative">
                 <User className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
@@ -208,25 +158,6 @@ export default function AuthModal({ isOpen, mode: initialMode, onClose, onSucces
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="e.g. Ramesh Kumar"
-                  className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 text-slate-800"
-                />
-              </div>
-            </div>
-          )}
-
-          {mode === 'signup' && authRole === 'merchant' && (
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Business / Store Name
-              </label>
-              <div className="relative">
-                <Store className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
-                <input
-                  type="text"
-                  required
-                  value={businessName}
-                  onChange={(e) => setBusinessName(e.target.value)}
-                  placeholder="e.g. Sri Balaji Sweets & Bakery"
                   className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 text-slate-800"
                 />
               </div>

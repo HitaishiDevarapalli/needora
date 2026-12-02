@@ -24,6 +24,8 @@ import {
   Bell,
   Flag,
   ShieldCheck,
+  ShoppingBag,
+  MessageSquare,
   UserCog,
   History,
   Settings,
@@ -92,18 +94,26 @@ export function buildAdminSidebar(pendingApprovals: number, openReports: number)
       ],
     },
     {
-      group: 'AI & Matching',
+      group: 'Partner Management',
       items: [
-        { id: 'dora-ai', label: 'Dora AI Management', icon: Sparkles },
-        { id: 'ai-monitoring', label: 'AI Conversations / Search', icon: MessageSquareText },
-        { id: 'matching', label: 'Provider Matching', icon: GitMerge },
-        { id: 'agreements', label: 'Service Agreements', icon: FileSignature },
+        { id: 'retailer-applications', label: 'Retailer Applications', icon: Store },
+        { id: 'service-applications', label: 'Service Partner Applications', icon: Wrench },
+        {
+          id: 'kyc',
+          label: 'KYC Verification',
+          icon: ShieldCheck,
+          badgeCount: pendingApprovals > 0 ? pendingApprovals : undefined,
+        },
+        { id: 'agreements', label: 'Partner Agreements', icon: FileSignature },
       ],
     },
     {
       group: 'Platform Operations',
       items: [
-        { id: 'locations', label: 'Locations & Localities', icon: MapPin },
+        { id: 'orders', label: 'All Orders', icon: ShoppingBag },
+        { id: 'enquiries', label: 'Customer Enquiries', icon: MessageSquare },
+        { id: 'matching', label: 'Provider Matching', icon: GitMerge },
+        { id: 'locations', label: 'Locations & Google Maps', icon: MapPin },
         { id: 'notifications', label: 'Notifications', icon: Bell },
         {
           id: 'reports',
@@ -111,12 +121,13 @@ export function buildAdminSidebar(pendingApprovals: number, openReports: number)
           icon: Flag,
           badgeCount: openReports > 0 ? openReports : undefined,
         },
-        {
-          id: 'kyc',
-          label: 'Verification & KYC',
-          icon: ShieldCheck,
-          badgeCount: pendingApprovals > 0 ? pendingApprovals : undefined,
-        },
+      ],
+    },
+    {
+      group: 'AI Monitoring',
+      items: [
+        { id: 'dora-ai', label: 'Dora AI Management', icon: Sparkles },
+        { id: 'ai-monitoring', label: 'AI Conversations / Search', icon: MessageSquareText },
       ],
     },
     {

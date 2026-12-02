@@ -92,15 +92,56 @@ export async function POST(request: Request) {
       case 'toggle_business_verify': {
         if (!targetId) return NextResponse.json({ error: 'Missing business ID' }, { status: 400 });
         const verified = Boolean(payload.verified);
-        await prisma.business.update({
+        const updatedBiz = await prisma.business.update({
           where: { id: targetId },
-          data: { verified, status: verified ? 'active' : 'pending' },
+          data: { verified, status: verified ? 'active' : 'pending', kycStatus: verified ? 'verified' : 'pending' },
         });
+        if (verified) {
+          const roleName = updatedBiz.businessType === 'service' ? 'service_partner' : 'retailer_partner';
+          const r = await prisma.role.upsert({
+            where: { name: roleName },
+            create: { name: roleName, description: `Needora ${roleName}` },
+            update: {},
+          });
+          await prisma.userRole.upsert({
+            where: { userId_roleId: { userId: updatedBiz.ownerId, roleId: r.id } },
+            create: { userId: updatedBiz.ownerId, roleId: r.id },
+            update: {},
+          });
+          if (updatedBiz.businessType === 'service') {
+            await prisma.service.updateMany({
+              where: { businessId: updatedBiz.id },
+              data: { serviceStatus: 'active' },
+            });
+          }
+        }
         await writeAudit(session.userId, 'toggle_business_verify', 'business', targetId, { verified });
         return NextResponse.json({
           success: true,
-          message: verified ? 'Shop verified & published.' : 'Shop verification revoked.',
+          message: verified ? 'Partner approved, verified & dashboard unlocked.' : 'Shop verification revoked.',
         });
+      }
+
+      case 'reject_partner_application': {
+        if (!targetId) return NextResponse.json({ error: 'Missing business ID' }, { status: 400 });
+        const reason = String(payload.reason || 'Application rejected after verification review');
+        await prisma.business.update({
+          where: { id: targetId },
+          data: { verified: false, status: 'rejected', kycStatus: 'rejected' },
+        });
+        await writeAudit(session.userId, 'reject_partner_application', 'business', targetId, { reason });
+        return NextResponse.json({ success: true, message: 'Partner application rejected.' });
+      }
+
+      case 'admin_update_order_status': {
+        if (!targetId) return NextResponse.json({ error: 'Missing order ID' }, { status: 400 });
+        const status = String(payload.status || 'accepted');
+        await prisma.order.update({ where: { id: targetId }, data: { status } });
+        await prisma.orderStatusHistory.create({
+          data: { orderId: targetId, newStatus: status, changedById: session.userId, note: 'Updated by Admin' },
+        });
+        await writeAudit(session.userId, 'admin_update_order_status', 'order', targetId, { status });
+        return NextResponse.json({ success: true, message: `Order updated to ${status}.` });
       }
 
       case 'update_business_status': {

@@ -1,203 +1,172 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { 
-  User, 
-  Mail, 
-  Phone, 
-  MapPin, 
-  Heart, 
-  MessageSquare, 
-  ShieldCheck, 
-  LogOut, 
-  ArrowRight, 
-  Store,
-  ExternalLink,
-  CheckCircle,
-  Tag
-} from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import { getCurrentUser, logoutUser, getStoredBusinesses, getStoredEnquiries, UserProfile, StoredBusiness, StoredEnquiry } from '@/lib/storage';
+import {
+  User,
+  Store,
+  Wrench,
+  Package,
+  ShoppingCart,
+  ArrowRight,
+  Loader2,
+  ShieldCheck,
+} from 'lucide-react';
+import { StatusBadge } from '@/components/admin/AdminUiPrimitives';
+import type { UnifiedUserSession } from '@/lib/rbac';
 
 export default function CustomerProfilePage() {
-  const router = useRouter();
-  const [user, setUser] = useState<UserProfile | null>(null);
-  const [savedBusinesses, setSavedBusinesses] = useState<StoredBusiness[]>([]);
-  const [userEnquiries, setUserEnquiries] = useState<StoredEnquiry[]>([]);
+  const [session, setSession] = useState<UnifiedUserSession | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const current = getCurrentUser();
-    setUser(current);
-
-    if (current) {
-      const allBiz = getStoredBusinesses();
-      setSavedBusinesses(allBiz.filter(b => current.savedBusinesses?.includes(b.id)));
-
-      const allEnq = getStoredEnquiries();
-      setUserEnquiries(allEnq.filter(e => e.customerPhone === current.phone || e.customerName.toLowerCase() === current.name.toLowerCase()));
-    }
+    fetch('/api/auth/session', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((json) => {
+        setSession(json.authenticated ? json.session : null);
+      })
+      .finally(() => setLoading(false));
   }, []);
 
-  const handleSignOut = () => {
-    logoutUser();
-    router.push('/login');
-  };
-
-  if (!user) {
-    return (
-      <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
-        <Header />
-        <main className="flex-1 flex items-center justify-center p-6 text-center">
-          <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm max-w-sm w-full space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
-              <User className="w-6 h-6" />
-            </div>
-            <h2 className="text-lg font-bold text-slate-900">Sign in to view your profile</h2>
-            <p className="text-xs text-slate-500">
-              Access your saved bookmarks, active enquiries, and account preferences.
-            </p>
+  return (
+    <div className="min-h-screen flex flex-col bg-slate-50/40">
+      <Header />
+      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+        {loading ? (
+          <div className="py-16 flex items-center justify-center gap-2 text-xs text-slate-500">
+            <Loader2 className="w-4 h-4 animate-spin" /> Loading customer profile...
+          </div>
+        ) : !session ? (
+          <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
+            <div className="text-base font-bold text-navy-900">Sign in to access your profile</div>
             <Link
               href="/login"
-              className="block w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-xs"
+              className="inline-block px-5 py-2.5 rounded-lg bg-navy-900 text-white text-xs font-semibold"
             >
-              Sign In Now
+              Sign In
             </Link>
           </div>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
-
-  return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
-      <Header />
-
-      <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        
-        {/* Profile Card Header */}
-        <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-6">
-          <div className="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
-            <div className="w-20 h-20 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center font-bold text-2xl shadow-md shadow-blue-500/20">
-              {user.name.slice(0, 1).toUpperCase()}
-            </div>
-            <div>
-              <div className="flex items-center justify-center sm:justify-start gap-2">
-                <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">{user.name}</h1>
-                <span className="text-[10px] font-extrabold uppercase bg-blue-100 text-blue-800 px-2.5 py-0.5 rounded-full">
-                  {user.role}
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 mt-1">{user.email || 'Verified Account'}</p>
-              {user.phone && <p className="text-xs text-slate-400 font-mono mt-0.5">+91 {user.phone}</p>}
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            {user.role === 'merchant' && (
-              <Link
-                href="/merchant"
-                className="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow-xs"
-              >
-                Merchant Dashboard
-              </Link>
-            )}
-            {user.role === 'admin' && (
-              <Link
-                href="/admin"
-                className="px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl shadow-xs"
-              >
-                Admin Panel
-              </Link>
-            )}
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className="px-4 py-2.5 bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 text-xs font-bold rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
-            >
-              <LogOut className="w-4 h-4" />
-              <span>Sign Out</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Saved Bookmarks & Active Enquiries */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          
-          {/* Active Enquiries */}
-          <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <MessageSquare className="w-5 h-5 text-blue-600" />
-                <h2 className="text-base font-bold text-slate-900">Your Dispatched Enquiries</h2>
-              </div>
-              <Link href="/my-enquiries" className="text-xs font-bold text-blue-600 hover:underline">
-                View All →
-              </Link>
-            </div>
-
-            {userEnquiries.length === 0 ? (
-              <div className="p-6 bg-slate-50 rounded-2xl text-center text-xs text-slate-500">
-                You haven&apos;t sent any enquiries yet. Browse local services and connect directly with merchants!
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {userEnquiries.slice(0, 3).map(enq => (
-                  <div key={enq.id} className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-xs text-slate-900">{enq.businessName}</span>
-                      <span className="text-[10px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full">
-                        {enq.status}
+        ) : (
+          <>
+            {/* Customer Identity Card */}
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 rounded-2xl bg-navy-900 text-white text-xl font-bold flex items-center justify-center">
+                  {session.name.charAt(0).toUpperCase()}
+                </div>
+                <div>
+                  <h1 className="font-display text-xl font-bold text-navy-900">{session.name}</h1>
+                  <p className="text-xs text-slate-500">
+                    {session.email} {session.phone ? `• ${session.phone}` : ''}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5 mt-2">
+                    {session.roles.map((r) => (
+                      <span
+                        key={r}
+                        className="px-2 py-0.5 rounded bg-slate-100 text-[10px] font-bold uppercase text-navy-800"
+                      >
+                        {r.replace('_', ' ')}
                       </span>
-                    </div>
-                    <p className="text-xs text-slate-600 line-clamp-1">{enq.requirement}</p>
-                    <span className="text-[10px] text-slate-400 block font-mono">Ref: {enq.enquiryRef}</span>
+                    ))}
                   </div>
-                ))}
+                </div>
               </div>
-            )}
-          </div>
 
-          {/* Bookmarked Businesses */}
-          <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Heart className="w-5 h-5 text-rose-500" />
-                <h2 className="text-base font-bold text-slate-900">Saved Stores & Bookmarks</h2>
+              <div className="flex gap-2">
+                <Link
+                  href="/orders"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-navy-900"
+                >
+                  <Package className="w-3.5 h-3.5 text-brand-500" /> My Orders
+                </Link>
+                <Link
+                  href="/cart"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-navy-900 text-white text-xs font-semibold"
+                >
+                  <ShoppingCart className="w-3.5 h-3.5" /> Cart
+                </Link>
               </div>
-              <span className="text-xs font-bold text-slate-400">{savedBusinesses.length} Saved</span>
             </div>
 
-            {savedBusinesses.length === 0 ? (
-              <div className="p-6 bg-slate-50 rounded-2xl text-center text-xs text-slate-500">
-                No saved businesses yet. Click the heart icon on any store to bookmark it.
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {savedBusinesses.map(b => (
+            {/* Two Clearly Separated Partner Workflows */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {/* 1. Retailer Partner Card */}
+              <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-2xs">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 font-bold text-navy-900 text-sm">
+                    <Store className="w-4 h-4 text-brand-500" />
+                    <span>Retailer Partner Account</span>
+                  </div>
+                  <StatusBadge status={session.retailerStatus} />
+                </div>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Sell products locally with verified store KYC, Google Maps pin placement, and order management.
+                </p>
+                {session.retailerStatus === 'approved' ? (
                   <Link
-                    key={b.id}
-                    href={`/businesses/${b.id}`}
-                    className="p-3 bg-slate-50 hover:bg-slate-100 rounded-2xl border border-slate-200 flex items-center justify-between transition-colors block"
+                    href="/retailer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
                   >
-                    <div>
-                      <span className="font-bold text-xs text-slate-900 block">{b.name}</span>
-                      <span className="text-[10px] text-slate-500">{b.category} • {b.city}</span>
-                    </div>
-                    <ExternalLink className="w-4 h-4 text-slate-400" />
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    <span>Switch to Retailer Dashboard</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
-                ))}
+                ) : (
+                  <Link
+                    href="/partner/retailer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-navy-900 hover:bg-brand-600 text-white text-xs font-semibold"
+                  >
+                    <span>
+                      {session.retailerStatus === 'pending'
+                        ? 'View Pending Application'
+                        : 'Become a Retailer Partner'}
+                    </span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                )}
               </div>
-            )}
-          </div>
 
-        </div>
-
+              {/* 2. Service Partner Card */}
+              <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-2xs">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 font-bold text-navy-900 text-sm">
+                    <Wrench className="w-4 h-4 text-navy-700" />
+                    <span>Service Partner Account</span>
+                  </div>
+                  <StatusBadge status={session.serviceStatus} />
+                </div>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Receive matched customer service requests, confirm service agreements, and publish service reels.
+                </p>
+                {session.serviceStatus === 'approved' ? (
+                  <Link
+                    href="/service-partner"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
+                  >
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    <span>Switch to Service Dashboard</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                ) : (
+                  <Link
+                    href="/partner/service"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-navy-900 hover:bg-brand-600 text-white text-xs font-semibold"
+                  >
+                    <span>
+                      {session.serviceStatus === 'pending'
+                        ? 'View Pending Application'
+                        : 'Become a Service Partner'}
+                    </span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                )}
+              </div>
+            </div>
+          </>
+        )}
       </main>
-
       <Footer />
     </div>
   );

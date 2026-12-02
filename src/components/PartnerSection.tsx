@@ -2,119 +2,95 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
 import { Store, Wrench, ArrowRight, CheckCircle2 } from 'lucide-react';
 
 export default function PartnerSection() {
   return (
-    <section className="py-10 sm:py-14 bg-gradient-to-b from-white to-slate-50/70">
+    <section className="py-12 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7">
-          <div>
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-brand-600 mb-1">
-              <span className="w-5 h-[2px] bg-brand-500 rounded-full" />
-              <span>Grow with Needora</span>
-            </div>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-navy-900 tracking-tight">
-              Partner With Us
-            </h2>
-          </div>
-          <p className="text-xs sm:text-sm text-slate-600 max-w-md">
-            Zero commission leads and direct WhatsApp customer enquiries for local stores and experts.
+        <div className="mb-7">
+          <h2 className="font-display text-2xl font-bold text-navy-900">
+            Dedicated Dashboards for Local Partners
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-600 mt-1">
+            Separate workflows tailored for retail store owners and skilled service professionals.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Card 1: Retailer Partner */}
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.4 }}
-            className="relative overflow-hidden rounded-[26px] bg-gradient-to-br from-[#FFF7F0] via-white to-[#FFEDE0]/60 border border-orange-200/70 p-6 sm:p-8 shadow-card hover:shadow-glass transition-all group"
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div className="space-y-3 max-w-md">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-100 text-brand-700 text-[11px] font-bold">
-                  Retailer Partner
-                </span>
-                <h3 className="font-display text-xl sm:text-2xl font-bold text-navy-900 leading-snug">
-                  Showcase your shop and reach more local customers.
-                </h3>
-                <ul className="space-y-1.5 text-xs text-slate-600">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-brand-500 shrink-0" />
-                    <span>Upload products, offers &amp; local shop reels</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-brand-500 shrink-0" />
-                    <span>Instant verified badge &amp; direct customer calls</span>
-                  </li>
-                </ul>
-                <div className="pt-2">
-                  <Link
-                    href="/listing"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-brand-500 hover:bg-brand-600 text-white text-xs sm:text-sm font-semibold shadow-glow transition-all"
-                  >
-                    <span>List Your Shop Free</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
-                </div>
-              </div>
-
-              {/* Floating 3D-styled Isometric Shop Icon */}
-              <div className="animate-float-slow hidden sm:flex w-24 h-24 rounded-3xl bg-gradient-to-br from-brand-500 to-amber-500 text-white shadow-glow items-center justify-center shrink-0 rotate-3 group-hover:rotate-0 transition-transform">
-                <Store className="w-11 h-11" />
-              </div>
+          {/* Retailer Partner */}
+          <div className="rounded-2xl border border-slate-200/90 bg-slate-50/60 p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-brand-50 text-brand-700 text-xs font-bold border border-brand-200">
+                <Store className="w-3.5 h-3.5" /> Retailer Partner
+              </span>
             </div>
-          </motion.div>
-
-          {/* Card 2: Service Provider */}
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.4, delay: 0.08 }}
-            className="relative overflow-hidden rounded-[26px] bg-gradient-to-br from-[#EFF6FF] via-white to-[#E0ECFF]/70 border border-blue-200/70 p-6 sm:p-8 shadow-card hover:shadow-glass transition-all group"
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div className="space-y-3 max-w-md">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-navy-900 text-white text-[11px] font-bold">
-                  Service Provider
-                </span>
-                <h3 className="font-display text-xl sm:text-2xl font-bold text-navy-900 leading-snug">
-                  Connect with customers looking for your expertise.
-                </h3>
-                <ul className="space-y-1.5 text-xs text-slate-600">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-sky-600 shrink-0" />
-                    <span>Highlight skills, availability &amp; neighborhood radius</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-sky-600 shrink-0" />
-                    <span>Zero commission fees &amp; instant WhatsApp enquiries</span>
-                  </li>
-                </ul>
-                <div className="pt-2">
-                  <Link
-                    href="/merchant"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-navy-900 hover:bg-brand-600 text-white text-xs sm:text-sm font-semibold shadow-md transition-all"
-                  >
-                    <span>Open Merchant Portal</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
-                </div>
-              </div>
-
-              {/* Floating 3D-styled Service Illustration Badge */}
-              <div
-                style={{ animationDelay: '1.1s' }}
-                className="animate-float-slow hidden sm:flex w-24 h-24 rounded-3xl bg-gradient-to-br from-navy-900 to-sky-600 text-white shadow-glass items-center justify-center shrink-0 -rotate-3 group-hover:rotate-0 transition-transform"
+            <h3 className="font-display text-lg font-bold text-navy-900">
+              Showcase your shop, Google Maps pin, product catalog &amp; orders.
+            </h3>
+            <ul className="space-y-1.5 text-xs text-slate-600">
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <span>Dedicated KYC verification &amp; verified store profile</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <span>Product inventory, pricing &amp; incoming customer order management</span>
+              </li>
+            </ul>
+            <div className="pt-1 flex flex-wrap gap-2">
+              <Link
+                href="/partner/retailer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-navy-900 hover:bg-brand-600 text-white text-xs font-semibold transition-colors"
               >
-                <Wrench className="w-11 h-11" />
-              </div>
+                <span>Become a Retailer Partner</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+              <Link
+                href="/retailer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-navy-900 text-xs font-semibold"
+              >
+                <span>Retailer Dashboard</span>
+              </Link>
             </div>
-          </motion.div>
+          </div>
+
+          {/* Service Partner */}
+          <div className="rounded-2xl border border-slate-200/90 bg-slate-50/60 p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-navy-50 text-navy-900 text-xs font-bold border border-navy-200">
+                <Wrench className="w-3.5 h-3.5 text-brand-500" /> Service Partner
+              </span>
+            </div>
+            <h3 className="font-display text-lg font-bold text-navy-900">
+              Receive matched local service requests, agreements &amp; reels exposure.
+            </h3>
+            <ul className="space-y-1.5 text-xs text-slate-600">
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <span>Define service localities, skills &amp; working hours</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <span>Accept matched requirements &amp; confirm service agreements</span>
+              </li>
+            </ul>
+            <div className="pt-1 flex flex-wrap gap-2">
+              <Link
+                href="/partner/service"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-navy-900 hover:bg-brand-600 text-white text-xs font-semibold transition-colors"
+              >
+                <span>Become a Service Partner</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+              <Link
+                href="/service-partner"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-navy-900 text-xs font-semibold"
+              >
+                <span>Service Dashboard</span>
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     </section>

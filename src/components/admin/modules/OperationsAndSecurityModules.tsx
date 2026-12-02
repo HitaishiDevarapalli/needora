@@ -20,6 +20,7 @@ import {
   StatusBadge,
   DataColumn,
 } from '@/components/admin/AdminUiPrimitives';
+import GoogleMapsView from '@/components/maps/GoogleMapsView';
 import {
   ADMIN_ROLE_DESCRIPTIONS,
   ADMIN_ROLE_LABELS,
@@ -394,7 +395,250 @@ export default function OperationsAndSecurityModules({
     );
   }
 
-  // F1. LOCATIONS & LOCALITIES
+  // F0. ALL ORDERS, CUSTOMER ENQUIRIES & PARTNER APPLICATIONS
+  if (activeModule === 'orders') {
+    const cols: DataColumn<any>[] = [
+      {
+        key: 'orderNumber',
+        label: 'Order #',
+        render: (r) => (
+          <div>
+            <div className="font-bold text-navy-900">#{r.orderNumber}</div>
+            <div className="text-[11px] text-slate-500">{r.shopName}</div>
+          </div>
+        ),
+      },
+      {
+        key: 'customer',
+        label: 'Customer',
+        render: (r) => (
+          <div>
+            <div className="font-semibold text-navy-900">{r.customerName}</div>
+            <div className="text-[11px] text-slate-500">
+              {r.customerPhone} &bull; {r.city}
+            </div>
+          </div>
+        ),
+      },
+      {
+        key: 'amount',
+        label: 'Items / Total',
+        render: (r) => (
+          <span className="font-bold text-navy-900">
+            {r.itemsCount} item(s) &bull; ₹{Number(r.totalAmount).toLocaleString('en-IN')}
+          </span>
+        ),
+      },
+      { key: 'status', label: 'Status', render: (r) => <StatusBadge status={r.status} /> },
+      {
+        key: 'actions',
+        label: 'Monitor Status',
+        render: (r) => (
+          <select
+            value={r.status}
+            onChange={(e) =>
+              onRunAction('admin_update_order_status', r.id, { status: e.target.value })
+            }
+            className="px-2 py-1 rounded-lg border border-slate-200 text-[11px] bg-white cursor-pointer"
+          >
+            <option value="pending">Pending</option>
+            <option value="accepted">Accepted</option>
+            <option value="packed">Packed</option>
+            <option value="out_for_delivery">Out for Delivery</option>
+            <option value="delivered">Delivered</option>
+            <option value="rejected">Rejected</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        ),
+      },
+    ];
+
+    return (
+      <ReusableDataTable
+        title="All Orders & Fulfillment Monitoring"
+        subtitle="Audit retailer product orders, quantities, delivery status history, and customer cancellation disputes."
+        rows={data?.orders || []}
+        columns={cols}
+        loading={loading}
+        dbConnected={data?.dbConnected}
+        filterOptions={[
+          { label: 'Pending', value: 'pending' },
+          { label: 'Accepted', value: 'accepted' },
+          { label: 'Delivered', value: 'delivered' },
+          { label: 'Cancelled', value: 'cancelled' },
+        ]}
+        getFilterValue={(r) => r.status}
+        getSearchText={(r) => `${r.orderNumber} ${r.customerName} ${r.shopName} ${r.city}`}
+      />
+    );
+  }
+
+  if (activeModule === 'retailer-applications') {
+    const cols: DataColumn<any>[] = [
+      {
+        key: 'businessName',
+        label: 'Applicant Shop',
+        render: (r) => (
+          <div>
+            <div className="font-bold text-navy-900">{r.businessName}</div>
+            <div className="text-[11px] text-slate-500">
+              {r.ownerName} &bull; {r.ownerPhone}
+            </div>
+          </div>
+        ),
+      },
+      {
+        key: 'location',
+        label: 'Address & Coordinates',
+        render: (r) => (
+          <div className="text-[11px]">
+            <div>{r.address}, {r.city}</div>
+            {r.latitude != null && (
+              <div className="text-slate-400">
+                GPS: {r.latitude.toFixed(4)}, {r.longitude?.toFixed(4)}
+              </div>
+            )}
+          </div>
+        ),
+      },
+      {
+        key: 'status',
+        label: 'KYC / Status',
+        render: (r) => (
+          <div className="flex gap-1">
+            <StatusBadge status={r.status} />
+            <StatusBadge status={r.kycStatus} />
+          </div>
+        ),
+      },
+      {
+        key: 'actions',
+        label: 'Decision',
+        render: (r) => (
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => onRunAction('toggle_business_verify', r.id, { verified: true })}
+              className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold cursor-pointer"
+            >
+              Approve &amp; Unlock
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                onRunAction('reject_partner_application', r.id, {
+                  reason: 'Incomplete shop KYC documentation',
+                })
+              }
+              className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-semibold cursor-pointer"
+            >
+              Reject
+            </button>
+          </div>
+        ),
+      },
+    ];
+
+    return (
+      <ReusableDataTable
+        title="Retailer Partner Applications"
+        subtitle="Approving grants Retailer Partner dashboard access and publishes the verified shop on the customer website."
+        rows={data?.retailerApplications || []}
+        columns={cols}
+        loading={loading}
+        dbConnected={data?.dbConnected}
+        getSearchText={(r) => `${r.businessName} ${r.ownerName} ${r.city}`}
+      />
+    );
+  }
+
+  if (activeModule === 'service-applications') {
+    const cols: DataColumn<any>[] = [
+      {
+        key: 'providerName',
+        label: 'Service Provider Practice',
+        render: (r) => (
+          <div>
+            <div className="font-bold text-navy-900">{r.providerName}</div>
+            <div className="text-[11px] text-slate-500">
+              {r.contactPerson} &bull; {r.phone}
+            </div>
+          </div>
+        ),
+      },
+      {
+        key: 'location',
+        label: 'Base Location',
+        render: (r) => (
+          <span>
+            {r.address}, {r.city}
+          </span>
+        ),
+      },
+      { key: 'status', label: 'Status', render: (r) => <StatusBadge status={r.status} /> },
+      {
+        key: 'actions',
+        label: 'Decision',
+        render: (r) => (
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => onRunAction('toggle_business_verify', r.id, { verified: true })}
+              className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold cursor-pointer"
+            >
+              Approve &amp; Activate
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                onRunAction('reject_partner_application', r.id, {
+                  reason: 'Service verification criteria not met',
+                })
+              }
+              className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-semibold cursor-pointer"
+            >
+              Reject
+            </button>
+          </div>
+        ),
+      },
+    ];
+
+    return (
+      <ReusableDataTable
+        title="Service Partner Applications"
+        subtitle="Review skill applications separately from retailer KYC before enabling Service Partner Dashboards."
+        rows={data?.serviceApplications || []}
+        columns={cols}
+        loading={loading}
+        dbConnected={data?.dbConnected}
+        getSearchText={(r) => `${r.providerName} ${r.contactPerson} ${r.city}`}
+      />
+    );
+  }
+
+  if (activeModule === 'enquiries') {
+    const cols: DataColumn<any>[] = [
+      { key: 'enquiryRef', label: 'Ref', render: (r) => <span className="font-bold">{r.enquiryRef}</span> },
+      { key: 'customerName', label: 'Customer', render: (r) => <span>{r.customerName} ({r.customerPhone})</span> },
+      { key: 'businessName', label: 'Business / Partner', render: (r) => <span>{r.businessName}</span> },
+      { key: 'requirement', label: 'Requirement', render: (r) => <span className="line-clamp-1">{r.requirement}</span> },
+      { key: 'status', label: 'Status', render: (r) => <StatusBadge status={r.status} /> },
+    ];
+    return (
+      <ReusableDataTable
+        title="Customer Enquiries"
+        subtitle="Monitor customer-to-partner service and store enquiries."
+        rows={data?.enquiries || []}
+        columns={cols}
+        loading={loading}
+        dbConnected={data?.dbConnected}
+        getSearchText={(r) => `${r.enquiryRef} ${r.customerName} ${r.businessName} ${r.requirement}`}
+      />
+    );
+  }
+
+  // F1. LOCATIONS & GOOGLE MAPS
   if (activeModule === 'locations') {
     const cols: DataColumn<any>[] = [
       { key: 'city', label: 'City', sortable: true, sortValue: (r) => r.city, render: (r) => <span className="font-bold">{r.city}</span> },
@@ -402,15 +646,42 @@ export default function OperationsAndSecurityModules({
       { key: 'listingCount', label: 'Active Branches', render: (r) => <span>{r.listingCount}</span> },
     ];
     return (
-      <ReusableDataTable
-        title="Locations & Localities"
-        subtitle="Hyperlocal neighborhood coverage indexed from business branches."
-        rows={data?.locations || []}
-        columns={cols}
-        loading={loading}
-        dbConnected={data?.dbConnected}
-        getSearchText={(r) => `${r.city} ${r.locality}`}
-      />
+      <div className="space-y-5">
+        <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-3">
+          <div>
+            <h3 className="font-display text-base font-bold text-navy-900">
+              Registered Shops &amp; Service Providers Map (Google Maps)
+            </h3>
+            <p className="text-xs text-slate-500">
+              Inspect geospatial pins submitted by partners and identify overlapping or suspicious addresses.
+            </p>
+          </div>
+          <GoogleMapsView
+            mode="directory"
+            heightClass="h-80"
+            markers={(data?.mapPins || []).map((p: any) => ({
+              id: p.id,
+              name: p.name,
+              category: `${p.businessType} • ${p.category}`,
+              address: p.address,
+              city: p.city,
+              latitude: p.latitude,
+              longitude: p.longitude,
+              href: `/businesses/${p.id}`,
+            }))}
+          />
+        </div>
+
+        <ReusableDataTable
+          title="Locations & Localities Coverage"
+          subtitle="Hyperlocal neighborhood coverage indexed from business branches."
+          rows={data?.locations || []}
+          columns={cols}
+          loading={loading}
+          dbConnected={data?.dbConnected}
+          getSearchText={(r) => `${r.city} ${r.locality}`}
+        />
+      </div>
     );
   }
 

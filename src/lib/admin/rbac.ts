@@ -29,6 +29,10 @@ export type AdminModuleId =
   | 'notifications'
   | 'reports'
   | 'kyc'
+  | 'orders'
+  | 'retailer-applications'
+  | 'service-applications'
+  | 'enquiries'
   | 'roles'
   | 'logs'
   | 'settings'
@@ -74,6 +78,10 @@ const ALL_MODULES: AdminModuleId[] = [
   'notifications',
   'reports',
   'kyc',
+  'orders',
+  'retailer-applications',
+  'service-applications',
+  'enquiries',
   'roles',
   'logs',
   'settings',
@@ -121,6 +129,8 @@ export const ROLE_ALLOWED_MODULES: Record<AdminRoleKey, AdminModuleId[]> = {
     'providers',
     'shops',
     'kyc',
+    'retailer-applications',
+    'service-applications',
     'locations',
     'logs',
     'profile',
@@ -168,7 +178,12 @@ export function canPerformAdminAction(role: AdminRoleKey, action: string): boole
   }
 
   if (role === 'verification_manager') {
-    return ['moderate_kyc', 'toggle_business_verify', 'update_provider_status'].includes(action);
+    return [
+      'moderate_kyc',
+      'toggle_business_verify',
+      'reject_partner_application',
+      'update_provider_status',
+    ].includes(action);
   }
 
   return false;
