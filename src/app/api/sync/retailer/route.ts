@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
   const profQuery =
     isAdmin && requestedRetailerId
       ? supabase.from('retailer_profiles').select('*').eq('id', requestedRetailerId).maybeSingle()
-      : supabase.from('retailer_profiles').select('*').eq('user_id', session.userId).maybeSingle();
+      : supabase.from('retailer_profiles').select('*').eq('customer_id', session.userId).maybeSingle();
   const profRes = await profQuery;
   const retailerId = profRes.data?.id || null;
 
@@ -79,7 +79,7 @@ export async function POST(req: NextRequest) {
   const { data: ownProfile } = await supabase
     .from('retailer_profiles')
     .select('id')
-    .eq('user_id', session.userId)
+    .eq('customer_id', session.userId)
     .maybeSingle();
   const targetRetailerId = isAdmin && payload.retailer_id ? String(payload.retailer_id) : ownProfile?.id;
   if (!targetRetailerId) {

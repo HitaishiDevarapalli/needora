@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
   const profRes =
     isAdmin && requestedProviderId
       ? await supabase.from('service_provider_profiles').select('*').eq('id', requestedProviderId).maybeSingle()
-      : await supabase.from('service_provider_profiles').select('*').eq('user_id', session.userId).maybeSingle();
+      : await supabase.from('service_provider_profiles').select('*').eq('customer_id', session.userId).maybeSingle();
   const providerId = profRes.data?.id || null;
 
   const [catRes, srvRes, leadRes, aptRes, revRes] = await Promise.all([
@@ -74,7 +74,7 @@ export async function POST(req: NextRequest) {
   const { data: ownProfile } = await supabase
     .from('service_provider_profiles')
     .select('id')
-    .eq('user_id', session.userId)
+    .eq('customer_id', session.userId)
     .maybeSingle();
   const targetProviderId = isAdmin && payload.provider_id ? String(payload.provider_id) : ownProfile?.id;
   if (!targetProviderId) {
@@ -99,7 +99,7 @@ export async function POST(req: NextRequest) {
         const status = payload.status === 'accepted' ? 'accepted' : 'declined';
         const { data, error } = await supabase
           .from('provider_leads')
-          .update({ status, responded_at: new Date().toISOString() })
+          .update({ status })
           .eq('id', leadId)
           .eq('provider_id', targetProviderId)
           .select()

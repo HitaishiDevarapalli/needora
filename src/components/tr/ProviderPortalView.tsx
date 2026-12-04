@@ -142,8 +142,8 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
                 id: a.id,
                 customer: a.customer_name || 'Customer',
                 service: a.service_name || 'Doorstep Service',
-                window: `${a.appointment_date || ''} · ${a.time_slot_window || ''}`,
-                address: a.customer_address || '',
+                window: `${a.appointment_date || ''} · ${a.time_slot || ''}`,
+                address: a.service_address || '',
                 status: (a.status || 'requested') as any,
               }))
             );
