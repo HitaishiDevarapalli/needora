@@ -1,7 +1,13 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { cookies } from 'next/headers';
 import { prisma, checkDatabaseConnection } from '@/lib/db';
-import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
+import {
+  USER_SESSION_COOKIE,
+  getServerUnifiedSession,
+  signUnifiedSession,
+} from '@/lib/auth/unifiedSession';
+import { applyPartnerWithSupabase, isSupabaseAuthConfigured } from '@/lib/auth/supabaseFallbackAuth';
 
 export const dynamic = 'force-dynamic';
 
@@ -70,19 +76,55 @@ export async function POST(request: Request) {
   }
 
   const dbHealth = await checkDatabaseConnection();
-  if (!dbHealth.connected) {
+  const supabaseReady = isSupabaseAuthConfigured();
+  if (!dbHealth.connected && !supabaseReady) {
     return NextResponse.json(
       {
         error:
-          'Database connection required to submit partner application (configure DATABASE_URL / Supabase).',
+          'Database connection required to submit partner application (configure Supabase env vars in Vercel).',
       },
       { status: 503 }
     );
   }
 
   try {
-    // Prevent duplicate user creation — tie directly to existing Customer ID / mobile
-    const customer = await prisma.user.findUnique({ where: { id: session.userId } });
+    let customer: { id: string } | null = null;
+    if (dbHealth.connected) {
+      try {
+        customer = await prisma.user.findUnique({ where: { id: session.userId }, select: { id: true } });
+      } catch {
+        customer = null;
+      }
+    }
+
+    if (!customer && supabaseReady) {
+      const supaPartner = await applyPartnerWithSupabase(session.userId, body);
+      if (supaPartner.error) {
+        return NextResponse.json({ error: supaPartner.error }, { status: supaPartner.status || 400 });
+      }
+      if (supaPartner.session) {
+        const refreshed = signUnifiedSession(supaPartner.session);
+        if (refreshed) {
+          cookies().set(USER_SESSION_COOKIE, refreshed, {
+            httpOnly: true,
+            sameSite: 'lax',
+            secure: process.env.NODE_ENV === 'production',
+            path: '/',
+            maxAge: 60 * 60 * 24 * 7,
+          });
+        }
+      }
+      return NextResponse.json({
+        success: true,
+        businessId: supaPartner.id,
+        status: 'pending',
+        message:
+          body.type === 'retailer'
+            ? 'Retailer Partner application submitted! Pending Admin KYC approval.'
+            : 'Service Partner application submitted! Pending Admin review before activation.',
+      });
+    }
+
     if (!customer) {
       return NextResponse.json({ error: 'Customer account not found.' }, { status: 404 });
     }
