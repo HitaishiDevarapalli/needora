@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useSupabaseRealtimeSync, broadcastPortalSync } from '@/hooks/useSupabaseRealtimeSync';
 import {
   LayoutDashboard,
   Users,
@@ -103,6 +104,12 @@ const ANALYTICS_DATA = [
 
 export default function TrAdminConsole({ activeSlug = 'dashboard' }: { activeSlug?: AdminModuleSlug }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [adminSync, setAdminSync] = useState<{ dbConnected: boolean | null; authRequired?: boolean; banner?: string }>({
+    dbConnected: null,
+  });
+  const [categoriesList, setCategoriesList] = useState<{ id: string; name: string; slug: string; category_type: string }[]>([]);
+  const [newCategoryName, setNewCategoryName] = useState('');
+  const [newCategoryType, setNewCategoryType] = useState<'shop' | 'product' | 'service'>('shop');
 
   const [auditLogs, setAuditLogs] = useState([
     {
@@ -151,6 +158,7 @@ export default function TrAdminConsole({ activeSlug = 'dashboard' }: { activeSlu
       gstin: '36AAECS1234F1Z2',
       docPath: 'verification-docs/gst_lakshmi.pdf',
       duplicate30m: false,
+      merchantType: 'retailer' as 'retailer' | 'service_provider',
       status: 'pending' as 'pending' | 'approved' | 'rejected' | 'requires_reupload',
       note: '',
     },
@@ -161,6 +169,7 @@ export default function TrAdminConsole({ activeSlug = 'dashboard' }: { activeSlu
       gstin: 'Unregistered',
       docPath: 'verification-docs/workshop_id.jpg',
       duplicate30m: true,
+      merchantType: 'service_provider' as 'retailer' | 'service_provider',
       status: 'pending' as 'pending' | 'approved' | 'rejected' | 'requires_reupload',
       note: 'PostGIS 30m check: Another workshop exists 18m away.',
     },
@@ -230,6 +239,157 @@ export default function TrAdminConsole({ activeSlug = 'dashboard' }: { activeSlu
   const [solutionDrafts, setSolutionDrafts] = useState<Record<string, string>>({});
   const [kycNotes, setKycNotes] = useState<Record<string, string>>({});
 
+  const loadAdminSync = useCallback(() => {
+    fetch('/api/sync/admin', { cache: 'no-store' })
+      .then(async (r) => {
+        if (r.status === 401) {
+          setAdminSync({
+            dbConnected: null,
+            authRequired: true,
+            banner: 'Admin session required (/admin/login) to inspect & moderate live Supabase data.',
+          });
+          return null;
+        }
+        return r.json();
+      })
+      .then((json) => {
+        if (!json) return;
+        setAdminSync({
+          dbConnected: Boolean(json.dbConnected),
+          authRequired: false,
+          banner: json.dbConnected
+            ? 'Centralized Admin Sync Active — Approvals, Categories & CMS publish immediately to all portals.'
+            : 'Supabase database not connected yet. Configure env vars + NEEDORA_COMPLETE_ONE_CLICK_SCHEMA.sql.',
+        });
+        if (json.dbConnected) {
+          if (Array.isArray(json.categories)) setCategoriesList(json.categories);
+          const mergedKyc: any[] = [];
+          (json.retailers || []).forEach((r: any) =>
+            mergedKyc.push({
+              id: r.id,
+              shopName: r.business_name,
+              city: `${r.city}, ${r.state}`,
+              gstin: r.gst_number || 'Unregistered',
+              docPath: r.kyc_doc_storage_path || 'kyc/pending',
+              duplicate30m: false,
+              merchantType: 'retailer',
+              status: r.kyc_status || 'pending',
+              note: r.kyc_rejection_reason || '',
+            })
+          );
+          (json.providers || []).forEach((p: any) =>
+            mergedKyc.push({
+              id: p.id,
+              shopName: p.provider_name,
+              city: `${p.city}, ${p.state}`,
+              gstin: 'Service Provider',
+              docPath: p.kyc_doc_storage_path || 'kyc/provider',
+              duplicate30m: Boolean(p.duplicate_flag),
+              merchantType: 'service_provider',
+              status: p.approval_status === 'active' ? 'approved' : p.approval_status || 'pending',
+              note: '',
+            })
+          );
+          if (mergedKyc.length > 0) setKycQueue(mergedKyc);
+
+          const mergedFlagged: any[] = [];
+          (json.products || []).forEach((p: any) =>
+            mergedFlagged.push({
+              id: p.id,
+              item_type: 'product',
+              item_name: p.product_name,
+              report_reason: `${p.category} · ₹${p.base_price} (Status: ${p.moderation_status || 'pending'})`,
+              admin_action:
+                p.moderation_status === 'approved' || p.moderation_status === 'published'
+                  ? 'approved_keep'
+                  : p.moderation_status === 'rejected'
+                  ? 'hidden'
+                  : 'pending',
+            })
+          );
+          (json.reels || []).forEach((rl: any) =>
+            mergedFlagged.push({
+              id: rl.id,
+              item_type: 'video_reel',
+              item_name: rl.caption || 'Retailer Reel',
+              report_reason: `Reel moderation (${rl.moderation_status || 'pending'})`,
+              admin_action: rl.moderation_status === 'approved' ? 'approved_keep' : rl.moderation_status === 'rejected' ? 'hidden' : 'pending',
+            })
+          );
+          (json.reviews || []).forEach((rv: any) =>
+            mergedFlagged.push({
+              id: rv.id,
+              item_type: 'review',
+              item_name: `${rv.rating}★ — ${rv.comment || 'Customer Review'}`,
+              report_reason: rv.is_approved ? 'Published Review' : 'Pending Approval',
+              admin_action: rv.is_approved ? 'approved_keep' : 'pending',
+            })
+          );
+          if (mergedFlagged.length > 0) setFlaggedItems(mergedFlagged);
+
+          if (Array.isArray(json.settings) && json.settings.length > 0) {
+            setSettingsRows(
+              json.settings.map((s: any) => ({
+                id: s.id,
+                setting_name: s.setting_name,
+                setting_value: JSON.stringify(s.setting_value || {}),
+                section_name: s.section_name || 'all',
+                change_reason: s.change_reason || '',
+                status: s.status || 'active',
+              }))
+            );
+          }
+          if (Array.isArray(json.auditLogs) && json.auditLogs.length > 0) {
+            setAuditLogs(
+              json.auditLogs.map((l: any) => ({
+                id: l.id,
+                admin: l.admin_email || 'admin@needora.in',
+                action_done: l.action_done,
+                item_type: l.item_type,
+                item_name: l.item_name || '',
+                created_at: String(l.created_at || '').slice(0, 16),
+              }))
+            );
+          }
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    loadAdminSync();
+  }, [loadAdminSync]);
+
+  useSupabaseRealtimeSync({
+    channelName: 'needora-admin-console',
+    tables: [
+      'retailer_profiles',
+      'service_provider_profiles',
+      'products',
+      'product_reels',
+      'provider_reviews',
+      'platform_settings',
+      'categories',
+    ],
+    onSync: loadAdminSync,
+  });
+
+  const postAdminAction = async (action: string, payload: Record<string, unknown>) => {
+    const res = await fetch('/api/sync/admin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, payload }),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      setAdminSync((prev) => ({ ...prev, banner: json.error || 'Admin sync failed.' }));
+      return false;
+    }
+    broadcastPortalSync();
+    loadAdminSync();
+    return true;
+  };
+
   const pendingVerificationCount = useMemo(
     () => kycQueue.filter((k) => k.status === 'pending').length,
     [kycQueue]
@@ -255,18 +415,34 @@ export default function TrAdminConsole({ activeSlug = 'dashboard' }: { activeSlu
       setSettingErr('Change Reason must be at least 5 characters.');
       return;
     }
-    setSettingsRows((prev) => [
-      {
-        id: `SET-${Date.now()}`,
+    let parsedValue: unknown = newSettingValue.trim();
+    try {
+      parsedValue = JSON.parse(newSettingValue.trim());
+    } catch {
+      parsedValue = { value: newSettingValue.trim() };
+    }
+    if (adminSync.dbConnected) {
+      void postAdminAction('save_platform_setting', {
         setting_name: newSettingName.trim(),
-        setting_value: newSettingValue.trim(),
+        setting_value: parsedValue,
         section_name: 'all',
         change_reason: newSettingReason.trim(),
         status: 'active',
-      },
-      ...prev,
-    ]);
-    appendAudit('UPDATED_SETTING', 'setting', newSettingName.trim());
+      });
+    } else {
+      setSettingsRows((prev) => [
+        {
+          id: `SET-${Date.now()}`,
+          setting_name: newSettingName.trim(),
+          setting_value: newSettingValue.trim(),
+          section_name: 'all',
+          change_reason: newSettingReason.trim(),
+          status: 'active',
+        },
+        ...prev,
+      ]);
+      appendAudit('UPDATED_SETTING', 'setting', newSettingName.trim());
+    }
     setNewSettingName('');
     setNewSettingReason('');
   };
@@ -366,6 +542,16 @@ export default function TrAdminConsole({ activeSlug = 'dashboard' }: { activeSlu
         </header>
 
         <main className="flex-1 p-5 md:p-7 space-y-6">
+          {adminSync.banner && (
+            <div className="rounded-xl border border-slate-700 bg-[#18275B] px-4 py-2.5 text-xs font-semibold text-slate-100 flex items-center justify-between gap-3">
+              <span>{adminSync.banner}</span>
+              {adminSync.authRequired && (
+                <Link href="/admin/login" className="shrink-0 rounded-lg bg-[#FF681E] px-3 py-1 text-white font-bold">
+                  Admin Login &rarr;
+                </Link>
+              )}
+            </div>
+          )}
           {/* VISUAL CMS STUDIO */}
           {(activeSlug === 'cms' ||
             activeSlug === 'homepage-builder' ||
@@ -497,10 +683,19 @@ export default function TrAdminConsole({ activeSlug = 'dashboard' }: { activeSlu
                     <button
                       type="button"
                       onClick={() => {
-                        setKycQueue((prev) =>
-                          prev.map((x) => (x.id === k.id ? { ...x, status: 'approved' } : x))
-                        );
-                        appendAudit('APPROVED_SHOP', 'shop', k.shopName);
+                        if (adminSync.dbConnected) {
+                          const targetStatus = k.merchantType === 'service_provider' ? 'active' : 'approved';
+                          void postAdminAction('update_merchant_status', {
+                            merchantType: k.merchantType || 'retailer',
+                            id: k.id,
+                            status: targetStatus,
+                          });
+                        } else {
+                          setKycQueue((prev) =>
+                            prev.map((x) => (x.id === k.id ? { ...x, status: 'approved' } : x))
+                          );
+                          appendAudit('APPROVED_SHOP', 'shop', k.shopName);
+                        }
                       }}
                       className="rounded-xl bg-[#16865C] px-3.5 py-2 text-xs font-bold text-white"
                     >
@@ -510,10 +705,19 @@ export default function TrAdminConsole({ activeSlug = 'dashboard' }: { activeSlu
                       type="button"
                       onClick={() => {
                         const reason = (kycNotes[k.id] || '').trim() || 'Document rejected.';
-                        setKycQueue((prev) =>
-                          prev.map((x) => (x.id === k.id ? { ...x, status: 'rejected', note: reason } : x))
-                        );
-                        appendAudit('REJECTED_KYC', 'shop', k.shopName);
+                        if (adminSync.dbConnected) {
+                          void postAdminAction('update_merchant_status', {
+                            merchantType: k.merchantType || 'retailer',
+                            id: k.id,
+                            status: 'rejected',
+                            note: reason,
+                          });
+                        } else {
+                          setKycQueue((prev) =>
+                            prev.map((x) => (x.id === k.id ? { ...x, status: 'rejected', note: reason } : x))
+                          );
+                          appendAudit('REJECTED_KYC', 'shop', k.shopName);
+                        }
                       }}
                       className="rounded-xl bg-red-600 px-3.5 py-2 text-xs font-bold text-white"
                     >
@@ -557,10 +761,24 @@ export default function TrAdminConsole({ activeSlug = 'dashboard' }: { activeSlu
                     <button
                       type="button"
                       onClick={() => {
-                        setFlaggedItems((prev) =>
-                          prev.map((x) => (x.id === item.id ? { ...x, admin_action: 'approved_keep' } : x))
-                        );
-                        appendAudit('APPROVED_CONTENT', item.item_type, item.item_name);
+                        if (adminSync.dbConnected) {
+                          const actionName =
+                            item.item_type === 'video_reel'
+                              ? 'moderate_reel'
+                              : item.item_type === 'review'
+                              ? 'moderate_review'
+                              : 'moderate_product';
+                          void postAdminAction(actionName, {
+                            id: item.id,
+                            moderation_status: 'approved',
+                            is_approved: true,
+                          });
+                        } else {
+                          setFlaggedItems((prev) =>
+                            prev.map((x) => (x.id === item.id ? { ...x, admin_action: 'approved_keep' } : x))
+                          );
+                          appendAudit('APPROVED_CONTENT', item.item_type, item.item_name);
+                        }
                       }}
                       className="inline-flex items-center gap-1 rounded-xl bg-[#16865C] px-3 py-1.5 text-xs font-bold text-white"
                     >
@@ -569,10 +787,24 @@ export default function TrAdminConsole({ activeSlug = 'dashboard' }: { activeSlu
                     <button
                       type="button"
                       onClick={() => {
-                        setFlaggedItems((prev) =>
-                          prev.map((x) => (x.id === item.id ? { ...x, admin_action: 'hidden' } : x))
-                        );
-                        appendAudit('HIDDEN_CONTENT', item.item_type, item.item_name);
+                        if (adminSync.dbConnected) {
+                          const actionName =
+                            item.item_type === 'video_reel'
+                              ? 'moderate_reel'
+                              : item.item_type === 'review'
+                              ? 'moderate_review'
+                              : 'moderate_product';
+                          void postAdminAction(actionName, {
+                            id: item.id,
+                            moderation_status: 'rejected',
+                            is_approved: false,
+                          });
+                        } else {
+                          setFlaggedItems((prev) =>
+                            prev.map((x) => (x.id === item.id ? { ...x, admin_action: 'hidden' } : x))
+                          );
+                          appendAudit('HIDDEN_CONTENT', item.item_type, item.item_name);
+                        }
                       }}
                       className="inline-flex items-center gap-1 rounded-xl bg-amber-600 px-3 py-1.5 text-xs font-bold text-white"
                     >
@@ -777,6 +1009,68 @@ export default function TrAdminConsole({ activeSlug = 'dashboard' }: { activeSlu
               <h2 className="font-display text-lg font-extrabold text-white capitalize">
                 {activeSlug.replace('-', ' ')} Operations
               </h2>
+              {activeSlug === 'categories' && (
+                <div className="space-y-4">
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      if (!newCategoryName.trim()) return;
+                      if (adminSync.dbConnected) {
+                        const ok = await postAdminAction('upsert_category', {
+                          name: newCategoryName.trim(),
+                          category_type: newCategoryType,
+                        });
+                        if (ok) setNewCategoryName('');
+                      } else {
+                        setCategoriesList((prev) => [
+                          {
+                            id: `CAT-${Date.now()}`,
+                            name: newCategoryName.trim(),
+                            slug: newCategoryName.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+                            category_type: newCategoryType,
+                          },
+                          ...prev,
+                        ]);
+                        setNewCategoryName('');
+                      }
+                    }}
+                    className="grid gap-3 sm:grid-cols-3"
+                  >
+                    <input
+                      value={newCategoryName}
+                      onChange={(e) => setNewCategoryName(e.target.value)}
+                      placeholder="New Category Name (e.g. Solar Installations)"
+                      className="rounded-xl border border-slate-700 bg-[#18275B] px-3 py-2 text-xs text-white"
+                    />
+                    <select
+                      value={newCategoryType}
+                      onChange={(e) => setNewCategoryType(e.target.value as 'shop' | 'product' | 'service')}
+                      className="rounded-xl border border-slate-700 bg-[#18275B] px-3 py-2 text-xs text-white"
+                    >
+                      <option value="shop">Shop Category</option>
+                      <option value="product">Product Category</option>
+                      <option value="service">Service Category</option>
+                    </select>
+                    <button
+                      type="submit"
+                      className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#FF681E] px-4 py-2 text-xs font-bold text-white"
+                    >
+                      <Plus className="h-4 w-4" /> Sync Category Globally
+                    </button>
+                  </form>
+                  <div className="grid gap-2 sm:grid-cols-3">
+                    {categoriesList.map((cat) => (
+                      <div key={cat.id} className="rounded-xl border border-slate-800 bg-[#18275B]/70 px-3 py-2 text-xs flex items-center justify-between">
+                        <span className="font-bold text-white">{cat.name}</span>
+                        <span className="rounded bg-[#0A112D] px-2 py-0.5 text-[10px] uppercase text-sky-300">
+                          {cat.category_type}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {activeSlug === 'analytics' ? (
                 <div className="h-64 w-full">
                   <ResponsiveContainer width="100%" height="100%">

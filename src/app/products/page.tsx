@@ -1,11 +1,12 @@
 'use client';
 
-import React, { Suspense, useEffect, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { PRODUCT_CATEGORIES, PRODUCT_SHOWCASE } from '@/data/futuristicCatalog';
+import { useSupabaseRealtimeSync } from '@/hooks/useSupabaseRealtimeSync';
 import { MapPin, ShoppingBag, Search, ShoppingCart, Navigation } from 'lucide-react';
 
 function ProductsDirectoryContent() {
@@ -15,20 +16,63 @@ function ProductsDirectoryContent() {
   const [query, setQuery] = useState('');
   const [maxPrice, setMaxPrice] = useState<string>('');
   const [liveProducts, setLiveProducts] = useState<any[]>([]);
+  const [liveCategories, setLiveCategories] = useState<any[]>([]);
+  const [dbConnected, setDbConnected] = useState<boolean | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  useEffect(() => {
-    fetch('/api/discovery', { cache: 'no-store' })
+  const loadDiscovery = useCallback(() => {
+    fetch('/api/sync/discovery', { cache: 'no-store' })
       .then((r) => r.json())
       .then((json) => {
-        if (json.dbConnected && Array.isArray(json.products)) {
-          setLiveProducts(json.products);
+        setDbConnected(Boolean(json.dbConnected));
+        if (json.dbConnected) {
+          const shopMap = new Map<string, any>(
+            (Array.isArray(json.retailers) ? json.retailers : []).map((r: any) => [r.id, r])
+          );
+          const mappedProducts = (Array.isArray(json.products) ? json.products : []).map((p: any) => {
+            const shop = shopMap.get(p.retailer_id);
+            const imgPath = Array.isArray(p.image_paths) && p.image_paths.length > 0 ? p.image_paths[0] : '';
+            return {
+              id: p.id,
+              name: p.product_name,
+              brand: p.brand,
+              category: p.category,
+              description: p.description,
+              price: p.base_price,
+              originalPrice: p.mrp,
+              inStock: p.in_stock ?? p.is_available,
+              image: imgPath,
+              shopName: shop?.business_name || 'Verified Needora Retailer',
+              shopCity: shop ? `${shop.city}, ${shop.state}` : 'Andhra Pradesh / Telangana',
+              latitude: shop?.latitude,
+              longitude: shop?.longitude,
+            };
+          });
+          setLiveProducts(mappedProducts);
+          const prodCats = (Array.isArray(json.categories) ? json.categories : []).filter(
+            (c: any) => c.category_type === 'product'
+          );
+          if (prodCats.length > 0) setLiveCategories(prodCats);
         }
       })
-      .catch(() => {});
+      .catch(() => setDbConnected(false));
   }, []);
 
-  const pool = liveProducts.length > 0 ? liveProducts : PRODUCT_SHOWCASE;
+  useEffect(() => {
+    loadDiscovery();
+  }, [loadDiscovery]);
+
+  useSupabaseRealtimeSync({
+    channelName: 'needora-customer-products',
+    tables: ['products', 'retailer_profiles', 'categories'],
+    onSync: loadDiscovery,
+  });
+
+  const pool = dbConnected ? liveProducts : PRODUCT_SHOWCASE;
+  const categoryOptions =
+    dbConnected && liveCategories.length > 0
+      ? liveCategories.map((c: any) => ({ id: c.id, name: c.name }))
+      : PRODUCT_CATEGORIES;
 
   const filtered = pool.filter((item) => {
     const matchCat =
@@ -123,7 +167,7 @@ function ProductsDirectoryContent() {
         >
           All Categories
         </button>
-        {PRODUCT_CATEGORIES.map((pc) => (
+        {categoryOptions.map((pc) => (
           <button
             key={pc.id}
             type="button"

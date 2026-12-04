@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   Wrench,
@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import NeedoraLogo from '@/components/NeedoraLogo';
 import { MANDATORY_INSPECTION_DISCLOSURE } from '@/lib/trValidation';
+import { useSupabaseRealtimeSync, broadcastPortalSync } from '@/hooks/useSupabaseRealtimeSync';
 
 export type ProviderTab =
   | 'dashboard'
@@ -40,6 +41,14 @@ const PROVIDER_TABS: { key: ProviderTab; label: string; icon: React.ComponentTyp
 export default function ProviderPortalView({ initialTab = 'dashboard' }: { initialTab?: ProviderTab }) {
   const [tab, setTab] = useState<ProviderTab>(initialTab);
   const [isOnline, setIsOnline] = useState(true);
+  const [liveProvider, setLiveProvider] = useState<any>(null);
+  const [syncState, setSyncState] = useState<{ dbConnected: boolean | null; authRequired?: boolean; banner?: string }>({
+    dbConnected: null,
+  });
+  const [newServiceName, setNewServiceName] = useState('');
+  const [newServiceCategory, setNewServiceCategory] = useState('AC Repair');
+  const [newServiceFee, setNewServiceFee] = useState('499');
+  const [serviceCategories, setServiceCategories] = useState<{ id: string; name: string }[]>([]);
 
   const [leads, setLeads] = useState([
     {
@@ -79,6 +88,106 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
     { id: 'RC-3', title: 'Inverter PCB Bench Repair', fee: 1200 },
   ]);
 
+  // Sync from Supabase centralized API + Realtime
+  const loadProviderSync = useCallback(() => {
+    fetch('/api/sync/provider', { cache: 'no-store' })
+      .then(async (r) => {
+        if (r.status === 401) {
+          setSyncState({
+            dbConnected: null,
+            authRequired: true,
+            banner: 'Sign in with your Service Partner account to sync live 180s leads & appointments.',
+          });
+          return null;
+        }
+        return r.json();
+      })
+      .then((json) => {
+        if (!json) return;
+        setSyncState({
+          dbConnected: Boolean(json.dbConnected),
+          authRequired: false,
+          banner: json.dbConnected
+            ? 'Centralized Supabase Sync Active — Appointments & rate card updates sync live with Customer Portal.'
+            : 'Supabase database not connected yet. Configure .env / Vercel env vars to receive live bookings.',
+        });
+        if (json.dbConnected) {
+          if (json.profile) {
+            setLiveProvider(json.profile);
+            setIsOnline(Boolean(json.profile.is_online));
+          }
+          if (Array.isArray(json.categories) && json.categories.length > 0) {
+            setServiceCategories(
+              json.categories
+                .filter((c: any) => c.category_type === 'service')
+                .map((c: any) => ({ id: c.id, name: c.name }))
+            );
+          }
+          if (Array.isArray(json.leads)) {
+            setLeads(
+              json.leads.map((l: any) => ({
+                id: l.id,
+                service: l.service_requested || 'Doorstep Inspection',
+                locality: l.customer_locality || 'Vijayawada',
+                distanceKm: l.distance_km ? `${l.distance_km} km` : 'Nearby',
+                slot: l.preferred_slot || 'Flexible',
+                secondsRemaining: 160,
+                status: (l.status || 'pending') as any,
+              }))
+            );
+          }
+          if (Array.isArray(json.appointments)) {
+            setAppointments(
+              json.appointments.map((a: any) => ({
+                id: a.id,
+                customer: a.customer_name || 'Customer',
+                service: a.service_name || 'Doorstep Service',
+                window: `${a.appointment_date || ''} · ${a.time_slot_window || ''}`,
+                address: a.customer_address || '',
+                status: (a.status || 'requested') as any,
+              }))
+            );
+          }
+          if (Array.isArray(json.services)) {
+            setRateCard(
+              json.services.map((s: any) => ({
+                id: s.id,
+                title: s.service_name,
+                fee: Number(s.price_inr || 499),
+              }))
+            );
+          }
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    loadProviderSync();
+  }, [loadProviderSync]);
+
+  useSupabaseRealtimeSync({
+    channelName: 'needora-provider-portal',
+    tables: ['service_provider_profiles', 'services', 'provider_leads', 'service_appointments', 'categories'],
+    onSync: loadProviderSync,
+  });
+
+  const postProviderAction = async (action: string, payload: Record<string, unknown>) => {
+    const res = await fetch('/api/sync/provider', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, payload }),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      setSyncState((s) => ({ ...s, banner: json.error || 'Provider sync failed.' }));
+      return false;
+    }
+    broadcastPortalSync();
+    loadProviderSync();
+    return true;
+  };
+
   // Real-time 180s countdown timer
   useEffect(() => {
     const interval = setInterval(() => {
@@ -102,10 +211,16 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
           </Link>
 
           <div className="mt-4 rounded-xl bg-white/10 p-3 space-y-2">
-            <p className="text-xs font-bold">Sai CoolTech AC Services</p>
+            <p className="text-xs font-bold">{liveProvider?.provider_name || 'Sai CoolTech AC Services'}</p>
             <button
               type="button"
-              onClick={() => setIsOnline((v) => !v)}
+              onClick={() => {
+                if (syncState.dbConnected) {
+                  void postProviderAction('toggle_online', { is_online: !isOnline });
+                } else {
+                  setIsOnline((v) => !v);
+                }
+              }}
               className={`w-full rounded-lg px-3 py-1.5 text-xs font-extrabold transition ${
                 isOnline ? 'bg-emerald-500 text-slate-950' : 'bg-red-500 text-white'
               }`}
@@ -157,6 +272,17 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
           </span>
         </div>
 
+        {syncState.banner && (
+          <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-semibold text-amber-950 flex items-center justify-between gap-3">
+            <span>{syncState.banner}</span>
+            {syncState.authRequired && (
+              <Link href="/login" className="shrink-0 rounded-lg bg-navy-900 px-3 py-1 text-white font-bold">
+                Sign In &rarr;
+              </Link>
+            )}
+          </div>
+        )}
+
         {tab === 'dashboard' && (
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="rounded-2xl border border-slate-200 bg-white p-5">
@@ -201,22 +327,30 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
                   <div className="flex gap-2">
                     <button
                       type="button"
-                      onClick={() =>
-                        setLeads((prev) =>
-                          prev.map((x) => (x.id === lead.id ? { ...x, status: 'accepted' } : x))
-                        )
-                      }
+                      onClick={() => {
+                        if (syncState.dbConnected) {
+                          void postProviderAction('respond_lead', { lead_id: lead.id, status: 'accepted' });
+                        } else {
+                          setLeads((prev) =>
+                            prev.map((x) => (x.id === lead.id ? { ...x, status: 'accepted' } : x))
+                          );
+                        }
+                      }}
                       className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white"
                     >
                       <CheckCircle2 className="h-4 w-4" /> Accept Lead
                     </button>
                     <button
                       type="button"
-                      onClick={() =>
-                        setLeads((prev) =>
-                          prev.map((x) => (x.id === lead.id ? { ...x, status: 'declined' } : x))
-                        )
-                      }
+                      onClick={() => {
+                        if (syncState.dbConnected) {
+                          void postProviderAction('respond_lead', { lead_id: lead.id, status: 'declined' });
+                        } else {
+                          setLeads((prev) =>
+                            prev.map((x) => (x.id === lead.id ? { ...x, status: 'declined' } : x))
+                          );
+                        }
+                      }}
                       className="inline-flex items-center gap-1 rounded-xl border border-red-200 px-3.5 py-2 text-xs font-bold text-red-600"
                     >
                       <XCircle className="h-4 w-4" /> Decline
@@ -242,11 +376,18 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
                     <button
                       key={st}
                       type="button"
-                      onClick={() =>
-                        setAppointments((prev) =>
-                          prev.map((x) => (x.id === apt.id ? { ...x, status: st } : x))
-                        )
-                      }
+                      onClick={() => {
+                        if (syncState.dbConnected) {
+                          void postProviderAction('update_appointment_status', {
+                            appointment_id: apt.id,
+                            status: st,
+                          });
+                        } else {
+                          setAppointments((prev) =>
+                            prev.map((x) => (x.id === apt.id ? { ...x, status: st } : x))
+                          );
+                        }
+                      }}
                       className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold uppercase ${
                         apt.status === st ? 'bg-navy-900 text-white' : 'bg-slate-100 text-slate-600'
                       }`}
@@ -266,8 +407,67 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
               <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
               Mandatory Disclosure Shown on All Rate Cards: {MANDATORY_INSPECTION_DISCLOSURE}
             </div>
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!newServiceName.trim()) return;
+                const fee = Math.max(100, Math.min(5000, Number(newServiceFee) || 499));
+                if (syncState.dbConnected) {
+                  const ok = await postProviderAction('upsert_rate_card', {
+                    service_name: newServiceName.trim(),
+                    category: newServiceCategory,
+                    price_inr: fee,
+                  });
+                  if (ok) setNewServiceName('');
+                } else {
+                  setRateCard((prev) => [
+                    { id: `RC-${Date.now()}`, title: newServiceName.trim(), fee },
+                    ...prev,
+                  ]);
+                  setNewServiceName('');
+                }
+              }}
+              className="rounded-2xl border border-slate-200 bg-white p-4 grid gap-3 sm:grid-cols-4"
+            >
+              <input
+                value={newServiceName}
+                onChange={(e) => setNewServiceName(e.target.value)}
+                placeholder="Service Title (e.g. Split AC Jet Wash)"
+                className="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:col-span-2"
+              />
+              <select
+                value={newServiceCategory}
+                onChange={(e) => setNewServiceCategory(e.target.value)}
+                className="rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white"
+              >
+                {(serviceCategories.length > 0
+                  ? serviceCategories
+                  : [{ id: '1', name: 'AC Repair' }, { id: '2', name: 'Plumbing' }, { id: '3', name: 'Electrical' }]
+                ).map((c) => (
+                  <option key={c.id} value={c.name}>{c.name}</option>
+                ))}
+              </select>
+              <div className="flex gap-2">
+                <input
+                  type="number"
+                  min={100}
+                  max={5000}
+                  value={newServiceFee}
+                  onChange={(e) => setNewServiceFee(e.target.value)}
+                  className="w-24 rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold"
+                />
+                <button
+                  type="submit"
+                  className="flex-1 rounded-xl bg-navy-900 px-3 py-2 text-xs font-bold text-white"
+                >
+                  Add Service
+                </button>
+              </div>
+            </form>
+
             {rateCard.map((r) => (
-              <div key={r.id} className="rounded-2xl border border-slate-200 bg-white p-4 flex items-center justify-between">
+              <div key={r.id} className="rounded-2xl border border-slate-200 bg-white p-4 flex items-center justify-between gap-3">
                 <span className="font-bold text-navy-900">{r.title}</span>
                 <div className="flex items-center gap-2">
                   <input
@@ -282,6 +482,21 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
                     className="w-28 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-bold text-right"
                   />
                   <span className="text-xs font-bold text-slate-500">INR</span>
+                  {syncState.dbConnected && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void postProviderAction('upsert_rate_card', {
+                          id: r.id,
+                          service_name: r.title,
+                          price_inr: r.fee,
+                        })
+                      }
+                      className="rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[11px] font-bold text-white"
+                    >
+                      Save
+                    </button>
+                  )}
                 </div>
               </div>
             ))}

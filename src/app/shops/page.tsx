@@ -1,12 +1,13 @@
 'use client';
 
-import React, { Suspense, useEffect, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import GoogleMapsView, { MapMarkerItem } from '@/components/maps/GoogleMapsView';
 import { SHOP_CATEGORIES, NEARBY_BUSINESSES } from '@/data/futuristicCatalog';
+import { useSupabaseRealtimeSync } from '@/hooks/useSupabaseRealtimeSync';
 import {
   Star,
   MapPin,
@@ -26,55 +27,75 @@ function ShopsDirectoryContent() {
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
   const [liveShops, setLiveShops] = useState<any[]>([]);
+  const [liveShopCategories, setLiveShopCategories] = useState<any[]>([]);
+  const [dbConnected, setDbConnected] = useState<boolean | null>(null);
 
-  useEffect(() => {
-    fetch('/api/discovery', { cache: 'no-store' })
+  const loadShops = useCallback(() => {
+    fetch('/api/sync/discovery', { cache: 'no-store' })
       .then((r) => r.json())
       .then((json) => {
-        if (json.dbConnected && Array.isArray(json.shops)) {
-          setLiveShops(json.shops);
+        setDbConnected(Boolean(json.dbConnected));
+        if (json.dbConnected) {
+          setLiveShops(Array.isArray(json.retailers) ? json.retailers : []);
+          const shopCats = (Array.isArray(json.categories) ? json.categories : []).filter(
+            (c: any) => c.category_type === 'shop'
+          );
+          if (shopCats.length > 0) setLiveShopCategories(shopCats);
         }
       })
-      .catch(() => {});
+      .catch(() => setDbConnected(false));
   }, []);
 
-  const pool =
-    liveShops.length > 0
-      ? liveShops.map((s) => ({
-          id: s.id,
-          name: s.name,
-          category: s.category,
-          city: s.city || 'Vijayawada',
-          area: s.address || s.locality || '',
-          rating: 4.7,
-          reviews: `${s.reviewsCount || 0} reviews`,
-          distance: 'Nearby',
-          image:
-            s.coverImage ||
-            'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=700&auto=format&fit=crop&q=80',
-          phone: s.phone || '',
-          hours: 'Verified Open',
-          latitude: s.latitude ?? 16.5062,
-          longitude: s.longitude ?? 80.648,
-        }))
-      : NEARBY_BUSINESSES.map((b, i) => ({
-          id: b.id,
-          name: b.name,
-          category: b.category,
-          city: b.city,
-          area: b.area,
-          rating: b.rating,
-          reviews: b.reviewsLabel,
-          distance: `${b.distanceKm} km`,
-          image: b.image,
-          phone: b.phone,
-          hours: b.openHours,
-          latitude: 16.5062 + (i - 2) * 0.008,
-          longitude: 80.648 + (i % 3) * 0.01,
-        }));
+  useEffect(() => {
+    loadShops();
+  }, [loadShops]);
+
+  useSupabaseRealtimeSync({
+    channelName: 'needora-customer-shops',
+    tables: ['retailer_profiles', 'categories'],
+    onSync: loadShops,
+  });
+
+  const pool = dbConnected
+    ? liveShops.map((s) => ({
+        id: s.id,
+        name: s.business_name,
+        category: s.primary_category,
+        city: s.city || 'Vijayawada',
+        area: s.address_line || '',
+        rating: 4.8,
+        reviews: 'Verified Shop',
+        distance: 'Nearby',
+        image:
+          'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=700&auto=format&fit=crop&q=80',
+        phone: '',
+        hours: 'Open Today',
+        latitude: s.latitude ?? 16.5062,
+        longitude: s.longitude ?? 80.648,
+      }))
+    : NEARBY_BUSINESSES.map((b, i) => ({
+        id: b.id,
+        name: b.name,
+        category: b.category,
+        city: b.city,
+        area: b.area,
+        rating: b.rating,
+        reviews: b.reviewsLabel,
+        distance: `${b.distanceKm} km`,
+        image: b.image,
+        phone: b.phone,
+        hours: b.openHours,
+        latitude: 16.5062 + (i - 2) * 0.008,
+        longitude: 80.648 + (i % 3) * 0.01,
+      }));
+
+  const shopCatOptions =
+    dbConnected && liveShopCategories.length > 0
+      ? liveShopCategories.map((c: any) => ({ id: c.id, slug: c.slug, name: c.name }))
+      : SHOP_CATEGORIES;
 
   const activeCategoryName =
-    SHOP_CATEGORIES.find((c) => c.slug === selectedSlug)?.name.toLowerCase() || '';
+    shopCatOptions.find((c) => c.slug === selectedSlug)?.name.toLowerCase() || '';
 
   const filtered = pool.filter((s) => {
     const matchesCat =
@@ -163,7 +184,7 @@ function ShopsDirectoryContent() {
         >
           All Shops
         </button>
-        {SHOP_CATEGORIES.map((cat) => (
+        {shopCatOptions.map((cat) => (
           <button
             key={cat.id}
             type="button"

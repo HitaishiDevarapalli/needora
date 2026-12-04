@@ -1,33 +1,34 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { 
-  ArrowLeft, 
-  Heart, 
-  MessageCircle, 
-  Share2, 
-  PlusCircle, 
-  Store, 
-  Send, 
-  X, 
-  Volume2, 
-  VolumeX, 
-  Play, 
+import {
+  ArrowLeft,
+  Heart,
+  MessageCircle,
+  Share2,
+  PlusCircle,
+  Store,
+  Send,
+  X,
+  Volume2,
+  VolumeX,
+  Play,
   Pause,
   ChevronDown,
   ChevronUp,
-  Sparkles
+  Sparkles,
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import BookingModal from '@/components/BookingModal';
-import { 
-  getStoredVideos, 
-  toggleVideoLike, 
-  addVideoComment, 
-  getCurrentUser, 
-  StoredVideo 
+import { useSupabaseRealtimeSync } from '@/hooks/useSupabaseRealtimeSync';
+import {
+  getStoredVideos,
+  toggleVideoLike,
+  addVideoComment,
+  getCurrentUser,
+  StoredVideo,
 } from '@/lib/storage';
 
 export default function VideosPage() {
@@ -38,7 +39,11 @@ export default function VideosPage() {
   const [commentsModalOpen, setCommentsModalOpen] = useState(false);
   const [newComment, setNewComment] = useState('');
   const [commentAuthor, setCommentAuthor] = useState('');
-  const [selectedBusinessForEnquiry, setSelectedBusinessForEnquiry] = useState<{ id: string; name: string; category: string } | null>(null);
+  const [selectedBusinessForEnquiry, setSelectedBusinessForEnquiry] = useState<{
+    id: string;
+    name: string;
+    category: string;
+  } | null>(null);
 
   const REEL_CATEGORIES = [
     'All',
@@ -48,20 +53,52 @@ export default function VideosPage() {
     'Beauty & Salon',
     'Repairs & Services',
     'Real Estate',
-    'Healthcare'
+    'Healthcare',
   ];
 
-  const loadVideos = () => {
-    const list = getStoredVideos();
-    setVideos(list);
+  const loadVideos = useCallback(() => {
     setCurrentUser(getCurrentUser());
-  };
+    fetch('/api/sync/discovery', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((json) => {
+        if (json.dbConnected) {
+          const shopMap = new Map<string, any>(
+            (Array.isArray(json.retailers) ? json.retailers : []).map((r: any) => [r.id, r])
+          );
+          const dbReels: StoredVideo[] = (Array.isArray(json.reels) ? json.reels : []).map((reel: any) => {
+            const shop = shopMap.get(reel.retailer_id);
+            return {
+              id: reel.id,
+              businessId: reel.retailer_id || 'needora-shop',
+              businessName: shop?.business_name || 'Verified Needora Partner',
+              category: shop?.primary_category || 'Local Shop Reel',
+              title: reel.caption || 'Local Shop Showcase',
+              caption: reel.caption || '',
+              videoUrl: reel.video_storage_path || '',
+              likes: [],
+              comments: [],
+              createdAt: reel.created_at || new Date().toISOString(),
+            };
+          });
+          setVideos(dbReels);
+        } else {
+          setVideos(getStoredVideos());
+        }
+      })
+      .catch(() => setVideos(getStoredVideos()));
+  }, []);
 
   useEffect(() => {
     loadVideos();
     window.addEventListener('needora_storage_update', loadVideos);
     return () => window.removeEventListener('needora_storage_update', loadVideos);
-  }, []);
+  }, [loadVideos]);
+
+  useSupabaseRealtimeSync({
+    channelName: 'needora-customer-reels',
+    tables: ['product_reels', 'retailer_profiles'],
+    onSync: loadVideos,
+  });
 
   const filteredVideos = selectedCategory === 'All'
     ? videos

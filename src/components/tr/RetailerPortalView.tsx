@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   Store,
@@ -17,6 +17,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import NeedoraLogo from '@/components/NeedoraLogo';
+import { useSupabaseRealtimeSync, broadcastPortalSync } from '@/hooks/useSupabaseRealtimeSync';
 
 export type RetailerTab =
   | 'dashboard'
@@ -41,6 +42,18 @@ const NAV_TABS: { key: RetailerTab; label: string; href: string; icon: React.Com
 
 export default function RetailerPortalView({ initialTab = 'dashboard' }: { initialTab?: RetailerTab }) {
   const [tab, setTab] = useState<RetailerTab>(initialTab);
+  const [syncState, setSyncState] = useState<{ dbConnected: boolean | null; authRequired?: boolean; banner?: string }>({
+    dbConnected: null,
+  });
+  const [adminCategories, setAdminCategories] = useState<{ id: string; name: string }[]>([]);
+  const [liveProfile, setLiveProfile] = useState<any>(null);
+  const [newProdName, setNewProdName] = useState('');
+  const [newProdBrand, setNewProdBrand] = useState('');
+  const [newProdCategory, setNewProdCategory] = useState('Electronics');
+  const [newProdPrice, setNewProdPrice] = useState('1499');
+  const [newProdMrp, setNewProdMrp] = useState('1999');
+  const [newReelCaption, setNewReelCaption] = useState('');
+  const [newReelUrl, setNewReelUrl] = useState('');
 
   // Vijay Digitals Offline POS Ingestion & Consent State
   const [posRows, setPosRows] = useState([
@@ -85,6 +98,140 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
   // Subscription state
   const [activePlan, setActivePlan] = useState('gold');
 
+  const loadRetailerSync = useCallback(() => {
+    fetch('/api/sync/retailer', { cache: 'no-store' })
+      .then(async (r) => {
+        if (r.status === 401) {
+          setSyncState({
+            dbConnected: null,
+            authRequired: true,
+            banner: 'Sign in with your Retailer Partner account to manage live Supabase inventory & reels.',
+          });
+          return null;
+        }
+        return r.json();
+      })
+      .then((json) => {
+        if (!json) return;
+        setSyncState({
+          dbConnected: Boolean(json.dbConnected),
+          authRequired: false,
+          banner: json.dbConnected
+            ? 'Centralized Supabase Sync Active — Products & Reels require Admin approval before public display.'
+            : 'Supabase database not connected yet. Configure .env / Vercel env vars to persist live updates.',
+        });
+        if (json.dbConnected) {
+          if (json.profile) setLiveProfile(json.profile);
+          if (Array.isArray(json.categories) && json.categories.length > 0) {
+            const cats = json.categories.filter((c: any) => c.category_type === 'product' || c.category_type === 'shop');
+            setAdminCategories(cats.map((c: any) => ({ id: c.id, name: c.name })));
+          }
+          if (Array.isArray(json.products)) {
+            setProducts(
+              json.products.map((p: any) => ({
+                id: p.id,
+                name: p.product_name,
+                brand: p.brand || 'Local Store',
+                price: Number(p.base_price || 0),
+                mrp: Number(p.mrp || p.base_price || 0),
+                available: Boolean(p.is_available),
+                moderationStatus: p.moderation_status || 'pending',
+              }))
+            );
+          }
+          if (Array.isArray(json.branches) && json.branches.length > 0) {
+            setBranches(
+              json.branches.map((b: any) => ({
+                id: b.id,
+                name: b.branch_name,
+                city: `${b.city}, ${b.state || 'AP'}`,
+                pincode: b.pincode || '',
+                active: Boolean(b.is_active),
+              }))
+            );
+          }
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    loadRetailerSync();
+  }, [loadRetailerSync]);
+
+  useSupabaseRealtimeSync({
+    channelName: 'needora-retailer-portal',
+    tables: ['retailer_profiles', 'products', 'product_reels', 'retailer_branches', 'categories'],
+    onSync: loadRetailerSync,
+  });
+
+  const postRetailerAction = async (action: string, payload: Record<string, unknown>) => {
+    const res = await fetch('/api/sync/retailer', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, payload }),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      setSyncState((s) => ({ ...s, banner: json.error || 'Sync failed.' }));
+      return false;
+    }
+    broadcastPortalSync();
+    loadRetailerSync();
+    return true;
+  };
+
+  const handleCreateProduct = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newProdName.trim()) return;
+    if (syncState.dbConnected) {
+      const ok = await postRetailerAction('create_product', {
+        product_name: newProdName.trim(),
+        brand: newProdBrand.trim() || 'Store Brand',
+        category: newProdCategory,
+        base_price: Number(newProdPrice),
+        mrp: Number(newProdMrp),
+      });
+      if (ok) {
+        setNewProdName('');
+        setNewProdBrand('');
+      }
+      return;
+    }
+    setProducts((prev) => [
+      {
+        id: `PR-${Date.now()}`,
+        name: newProdName.trim(),
+        brand: newProdBrand.trim() || 'Store Brand',
+        price: Number(newProdPrice),
+        mrp: Number(newProdMrp),
+        available: true,
+      },
+      ...prev,
+    ]);
+    setNewProdName('');
+  };
+
+  const handleUploadReel = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newReelCaption.trim()) return;
+    if (syncState.dbConnected) {
+      const ok = await postRetailerAction('upload_reel', {
+        caption: newReelCaption.trim(),
+        video_storage_path: newReelUrl.trim(),
+      });
+      if (ok) {
+        setNewReelCaption('');
+        setNewReelUrl('');
+      }
+    } else {
+      setSyncState((s) => ({
+        ...s,
+        banner: 'Connect Supabase & sign in as Retailer Partner to upload live promo reels to Admin moderation.',
+      }));
+    }
+  };
+
   const ingestOfflineSale = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newCustomer.trim() || !newItem.trim() || !newInvoice.trim()) return;
@@ -118,8 +265,10 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
           </div>
 
           <div className="mt-4 rounded-xl bg-white/10 p-3 text-xs">
-            <p className="font-bold text-white">Vijay Digitals - Benz Circle</p>
-            <p className="text-emerald-300 font-semibold mt-0.5">KYC Approved · Gold Plan</p>
+            <p className="font-bold text-white">{liveProfile?.business_name || 'Vijay Digitals - Benz Circle'}</p>
+            <p className="text-emerald-300 font-semibold mt-0.5">
+              KYC {liveProfile?.kyc_status || 'Approved'} · {activePlan.toUpperCase()} Plan
+            </p>
           </div>
 
           <nav className="mt-5 space-y-1">
@@ -166,6 +315,17 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
             0% Consumer Commission · B2B Subscription Active
           </span>
         </div>
+
+        {syncState.banner && (
+          <div className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-xs font-semibold text-indigo-950 flex items-center justify-between gap-3">
+            <span>{syncState.banner}</span>
+            {syncState.authRequired && (
+              <Link href="/login" className="shrink-0 rounded-lg bg-indigo-950 px-3 py-1 text-white font-bold">
+                Sign In &rarr;
+              </Link>
+            )}
+          </div>
+        )}
 
         {tab === 'dashboard' && (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -339,11 +499,15 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
                 </div>
                 <button
                   type="button"
-                  onClick={() =>
-                    setBranches((prev) =>
-                      prev.map((x) => (x.id === b.id ? { ...x, active: !x.active } : x))
-                    )
-                  }
+                  onClick={() => {
+                    if (syncState.dbConnected) {
+                      void postRetailerAction('toggle_branch', { id: b.id, is_active: !b.active });
+                    } else {
+                      setBranches((prev) =>
+                        prev.map((x) => (x.id === b.id ? { ...x, active: !x.active } : x))
+                      );
+                    }
+                  }}
                   className={`rounded-full px-3 py-1 text-xs font-bold ${
                     b.active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'
                   }`}
@@ -356,11 +520,53 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
         )}
 
         {tab === 'products' && (
-          <div className="space-y-3">
-            {products.map((p) => (
-              <div key={p.id} className="rounded-2xl border border-slate-200 bg-white p-4 flex items-center justify-between">
+          <div className="space-y-4">
+            <form onSubmit={handleCreateProduct} className="rounded-2xl border border-slate-200 bg-white p-4 grid gap-3 sm:grid-cols-6">
+              <input
+                value={newProdName}
+                onChange={(e) => setNewProdName(e.target.value)}
+                placeholder="Product Name (e.g. LG 1.5T AC)"
+                className="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-xs"
+              />
+              <input
+                value={newProdBrand}
+                onChange={(e) => setNewProdBrand(e.target.value)}
+                placeholder="Brand"
+                className="rounded-xl border border-slate-300 px-3 py-2 text-xs"
+              />
+              <select
+                value={newProdCategory}
+                onChange={(e) => setNewProdCategory(e.target.value)}
+                className="rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white"
+              >
+                {(adminCategories.length > 0
+                  ? adminCategories
+                  : [{ id: '1', name: 'Electronics' }, { id: '2', name: 'Home Appliances' }, { id: '3', name: 'Fashion' }]
+                ).map((c) => (
+                  <option key={c.id} value={c.name}>{c.name}</option>
+                ))}
+              </select>
+              <input
+                type="number"
+                value={newProdPrice}
+                onChange={(e) => setNewProdPrice(e.target.value)}
+                placeholder="Price ₹"
+                className="rounded-xl border border-slate-300 px-3 py-2 text-xs"
+              />
+              <button
+                type="submit"
+                className="inline-flex items-center justify-center gap-1 rounded-xl bg-navy-900 px-3 py-2 text-xs font-bold text-white"
+              >
+                <Plus className="h-3.5 w-3.5" /> Add Product
+              </button>
+            </form>
+
+            {products.map((p: any) => (
+              <div key={p.id} className="rounded-2xl border border-slate-200 bg-white p-4 flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-[11px] font-bold uppercase text-slate-500">{p.brand}</p>
+                  <p className="text-[11px] font-bold uppercase text-slate-500">
+                    {p.brand} {p.moderationStatus ? `· Status: ${p.moderationStatus}` : ''}
+                  </p>
                   <p className="font-bold text-navy-900">{p.name}</p>
                   <p className="text-xs font-semibold text-emerald-700">
                     ₹{p.price.toLocaleString('en-IN')} (MRP ₹{p.mrp.toLocaleString('en-IN')})
@@ -368,11 +574,15 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
                 </div>
                 <button
                   type="button"
-                  onClick={() =>
-                    setProducts((prev) =>
-                      prev.map((x) => (x.id === p.id ? { ...x, available: !x.available } : x))
-                    )
-                  }
+                  onClick={() => {
+                    if (syncState.dbConnected) {
+                      void postRetailerAction('update_product', { id: p.id, is_available: !p.available });
+                    } else {
+                      setProducts((prev) =>
+                        prev.map((x) => (x.id === p.id ? { ...x, available: !x.available } : x))
+                      );
+                    }
+                  }}
                   className={`rounded-lg px-3 py-1.5 text-xs font-bold ${
                     p.available ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'
                   }`}
@@ -384,11 +594,38 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
           </div>
         )}
 
-        {(tab === 'reels' || tab === 'leads' || tab === 'settings') && (
+        {tab === 'reels' && (
+          <div className="space-y-4">
+            <form onSubmit={handleUploadReel} className="rounded-2xl border border-slate-200 bg-white p-5 grid gap-3 sm:grid-cols-3">
+              <input
+                value={newReelCaption}
+                onChange={(e) => setNewReelCaption(e.target.value)}
+                placeholder="Reel Caption (e.g. Summer AC Deal)"
+                className="rounded-xl border border-slate-300 px-3 py-2 text-xs"
+              />
+              <input
+                value={newReelUrl}
+                onChange={(e) => setNewReelUrl(e.target.value)}
+                placeholder="Video URL / Storage Path"
+                className="rounded-xl border border-slate-300 px-3 py-2 text-xs"
+              />
+              <button
+                type="submit"
+                className="inline-flex items-center justify-center gap-1 rounded-xl bg-brand-500 px-4 py-2 text-xs font-bold text-white"
+              >
+                <Plus className="h-3.5 w-3.5" /> Submit Reel for Approval
+              </button>
+            </form>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 text-xs text-slate-600">
+              Submitted ~10s 9:16 reels go into Admin Moderation (<code className="font-mono">moderation_status = &apos;pending&apos;</code>) and appear on Customer Reels automatically once approved.
+            </div>
+          </div>
+        )}
+
+        {(tab === 'leads' || tab === 'settings') && (
           <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-3">
             <h2 className="font-bold text-navy-900 capitalize">{tab} Workspace Ready</h2>
             <p className="text-xs text-slate-600">
-              {tab === 'reels' && 'Upload ~10-second 9:16 vertical promotional reels (max 15 MB) linked directly to storefront-media and product_reels.'}
               {tab === 'leads' && 'Incoming WhatsApp and Needora product reservation enquiries directed to your physical store.'}
               {tab === 'settings' && 'Manage Google Authenticator AAL2 credentials, GSTIN display, and business pause status (/merchant/deactivate).'}
             </p>

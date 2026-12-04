@@ -112,50 +112,45 @@ export async function POST(request: Request) {
       }
     }
 
-    // Server-verified access when database is not yet seeded or using configured server ADMIN_ACCESS_CODE
+    // Server-verified access when authenticated via configured server ADMIN_ACCESS_CODE
     if (!authenticatedUser) {
       const configuredCode = process.env.ADMIN_ACCESS_CODE;
-      if (configuredCode) {
+      if (configuredCode && configuredCode.trim().length >= 8) {
         if (accessCode !== configuredCode) {
           return NextResponse.json({ error: 'Invalid Admin Access Code.' }, { status: 401 });
         }
-      } else if (dbHealth.connected) {
-        // Connected DB with no matching admin user & no server access code: require valid account unless initial setup
-        const totalAdmins = await prisma.userRole.count({
-          where: {
-            role: {
-              name: { in: ['super_admin', 'administrator', 'admin'] },
-            },
-          },
-        });
-        if (totalAdmins > 0) {
-          return NextResponse.json(
-            { error: 'Sign in with an authorized Needora Admin email and password.' },
-            { status: 401 }
-          );
-        }
-      }
-
-      // Clean initial setup session when DB is unconfigured/unseeded
-      if (!accessCode || accessCode.trim().length < 4) {
+        authenticatedUser = {
+          userId: 'needora-admin-session',
+          name: email ? email.split('@')[0] : 'Needora Operations Admin',
+          email: email || 'admin@needora.in',
+          role: requestedRole || 'super_admin',
+        };
+      } else if (!dbHealth.connected) {
         return NextResponse.json(
-          { error: 'Please enter a valid admin passcode (at least 4 characters).' },
-          { status: 400 }
+          {
+            error:
+              'Admin authentication service unavailable: database is disconnected and ADMIN_ACCESS_CODE is not configured.',
+          },
+          { status: 503 }
+        );
+      } else {
+        return NextResponse.json(
+          { error: 'Sign in with an authorized Needora Admin email and password.' },
+          { status: 401 }
         );
       }
-
-      authenticatedUser = {
-        userId: 'needora-admin-session',
-        name: email ? email.split('@')[0] : 'Needora Operations Admin',
-        email: email || 'admin@needora.in',
-        role: requestedRole || 'super_admin',
-      };
     }
 
     const token = signAdminToken({
       ...authenticatedUser,
       exp: Date.now() + 1000 * 60 * 60 * 12, // 12h session
     });
+    if (!token) {
+      return NextResponse.json(
+        { error: 'Admin session signing secret is not configured on the server.' },
+        { status: 503 }
+      );
+    }
 
     if (dbHealth.connected) {
       try {

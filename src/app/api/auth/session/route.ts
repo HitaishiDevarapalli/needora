@@ -191,20 +191,23 @@ export async function POST(request: Request) {
       }
       sessionPayload = resolved;
     } else {
-      // Unconfigured DB setup fallback (never bypasses real DB when connected)
-      sessionPayload = {
-        userId: 'setup-customer',
-        name: (name || cleanEmail.split('@')[0]).trim(),
-        email: cleanEmail,
-        phone: cleanPhone || '',
-        roles: ['customer'],
-        retailerStatus: 'none',
-        serviceStatus: 'none',
-        exp: Date.now() + 1000 * 60 * 60 * 24,
-      };
+      return NextResponse.json(
+        {
+          error:
+            'Authentication service is temporarily unavailable because the database is not connected.',
+          dbConnected: false,
+        },
+        { status: 503 }
+      );
     }
 
     const token = signUnifiedSession(sessionPayload);
+    if (!token) {
+      return NextResponse.json(
+        { error: 'Server session signing secret is not configured.' },
+        { status: 503 }
+      );
+    }
     cookies().set(USER_SESSION_COOKIE, token, {
       httpOnly: true,
       sameSite: 'lax',
