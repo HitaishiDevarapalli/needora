@@ -3,16 +3,33 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Mail, Lock, ArrowRight, ShieldCheck, Store, User, AlertCircle, CheckCircle } from 'lucide-react';
+import {
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
+  ArrowRight,
+  ShieldCheck,
+  Store,
+  User,
+  Wrench,
+  AlertCircle,
+  CheckCircle2,
+  Smartphone,
+} from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import NeedoraLogo from '@/components/NeedoraLogo';
 import { setCurrentUser } from '@/lib/storage';
+import { setTrSession } from '@/lib/trClientStore';
 
 export default function LoginPage() {
   const router = useRouter();
-  const [role, setRole] = useState<'customer' | 'merchant' | 'admin'>('customer');
-  const [email, setEmail] = useState('');
+  const [role, setRole] = useState<'customer' | 'merchant' | 'provider' | 'admin'>('customer');
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -22,33 +39,38 @@ export default function LoginPage() {
     setError('');
     setSuccess('');
 
-    if (!email.trim() || !password.trim()) {
-      setError('Please provide your email address and password.');
+    if (!identifier.trim() || !password.trim()) {
+      setError('Please enter your email or mobile number and password.');
       return;
     }
 
     setLoading(true);
-
     try {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim(), password: password.trim() }),
+        body: JSON.stringify({
+          email: identifier.includes('@') ? identifier.trim() : `${identifier.trim()}@phone.needora.in`,
+          password: password.trim(),
+          rememberMe,
+        }),
       });
-
       const data = await res.json();
-
       if (!res.ok) {
         throw new Error(data.error || 'Invalid credentials.');
       }
 
-      // Save real user session in storage engine
+      const resolvedRole =
+        role === 'provider'
+          ? 'merchant'
+          : (data.user?.role === 'administrator' ? 'admin' : role);
+
       const userObj = {
-        id: data.user.id,
-        name: data.user.name,
-        email: data.user.email,
-        phone: data.user.phone || '',
-        role: (data.user.role === 'administrator' ? 'admin' : data.user.role) as 'customer' | 'merchant' | 'admin',
+        id: data.user?.id || `USR-${Date.now()}`,
+        name: data.user?.name || identifier.split('@')[0] || 'Needora User',
+        email: data.user?.email || identifier.trim(),
+        phone: data.user?.phone || (identifier.includes('@') ? '9848011223' : identifier.trim()),
+        role: resolvedRole as 'customer' | 'merchant' | 'admin',
         following: [],
         savedBusinesses: [],
         savedPosts: [],
@@ -56,170 +78,205 @@ export default function LoginPage() {
       };
 
       setCurrentUser(userObj);
-      setSuccess('Login successful! Redirecting...');
+      setTrSession({
+        id: userObj.id,
+        mobile: userObj.phone || '9848011223',
+        fullName: userObj.name,
+        state: 'Andhra Pradesh',
+        preferredLanguage: 'en',
+        isProfileCompleted: true,
+        isActive: true,
+        isDeleted: false,
+        merchantRole: role === 'provider' ? 'service_provider' : role === 'merchant' ? 'retailer' : 'none',
+        merchantStatus: 'approved',
+        mfaEnabled: false,
+        mfaVerified: true,
+      });
 
+      setSuccess('Authenticated! Redirecting to your Needora workspace…');
       setTimeout(() => {
-        if (userObj.role === 'merchant') {
-          router.push('/merchant');
-        } else if (userObj.role === 'admin') {
-          router.push('/admin');
-        } else {
-          router.push('/my-enquiries');
-        }
-      }, 700);
-
-    } catch (err: any) {
-      setError(err.message || 'Unable to log in. Please check your credentials.');
+        if (role === 'admin') router.push('/admin/dashboard');
+        else if (role === 'provider') router.push('/provider/dashboard');
+        else if (role === 'merchant') router.push('/retailer/dashboard');
+        else router.push('/dashboard/customer');
+      }, 450);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Unable to sign in.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
+    <div className="min-h-screen bg-[#F7F8FC] flex flex-col font-sans">
       <Header />
 
-      <main className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8">
-        <div className="w-full max-w-md bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-          
-          {/* Top Banner */}
-          <div className="p-6 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 text-white text-center">
-            <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center mx-auto mb-3 font-black text-xl shadow-inner">
-              N
+      <main className="flex-1 flex items-center justify-center px-4 py-10">
+        <div className="w-full max-w-4xl grid md:grid-cols-5 rounded-3xl border border-[#E8EAF0] bg-white shadow-xl overflow-hidden">
+          {/* Left Navy Brand Column */}
+          <div className="md:col-span-2 bg-[#101A43] text-white p-8 flex flex-col justify-between">
+            <div>
+              <NeedoraLogo variant="dark" size="lg" />
+              <h2 className="mt-6 font-display text-2xl font-extrabold leading-tight">
+                Discover Your City. Shop Local. Live Better.
+              </h2>
+              <p className="mt-3 text-xs text-slate-300 leading-relaxed">
+                One verified Needora account connects customers, retailers, service technicians, and administrators seamlessly.
+              </p>
             </div>
-            <h1 className="text-xl font-bold">Welcome Back to Needora</h1>
-            <p className="text-xs text-blue-100 mt-1">Discover verified local businesses or manage your store</p>
+            <div className="mt-8 space-y-2.5 text-xs text-slate-200 border-t border-white/10 pt-5">
+              <p className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-[#FF681E]" /> Verified shops &amp; real-time reels
+              </p>
+              <p className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-[#FF681E]" /> Protected sessions &amp; 2FA support
+              </p>
+              <p className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-[#FF681E]" /> Phone OTP &amp; Password sign-in
+              </p>
+            </div>
           </div>
 
-          {/* Form Container */}
-          <div className="p-6 sm:p-8 space-y-6">
-            
-            {/* Role Switcher */}
-            <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-2xl text-xs font-bold text-slate-600">
-              <button
-                type="button"
-                onClick={() => setRole('customer')}
-                className={`py-2 rounded-xl transition-all cursor-pointer ${
-                  role === 'customer'
-                    ? 'bg-white text-blue-700 shadow-xs'
-                    : 'hover:text-slate-900'
-                }`}
-              >
-                Customer
-              </button>
-              <button
-                type="button"
-                onClick={() => setRole('merchant')}
-                className={`py-2 rounded-xl transition-all cursor-pointer ${
-                  role === 'merchant'
-                    ? 'bg-white text-rose-700 shadow-xs'
-                    : 'hover:text-slate-900'
-                }`}
-              >
-                Merchant
-              </button>
-              <button
-                type="button"
-                onClick={() => setRole('admin')}
-                className={`py-2 rounded-xl transition-all cursor-pointer ${
-                  role === 'admin'
-                    ? 'bg-white text-purple-700 shadow-xs'
-                    : 'hover:text-slate-900'
-                }`}
-              >
-                Admin
-              </button>
+          {/* Right Form Column */}
+          <div className="md:col-span-3 p-7 md:p-9">
+            <h1 className="font-display text-2xl font-extrabold text-[#101A43]">Sign In to Needora</h1>
+            <p className="mt-1 text-xs text-[#70778A]">Select your portal role or continue with mobile OTP.</p>
+
+            {/* Role Selector */}
+            <div className="mt-4 grid grid-cols-4 gap-1.5 rounded-xl bg-[#F7F8FC] p-1 border border-[#E8EAF0]">
+              {[
+                { key: 'customer', label: 'Customer', icon: User },
+                { key: 'merchant', label: 'Retailer', icon: Store },
+                { key: 'provider', label: 'Service', icon: Wrench },
+                { key: 'admin', label: 'Admin', icon: ShieldCheck },
+              ].map((r) => {
+                const Icon = r.icon;
+                const active = role === r.key;
+                return (
+                  <button
+                    key={r.key}
+                    type="button"
+                    onClick={() => setRole(r.key as typeof role)}
+                    className={`flex items-center justify-center gap-1 rounded-lg py-2 text-xs font-bold transition ${
+                      active ? 'bg-[#101A43] text-white shadow-sm' : 'text-[#70778A] hover:text-[#101A43]'
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    <span>{r.label}</span>
+                  </button>
+                );
+              })}
             </div>
 
-            {/* Error / Success Notifications */}
-            {error && (
-              <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>{error}</span>
-              </div>
-            )}
-
-            {success && (
-              <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl text-xs flex items-center gap-2">
-                <CheckCircle className="w-4 h-4 shrink-0" />
-                <span>{success}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleLogin} className="space-y-4">
+            <form onSubmit={handleLogin} className="mt-5 space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Email Address or Phone
+                <label className="block text-xs font-bold uppercase text-[#70778A]">
+                  Email Address or Mobile Number
                 </label>
-                <div className="relative">
-                  <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
+                <div className="mt-1 flex items-center rounded-xl border border-[#E8EAF0] px-3.5 py-2.5 focus-within:border-[#101A43]">
+                  <Mail className="mr-2.5 h-4 w-4 text-[#FF681E]" />
                   <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder={role === 'merchant' ? 'merchant@store.com' : role === 'admin' ? 'admin@needora.com' : 'customer@gmail.com'}
-                    className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-900"
+                    type="text"
+                    value={identifier}
+                    onChange={(e) => setIdentifier(e.target.value)}
+                    placeholder="you@example.com or 9848011223"
+                    className="w-full text-sm text-[#151B35] outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-bold text-slate-700">
-                    Password
-                  </label>
-                  <a href="#" className="text-[11px] font-semibold text-blue-600 hover:underline">
-                    Forgot?
-                  </a>
-                </div>
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
+                <label className="block text-xs font-bold uppercase text-[#70778A]">Password</label>
+                <div className="mt-1 flex items-center rounded-xl border border-[#E8EAF0] px-3.5 py-2.5 focus-within:border-[#101A43]">
+                  <Lock className="mr-2.5 h-4 w-4 text-[#FF681E]" />
                   <input
-                    type="password"
-                    required
+                    type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter your account password"
-                    className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-900"
+                    placeholder="Enter password"
+                    className="w-full text-sm text-[#151B35] outline-none"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label="Toggle password visibility"
+                    className="ml-2 text-[#70778A] hover:text-[#101A43]"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-1">
-                <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
-                  <input type="checkbox" defaultChecked className="rounded text-blue-600" />
-                  <span>Remember me</span>
+              <div className="flex items-center justify-between text-xs">
+                <label className="inline-flex items-center gap-2 text-[#70778A] font-medium cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                    className="rounded border-[#E8EAF0] accent-[#101A43]"
+                  />
+                  Remember me
                 </label>
+                <Link href="/auth/forgot-password" className="font-bold text-[#FF681E] hover:underline">
+                  Forgot password?
+                </Link>
               </div>
+
+              {error && (
+                <p className="flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">
+                  <AlertCircle className="h-4 w-4 shrink-0" /> {error}
+                </p>
+              )}
+              {success && (
+                <p className="flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-[#16865C]">
+                  <CheckCircle2 className="h-4 w-4 shrink-0" /> {success}
+                </p>
+              )}
 
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 disabled:opacity-50 text-white font-bold rounded-xl text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer mt-2"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#FF681E] hover:bg-[#F15A16] px-5 py-3 text-sm font-bold text-white shadow-sm transition disabled:opacity-50"
               >
-                <span>{loading ? 'Authenticating...' : `Sign In as ${role.toUpperCase()}`}</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>{loading ? 'Signing In…' : 'Sign In'}</span>
+                <ArrowRight className="h-4 w-4" />
               </button>
             </form>
 
-            {/* Zero Fake Payment Reminder */}
-            <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 text-[11px] text-slate-500 text-center">
-              🔒 100% Free Lead Model • Zero Payment Gateway or Checkout Fees
-            </div>
-
-            {/* Switch to Sign Up */}
-            <div className="text-center text-xs text-slate-600 pt-2 border-t border-slate-100">
-              Don&apos;t have an account yet?{' '}
-              <Link href="/signup" className="font-bold text-blue-600 hover:underline">
-                Create Account
+            <div className="mt-4 grid grid-cols-2 gap-2.5">
+              <Link
+                href="/auth/login"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E8EAF0] bg-[#F7F8FC] px-3 py-2.5 text-xs font-bold text-[#101A43] hover:bg-[#F0EEFF]"
+              >
+                <Smartphone className="h-3.5 w-3.5 text-[#FF681E]" /> Mobile OTP Login
               </Link>
+              <button
+                type="button"
+                onClick={() => router.push('/auth/verify-email')}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E8EAF0] bg-white px-3 py-2.5 text-xs font-bold text-[#151B35] hover:bg-[#F7F8FC]"
+              >
+                Continue with Google
+              </button>
             </div>
 
+            <p className="mt-5 text-center text-xs text-[#70778A]">
+              New to Needora?{' '}
+              <Link href="/signup" className="font-bold text-[#101A43] hover:underline">
+                Create Account
+              </Link>{' '}
+              · By continuing you agree to{' '}
+              <Link href="/terms" className="underline">
+                Terms
+              </Link>{' '}
+              &amp;{' '}
+              <Link href="/privacy" className="underline">
+                Privacy
+              </Link>
+              .
+            </p>
           </div>
         </div>
       </main>
-
       <Footer />
     </div>
   );

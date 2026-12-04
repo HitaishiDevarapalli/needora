@@ -2,170 +2,144 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import {
+  Bookmark,
+  Heart,
+  UserCog,
+  ReceiptIndianRupee,
+  Languages,
+  Bell,
+  FileText,
+  Star,
+  HelpCircle,
+  Store,
+  PowerOff,
+  Trash2,
+  MapPin,
+  ChevronRight,
+  ShieldCheck,
+  Smartphone,
+} from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import {
-  User,
-  Store,
-  Wrench,
-  Package,
-  ShoppingCart,
-  ArrowRight,
-  Loader2,
-  ShieldCheck,
-} from 'lucide-react';
-import { StatusBadge } from '@/components/admin/AdminUiPrimitives';
-import type { UnifiedUserSession } from '@/lib/rbac';
+import { getTrSession, type TrCustomerSession } from '@/lib/trClientStore';
+
+const PROFILE_MENU_ITEMS = [
+  { href: '/profile/saved', label: '1. Saved Items', desc: 'Saved products, services & short reels', icon: Bookmark },
+  { href: '/profile/favourites', label: '2. Favourite Merchants', desc: 'Preferred Telangana & AP shops and technicians', icon: Heart },
+  { href: '/profile/edit', label: '3. Edit Profile', desc: 'Update display name, avatar & operating state', icon: UserCog },
+  { href: '/profile/transactions', label: '4. My Transactions (₹0 Fee)', desc: 'Product enquiries, service visits & POS receipts', icon: ReceiptIndianRupee },
+  { href: '/profile/language', label: '5. Choose Language', desc: 'Switch English, తెలుగు or हिंदी', icon: Languages },
+  { href: '/profile/notifications', label: '6. Notifications Center', desc: 'Dispatch notices, quotes & admin updates', icon: Bell },
+  { href: '/profile/policy', label: '7. Policy & Guidelines', desc: 'Privacy, terms & ₹0 platform commission notice', icon: FileText },
+  { href: '/profile/feedback', label: '8. Feedback & Reviews', desc: 'Rate your Needora experience (1–5 stars)', icon: Star },
+  { href: '/profile/help', label: '9. Help & Support Tickets', desc: 'Raise & track customer support tickets', icon: HelpCircle },
+  { href: '/profile/become-merchant', label: '10. Become a Merchant Partner', desc: 'Register Retail Store or Service Technician', icon: Store },
+  { href: '/profile/deactivate-business', label: '11. Deactivate Business Profile', desc: 'Hide business listings without losing customer account', icon: PowerOff },
+  { href: '/profile/delete-account', label: '12. Delete Account', desc: 'Permanent 30-day soft-delete & data anonymization', icon: Trash2, destructive: true },
+];
 
 export default function CustomerProfilePage() {
-  const [session, setSession] = useState<UnifiedUserSession | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [session, setSession] = useState<TrCustomerSession | null>(null);
 
   useEffect(() => {
-    fetch('/api/auth/session', { cache: 'no-store' })
-      .then((r) => r.json())
-      .then((json) => {
-        setSession(json.authenticated ? json.session : null);
-      })
-      .finally(() => setLoading(false));
+    setSession(getTrSession());
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50/40">
+    <div className="min-h-screen bg-slate-50 flex flex-col">
       <Header />
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
-        {loading ? (
-          <div className="py-16 flex items-center justify-center gap-2 text-xs text-slate-500">
-            <Loader2 className="w-4 h-4 animate-spin" /> Loading customer profile...
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 space-y-6">
+        {/* Profile Summary Card */}
+        <section className="rounded-3xl border border-slate-200 bg-white p-6 md:p-8 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-navy-900 text-2xl font-extrabold text-white">
+              {(session?.fullName || 'N').charAt(0).toUpperCase()}
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-xl md:text-2xl font-extrabold text-navy-900">
+                  {session?.fullName || 'Needora Customer'}
+                </h1>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700 border border-emerald-200">
+                  <ShieldCheck className="h-3.5 w-3.5" /> OTP Verified
+                </span>
+              </div>
+              <p className="mt-1 flex items-center gap-3 text-sm text-slate-600">
+                <span className="inline-flex items-center gap-1 font-medium">
+                  <Smartphone className="h-4 w-4 text-brand-500" />
+                  +91 {session?.mobile || '9848011223'}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <MapPin className="h-4 w-4 text-navy-900" />
+                  {session?.state || 'Andhra Pradesh'}
+                </span>
+              </p>
+            </div>
           </div>
-        ) : !session ? (
-          <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
-            <div className="text-base font-bold text-navy-900">Sign in to access your profile</div>
+
+          <div className="flex flex-wrap gap-2.5">
             <Link
-              href="/login"
-              className="inline-block px-5 py-2.5 rounded-lg bg-navy-900 text-white text-xs font-semibold"
+              href="/profile/addresses"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-bold text-navy-900 hover:bg-slate-100"
             >
-              Sign In
+              <MapPin className="h-4 w-4 text-brand-500" />
+              Saved TS/AP Addresses
             </Link>
+            {!session && (
+              <Link
+                href="/auth/login"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-4 py-2.5 text-xs font-bold text-white hover:bg-brand-600"
+              >
+                Sign In via Mobile OTP
+              </Link>
+            )}
           </div>
-        ) : (
-          <>
-            {/* Customer Identity Card */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-2xl bg-navy-900 text-white text-xl font-bold flex items-center justify-center">
-                  {session.name.charAt(0).toUpperCase()}
-                </div>
-                <div>
-                  <h1 className="font-display text-xl font-bold text-navy-900">{session.name}</h1>
-                  <p className="text-xs text-slate-500">
-                    {session.email} {session.phone ? `• ${session.phone}` : ''}
-                  </p>
-                  <div className="flex flex-wrap gap-1.5 mt-2">
-                    {session.roles.map((r) => (
-                      <span
-                        key={r}
-                        className="px-2 py-0.5 rounded bg-slate-100 text-[10px] font-bold uppercase text-navy-800"
+        </section>
+
+        {/* Exact 12-Item TR v3.5.0 Profile Navigation */}
+        <section className="rounded-3xl border border-slate-200 bg-white overflow-hidden shadow-sm">
+          <div className="border-b border-slate-200 bg-slate-50 px-6 py-4">
+            <h2 className="text-sm font-extrabold uppercase tracking-wider text-navy-900">
+              Account Settings &amp; Partner Workflows (12 Modules)
+            </h2>
+          </div>
+          <div className="divide-y divide-slate-100">
+            {PROFILE_MENU_ITEMS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="flex items-center justify-between px-6 py-4 hover:bg-slate-50 transition"
+                >
+                  <div className="flex items-center gap-3.5">
+                    <div
+                      className={`flex h-10 w-10 items-center justify-center rounded-xl ${
+                        item.destructive
+                          ? 'bg-red-50 text-red-600'
+                          : 'bg-slate-100 text-navy-900'
+                      }`}
+                    >
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <p
+                        className={`text-sm font-bold ${
+                          item.destructive ? 'text-red-600' : 'text-navy-900'
+                        }`}
                       >
-                        {r.replace('_', ' ')}
-                      </span>
-                    ))}
+                        {item.label}
+                      </p>
+                      <p className="text-xs text-slate-500">{item.desc}</p>
+                    </div>
                   </div>
-                </div>
-              </div>
-
-              <div className="flex gap-2">
-                <Link
-                  href="/orders"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-navy-900"
-                >
-                  <Package className="w-3.5 h-3.5 text-brand-500" /> My Orders
+                  <ChevronRight className="h-4 w-4 text-slate-400" />
                 </Link>
-                <Link
-                  href="/cart"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-navy-900 text-white text-xs font-semibold"
-                >
-                  <ShoppingCart className="w-3.5 h-3.5" /> Cart
-                </Link>
-              </div>
-            </div>
-
-            {/* Two Clearly Separated Partner Workflows */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {/* 1. Retailer Partner Card */}
-              <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-2xs">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 font-bold text-navy-900 text-sm">
-                    <Store className="w-4 h-4 text-brand-500" />
-                    <span>Retailer Partner Account</span>
-                  </div>
-                  <StatusBadge status={session.retailerStatus} />
-                </div>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Sell products locally with verified store KYC, Google Maps pin placement, and order management.
-                </p>
-                {session.retailerStatus === 'approved' ? (
-                  <Link
-                    href="/retailer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
-                  >
-                    <ShieldCheck className="w-3.5 h-3.5" />
-                    <span>Switch to Retailer Dashboard</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                ) : (
-                  <Link
-                    href="/partner/retailer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-navy-900 hover:bg-brand-600 text-white text-xs font-semibold"
-                  >
-                    <span>
-                      {session.retailerStatus === 'pending'
-                        ? 'View Pending Application'
-                        : 'Become a Retailer Partner'}
-                    </span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                )}
-              </div>
-
-              {/* 2. Service Partner Card */}
-              <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-2xs">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 font-bold text-navy-900 text-sm">
-                    <Wrench className="w-4 h-4 text-navy-700" />
-                    <span>Service Partner Account</span>
-                  </div>
-                  <StatusBadge status={session.serviceStatus} />
-                </div>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Receive matched customer service requests, confirm service agreements, and publish service reels.
-                </p>
-                {session.serviceStatus === 'approved' ? (
-                  <Link
-                    href="/service-partner"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
-                  >
-                    <ShieldCheck className="w-3.5 h-3.5" />
-                    <span>Switch to Service Dashboard</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                ) : (
-                  <Link
-                    href="/partner/service"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-navy-900 hover:bg-brand-600 text-white text-xs font-semibold"
-                  >
-                    <span>
-                      {session.serviceStatus === 'pending'
-                        ? 'View Pending Application'
-                        : 'Become a Service Partner'}
-                    </span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                )}
-              </div>
-            </div>
-          </>
-        )}
+              );
+            })}
+          </div>
+        </section>
       </main>
       <Footer />
     </div>

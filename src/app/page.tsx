@@ -12,6 +12,10 @@ import NearbyDiscoverySection from '@/components/NearbyDiscoverySection';
 import PartnerSection from '@/components/PartnerSection';
 import Footer from '@/components/Footer';
 import BookingModal from '@/components/BookingModal';
+import {
+  CmsTopPromoStrip,
+  CmsDiscoveryExtensionSections,
+} from '@/components/tr/CmsHomepageBlocks';
 import VoiceSearchModal from '@/components/VoiceSearchModal';
 import AuthModal from '@/components/AuthModal';
 import { ServiceItem } from '@/types';
@@ -87,6 +91,8 @@ export default function Home() {
         </div>
       )}
 
+      <CmsTopPromoStrip />
+
       {/* 1. Clean Top Nav */}
       <Header
         onOpenSearch={() => setVoiceSearchOpen(true)}
@@ -115,6 +121,9 @@ export default function Home() {
 
         {/* 7. Nearby Discovery + Interactive Neighborhood Map */}
         <NearbyDiscoverySection />
+
+        {/* CMS-driven Compare Local Prices, Trending Offers, Events & Brand Banner */}
+        <CmsDiscoveryExtensionSections />
 
         {/* 8. Partner With Us (Retailer & Service Provider) */}
         <PartnerSection />

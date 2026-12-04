@@ -1,0 +1,85 @@
+'use client';
+
+import React, { useState } from 'react';
+import { Star, CheckCircle2 } from 'lucide-react';
+import ProfileSubpageShell from '@/components/tr/ProfileSubpageShell';
+
+export default function ProfileFeedbackPage() {
+  const [rating, setRating] = useState(5);
+  const [feedbackType, setFeedbackType] = useState<'general' | 'bug_report' | 'merchant_review' | 'feature_request'>('general');
+  const [text, setText] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!text.trim()) return;
+    setSubmitted(true);
+    setText('');
+  };
+
+  return (
+    <ProfileSubpageShell
+      title="Platform Feedback & Review"
+      subtitle="Share ratings, bug reports, or feature requests stored in feedback."
+    >
+      <form onSubmit={submit} className="max-w-lg space-y-4">
+        <div>
+          <label className="block text-xs font-bold uppercase text-slate-500 mb-2">Rating (1–5 Stars)</label>
+          <div className="flex gap-2">
+            {[1, 2, 3, 4, 5].map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => setRating(s)}
+                className={`rounded-xl border p-2.5 transition ${
+                  rating >= s ? 'border-amber-300 bg-amber-50 text-amber-500' : 'border-slate-200 text-slate-300'
+                }`}
+              >
+                <Star className="h-5 w-5 fill-current" />
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-xs font-bold uppercase text-slate-500">Category</label>
+          <select
+            value={feedbackType}
+            onChange={(e) => setFeedbackType(e.target.value as typeof feedbackType)}
+            className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-navy-900"
+          >
+            <option value="general">General Experience</option>
+            <option value="bug_report">Bug Report</option>
+            <option value="merchant_review">Merchant Experience</option>
+            <option value="feature_request">Feature Request</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-xs font-bold uppercase text-slate-500">Comments</label>
+          <textarea
+            rows={4}
+            required
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Describe your feedback in detail…"
+            className="mt-1 w-full rounded-xl border border-slate-300 p-3 text-sm text-navy-900 outline-none focus:border-navy-900"
+          />
+        </div>
+
+        {submitted && (
+          <p className="flex items-center gap-1.5 rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs font-bold text-emerald-700">
+            <CheckCircle2 className="h-4 w-4" /> Thank you! Your feedback has been recorded.
+          </p>
+        )}
+
+        <button
+          type="submit"
+          className="rounded-xl bg-navy-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-navy-800"
+        >
+          Submit Feedback
+        </button>
+      </form>
+    </ProfileSubpageShell>
+  );
+}

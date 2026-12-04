@@ -1,314 +1,264 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import {
+  MessageCircle,
+  MapPin,
+  Minus,
+  Plus,
+  Trash2,
+  CheckCircle2,
+  ShieldCheck,
+  Store,
+} from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import GoogleMapsView from '@/components/maps/GoogleMapsView';
-import { ShoppingCart, Trash2, Plus, Minus, ArrowRight, Loader2, CheckCircle2 } from 'lucide-react';
+import { ZERO_COMMISSION_NOTICE } from '@/lib/trValidation';
 
-export default function CartAndCheckoutPage() {
-  const router = useRouter();
-  const [items, setItems] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [authenticated, setAuthenticated] = useState(true);
-  const [notice, setNotice] = useState<string | null>(null);
-  const [placingOrder, setPlacingOrder] = useState(false);
+interface CartLine {
+  id: string;
+  productId: string;
+  productName: string;
+  brand: string;
+  priceInr: number;
+  mrpInr: number;
+  quantity: number;
+  retailerId: string;
+  storeName: string;
+  storeCity: string;
+  storePhone: string;
+  status: 'in_cart' | 'enquired' | 'purchased_in_store';
+}
 
-  const [checkout, setCheckout] = useState({
-    customerName: '',
-    customerPhone: '',
-    deliveryAddress: '',
-    city: 'Vijayawada',
-    latitude: 16.5062,
-    longitude: 80.648,
-  });
+const INITIAL_CART: CartLine[] = [
+  {
+    id: 'ci-1',
+    productId: 'prod-daikin-15t',
+    productName: 'Daikin 1.5 Ton 5-Star Inverter Split AC (MTKM50U)',
+    brand: 'Daikin',
+    priceInr: 39490,
+    mrpInr: 48000,
+    quantity: 1,
+    retailerId: 'ret-vijay-digitals',
+    storeName: 'Vijay Digitals - Benz Circle',
+    storeCity: 'Vijayawada, Andhra Pradesh',
+    storePhone: '919848011223',
+    status: 'in_cart',
+  },
+  {
+    id: 'ci-2',
+    productId: 'prod-stabilizer',
+    productName: 'V-Guard Digi 200 Smart Voltage Stabilizer',
+    brand: 'V-Guard',
+    priceInr: 3490,
+    mrpInr: 4200,
+    quantity: 1,
+    retailerId: 'ret-vijay-digitals',
+    storeName: 'Vijay Digitals - Benz Circle',
+    storeCity: 'Vijayawada, Andhra Pradesh',
+    storePhone: '919848011223',
+    status: 'in_cart',
+  },
+];
 
-  const loadCart = async () => {
-    setLoading(true);
-    try {
-      const [cRes, sRes] = await Promise.all([
-        fetch('/api/cart', { cache: 'no-store' }),
-        fetch('/api/auth/session', { cache: 'no-store' }),
-      ]);
-      const cJson = await cRes.json();
-      const sJson = await sRes.json();
-      setAuthenticated(Boolean(cJson.authenticated));
-      setItems(Array.isArray(cJson.items) ? cJson.items : []);
-      if (sJson.authenticated && sJson.session) {
-        setCheckout((prev) => ({
-          ...prev,
-          customerName: prev.customerName || sJson.session.name || '',
-          customerPhone: prev.customerPhone || sJson.session.phone || '',
-        }));
-      }
-    } finally {
-      setLoading(false);
-    }
+export default function LocalEnquiryCartPage() {
+  const [items, setItems] = useState<CartLine[]>(INITIAL_CART);
+  const [notesByStore, setNotesByStore] = useState<Record<string, string>>({});
+
+  const updateQty = (id: string, delta: number) => {
+    setItems((prev) =>
+      prev.map((item) => {
+        if (item.id !== id) return item;
+        const nextQty = Math.max(1, Math.min(10, item.quantity + delta)); // Max 10 per TR Section 6.4
+        return { ...item, quantity: nextQty };
+      })
+    );
   };
 
-  useEffect(() => {
-    loadCart();
-  }, []);
-
-  const mutateCart = async (payload: Record<string, unknown>) => {
-    const res = await fetch('/api/cart', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    const json = await res.json();
-    if (!res.ok) {
-      setNotice(json.error || 'Could not update cart.');
-    } else {
-      window.dispatchEvent(new Event('needora_cart_update'));
-      loadCart();
-    }
+  const removeItem = (id: string) => {
+    setItems((prev) => prev.filter((item) => item.id !== id));
   };
 
-  const subtotal = items.reduce((sum, item) => {
-    const unit = (item.product?.indicativePrice || 0) + (item.variant?.priceDelta || 0);
-    return sum + unit * (item.quantity || 1);
-  }, 0);
+  // Group items store-wise for Amazon-style collation -> single WhatsApp enquiry
+  const storesMap = new Map<string, CartLine[]>();
+  for (const line of items) {
+    const existing = storesMap.get(line.retailerId) || [];
+    existing.push(line);
+    storesMap.set(line.retailerId, existing);
+  }
+  const storeGroups = Array.from(storesMap.entries());
 
-  const handleCheckout = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (items.length === 0) return;
-    setPlacingOrder(true);
-    setNotice(null);
-    try {
-      const res = await fetch('/api/orders', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...checkout,
-          items: items.map((i) => ({
-            productId: i.productId,
-            variantId: i.variantId || undefined,
-            variantName: i.variant?.name,
-            quantity: i.quantity,
-          })),
-        }),
-      });
-      const json = await res.json();
-      if (!res.ok) {
-        setNotice(json.error || 'Order submission failed.');
-        return;
-      }
-      window.dispatchEvent(new Event('needora_cart_update'));
-      router.push('/orders');
-    } catch {
-      setNotice('Network error while placing order.');
-    } finally {
-      setPlacingOrder(false);
-    }
+  const handleStoreEnquiry = (retailerId: string, lines: CartLine[]) => {
+    const store = lines[0];
+    const summaryText = lines
+      .map((l) => `• ${l.productName} (Qty: ${l.quantity}) — Listed ₹${l.priceInr.toLocaleString('en-IN')}`)
+      .join('\n');
+    const customerNote = notesByStore[retailerId]?.trim();
+    const msg = `Hi ${store.storeName},\nI would like to enquire & reserve these items for in-store pickup via Needora:\n${summaryText}${
+      customerNote ? `\nNotes: ${customerNote}` : ''
+    }\nTotal Quoted Value: ₹${lines.reduce((s, x) => s + x.priceInr * x.quantity, 0).toLocaleString('en-IN')} (Direct in-store payment).`;
+
+    setItems((prev) =>
+      prev.map((x) => (x.retailerId === retailerId ? { ...x, status: 'enquired' } : x))
+    );
+    window.open(`https://wa.me/${store.storePhone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+  };
+
+  const handleMarkPurchased = (retailerId: string) => {
+    setItems((prev) =>
+      prev.map((x) => (x.retailerId === retailerId ? { ...x, status: 'purchased_in_store' } : x))
+    );
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50/40">
+    <div className="min-h-screen bg-slate-50 flex flex-col">
       <Header />
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
-        <div className="flex items-center justify-between">
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-navy-900 flex items-center gap-2">
-            <ShoppingCart className="w-6 h-6 text-brand-500" /> Shopping Cart &amp; Checkout
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
+        <div className="mb-6">
+          <h1 className="text-2xl md:text-3xl font-extrabold text-navy-900">
+            Local Store Enquiry &amp; Pickup Basket
           </h1>
-          <Link href="/products" className="text-xs font-semibold text-navy-900 hover:text-brand-600">
-            Continue Shopping &rarr;
-          </Link>
+          <p className="mt-1 text-sm text-slate-600">
+            Collate up to 10 units per item by store and send a direct availability reservation enquiry.
+          </p>
         </div>
 
-        {notice && (
-          <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
-            {notice}
+        <div className="mb-6 flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-900">
+          <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-600 mt-0.5" />
+          <div>
+            <p className="font-extrabold">Strict Zero Consumer Payment Gateway Boundary</p>
+            <p className="mt-0.5">{ZERO_COMMISSION_NOTICE} No cards, netbanking, or advance escrow is collected online.</p>
           </div>
-        )}
+        </div>
 
-        {loading ? (
-          <div className="py-16 flex items-center justify-center gap-2 text-xs text-slate-500">
-            <Loader2 className="w-4 h-4 animate-spin" /> Loading cart...
-          </div>
-        ) : !authenticated ? (
-          <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
-            <div className="text-base font-bold text-navy-900">Sign in to view your cart</div>
-            <Link
-              href="/login"
-              className="inline-block px-5 py-2.5 rounded-lg bg-navy-900 text-white text-xs font-semibold"
-            >
-              Sign In
-            </Link>
-          </div>
-        ) : items.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
-            <div className="text-base font-bold text-navy-900">Your cart is empty</div>
-            <p className="text-xs text-slate-500">
-              Browse verified neighborhood retailers to add in-stock products.
-            </p>
+        {storeGroups.length === 0 ? (
+          <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-12 text-center">
+            <p className="font-bold text-navy-900">Your local enquiry basket is empty.</p>
             <Link
               href="/products"
-              className="inline-block px-5 py-2.5 rounded-lg bg-navy-900 text-white text-xs font-semibold"
+              className="mt-4 inline-block rounded-xl bg-brand-500 px-5 py-2.5 text-xs font-bold text-white"
             >
-              Explore Products
+              Browse Products Across TS &amp; AP
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {/* Cart Items */}
-            <div className="lg:col-span-7 space-y-3">
-              {items.map((item) => {
-                const unitPrice =
-                  (item.product?.indicativePrice || 0) + (item.variant?.priceDelta || 0);
-                return (
-                  <div
-                    key={item.id}
-                    className="bg-white rounded-xl border border-slate-200 p-4 flex items-center justify-between gap-4"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <img
-                        src={
-                          item.product?.images?.[0]?.media?.url ||
-                          'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300&auto=format&fit=crop&q=80'
-                        }
-                        alt={item.product?.name}
-                        className="w-16 h-16 rounded-lg object-cover bg-slate-100 shrink-0"
-                      />
-                      <div className="min-w-0">
-                        <div className="text-sm font-bold text-navy-900 truncate">
-                          {item.product?.name}
-                        </div>
-                        <div className="text-[11px] text-slate-500">
-                          Store: {item.product?.business?.name}
-                          {item.variant ? ` • ${item.variant.name}` : ''}
-                        </div>
-                        <div className="text-xs font-bold text-navy-900 mt-1">
-                          ₹{unitPrice.toLocaleString('en-IN')}
-                        </div>
+          <div className="space-y-6">
+            {storeGroups.map(([retailerId, lines]) => {
+              const store = lines[0];
+              const storeTotal = lines.reduce((sum, l) => sum + l.priceInr * l.quantity, 0);
+              const groupStatus = lines[0].status;
+
+              return (
+                <section
+                  key={retailerId}
+                  className="rounded-3xl border border-slate-200 bg-white overflow-hidden shadow-sm"
+                >
+                  <div className="border-b border-slate-200 bg-slate-50 px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <Store className="h-5 w-5 text-brand-500" />
+                      <div>
+                        <h2 className="font-extrabold text-navy-900">{store.storeName}</h2>
+                        <p className="inline-flex items-center gap-1 text-xs text-slate-500">
+                          <MapPin className="h-3.5 w-3.5" /> {store.storeCity}
+                        </p>
                       </div>
                     </div>
+                    <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
+                      Estimated Counter Total: ₹{storeTotal.toLocaleString('en-IN')} · ₹0 Platform Fee
+                    </span>
+                  </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          item.quantity > 1
-                            ? mutateCart({
-                                action: 'update_qty',
-                                itemId: item.id,
-                                quantity: item.quantity - 1,
-                              })
-                            : mutateCart({ action: 'remove', itemId: item.id })
-                        }
-                        className="w-7 h-7 rounded-lg border border-slate-200 flex items-center justify-center cursor-pointer"
-                      >
-                        <Minus className="w-3 h-3" />
-                      </button>
-                      <span className="text-xs font-bold w-5 text-center">{item.quantity}</span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          mutateCart({
-                            action: 'update_qty',
-                            itemId: item.id,
-                            quantity: item.quantity + 1,
-                          })
-                        }
-                        className="w-7 h-7 rounded-lg border border-slate-200 flex items-center justify-center cursor-pointer"
-                      >
-                        <Plus className="w-3 h-3" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => mutateCart({ action: 'remove', itemId: item.id })}
-                        className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer ml-1"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                  <div className="divide-y divide-slate-100">
+                    {lines.map((item) => (
+                      <div key={item.id} className="px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div>
+                          <p className="text-[11px] font-bold uppercase text-slate-500">{item.brand}</p>
+                          <p className="font-bold text-navy-900">{item.productName}</p>
+                          <p className="mt-1 text-sm font-extrabold text-navy-900">
+                            ₹{item.priceInr.toLocaleString('en-IN')}{' '}
+                            <span className="ml-1.5 text-xs font-normal text-slate-400 line-through">
+                              ₹{item.mrpInr.toLocaleString('en-IN')}
+                            </span>
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-3">
+                          <div className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50">
+                            <button
+                              type="button"
+                              onClick={() => updateQty(item.id, -1)}
+                              className="p-2 text-slate-700 hover:bg-slate-200 rounded-l-xl"
+                              aria-label="Decrease quantity"
+                            >
+                              <Minus className="h-3.5 w-3.5" />
+                            </button>
+                            <span className="px-3 text-xs font-bold text-navy-900">{item.quantity} / 10</span>
+                            <button
+                              type="button"
+                              onClick={() => updateQty(item.id, 1)}
+                              className="p-2 text-slate-700 hover:bg-slate-200 rounded-r-xl"
+                              aria-label="Increase quantity"
+                            >
+                              <Plus className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => removeItem(item.id)}
+                            className="rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                            aria-label="Remove item"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="border-t border-slate-200 bg-slate-50/70 px-6 py-4 space-y-3">
+                    <input
+                      type="text"
+                      value={notesByStore[retailerId] || ''}
+                      onChange={(e) =>
+                        setNotesByStore((prev) => ({ ...prev, [retailerId]: e.target.value }))
+                      }
+                      placeholder="Optional enquiry notes for store owner (e.g., Pickup at 5 PM, request copper piping quote)…"
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs outline-none focus:border-navy-900"
+                    />
+
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="text-xs font-semibold text-slate-600">
+                        Status:{' '}
+                        <span className="font-bold uppercase text-navy-900">
+                          {groupStatus.replaceAll('_', ' ')}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => handleStoreEnquiry(retailerId, lines)}
+                          className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-700"
+                        >
+                          <MessageCircle className="h-4 w-4" />
+                          Enquire / Reserve for In-Store Pickup (WhatsApp)
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleMarkPurchased(retailerId)}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-navy-900 bg-white px-4 py-2.5 text-xs font-bold text-navy-900 hover:bg-navy-900 hover:text-white transition"
+                        >
+                          <CheckCircle2 className="h-4 w-4" />
+                          Mark as Purchased In-Store
+                        </button>
+                      </div>
                     </div>
                   </div>
-                );
-              })}
-            </div>
-
-            {/* Delivery Address & Checkout Summary */}
-            <form
-              onSubmit={handleCheckout}
-              className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 space-y-4 text-xs"
-            >
-              <h2 className="font-display text-base font-bold text-navy-900">
-                Delivery Location &amp; Order Confirmation
-              </h2>
-
-              <input
-                type="text"
-                required
-                placeholder="Recipient Full Name *"
-                value={checkout.customerName}
-                onChange={(e) => setCheckout({ ...checkout, customerName: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-slate-200"
-              />
-              <input
-                type="tel"
-                required
-                placeholder="Mobile Number *"
-                value={checkout.customerPhone}
-                onChange={(e) => setCheckout({ ...checkout, customerPhone: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-slate-200"
-              />
-              <input
-                type="text"
-                required
-                placeholder="House No, Street, Landmark *"
-                value={checkout.deliveryAddress}
-                onChange={(e) => setCheckout({ ...checkout, deliveryAddress: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-slate-200"
-              />
-
-              <GoogleMapsView
-                mode="picker"
-                heightClass="h-44"
-                selectedLocation={{
-                  address: checkout.deliveryAddress,
-                  city: checkout.city,
-                  latitude: checkout.latitude,
-                  longitude: checkout.longitude,
-                }}
-                onLocationChange={(loc) =>
-                  setCheckout((prev) => ({
-                    ...prev,
-                    deliveryAddress: loc.address || prev.deliveryAddress,
-                    latitude: loc.latitude,
-                    longitude: loc.longitude,
-                  }))
-                }
-              />
-
-              <div className="pt-3 border-t border-slate-100 space-y-1.5">
-                <div className="flex justify-between text-slate-600">
-                  <span>Order Subtotal</span>
-                  <span className="font-semibold text-navy-900">
-                    ₹{subtotal.toLocaleString('en-IN')}
-                  </span>
-                </div>
-                <div className="flex justify-between text-sm font-bold text-navy-900">
-                  <span>Total Payable</span>
-                  <span>₹{subtotal.toLocaleString('en-IN')}</span>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={placingOrder}
-                className="w-full py-3 rounded-xl bg-navy-900 hover:bg-brand-600 text-white font-semibold flex items-center justify-center gap-2 cursor-pointer"
-              >
-                {placingOrder ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                )}
-                <span>Place Order Directly With Store</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </form>
+                </section>
+              );
+            })}
           </div>
         )}
       </main>

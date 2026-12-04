@@ -1,324 +1,561 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Sparkles, X, Send, ChevronRight, ExternalLink, Mic } from 'lucide-react';
-import { getStoredBusinesses } from '@/lib/storage';
+import {
+  Sparkles,
+  X,
+  Send,
+  Mic,
+  Plus,
+  Clock,
+  Trash2,
+  MessageCircle,
+  MapPin,
+  ArrowUpRight,
+} from 'lucide-react';
+import { getStoredCity } from '@/lib/preferences';
+
+interface DoraRecommendation {
+  id: string;
+  type: 'shop' | 'product' | 'service';
+  title: string;
+  subtitle: string;
+  city: string;
+  state: 'Telangana' | 'Andhra Pradesh';
+  priceLabel: string;
+  whatsappPhone: string;
+  href: string;
+}
+
+interface DoraMessage {
+  id: string;
+  sender: 'customer' | 'dora_ai';
+  text: string;
+  recommendations?: DoraRecommendation[];
+}
+
+interface DoraConversation {
+  id: string;
+  title: string;
+  is_deleted: boolean;
+  deleted_at: string | null;
+  updated_at: string;
+  messages: DoraMessage[];
+}
+
+const HISTORY_STORAGE_KEY = 'needora_dora_conversations_v35';
+
+function makeWelcomeMessage(lang: 'en' | 'te' | 'hi'): DoraMessage {
+  const text =
+    lang === 'te'
+      ? 'నమస్కారం! నేను Dora AI. తెలంగాణ మరియు ఆంధ్రప్రదేశ్‌లో సమీపంలోని దుకాణాలు, ఉత్పత్తులు లేదా సర్వీస్ టెక్నీషియన్లను కనుగొనడంలో సహాయపడతాను.'
+      : lang === 'hi'
+        ? 'नमस्ते! मैं Dora AI हूँ। मैं आपको तेलंगाना और आंध्र प्रदेश में नजदीकी दुकानें, उत्पाद या सर्विस पार्टनर खोजने में मदद कर सकती हूँ।'
+        : 'Hi! I am Dora AI. Ask me to find verified shops, products, or technicians across Telangana & Andhra Pradesh (₹0 platform fee).';
+  return { id: `welcome-${Date.now()}`, sender: 'dora_ai', text };
+}
 
 export default function DoraAIWidget() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
   const [input, setInput] = useState('');
-  const [selectedLanguage, setSelectedLanguage] = useState<'English' | 'తెలుగు' | 'हिंदी'>('English');
+  const [language, setLanguage] = useState<'en' | 'te' | 'hi'>('en');
   const [isListening, setIsListening] = useState(false);
-  const [messages, setMessages] = useState<Array<{ sender: 'dora' | 'user'; text: string; link?: string }>>([
-    {
-      sender: 'dora',
-      text: 'Hi! I am Dora, Needora AI. Need help finding a local service or listing your shop for free?',
-    },
-  ]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [conversations, setConversations] = useState<DoraConversation[]>([]);
+  const [activeId, setActiveId] = useState<string>('');
+  const bottomRef = useRef<HTMLDivElement | null>(null);
 
-  if (pathname === '/dora') {
-    return null;
-  }
-
-  const handleLanguageSwitch = (lang: 'English' | 'తెలుగు' | 'हिंदी') => {
-    setSelectedLanguage(lang);
-    if (lang === 'తెలుగు') {
-      setMessages((prev) => [
-        ...prev,
-        {
-          sender: 'dora',
-          text: 'నమస్కారం! హోమ్ డెకర్, క్లీనింగ్, స్థానిక దుకాణాలు లేదా ఉచిత వ్యాపార నమోదు గురించి ఏదైనా అడగండి.',
-        },
-      ]);
-    } else if (lang === 'हिंदी') {
-      setMessages((prev) => [
-        ...prev,
-        {
-          sender: 'dora',
-          text: 'नमस्ते! होम डेकोर, क्लीनिंग, स्थानीय दुकानों या मुफ्त दुकान जोड़ने के बारे में कुछ भी पूछें।',
-        },
-      ]);
-    }
-  };
-
-  const handleToggleVoice = () => {
-    const SpeechRecognition =
-      (window as unknown as Record<string, unknown>).SpeechRecognition ||
-      (window as unknown as Record<string, unknown>).webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      alert('Speech recognition is not supported in this browser.');
-      return;
-    }
-    if (isListening) {
-      setIsListening(false);
-      return;
-    }
-
-    const RecConstructor = SpeechRecognition as new () => {
-      continuous: boolean;
-      interimResults: boolean;
-      lang: string;
-      start: () => void;
-      onresult: (ev: { results: { [key: number]: { [key: number]: { transcript: string } } } }) => void;
-      onerror: () => void;
-      onend: () => void;
-    };
-    const rec = new RecConstructor();
-    rec.continuous = false;
-    rec.interimResults = false;
-    rec.lang =
-      selectedLanguage === 'తెలుగు'
-        ? 'te-IN'
-        : selectedLanguage === 'हिंदी'
-        ? 'hi-IN'
-        : 'en-IN';
-
-    setIsListening(true);
-    rec.start();
-
-    rec.onresult = (ev) => {
-      const text = ev.results[0][0].transcript;
-      setInput(text);
-      setIsListening(false);
-      processQuery(text);
-    };
-
-    rec.onerror = () => setIsListening(false);
-    rec.onend = () => setIsListening(false);
-  };
-
-  const processQuery = (queryText: string) => {
-    const query = queryText.trim();
-    if (!query) return;
-
-    setMessages((prev) => [...prev, { sender: 'user', text: query }]);
-    setInput('');
-
-    setTimeout(() => {
-      const q = query.toLowerCase();
-
-      if (
-        q.includes('pay') ||
-        q.includes('upi') ||
-        q.includes('price') ||
-        q.includes('డబ్బు') ||
-        q.includes('చెల్లింపు') ||
-        q.includes('ఫీజు') ||
-        q.includes('पैसा') ||
-        q.includes('भुगतान') ||
-        q.includes('फीस')
-      ) {
-        setMessages((prev) => [
-          ...prev,
-          {
-            sender: 'dora',
-            text:
-              selectedLanguage === 'తెలుగు'
-                ? 'Needora లో 100% ఆన్‌లైన్ పేమెంట్లు ఉండవు! స్థానిక వ్యాపారులకు ఉచితంగా ఎంక్వైరీలు పంపవచ్చు.'
-                : selectedLanguage === 'हिंदी'
-                ? 'Needora पर पूछताछ 100% मुफ्त है! कोई मध्यस्थ शुल्क नहीं लिया जाता।'
-                : 'Needora enquiries are 100% free with zero platform fees! You connect directly with local businesses.',
-            link: '/services',
-          },
-        ]);
-      } else if (
-        q.includes('list') ||
-        q.includes('register') ||
-        q.includes('business') ||
-        q.includes('నమోదు') ||
-        q.includes('షాప్') ||
-        q.includes('రజిస్టర్') ||
-        q.includes('दुकान') ||
-        q.includes('लिस्ट')
-      ) {
-        setMessages((prev) => [
-          ...prev,
-          {
-            sender: 'dora',
-            text:
-              selectedLanguage === 'తెలుగు'
-                ? 'మీ దుకాణాన్ని Needora లో 2 నిమిషాల్లో ఉచితంగా నమోదు చేసుకోవచ్చు!'
-                : selectedLanguage === 'हिंदी'
-                ? 'अपनी दुकान को Needora पर 2 मिनट में बिल्कुल मुफ्त लिस्ट करें!'
-                : 'You can list your business on Needora completely free in 2 minutes!',
-            link: '/listing',
-          },
-        ]);
-      } else {
-        const businesses = getStoredBusinesses();
-        const found = businesses.filter(
-          (b) =>
-            b.name.toLowerCase().includes(q) ||
-            b.category.toLowerCase().includes(q)
-        );
-        if (found.length > 0) {
-          setMessages((prev) => [
-            ...prev,
-            {
-              sender: 'dora',
-              text: `Found ${found.length} local listing(s) matching "${query}". Check our Explore page!`,
-              link: '/explore',
-            },
-          ]);
-        } else {
-          setMessages((prev) => [
-            ...prev,
-            {
-              sender: 'dora',
-              text:
-                selectedLanguage === 'తెలుగు'
-                  ? 'మా వద్ద ధృవీకరించబడిన హోమ్ డెకర్, క్లీనింగ్, రిపేర్ సర్వీసులు అందుబాటులో ఉన్నాయి!'
-                  : selectedLanguage === 'हिंदी'
-                  ? 'हमारे पास सत्यापित होम डेकोर, क्लीनिंग और रिपेयर सेवाएं उपलब्ध हैं!'
-                  : 'Explore our verified local categories or ask me for any neighborhood service!',
-              link: '/categories',
-            },
-          ]);
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as DoraConversation[];
+        const activeList = parsed.filter((c) => !c.is_deleted);
+        if (activeList.length > 0) {
+          setConversations(parsed);
+          setActiveId(activeList[0].id);
+          return;
         }
       }
-    }, 350);
+    } catch {
+      // Ignore parse failures
+    }
+    const fresh: DoraConversation = {
+      id: `conv-${Date.now()}`,
+      title: 'New Conversation',
+      is_deleted: false,
+      deleted_at: null,
+      updated_at: new Date().toISOString(),
+      messages: [makeWelcomeMessage('en')],
+    };
+    setConversations([fresh]);
+    setActiveId(fresh.id);
+  }, []);
+
+  useEffect(() => {
+    if (conversations.length > 0) {
+      try {
+        localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(conversations));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  }, [conversations]);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [isOpen, conversations, activeId, isLoading]);
+
+  if (pathname === '/dora') return null;
+
+  const activeConv =
+    conversations.find((c) => c.id === activeId && !c.is_deleted) ||
+    conversations.find((c) => !c.is_deleted);
+
+  const visibleHistory = conversations.filter((c) => !c.is_deleted && c.deleted_at === null);
+
+  const handleNewChat = () => {
+    const newConv: DoraConversation = {
+      id: `conv-${Date.now()}`,
+      title: 'New Conversation',
+      is_deleted: false,
+      deleted_at: null,
+      updated_at: new Date().toISOString(),
+      messages: [makeWelcomeMessage(language)],
+    };
+    setConversations((prev) => [newConv, ...prev]);
+    setActiveId(newConv.id);
+    setShowHistory(false);
   };
 
-  const handleSend = (e: React.FormEvent) => {
-    e.preventDefault();
-    processQuery(input);
+  // Soft-delete conversation matching TR Section 5.6 (is_deleted = true, deleted_at = now())
+  const handleSoftDelete = (convId: string) => {
+    const deletedAt = new Date().toISOString();
+    setConversations((prev) => {
+      const updated = prev.map((c) =>
+        c.id === convId ? { ...c, is_deleted: true, deleted_at: deletedAt } : c
+      );
+      const remaining = updated.filter((c) => !c.is_deleted);
+      if (convId === activeId) {
+        if (remaining.length > 0) {
+          setActiveId(remaining[0].id);
+        } else {
+          const fallback: DoraConversation = {
+            id: `conv-${Date.now()}`,
+            title: 'New Conversation',
+            is_deleted: false,
+            deleted_at: null,
+            updated_at: new Date().toISOString(),
+            messages: [makeWelcomeMessage(language)],
+          };
+          setActiveId(fallback.id);
+          return [fallback, ...updated];
+        }
+      }
+      return updated;
+    });
+  };
+
+  const sendMessage = async (rawText?: string) => {
+    const text = (rawText ?? input).trim();
+    if (!text || isLoading || !activeConv) return;
+    setInput('');
+    setShowHistory(false);
+
+    const customerMsg: DoraMessage = {
+      id: `msg-u-${Date.now()}`,
+      sender: 'customer',
+      text,
+    };
+
+    const nextTitle =
+      activeConv.title === 'New Conversation'
+        ? text.slice(0, 42) + (text.length > 42 ? '…' : '')
+        : activeConv.title;
+
+    setConversations((prev) =>
+      prev.map((c) =>
+        c.id === activeConv.id
+          ? {
+              ...c,
+              title: nextTitle,
+              updated_at: new Date().toISOString(),
+              messages: [...c.messages, customerMsg],
+            }
+          : c
+      )
+    );
+
+    setIsLoading(true);
+    try {
+      const res = await fetch('/api/dora/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: text,
+          language,
+          city: getStoredCity(),
+        }),
+      });
+      const data = await res.json();
+      const doraMsg: DoraMessage = {
+        id: `msg-d-${Date.now()}`,
+        sender: 'dora_ai',
+        text: data.reply || data.error || 'Here are the nearest verified Needora listings.',
+        recommendations: Array.isArray(data.recommendations) ? data.recommendations : [],
+      };
+      setConversations((prev) =>
+        prev.map((c) =>
+          c.id === activeConv.id
+            ? { ...c, updated_at: new Date().toISOString(), messages: [...c.messages, doraMsg] }
+            : c
+        )
+      );
+    } catch {
+      setConversations((prev) =>
+        prev.map((c) =>
+          c.id === activeConv.id
+            ? {
+                ...c,
+                messages: [
+                  ...c.messages,
+                  {
+                    id: `msg-err-${Date.now()}`,
+                    sender: 'dora_ai',
+                    text: 'Network hiccup while contacting Dora AI. Please browse /search or retry.',
+                  },
+                ],
+              }
+            : c
+        )
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleVoiceSearch = async () => {
+    const win = window as unknown as {
+      SpeechRecognition?: new () => {
+        lang: string;
+        interimResults: boolean;
+        start: () => void;
+        onresult: (ev: { results: { [k: number]: { [k: number]: { transcript: string } } } }) => void;
+        onerror: () => void;
+        onend: () => void;
+      };
+      webkitSpeechRecognition?: new () => {
+        lang: string;
+        interimResults: boolean;
+        start: () => void;
+        onresult: (ev: { results: { [k: number]: { [k: number]: { transcript: string } } } }) => void;
+        onerror: () => void;
+        onend: () => void;
+      };
+    };
+
+    const Rec = win.SpeechRecognition || win.webkitSpeechRecognition;
+    if (Rec) {
+      const rec = new Rec();
+      rec.lang = language === 'te' ? 'te-IN' : language === 'hi' ? 'hi-IN' : 'en-IN';
+      rec.interimResults = false;
+      setIsListening(true);
+      rec.onresult = (ev) => {
+        const transcript = ev.results?.[0]?.[0]?.transcript || '';
+        setIsListening(false);
+        if (transcript) {
+          sendMessage(transcript);
+        }
+      };
+      rec.onerror = () => setIsListening(false);
+      rec.onend = () => setIsListening(false);
+      rec.start();
+      return;
+    }
+
+    // Fallback check against server Whisper endpoint capability
+    if (navigator.mediaDevices?.getUserMedia) {
+      try {
+        setIsListening(true);
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const recorder = new MediaRecorder(stream);
+        const chunks: Blob[] = [];
+        recorder.ondataavailable = (e) => chunks.push(e.data);
+        recorder.onstop = async () => {
+          stream.getTracks().forEach((t) => t.stop());
+          setIsListening(false);
+          const blob = new Blob(chunks, { type: 'audio/webm' });
+          const fd = new FormData();
+          fd.append('audio', blob, 'voice.webm');
+          const r = await fetch('/api/voice/transcribe', { method: 'POST', body: fd });
+          const d = await r.json();
+          if (d.transcript) sendMessage(d.transcript);
+        };
+        recorder.start();
+        setTimeout(() => recorder.stop(), 4000);
+      } catch {
+        setIsListening(false);
+      }
+    }
   };
 
   return (
-    <div className="fixed bottom-4 right-4 md:bottom-6 md:right-6 z-40 font-sans">
-      {/* Single Floating Ask Dora Element */}
+    <>
+      {/* Persistent Bottom-Right Floating Pill (TR Section 5.1, z-50) */}
       {!isOpen && (
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="flex items-center gap-2 px-4 py-3 bg-brand-600 hover:bg-brand-700 text-white rounded-full shadow-lg hover:shadow-xl transition-all cursor-pointer"
           aria-label="Ask Dora AI"
+          className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 rounded-full bg-navy-900 px-5 py-3 text-sm font-semibold text-white shadow-xl ring-1 ring-white/15 transition-all hover:scale-[1.03] hover:bg-navy-800"
         >
-          <Sparkles className="w-4 h-4 text-accent-100" />
-          <span className="text-xs sm:text-sm font-semibold">Ask Dora</span>
+          <Sparkles className="h-4 w-4 text-brand-400" />
+          <span>✨ Ask Dora</span>
         </button>
       )}
 
-      {/* Floating Chat Drawer */}
+      {/* Slide-Over Drawer: 420px Desktop, 100% Mobile */}
       {isOpen && (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-[320px] sm:w-[360px] overflow-hidden flex flex-col">
-          <div className="p-4 bg-brand-600 text-white flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center">
-                <Sparkles className="w-4 h-4 text-accent-100" />
-              </div>
-              <div>
-                <h4 className="text-xs font-bold leading-tight">Dora AI Assistant</h4>
-                <div className="flex items-center gap-1 mt-1">
-                  {(['English', 'తెలుగు', 'हिंदी'] as const).map((l) => (
-                    <button
-                      key={l}
-                      type="button"
-                      onClick={() => handleLanguageSwitch(l)}
-                      className={`text-[10px] px-1.5 py-0.5 rounded font-semibold transition-colors cursor-pointer ${
-                        selectedLanguage === l
-                          ? 'bg-white text-brand-800'
-                          : 'text-white/80 hover:text-white'
-                      }`}
-                    >
-                      {l}
-                    </button>
-                  ))}
+        <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/35 backdrop-blur-[2px]">
+          <aside className="flex h-full w-full sm:w-[420px] flex-col bg-white shadow-2xl border-l border-slate-200">
+            {/* Drawer Header */}
+            <div className="flex items-center justify-between border-b border-slate-200 bg-navy-900 px-4 py-3 text-white">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-500 text-white">
+                  <Sparkles className="h-4 w-4" />
+                </div>
+                <div>
+                  <p className="text-sm font-bold leading-tight">Dora AI Assistant</p>
+                  <p className="text-[11px] text-slate-300">Telangana &amp; Andhra Pradesh · Zero Fee</p>
                 </div>
               </div>
-            </div>
 
-            <div className="flex items-center gap-1">
-              <Link
-                href="/dora"
-                className="p-1.5 hover:bg-white/20 rounded-lg text-white transition-colors"
-                title="Open Fullscreen Page"
-              >
-                <ExternalLink className="w-4 h-4" />
-              </Link>
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                aria-label="Close Dora chat"
-                className="p-1.5 hover:bg-white/20 rounded-lg text-white transition-colors cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-
-          <div className="p-4 space-y-2.5 max-h-[280px] overflow-y-auto bg-slate-50 text-xs">
-            {messages.map((m, i) => (
-              <div
-                key={i}
-                className={`flex flex-col ${m.sender === 'user' ? 'items-end' : 'items-start'}`}
-              >
-                <div
-                  className={`p-3 rounded-2xl max-w-[85%] leading-relaxed ${
-                    m.sender === 'user'
-                      ? 'bg-brand-600 text-white'
-                      : 'bg-white border border-slate-200 text-slate-800'
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleNewChat}
+                  title="New Chat"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 transition"
+                >
+                  <Plus className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowHistory((v) => !v)}
+                  title="Chat History"
+                  className={`inline-flex h-8 w-8 items-center justify-center rounded-lg transition ${
+                    showHistory ? 'bg-brand-500 text-white' : 'bg-white/10 hover:bg-white/20'
                   }`}
                 >
-                  <p>{m.text}</p>
-                  {m.link && (
-                    <Link
-                      href={m.link}
-                      onClick={() => setIsOpen(false)}
-                      className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-brand-600 hover:underline"
-                    >
-                      <span>Explore now</span>
-                      <ChevronRight className="w-3 h-3" />
-                    </Link>
-                  )}
-                </div>
+                  <Clock className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  aria-label="Close Dora Drawer"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 transition"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </div>
-            ))}
-          </div>
+            </div>
 
-          <form
-            onSubmit={handleSend}
-            className="p-2.5 border-t border-slate-100 bg-white flex items-center gap-2"
-          >
-            <button
-              type="button"
-              onClick={handleToggleVoice}
-              title={`Voice in ${selectedLanguage}`}
-              className={`p-2 rounded-xl border transition-colors cursor-pointer ${
-                isListening
-                  ? 'bg-rose-600 text-white border-rose-600 animate-pulse'
-                  : 'bg-slate-50 hover:bg-slate-100 text-slate-600 border-slate-200'
-              }`}
-            >
-              <Mic className="w-4 h-4" />
-            </button>
-            <input
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder={
-                selectedLanguage === 'తెలుగు'
-                  ? 'స్థానిక దుకాణాలు లేదా సర్వీసులు...'
-                  : selectedLanguage === 'हिंदी'
-                  ? 'स्थानीय दुकानें या सेवाएं...'
-                  : 'Ask about local services...'
-              }
-              className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 text-slate-800"
-            />
-            <button
-              type="submit"
-              disabled={!input.trim()}
-              className="p-2 bg-brand-600 hover:bg-brand-700 disabled:opacity-40 text-white rounded-xl transition-colors cursor-pointer"
-              aria-label="Send message"
-            >
-              <Send className="w-4 h-4" />
-            </button>
-          </form>
+            {/* Language Selector Row */}
+            <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-2 text-xs">
+              <span className="font-medium text-slate-500">Voice &amp; Chat Language:</span>
+              <div className="flex items-center gap-1">
+                {(['en', 'te', 'hi'] as const).map((code) => (
+                  <button
+                    key={code}
+                    type="button"
+                    onClick={() => setLanguage(code)}
+                    className={`rounded-md px-2.5 py-1 font-semibold transition ${
+                      language === code
+                        ? 'bg-navy-900 text-white'
+                        : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    {code === 'en' ? 'English' : code === 'te' ? 'తెలుగు' : 'हिंदी'}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* History Panel OR Active Chat Messages */}
+            {showHistory ? (
+              <div className="flex-1 overflow-y-auto p-4 space-y-2">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  Saved Conversations ({visibleHistory.length})
+                </p>
+                {visibleHistory.map((conv) => (
+                  <div
+                    key={conv.id}
+                    className={`flex items-center justify-between rounded-xl border p-3 transition ${
+                      conv.id === activeConv?.id
+                        ? 'border-brand-500 bg-orange-50/40'
+                        : 'border-slate-200 bg-white hover:bg-slate-50'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveId(conv.id);
+                        setShowHistory(false);
+                      }}
+                      className="flex-1 text-left"
+                    >
+                      <p className="text-sm font-semibold text-navy-900 line-clamp-1">{conv.title}</p>
+                      <p className="text-[11px] text-slate-500">
+                        {conv.messages.length} turns · {new Date(conv.updated_at).toLocaleDateString()}
+                      </p>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSoftDelete(conv.id)}
+                      title="Delete Conversation"
+                      className="ml-2 rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                {(activeConv?.messages || []).map((msg) => (
+                  <div
+                    key={msg.id}
+                    className={`flex flex-col ${msg.sender === 'customer' ? 'items-end' : 'items-start'}`}
+                  >
+                    <div
+                      className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
+                        msg.sender === 'customer'
+                          ? 'bg-navy-900 text-white rounded-br-sm'
+                          : 'bg-slate-100 text-slate-800 rounded-bl-sm'
+                      }`}
+                    >
+                      {msg.text}
+                    </div>
+
+                    {msg.recommendations && msg.recommendations.length > 0 && (
+                      <div className="mt-2.5 w-full space-y-2">
+                        {msg.recommendations.map((card) => (
+                          <div
+                            key={card.id}
+                            className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div>
+                                <span className="inline-block rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-navy-900">
+                                  {card.type}
+                                </span>
+                                <h4 className="mt-1 text-sm font-bold text-navy-900">{card.title}</h4>
+                                <p className="text-xs text-slate-500">{card.subtitle}</p>
+                              </div>
+                            </div>
+                            <div className="mt-2 flex items-center justify-between text-xs text-slate-600">
+                              <span className="inline-flex items-center gap-1">
+                                <MapPin className="h-3.5 w-3.5 text-brand-500" />
+                                {card.city}, {card.state}
+                              </span>
+                              <span className="font-semibold text-emerald-700">{card.priceLabel}</span>
+                            </div>
+                            <div className="mt-2.5 flex items-center gap-2">
+                              <a
+                                href={`https://wa.me/${card.whatsappPhone}?text=${encodeURIComponent(
+                                  `Hi ${card.title}, I found you on Needora AI and would like to enquire.`
+                                )}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                              >
+                                <MessageCircle className="h-3.5 w-3.5" />
+                                WhatsApp
+                              </a>
+                              <Link
+                                href={card.href}
+                                onClick={() => setIsOpen(false)}
+                                className="inline-flex items-center justify-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-navy-900 hover:bg-slate-50"
+                              >
+                                Open <ArrowUpRight className="h-3.5 w-3.5" />
+                              </Link>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+
+                {isLoading && (
+                  <div className="inline-flex items-center gap-2 rounded-2xl bg-slate-100 px-3.5 py-2 text-xs text-slate-500">
+                    <span className="h-2 w-2 rounded-full bg-brand-500 animate-ping" />
+                    Dora is extracting local intent…
+                  </div>
+                )}
+                <div ref={bottomRef} />
+              </div>
+            )}
+
+            {/* Quick Prompts + Composer */}
+            <div className="border-t border-slate-200 bg-white p-3 space-y-2">
+              <div className="flex gap-1.5 overflow-x-auto pb-1">
+                {['Split AC gas refill', 'Daikin AC Vijayawada', 'Emergency plumber'].map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() => sendMessage(chip)}
+                    className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-medium text-slate-700 hover:border-brand-400 hover:text-navy-900"
+                  >
+                    {chip}
+                  </button>
+                ))}
+              </div>
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  sendMessage();
+                }}
+                className="flex items-center gap-2"
+              >
+                <button
+                  type="button"
+                  onClick={handleVoiceSearch}
+                  title="Voice Query (Web Speech / Whisper)"
+                  className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition ${
+                    isListening
+                      ? 'border-red-500 bg-red-50 text-red-600 animate-pulse'
+                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  <Mic className="h-4 w-4" />
+                </button>
+                <input
+                  type="text"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder={
+                    isListening ? 'Listening… speak now' : 'Ask Dora in EN, తెలుగు or हिंदी…'
+                  }
+                  className="h-10 flex-1 rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-navy-900"
+                />
+                <button
+                  type="submit"
+                  disabled={!input.trim() || isLoading}
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-white hover:bg-brand-600 disabled:opacity-40"
+                >
+                  <Send className="h-4 w-4" />
+                </button>
+              </form>
+            </div>
+          </aside>
         </div>
       )}
-    </div>
+    </>
   );
 }
