@@ -77,14 +77,19 @@ export default function Hero({ onSearchSubmit, onOpenVoiceSearch }: HeroProps) {
                   aria-label="Search local marketplace"
                   className="w-full py-2 text-sm text-navy-900 placeholder:text-slate-400 bg-transparent focus:outline-none min-w-0"
                 />
-                <Link
-                  href="/dora"
+                <button
+                  type="button"
+                  onClick={() =>
+                    window.dispatchEvent(
+                      new CustomEvent('needora_open_dora', { detail: { query } })
+                    )
+                  }
                   title="Ask Dora AI"
-                  className="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-navy-800 mr-1 shrink-0"
+                  className="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-navy-800 mr-1 shrink-0 cursor-pointer"
                 >
                   <Sparkles className="w-3 h-3 text-brand-500" />
                   <span>Dora</span>
-                </Link>
+                </button>
                 <button
                   type="button"
                   onClick={onOpenVoiceSearch}

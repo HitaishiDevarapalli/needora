@@ -8,14 +8,30 @@ import NeedoraLogo from '@/components/NeedoraLogo';
 export default function Footer() {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+  const [newsletterError, setNewsletterError] = useState('');
   const currentYear = new Date().getFullYear();
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
+    setNewsletterError('');
     if (!email.trim()) return;
-    setSubscribed(true);
-    setEmail('');
-    setTimeout(() => setSubscribed(false), 3500);
+    try {
+      const res = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim() }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setNewsletterError(json.error || 'Please enter a valid email.');
+        return;
+      }
+      setSubscribed(true);
+      setEmail('');
+      setTimeout(() => setSubscribed(false), 3500);
+    } catch {
+      setNewsletterError('Unable to subscribe right now. Please try again.');
+    }
   };
 
   return (
@@ -154,9 +170,13 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/dora" className="hover:text-brand-400 transition-colors">
-                  Dora AI
-                </Link>
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent('needora_open_dora'))}
+                  className="hover:text-brand-400 transition-colors cursor-pointer"
+                >
+                  Dora AI Assistant
+                </button>
               </li>
             </ul>
           </div>
@@ -216,6 +236,11 @@ export default function Footer() {
             {subscribed && (
               <p className="text-[11px] text-emerald-400 font-medium">
                 Subscribed to Needora updates!
+              </p>
+            )}
+            {newsletterError && (
+              <p className="text-[11px] text-red-400 font-medium">
+                {newsletterError}
               </p>
             )}
           </div>

@@ -1,21 +1,25 @@
 import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/db';
+import { prisma, checkDatabaseConnection } from '@/lib/db';
+import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { writeFile, mkdir } from 'fs/promises';
 import path from 'path';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
+  const session = getServerUnifiedSession();
+  if (!session) {
+    return NextResponse.json({ error: 'Authentication required to upload media assets.' }, { status: 401 });
+  }
+
   try {
     const formData = await request.formData();
     const file = formData.get('file') as File | null;
-    const mediaTypeParam = (formData.get('mediaType') as string) || 'image';
 
     if (!file) {
       return NextResponse.json({ error: 'No file uploaded.' }, { status: 400 });
     }
 
-    // Validate MIME types
     const validMimes = [
       'image/jpeg',
       'image/png',
@@ -33,8 +37,8 @@ export async function POST(request: Request) {
       );
     }
 
-    // Max size check: 100MB for video, 10MB for images
-    const maxBytes = file.type.startsWith('video/') ? 100 * 1024 * 1024 : 10 * 1024 * 1024;
+    // Strict quota guard: 15MB for storefront/reels videos (TR 11.2) or up to 50MB max, 5MB/10MB for images
+    const maxBytes = file.type.startsWith('video/') ? 50 * 1024 * 1024 : 10 * 1024 * 1024;
     if (file.size > maxBytes) {
       return NextResponse.json(
         { error: `File exceeds maximum allowed size of ${maxBytes / (1024 * 1024)}MB.` },
@@ -42,73 +46,48 @@ export async function POST(request: Request) {
       );
     }
 
+    const dbHealth = await checkDatabaseConnection();
+    if (!dbHealth.connected) {
+      return NextResponse.json(
+        { error: 'Database / Storage configuration required to persist uploaded media.' },
+        { status: 503 }
+      );
+    }
+
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
-
-    // Save to public/uploads directory
     const uploadDir = path.join(process.cwd(), 'public', 'uploads');
-    try {
-      await mkdir(uploadDir, { recursive: true });
-    } catch (e) {
-      // directory may already exist
-    }
+    await mkdir(uploadDir, { recursive: true }).catch(() => {});
 
     const safeFilename = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
     const filePath = path.join(uploadDir, safeFilename);
     const publicUrl = `/uploads/${safeFilename}`;
+    await writeFile(filePath, buffer);
 
-    try {
-      await writeFile(filePath, buffer);
-    } catch (fsError) {
-      console.warn('Filesystem write fallback:', fsError);
-    }
+    const mediaAsset = await prisma.mediaAsset.create({
+      data: {
+        uploaderId: session.userId,
+        storageKey: safeFilename,
+        url: publicUrl,
+        mediaType: file.type.startsWith('video/') ? 'video' : 'image',
+        mimeType: file.type,
+        fileSize: file.size,
+        processingStatus: 'ready',
+      },
+    });
 
-    // Register MediaAsset in Database
-    try {
-      let uploader = await prisma.user.findFirst();
-      if (!uploader) {
-        uploader = await prisma.user.create({
-          data: {
-            name: 'Upload Manager',
-            email: `uploader_${Date.now()}@needora.in`,
-            authProvider: 'system',
-          },
-        });
-      }
-
-      const mediaAsset = await prisma.mediaAsset.create({
-        data: {
-          uploaderId: uploader.id,
-          storageKey: safeFilename,
-          url: publicUrl,
-          mediaType: file.type.startsWith('video/') ? 'video' : 'image',
-          mimeType: file.type,
-          fileSize: file.size,
-          processingStatus: 'ready',
-        },
-      });
-
-      return NextResponse.json({
+    return NextResponse.json(
+      {
         success: true,
         mediaId: mediaAsset.id,
         url: publicUrl,
         storageKey: safeFilename,
         mimeType: file.type,
         size: file.size,
-      }, { status: 201 });
-
-    } catch (dbError) {
-      return NextResponse.json({
-        success: true,
-        mediaId: 'MEDIA_' + Date.now(),
-        url: publicUrl,
-        storageKey: safeFilename,
-        mimeType: file.type,
-        size: file.size,
-      }, { status: 201 });
-    }
-
-  } catch (err: any) {
+      },
+      { status: 201 }
+    );
+  } catch (err) {
     console.error('Upload Error:', err);
     return NextResponse.json({ error: 'Failed to upload media asset.' }, { status: 500 });
   }

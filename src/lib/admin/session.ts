@@ -12,28 +12,36 @@ export interface AdminSessionPayload {
   exp: number;
 }
 
-function getSigningSecret(): string {
-  return (
+const EPHEMERAL_FALLBACK = crypto.randomBytes(32).toString('hex');
+
+function getSigningSecret(): string | null {
+  const configured =
     process.env.ADMIN_SESSION_SECRET ||
     process.env.NEXTAUTH_SECRET ||
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    'needora-local-dev-admin-secret-key'
-  );
+    process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (configured) return configured;
+  if (process.env.NODE_ENV === 'production') {
+    return null;
+  }
+  return EPHEMERAL_FALLBACK;
 }
 
 export function signAdminToken(payload: AdminSessionPayload): string {
+  const secret = getSigningSecret();
+  if (!secret) {
+    throw new Error('Server session signing secret is not configured in production.');
+  }
   const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
-  const sig = crypto.createHmac('sha256', getSigningSecret()).update(body).digest('base64url');
+  const sig = crypto.createHmac('sha256', secret).update(body).digest('base64url');
   return `${body}.${sig}`;
 }
 
 export function verifyAdminToken(token: string | undefined): AdminSessionPayload | null {
-  if (!token || !token.includes('.')) return null;
+  const secret = getSigningSecret();
+  if (!secret || !token || !token.includes('.')) return null;
   const [body, sig] = token.split('.');
-  const expected = crypto
-    .createHmac('sha256', getSigningSecret())
-    .update(body)
-    .digest('base64url');
+  const expected = crypto.createHmac('sha256', secret).update(body).digest('base64url');
 
   const sigBuf = Buffer.from(sig);
   const expBuf = Buffer.from(expected);

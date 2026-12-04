@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/db';
+import { prisma, checkDatabaseConnection } from '@/lib/db';
+import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 
 export const dynamic = 'force-dynamic';
 
@@ -107,6 +108,22 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const session = getServerUnifiedSession();
+  if (!session) {
+    return NextResponse.json(
+      { error: 'Please sign in before registering a business.' },
+      { status: 401 }
+    );
+  }
+
+  const dbHealth = await checkDatabaseConnection();
+  if (!dbHealth.connected) {
+    return NextResponse.json(
+      { error: 'Database unavailable. Configure DATABASE_URL / Supabase before listing a business.' },
+      { status: 503 }
+    );
+  }
+
   try {
     const body = await request.json();
     const {
@@ -114,11 +131,9 @@ export async function POST(request: Request) {
       description,
       categoryName,
       address,
-      city = 'Mumbai',
-      pincode = '400001',
+      city = 'Vijayawada',
+      pincode = '520010',
       phone,
-      ownerEmail,
-      ownerName = 'Merchant Partner',
       gstin,
     } = body;
 
@@ -151,24 +166,8 @@ export async function POST(request: Request) {
         }
       }
 
-      // Find or create Owner User
-      let ownerId: string;
-      const existingOwner = ownerEmail ? await prisma.user.findUnique({ where: { email: ownerEmail.toLowerCase() } }) : null;
-      if (existingOwner) {
-        ownerId = existingOwner.id;
-      } else {
-        const dummyEmail = ownerEmail || `merchant_${Date.now()}@needora.in`;
-        const newOwner = await prisma.user.create({
-          data: {
-            name: ownerName,
-            email: dummyEmail.toLowerCase(),
-            phone,
-            authProvider: 'merchant_self_registration',
-            status: 'active',
-          },
-        });
-        ownerId = newOwner.id;
-      }
+      // Tie directly to authenticated Customer ID (prevents duplicate accounts)
+      const ownerId = session.userId;
 
       // Create Business & Primary Branch inside a transaction
       const createdBusiness = await prisma.$transaction(async (tx) => {
@@ -219,22 +218,11 @@ export async function POST(request: Request) {
       }, { status: 201 });
 
     } catch (dbError: any) {
-      console.warn('Database write fallback for business registration:', dbError?.message);
-      return NextResponse.json({
-        success: true,
-        business: {
-          id: 'BIZ-' + Date.now().toString().slice(-6),
-          name,
-          slug,
-          category: categoryName || 'General',
-          city,
-          address: address || 'Local Address',
-          phone,
-          verified: false,
-          createdAt: new Date().toISOString(),
-        },
-        message: 'Business listed successfully (Demo Mode Active)',
-      }, { status: 201 });
+      console.error('Database write error in POST /api/businesses:', dbError?.message);
+      return NextResponse.json(
+        { error: 'Unable to persist business listing to database.' },
+        { status: 500 }
+      );
     }
 
   } catch (err: any) {

@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Mic, Globe, Zap, Sparkles, ArrowRight, Send } from 'lucide-react';
 
@@ -29,12 +28,13 @@ const SAMPLE_QUESTIONS = [
 export default function DoraSection({ onOpenVoiceSearch }: DoraSectionProps) {
   const [quickAsk, setQuickAsk] = useState('');
 
+  const openDoraDrawer = (queryText?: string) => {
+    window.dispatchEvent(new CustomEvent('needora_open_dora', { detail: { query: queryText } }));
+  };
+
   const handleAskSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const target = quickAsk.trim()
-      ? `/dora?q=${encodeURIComponent(quickAsk.trim())}`
-      : '/dora';
-    window.location.href = target;
+    openDoraDrawer(quickAsk.trim());
   };
 
   return (
@@ -102,7 +102,7 @@ export default function DoraSection({ onOpenVoiceSearch }: DoraSectionProps) {
               >
                 <button
                   type="button"
-                  onClick={() => (onOpenVoiceSearch ? onOpenVoiceSearch() : (window.location.href = '/dora'))}
+                  onClick={() => (onOpenVoiceSearch ? onOpenVoiceSearch() : openDoraDrawer())}
                   aria-label="Speak to Dora AI"
                   className="w-8 h-8 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-600 flex items-center justify-center shrink-0 cursor-pointer"
                 >
@@ -128,7 +128,7 @@ export default function DoraSection({ onOpenVoiceSearch }: DoraSectionProps) {
               <div className="flex flex-wrap items-center gap-2 pt-0.5">
                 <button
                   type="button"
-                  onClick={() => (onOpenVoiceSearch ? onOpenVoiceSearch() : (window.location.href = '/dora'))}
+                  onClick={() => (onOpenVoiceSearch ? onOpenVoiceSearch() : openDoraDrawer())}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 border border-slate-200/70 text-[11px] font-semibold text-navy-900 shadow-2xs hover:border-sky-300 cursor-pointer"
                 >
                   <Mic className="w-3.5 h-3.5 text-navy-800" />
@@ -149,10 +149,11 @@ export default function DoraSection({ onOpenVoiceSearch }: DoraSectionProps) {
             <div className="lg:col-span-4 flex flex-col items-start lg:items-end justify-between gap-3">
               <div className="flex flex-wrap lg:flex-col items-start lg:items-end gap-2.5 w-full">
                 {SAMPLE_QUESTIONS.map((item, idx) => (
-                  <Link
+                  <button
                     key={item.text}
-                    href={`/dora?q=${encodeURIComponent(item.text.replace(/"/g, ''))}`}
-                    className={`animate-float-slow glass-badge px-4 py-2 rounded-2xl text-xs font-semibold text-navy-900 hover:bg-white hover:scale-105 transition-all flex items-center gap-2 ${
+                    type="button"
+                    onClick={() => openDoraDrawer(item.text.replace(/"/g, ''))}
+                    className={`animate-float-slow glass-badge px-4 py-2 rounded-2xl text-xs font-semibold text-navy-900 hover:bg-white hover:scale-105 transition-all flex items-center gap-2 cursor-pointer ${
                       idx % 2 === 1 ? 'lg:mr-4' : ''
                     }`}
                     style={{ animationDelay: `${idx * 0.45}s` }}
@@ -161,17 +162,18 @@ export default function DoraSection({ onOpenVoiceSearch }: DoraSectionProps) {
                     <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-700 font-bold">
                       {item.lang}
                     </span>
-                  </Link>
+                  </button>
                 ))}
               </div>
 
-              <Link
-                href="/dora"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-navy-900 hover:bg-brand-600 text-white text-xs sm:text-sm font-semibold shadow-lg transition-all mt-1 group"
+              <button
+                type="button"
+                onClick={() => openDoraDrawer()}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-navy-900 hover:bg-brand-600 text-white text-xs sm:text-sm font-semibold shadow-lg transition-all mt-1 group cursor-pointer"
               >
                 <span>Try Dora AI</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
+              </button>
             </div>
           </div>
         </div>

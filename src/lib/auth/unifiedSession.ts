@@ -4,25 +4,35 @@ import { PlatformRole, UnifiedUserSession } from '@/lib/rbac';
 
 export const USER_SESSION_COOKIE = 'needora_user_session';
 
-function getSecret(): string {
-  return (
+const EPHEMERAL_FALLBACK = crypto.randomBytes(32).toString('hex');
+
+function getSecret(): string | null {
+  const configured =
     process.env.ADMIN_SESSION_SECRET ||
     process.env.NEXTAUTH_SECRET ||
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    'needora-unified-session-secret'
-  );
+    process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (configured) return configured;
+  if (process.env.NODE_ENV === 'production') {
+    return null;
+  }
+  return EPHEMERAL_FALLBACK;
 }
 
 export function signUnifiedSession(payload: UnifiedUserSession): string {
+  const secret = getSecret();
+  if (!secret) {
+    throw new Error('Server user session signing secret is not configured in production.');
+  }
   const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
-  const sig = crypto.createHmac('sha256', getSecret()).update(body).digest('base64url');
+  const sig = crypto.createHmac('sha256', secret).update(body).digest('base64url');
   return `${body}.${sig}`;
 }
 
 export function verifyUnifiedSessionToken(token?: string): UnifiedUserSession | null {
-  if (!token || !token.includes('.')) return null;
+  const secret = getSecret();
+  if (!secret || !token || !token.includes('.')) return null;
   const [body, sig] = token.split('.');
-  const expected = crypto.createHmac('sha256', getSecret()).update(body).digest('base64url');
+  const expected = crypto.createHmac('sha256', secret).update(body).digest('base64url');
 
   const sigBuf = Buffer.from(sig);
   const expBuf = Buffer.from(expected);

@@ -110,6 +110,21 @@ export default function DoraAIWidget() {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [isOpen, conversations, activeId, isLoading]);
 
+  useEffect(() => {
+    const handleOpenDora = (e: Event) => {
+      const detail = (e as CustomEvent<{ query?: string }>).detail;
+      setIsOpen(true);
+      if (detail?.query) {
+        setInput(detail.query);
+      }
+    };
+    window.addEventListener('needora_open_dora', handleOpenDora);
+    if (typeof window !== 'undefined' && window.location.search.includes('openDora=1')) {
+      setIsOpen(true);
+    }
+    return () => window.removeEventListener('needora_open_dora', handleOpenDora);
+  }, []);
+
   if (pathname === '/dora') return null;
 
   const activeConv =
