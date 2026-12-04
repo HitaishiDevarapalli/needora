@@ -51,6 +51,7 @@ import {
 import NeedoraLogo from '@/components/NeedoraLogo';
 import VisualCmsStudio from '@/components/tr/VisualCmsStudio';
 import { MANDATORY_INSPECTION_DISCLOSURE } from '@/lib/trValidation';
+import type { AdminModuleSlug } from '@/lib/adminModules';
 
 export const ADMIN_MODULES = [
   { slug: 'dashboard', label: '1. Dashboard Overview', icon: LayoutDashboard },
@@ -91,8 +92,6 @@ export const ADMIN_MODULES = [
   { slug: 'audit-logs', label: 'Immutable Audit Logs', icon: History },
   { slug: 'profile', label: 'Admin Profile', icon: ShieldCheck },
 ] as const;
-
-export type AdminModuleSlug = (typeof ADMIN_MODULES)[number]['slug'];
 
 const ANALYTICS_DATA = [
   { city: 'Hyderabad', users: 4210, enquiries: 1290 },
