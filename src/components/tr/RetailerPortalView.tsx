@@ -17,6 +17,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import NeedoraLogo from '@/components/NeedoraLogo';
+import GoogleMapsView, { type PickedLocationPayload } from '@/components/maps/GoogleMapsView';
 import { useSupabaseRealtimeSync, broadcastPortalSync } from '@/hooks/useSupabaseRealtimeSync';
 
 export type RetailerTab =
@@ -54,6 +55,7 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
   const [newProdMrp, setNewProdMrp] = useState('1999');
   const [newReelCaption, setNewReelCaption] = useState('');
   const [newReelUrl, setNewReelUrl] = useState('');
+  const [savingLocation, setSavingLocation] = useState(false);
 
   // Vijay Digitals Offline POS Ingestion & Consent State
   const [posRows, setPosRows] = useState([
@@ -251,6 +253,24 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
     setNewCustomer('');
     setNewItem('');
     setNewInvoice('');
+  };
+
+  const handleSaveShopLocation = async (loc: PickedLocationPayload) => {
+    setSavingLocation(true);
+    try {
+      await postRetailerAction('update_location', {
+        address_line: loc.formattedAddress || loc.streetAddress,
+        locality: loc.locality,
+        city: loc.city || liveProfile?.city || 'Vijayawada',
+        state: loc.state || liveProfile?.state || 'Andhra Pradesh',
+        country: loc.country || 'India',
+        pincode: loc.postalCode || liveProfile?.pincode || '520010',
+        latitude: loc.latitude,
+        longitude: loc.longitude,
+      });
+    } finally {
+      setSavingLocation(false);
+    }
   };
 
   return (
@@ -486,6 +506,35 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
                 </button>
               </div>
             ))}
+          </div>
+        )}
+
+        {(tab === 'branches' || tab === 'settings') && (
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+            <div>
+              <h2 className="font-bold text-navy-900">
+                Primary Shop Google Maps Location &amp; Storefront Pin
+              </h2>
+              <p className="text-xs text-slate-600 mt-0.5">
+                Search your shop address using Google Places, use your GPS location, or drag the pin to match your physical storefront. Approved shop location updates appear immediately in Customer Discovery.
+              </p>
+            </div>
+            <GoogleMapsView
+              mode="picker"
+              selectedLocation={{
+                address: liveProfile?.address_line || '',
+                locality: liveProfile?.locality || '',
+                city: liveProfile?.city || 'Vijayawada',
+                state: liveProfile?.state || 'Andhra Pradesh',
+                country: liveProfile?.country || 'India',
+                postalCode: liveProfile?.pincode || '520010',
+                latitude: liveProfile?.latitude ?? 16.5062,
+                longitude: liveProfile?.longitude ?? 80.648,
+              }}
+              onConfirmSave={handleSaveShopLocation}
+              savingLocation={savingLocation}
+              heightClass="h-80"
+            />
           </div>
         )}
 

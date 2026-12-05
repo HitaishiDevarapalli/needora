@@ -20,10 +20,15 @@ import {
   ArrowRightLeft,
 } from 'lucide-react';
 import NeedoraLogo from '@/components/NeedoraLogo';
+import PlacesAutocompleteInput, { type PlaceSelection } from '@/components/maps/PlacesAutocompleteInput';
+import { describeGpsAccuracy, useBrowserGeolocation } from '@/hooks/useBrowserGeolocation';
 import {
   CITIES_LIST,
+  CustomerLocationState,
   DEFAULT_CITY,
   getStoredCity,
+  getStoredCustomerLocation,
+  persistCustomerLocation,
   setStoredCity,
 } from '@/lib/preferences';
 import type { UnifiedUserSession } from '@/lib/rbac';
@@ -48,11 +53,14 @@ export default function Header({ onOpenSearch, onOpenAuth }: HeaderProps) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedCity, setSelectedCity] = useState(DEFAULT_CITY);
+  const [customerLoc, setCustomerLoc] = useState<CustomerLocationState | null>(null);
   const [locationModalOpen, setLocationModalOpen] = useState(false);
-  const [detectingGps, setDetectingGps] = useState(false);
+  const [placeQuery, setPlaceQuery] = useState('');
+  const [geoStatusNote, setGeoStatusNote] = useState<string | null>(null);
   const [session, setSession] = useState<UnifiedUserSession | null>(null);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [cartCount, setCartCount] = useState(0);
+  const { detecting: detectingGps, error: gpsError, detectLocation, clearError } = useBrowserGeolocation();
 
   const loadSessionAndCart = async () => {
     try {
@@ -74,51 +82,158 @@ export default function Header({ onOpenSearch, onOpenAuth }: HeaderProps) {
 
   useEffect(() => {
     setSelectedCity(getStoredCity());
+    setCustomerLoc(getStoredCustomerLocation());
     loadSessionAndCart();
+
+    // Hydrate saved customer profile location if signed in
+    fetch('/api/customer/location', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((json) => {
+        if (json?.authenticated && json?.location?.latitude != null && json?.location?.longitude != null) {
+          const loaded: CustomerLocationState = {
+            formattedAddress: json.location.formattedAddress || json.location.city,
+            locality: json.location.locality || json.location.city || '',
+            city: json.location.city || 'Vijayawada',
+            state: json.location.state || 'Andhra Pradesh',
+            country: json.location.country || 'India',
+            postalCode: json.location.postalCode || '',
+            latitude: Number(json.location.latitude),
+            longitude: Number(json.location.longitude),
+            accuracyMeters: json.location.accuracyMeters,
+            source: 'saved',
+            updatedAt: new Date().toISOString(),
+          };
+          setCustomerLoc(loaded);
+          void persistCustomerLocation(loaded, false);
+        }
+      })
+      .catch(() => {});
 
     const handleCityUpdate = (e: Event) => {
       const custom = e as CustomEvent<string>;
       setSelectedCity(custom.detail || getStoredCity());
     };
+    const handleLocationUpdate = (e: Event) => {
+      const custom = e as CustomEvent<CustomerLocationState>;
+      if (custom.detail) setCustomerLoc(custom.detail);
+    };
     const handleOpenLocation = () => setLocationModalOpen(true);
     const handleCartOrAuthUpdate = () => loadSessionAndCart();
 
     window.addEventListener('needora_city_change', handleCityUpdate);
+    window.addEventListener('needora_location_change', handleLocationUpdate);
     window.addEventListener('needora_open_location_modal', handleOpenLocation);
     window.addEventListener('needora_storage_update', handleCartOrAuthUpdate);
     window.addEventListener('needora_cart_update', handleCartOrAuthUpdate);
 
     return () => {
       window.removeEventListener('needora_city_change', handleCityUpdate);
+      window.removeEventListener('needora_location_change', handleLocationUpdate);
       window.removeEventListener('needora_open_location_modal', handleOpenLocation);
       window.removeEventListener('needora_storage_update', handleCartOrAuthUpdate);
       window.removeEventListener('needora_cart_update', handleCartOrAuthUpdate);
     };
   }, []);
 
-  const handleSelectCity = (city: string) => {
+  const handleSelectCity = async (city: string) => {
+    setGeoStatusNote(null);
+    clearError();
+    try {
+      const res = await fetch(`/api/maps/geocode?address=${encodeURIComponent(city)}`);
+      const json = await res.json();
+      const hit = json.results?.[0];
+      if (hit?.latitude != null && hit?.longitude != null) {
+        const next: CustomerLocationState = {
+          formattedAddress: hit.formattedAddress || city,
+          locality: hit.locality || city.split(',')[0].trim(),
+          city: hit.city || city.split(',')[0].trim(),
+          state: hit.state || '',
+          country: hit.country || 'India',
+          postalCode: hit.postalCode || '',
+          latitude: hit.latitude,
+          longitude: hit.longitude,
+          source: 'manual',
+          updatedAt: new Date().toISOString(),
+        };
+        setCustomerLoc(next);
+        await persistCustomerLocation(next, true);
+        setLocationModalOpen(false);
+        return;
+      }
+    } catch {
+      // Fallback to city preference only when Geocoding API unavailable
+    }
     setSelectedCity(city);
     setStoredCity(city);
     setLocationModalOpen(false);
   };
 
-  const handleAutoDetectLocation = () => {
-    if (!navigator.geolocation) {
-      handleSelectCity('Vijayawada, Andhra Pradesh');
-      return;
+  const handlePlaceChosen = async (place: PlaceSelection) => {
+    setGeoStatusNote(null);
+    clearError();
+    const next: CustomerLocationState = {
+      formattedAddress: place.formattedAddress,
+      streetAddress: place.streetAddress,
+      locality: place.locality,
+      city: place.city || place.locality,
+      state: place.state,
+      country: place.country || 'India',
+      postalCode: place.postalCode,
+      latitude: place.latitude,
+      longitude: place.longitude,
+      source: 'places',
+      updatedAt: new Date().toISOString(),
+    };
+    setCustomerLoc(next);
+    await persistCustomerLocation(next, true);
+    setPlaceQuery('');
+    setLocationModalOpen(false);
+  };
+
+  const handleAutoDetectLocation = async () => {
+    setGeoStatusNote(null);
+    const gps = await detectLocation();
+    if (!gps) return;
+
+    let formattedAddress = `${gps.latitude.toFixed(5)}, ${gps.longitude.toFixed(5)}`;
+    let locality = '';
+    let city = '';
+    let state = '';
+    let country = 'India';
+    let postalCode = '';
+
+    try {
+      const res = await fetch(`/api/maps/geocode?lat=${gps.latitude}&lng=${gps.longitude}`);
+      const json = await res.json();
+      const hit = json.results?.[0];
+      if (hit) {
+        formattedAddress = hit.formattedAddress || formattedAddress;
+        locality = hit.locality || '';
+        city = hit.city || '';
+        state = hit.state || '';
+        country = hit.country || 'India';
+        postalCode = hit.postalCode || '';
+      }
+    } catch {
+      // Keep raw coordinates if reverse geocode fails
     }
-    setDetectingGps(true);
-    navigator.geolocation.getCurrentPosition(
-      () => {
-        setDetectingGps(false);
-        handleSelectCity('Vijayawada, Andhra Pradesh');
-      },
-      () => {
-        setDetectingGps(false);
-        handleSelectCity('Vijayawada, Andhra Pradesh');
-      },
-      { timeout: 3500 }
-    );
+
+    const next: CustomerLocationState = {
+      formattedAddress,
+      locality,
+      city: city || locality || 'Current GPS Area',
+      state,
+      country,
+      postalCode,
+      latitude: gps.latitude,
+      longitude: gps.longitude,
+      accuracyMeters: gps.accuracyMeters,
+      source: 'gps',
+      updatedAt: new Date().toISOString(),
+    };
+    setCustomerLoc(next);
+    setGeoStatusNote(`${describeGpsAccuracy(gps.accuracyMeters).note} — ${formattedAddress}`);
+    await persistCustomerLocation(next, true);
   };
 
   const handleLogout = async () => {
@@ -399,14 +514,14 @@ export default function Header({ onOpenSearch, onOpenAuth }: HeaderProps) {
         )}
       </header>
 
-      {/* City Selection Modal */}
+      {/* Google Places & High-Accuracy GPS Location Selector Modal */}
       {locationModalOpen && (
         <div className="fixed inset-0 z-50 bg-navy-950/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl border border-slate-200 p-6">
-            <div className="flex items-center justify-between mb-4">
+          <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl border border-slate-200 p-6 space-y-4">
+            <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-navy-900 flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-brand-500" />
-                <span>Select Your City</span>
+                <span>Set Your Hyperlocal Delivery &amp; Service Location</span>
               </h3>
               <button
                 type="button"
@@ -419,33 +534,76 @@ export default function Header({ onOpenSearch, onOpenAuth }: HeaderProps) {
 
             <button
               type="button"
-              onClick={handleAutoDetectLocation}
+              onClick={() => void handleAutoDetectLocation()}
               disabled={detectingGps}
-              className="w-full mb-4 py-2 px-3 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-navy-900 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-2.5 px-3 rounded-xl bg-navy-900 hover:bg-brand-600 text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-60"
             >
-              <MapPin className="w-3.5 h-3.5 text-brand-500" />
-              <span>{detectingGps ? 'Detecting GPS location...' : 'Auto-detect my city'}</span>
+              <MapPin className="w-3.5 h-3.5" />
+              <span>{detectingGps ? 'Detecting high-accuracy GPS...' : 'Detect my location (GPS)'}</span>
             </button>
 
-            <div className="grid grid-cols-1 gap-1.5 max-h-60 overflow-y-auto">
-              {CITIES_LIST.map((city) => {
-                const isSelected = selectedCity === city;
-                return (
-                  <button
-                    key={city}
-                    type="button"
-                    onClick={() => handleSelectCity(city)}
-                    className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium flex items-center justify-between cursor-pointer ${
-                      isSelected
-                        ? 'bg-navy-50 text-navy-900 font-semibold border border-slate-200'
-                        : 'hover:bg-slate-50 text-slate-700'
-                    }`}
-                  >
-                    <span>{city}</span>
-                    {isSelected && <Check className="w-4 h-4 text-brand-500" />}
-                  </button>
-                );
-              })}
+            {gpsError && (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-semibold text-amber-900">
+                {gpsError}
+              </div>
+            )}
+
+            {geoStatusNote && (
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-900">
+                {geoStatusNote}
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <label className="block text-[11px] font-bold text-slate-600">
+                Search locality, street or landmark (Google Places)
+              </label>
+              <PlacesAutocompleteInput
+                value={placeQuery}
+                onChange={setPlaceQuery}
+                onSelectPlace={(p) => void handlePlaceChosen(p)}
+                biasLat={customerLoc?.latitude}
+                biasLng={customerLoc?.longitude}
+                placeholder="Type locality, landmark or pincode..."
+              />
+            </div>
+
+            {customerLoc?.latitude != null && customerLoc?.longitude != null && (
+              <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-700">
+                <p className="font-bold text-navy-900 truncate">{customerLoc.formattedAddress}</p>
+                <p className="font-mono text-[10px] text-slate-500 mt-0.5">
+                  GPS: {customerLoc.latitude.toFixed(5)}, {customerLoc.longitude.toFixed(5)}
+                  {customerLoc.accuracyMeters !== undefined
+                    ? ` · ${describeGpsAccuracy(customerLoc.accuracyMeters).note}`
+                    : ''}
+                </p>
+              </div>
+            )}
+
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                Quick City Presets
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-44 overflow-y-auto">
+                {CITIES_LIST.map((city) => {
+                  const isSelected = selectedCity === city;
+                  return (
+                    <button
+                      key={city}
+                      type="button"
+                      onClick={() => void handleSelectCity(city)}
+                      className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium flex items-center justify-between cursor-pointer ${
+                        isSelected
+                          ? 'bg-navy-50 text-navy-900 font-semibold border border-slate-200'
+                          : 'hover:bg-slate-50 text-slate-700 border border-transparent'
+                      }`}
+                    >
+                      <span className="truncate">{city}</span>
+                      {isSelected && <Check className="w-3.5 h-3.5 text-brand-500 shrink-0" />}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>

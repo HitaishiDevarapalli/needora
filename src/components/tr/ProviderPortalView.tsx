@@ -16,6 +16,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import NeedoraLogo from '@/components/NeedoraLogo';
+import GoogleMapsView, { type PickedLocationPayload } from '@/components/maps/GoogleMapsView';
 import { MANDATORY_INSPECTION_DISCLOSURE } from '@/lib/trValidation';
 import { useSupabaseRealtimeSync, broadcastPortalSync } from '@/hooks/useSupabaseRealtimeSync';
 
@@ -49,6 +50,8 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
   const [newServiceCategory, setNewServiceCategory] = useState('AC Repair');
   const [newServiceFee, setNewServiceFee] = useState('499');
   const [serviceCategories, setServiceCategories] = useState<{ id: string; name: string }[]>([]);
+  const [coverageRadiusKm, setCoverageRadiusKm] = useState<number>(10);
+  const [savingLocation, setSavingLocation] = useState(false);
 
   const [leads, setLeads] = useState([
     {
@@ -115,6 +118,9 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
           if (json.profile) {
             setLiveProvider(json.profile);
             setIsOnline(Boolean(json.profile.is_online));
+            if (typeof json.profile.operating_radius_km === 'number') {
+              setCoverageRadiusKm(json.profile.operating_radius_km);
+            }
           }
           if (Array.isArray(json.categories) && json.categories.length > 0) {
             setServiceCategories(
@@ -500,6 +506,66 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
                 </div>
               </div>
             ))}
+          </div>
+        )}
+
+        {tab === 'profile' && (
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="font-bold text-navy-900">
+                  Service Workshop Google Maps Location &amp; Coverage Radius
+                </h2>
+                <p className="text-xs text-slate-600 mt-0.5">
+                  Customer service matching uses your exact PostGIS coordinates and operating radius. Duplicate workshops within 30 meters are flagged automatically.
+                </p>
+              </div>
+              <div className="flex items-center gap-2 text-xs font-bold text-navy-900 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                <span>Radius: {coverageRadiusKm} km</span>
+                <input
+                  type="range"
+                  min={1}
+                  max={50}
+                  value={coverageRadiusKm}
+                  onChange={(e) => setCoverageRadiusKm(Number(e.target.value))}
+                  className="w-28 accent-navy-900"
+                />
+              </div>
+            </div>
+
+            <GoogleMapsView
+              mode="picker"
+              selectedLocation={{
+                address: liveProvider?.workshop_address || '',
+                locality: liveProvider?.locality || '',
+                city: liveProvider?.city || 'Hyderabad',
+                state: liveProvider?.state || 'Telangana',
+                country: liveProvider?.country || 'India',
+                postalCode: liveProvider?.pincode || '500081',
+                latitude: liveProvider?.latitude ?? 17.4486,
+                longitude: liveProvider?.longitude ?? 78.3908,
+              }}
+              onConfirmSave={async (loc: PickedLocationPayload) => {
+                setSavingLocation(true);
+                try {
+                  await postProviderAction('update_location', {
+                    workshop_address: loc.formattedAddress || loc.streetAddress,
+                    locality: loc.locality,
+                    city: loc.city || liveProvider?.city || 'Hyderabad',
+                    state: loc.state || liveProvider?.state || 'Telangana',
+                    country: loc.country || 'India',
+                    pincode: loc.postalCode || liveProvider?.pincode || '500081',
+                    latitude: loc.latitude,
+                    longitude: loc.longitude,
+                    operating_radius_km: coverageRadiusKm,
+                  });
+                } finally {
+                  setSavingLocation(false);
+                }
+              }}
+              savingLocation={savingLocation}
+              heightClass="h-80"
+            />
           </div>
         )}
 

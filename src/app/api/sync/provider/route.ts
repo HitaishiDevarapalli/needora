@@ -141,6 +141,53 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ ok: true, service: data });
       }
 
+      case 'update_location': {
+        const latitude = Number(payload.latitude);
+        const longitude = Number(payload.longitude);
+        if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+          return NextResponse.json({ error: 'Valid latitude and longitude coordinates are required.' }, { status: 400 });
+        }
+        const workshop_address = String(payload.workshop_address || '').trim();
+        const city = String(payload.city || '').trim();
+        if (!workshop_address || !city) {
+          return NextResponse.json({ error: 'Workshop address and city are required.' }, { status: 400 });
+        }
+        const radius = Math.max(1, Math.min(50, Number(payload.operating_radius_km || 10)));
+
+        // Check PostGIS 30m duplicate workshop guard
+        let duplicateSuspect = false;
+        const { data: dupRows } = await supabase.rpc('check_nearby_service_provider_duplicate', {
+          p_lat: latitude,
+          p_lng: longitude,
+          p_exclude_id: targetProviderId,
+        });
+        if (Array.isArray(dupRows) && dupRows.length > 0) {
+          duplicateSuspect = true;
+        }
+
+        const patch: Record<string, unknown> = {
+          workshop_address,
+          locality: String(payload.locality || city).trim(),
+          city,
+          state: String(payload.state || 'Telangana').trim(),
+          country: String(payload.country || 'India').trim(),
+          pincode: String(payload.pincode || '500081').trim(),
+          latitude,
+          longitude,
+          workshop_location: `SRID=4326;POINT(${longitude} ${latitude})`,
+          operating_radius_km: radius,
+          duplicate_suspect: duplicateSuspect,
+        };
+        const { data, error } = await supabase
+          .from('service_provider_profiles')
+          .update(patch)
+          .eq('id', targetProviderId)
+          .select()
+          .single();
+        if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+        return NextResponse.json({ ok: true, profile: data, duplicateSuspect });
+      }
+
       default:
         return NextResponse.json({ error: 'Unsupported provider sync action.' }, { status: 400 });
     }

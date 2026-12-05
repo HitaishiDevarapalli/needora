@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Wrench, MapPin, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import GoogleMapsView, { type PickedLocationPayload } from '@/components/maps/GoogleMapsView';
 import {
   ALLOWED_STATES,
   isWithinTelanganaAndhraPradesh,
@@ -219,10 +220,10 @@ export default function ServiceProviderOnboardPage() {
               />
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-2.5">
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="flex items-center gap-1.5 text-xs font-bold text-navy-900">
-                  <MapPin className="h-4 w-4 text-brand-500" /> Workshop GPS Coordinates (PostGIS ST_DWithin 30m check)
+                  <MapPin className="h-4 w-4 text-brand-500" /> Pin Workshop Location on Google Maps (PostGIS 30m Check)
                 </span>
                 <button
                   type="button"
@@ -232,18 +233,29 @@ export default function ServiceProviderOnboardPage() {
                   Run 30m Proximity Check
                 </button>
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <input
-                  value={lat}
-                  onChange={(e) => setLat(e.target.value)}
-                  className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-mono"
-                />
-                <input
-                  value={lng}
-                  onChange={(e) => setLng(e.target.value)}
-                  className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-mono"
-                />
-              </div>
+              <GoogleMapsView
+                mode="picker"
+                selectedLocation={{
+                  address: workshopAddress,
+                  city,
+                  state: stateName,
+                  postalCode: pincode,
+                  latitude: Number(lat) || 17.4495,
+                  longitude: Number(lng) || 78.3915,
+                }}
+                onLocationChange={(loc: PickedLocationPayload) => {
+                  setLat(loc.latitude.toFixed(6));
+                  setLng(loc.longitude.toFixed(6));
+                  if (loc.formattedAddress) setWorkshopAddress(loc.formattedAddress);
+                  if (loc.city) setCity(loc.city);
+                  if (loc.postalCode && /^\d{6}$/.test(loc.postalCode)) setPincode(loc.postalCode);
+                  if (loc.state === 'Telangana' || loc.state === 'Andhra Pradesh') {
+                    setStateName(loc.state);
+                  }
+                  runDuplicateCheck(loc.latitude, loc.longitude);
+                }}
+                heightClass="h-64"
+              />
             </div>
 
             {duplicateWarning && (

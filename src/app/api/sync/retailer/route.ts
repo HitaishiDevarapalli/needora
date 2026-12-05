@@ -168,6 +168,38 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ ok: true, reel: data });
       }
 
+      case 'update_location': {
+        const latitude = Number(payload.latitude);
+        const longitude = Number(payload.longitude);
+        if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+          return NextResponse.json({ error: 'Valid latitude and longitude coordinates are required.' }, { status: 400 });
+        }
+        const address_line = String(payload.address_line || '').trim();
+        const city = String(payload.city || '').trim();
+        if (!address_line || !city) {
+          return NextResponse.json({ error: 'Shop address and city are required.' }, { status: 400 });
+        }
+        const patch: Record<string, unknown> = {
+          address_line,
+          locality: String(payload.locality || city).trim(),
+          city,
+          state: String(payload.state || 'Andhra Pradesh').trim(),
+          country: String(payload.country || 'India').trim(),
+          pincode: String(payload.pincode || '520010').trim(),
+          latitude,
+          longitude,
+          location: `SRID=4326;POINT(${longitude} ${latitude})`,
+        };
+        const { data, error } = await supabase
+          .from('retailer_profiles')
+          .update(patch)
+          .eq('id', targetRetailerId)
+          .select()
+          .single();
+        if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+        return NextResponse.json({ ok: true, profile: data });
+      }
+
       default:
         return NextResponse.json({ error: 'Unsupported retailer sync action.' }, { status: 400 });
     }
