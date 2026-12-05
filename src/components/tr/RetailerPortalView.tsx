@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import NeedoraLogo from '@/components/NeedoraLogo';
 import GoogleMapsView, { type PickedLocationPayload } from '@/components/maps/GoogleMapsView';
+import MerchantSubscriptionPanel from '@/components/payments/MerchantSubscriptionPanel';
 import { useSupabaseRealtimeSync, broadcastPortalSync } from '@/hooks/useSupabaseRealtimeSync';
 
 export type RetailerTab =
@@ -475,38 +476,7 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
         )}
 
         {tab === 'subscription' && (
-          <div className="grid gap-4 md:grid-cols-4">
-            {[
-              { code: 'basic', name: 'Basic Free', price: '₹0/mo', perks: '15 Products · 2 Reels · Standard Listing' },
-              { code: 'silver', name: 'Silver Partner', price: '₹999/mo', perks: '50 Products · 5 Vertical Reels' },
-              { code: 'gold', name: 'Gold Partner', price: '₹2,499/mo', perks: '250 Products · POS Ingestion · Multi-Branch' },
-              { code: 'platinum', name: 'Platinum Featured', price: '₹4,999/mo', perks: '1,000 Products · Priority TS/AP Ranking' },
-            ].map((p) => (
-              <div
-                key={p.code}
-                className={`rounded-2xl border p-5 flex flex-col justify-between ${
-                  activePlan === p.code ? 'border-emerald-500 bg-white ring-2 ring-emerald-500/20' : 'border-slate-200 bg-white'
-                }`}
-              >
-                <div>
-                  <h3 className="font-extrabold text-navy-900">{p.name}</h3>
-                  <p className="mt-2 text-2xl font-extrabold text-indigo-700">{p.price}</p>
-                  <p className="mt-2 text-xs text-slate-600">{p.perks}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setActivePlan(p.code)}
-                  className={`mt-5 rounded-xl px-4 py-2 text-xs font-bold ${
-                    activePlan === p.code
-                      ? 'bg-emerald-600 text-white'
-                      : 'bg-navy-900 text-white hover:bg-navy-800'
-                  }`}
-                >
-                  {activePlan === p.code ? 'Active Plan' : 'Activate via Razorpay B2B'}
-                </button>
-              </div>
-            ))}
-          </div>
+          <MerchantSubscriptionPanel merchantRole="retailer" />
         )}
 
         {(tab === 'branches' || tab === 'settings') && (

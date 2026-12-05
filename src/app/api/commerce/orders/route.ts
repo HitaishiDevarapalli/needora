@@ -45,7 +45,8 @@ export async function POST(req: NextRequest) {
   const deliveryFee = subtotal >= 1999 || body.paymentMethod === 'in_store_pickup' ? 0 : 49;
   const total = Math.max(0, subtotal - discount + deliveryFee);
   const orderNumber = `ORD-ND-${Math.floor(100000 + Math.random() * 899999)}`;
-  const paymentStatus = body.paymentMethod === 'cod' || body.paymentMethod === 'in_store_pickup' ? 'pending' : 'paid';
+  // Online payments MUST be verified via /api/payments/create-order + /api/payments/verify (never mark paid here)
+  const paymentStatus = 'pending';
 
   const orderRecord = {
     id: orderNumber,
@@ -78,7 +79,7 @@ export async function POST(req: NextRequest) {
       await supabase.from('payments').insert({
         gateway: body.paymentMethod === 'upi' || body.paymentMethod === 'card' ? 'razorpay' : 'offline',
         amount_inr: total,
-        status: paymentStatus === 'paid' ? 'captured' : 'created',
+        status: 'created',
         metadata: { orderNumber, itemCount: items.length },
       });
     } catch {

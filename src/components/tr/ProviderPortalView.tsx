@@ -14,9 +14,11 @@ import {
   XCircle,
   ShieldCheck,
   AlertTriangle,
+  CreditCard,
 } from 'lucide-react';
 import NeedoraLogo from '@/components/NeedoraLogo';
 import GoogleMapsView, { type PickedLocationPayload } from '@/components/maps/GoogleMapsView';
+import MerchantSubscriptionPanel from '@/components/payments/MerchantSubscriptionPanel';
 import { MANDATORY_INSPECTION_DISCLOSURE } from '@/lib/trValidation';
 import { useSupabaseRealtimeSync, broadcastPortalSync } from '@/hooks/useSupabaseRealtimeSync';
 
@@ -26,6 +28,7 @@ export type ProviderTab =
   | 'appointments'
   | 'services'
   | 'rate-card'
+  | 'subscription'
   | 'profile'
   | 'settings';
 
@@ -35,6 +38,7 @@ const PROVIDER_TABS: { key: ProviderTab; label: string; icon: React.ComponentTyp
   { key: 'appointments', label: 'Appointments Calendar', icon: CalendarCheck },
   { key: 'services', label: 'Service Offerings', icon: Wrench },
   { key: 'rate-card', label: 'Rate Card (₹100–₹5,000)', icon: IndianRupee },
+  { key: 'subscription', label: 'Plans & Billing (Razorpay)', icon: CreditCard },
   { key: 'profile', label: 'Workshop & Radius', icon: UserCheck },
   { key: 'settings', label: '2FA & Visibility', icon: Settings },
 ];
@@ -507,6 +511,10 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
               </div>
             ))}
           </div>
+        )}
+
+        {tab === 'subscription' && (
+          <MerchantSubscriptionPanel merchantRole="service_provider" />
         )}
 
         {tab === 'profile' && (
