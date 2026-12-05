@@ -1,13 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
-import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
+import { revalidateServerUnifiedSession } from '@/lib/auth/unifiedSession';
+import { authorizeUserAction, isAdminRole } from '@/lib/rbac';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
-  const session = getServerUnifiedSession();
-  if (!session) {
-    return NextResponse.json({ error: 'Authentication required to view retailer records.' }, { status: 401 });
+  const session = await revalidateServerUnifiedSession();
+  const auth = authorizeUserAction(session, {
+    requiredRoles: ['retailer_partner'],
+  });
+  if (!auth.authorized) {
+    return NextResponse.json({ error: auth.reason }, { status: auth.status });
   }
 
   const supabase = getSupabaseServiceClient();
@@ -15,13 +19,13 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ dbConnected: false, categories: [], products: [], reels: [], branches: [], referrals: [], enquiries: [] });
   }
 
-  const isAdmin = session.roles?.includes('admin');
+  const isAdmin = isAdminRole(session!.roles);
   const requestedRetailerId = req.nextUrl.searchParams.get('retailerId');
 
   const profQuery =
     isAdmin && requestedRetailerId
       ? supabase.from('retailer_profiles').select('*').eq('id', requestedRetailerId).maybeSingle()
-      : supabase.from('retailer_profiles').select('*').eq('customer_id', session.userId).maybeSingle();
+      : supabase.from('retailer_profiles').select('*').eq('customer_id', session!.userId).maybeSingle();
   const profRes = await profQuery;
   const retailerId = profRes.data?.id || null;
 
@@ -57,9 +61,13 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const session = getServerUnifiedSession();
-  if (!session) {
-    return NextResponse.json({ error: 'Authentication required to modify retailer records.' }, { status: 401 });
+  const session = await revalidateServerUnifiedSession();
+  const auth = authorizeUserAction(session, {
+    requiredRoles: ['retailer_partner'],
+    requireActivePartnerStatus: 'retailer',
+  });
+  if (!auth.authorized) {
+    return NextResponse.json({ error: auth.reason }, { status: auth.status });
   }
 
   const supabase = getSupabaseServiceClient();
@@ -75,11 +83,11 @@ export async function POST(req: NextRequest) {
   }
 
   const { action, payload = {} } = body;
-  const isAdmin = session.roles?.includes('admin');
+  const isAdmin = isAdminRole(session!.roles);
   const { data: ownProfile } = await supabase
     .from('retailer_profiles')
     .select('id')
-    .eq('customer_id', session.userId)
+    .eq('customer_id', session!.userId)
     .maybeSingle();
   const targetRetailerId = isAdmin && payload.retailer_id ? String(payload.retailer_id) : ownProfile?.id;
   if (!targetRetailerId) {

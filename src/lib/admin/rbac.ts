@@ -145,8 +145,13 @@ export function canAccessModule(role: AdminRoleKey, moduleId: AdminModuleId): bo
 export function canPerformAdminAction(role: AdminRoleKey, action: string): boolean {
   if (role === 'super_admin') return true;
 
-  // Privilege escalation & role changes strictly locked to Super Admin
-  if (action === 'update_admin_role' || action === 'update_platform_settings') {
+  // Sensitive privilege escalation & platform governance actions locked strictly to Super Admin
+  if (
+    action === 'update_admin_role' ||
+    action === 'update_platform_settings' ||
+    action === 'save_platform_setting' ||
+    action === 'delete_user'
+  ) {
     return false;
   }
 

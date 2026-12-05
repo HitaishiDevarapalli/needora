@@ -23,23 +23,22 @@ export default function MfaVerifyPage() {
 
     setSubmitting(true);
     try {
-      const s = getTrSession();
-      if (!s?.mfaSecret) {
-        router.push('/auth/mfa-setup');
-        return;
-      }
       const res = await fetch('/api/auth/mfa', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'verify', secret: s.mfaSecret, code: code.trim(), userId: s.id }),
+        body: JSON.stringify({ action: 'verify', code: code.trim() }),
       });
       const data = await res.json();
       if (!res.ok || !data.verified) {
+        if (data.needsEnrollment) {
+          router.push('/auth/mfa-setup');
+          return;
+        }
         setError(data.error || 'Invalid authenticator code. Please check your Google Authenticator app.');
         return;
       }
       patchTrSession({ mfaVerified: true });
-      router.push(s.merchantRole === 'service_provider' ? '/provider/dashboard' : '/retailer/dashboard');
+      router.push(data.redirectTo || '/customer');
     } catch {
       setError('Verification failed. Please retry.');
     } finally {

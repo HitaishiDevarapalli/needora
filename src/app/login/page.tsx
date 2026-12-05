@@ -22,6 +22,7 @@ import Footer from '@/components/Footer';
 import NeedoraLogo from '@/components/NeedoraLogo';
 import { setCurrentUser } from '@/lib/storage';
 import { setTrSession } from '@/lib/trClientStore';
+import { startGoogleOAuthLogin } from '@/lib/auth/clientAuth';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -87,18 +88,19 @@ export default function LoginPage() {
         isProfileCompleted: true,
         isActive: true,
         isDeleted: false,
-        merchantRole: role === 'provider' ? 'service_provider' : role === 'merchant' ? 'retailer' : 'none',
-        merchantStatus: 'approved',
+        merchantRole: data.user?.role === 'service_provider' || data.user?.role === 'service_partner'
+          ? 'service_provider'
+          : data.user?.role === 'retailer_partner'
+            ? 'retailer'
+            : 'none',
+        merchantStatus: data.user?.role === 'retailer_partner' || data.user?.role === 'service_provider' ? 'approved' : 'none',
         mfaEnabled: false,
-        mfaVerified: true,
+        mfaVerified: false,
       });
 
       setSuccess('Authenticated! Redirecting to your Needora workspace…');
       setTimeout(() => {
-        if (role === 'admin') router.push('/admin/dashboard');
-        else if (role === 'provider') router.push('/provider/dashboard');
-        else if (role === 'merchant') router.push('/retailer/dashboard');
-        else router.push('/dashboard/customer');
+        router.push(data.redirectTo || '/customer');
       }, 450);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Unable to sign in.');
@@ -252,8 +254,20 @@ export default function LoginPage() {
               </Link>
               <button
                 type="button"
-                onClick={() => router.push('/auth/verify-email')}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E8EAF0] bg-white px-3 py-2.5 text-xs font-bold text-[#151B35] hover:bg-[#F7F8FC]"
+                onClick={async () => {
+                  setError('');
+                  const portalMap =
+                    role === 'admin'
+                      ? 'admin'
+                      : role === 'provider'
+                        ? 'service_provider'
+                        : role === 'merchant'
+                          ? 'retailer_partner'
+                          : 'customer';
+                  const res = await startGoogleOAuthLogin(portalMap);
+                  if (!res.started && res.error) setError(res.error);
+                }}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E8EAF0] bg-white px-3 py-2.5 text-xs font-bold text-[#151B35] hover:bg-[#F7F8FC] cursor-pointer"
               >
                 Continue with Google
               </button>

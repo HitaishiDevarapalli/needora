@@ -19,6 +19,7 @@ import {
 import NeedoraLogo from '@/components/NeedoraLogo';
 import GoogleMapsView, { type PickedLocationPayload } from '@/components/maps/GoogleMapsView';
 import MerchantSubscriptionPanel from '@/components/payments/MerchantSubscriptionPanel';
+import RoleSwitcherMenu from '@/components/RoleSwitcherMenu';
 import { MANDATORY_INSPECTION_DISCLOSURE } from '@/lib/trValidation';
 import { useSupabaseRealtimeSync, broadcastPortalSync } from '@/hooks/useSupabaseRealtimeSync';
 
@@ -277,9 +278,12 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
               {PROVIDER_TABS.find((t) => t.key === tab)?.label}
             </h1>
           </div>
-          <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3.5 py-1.5 text-xs font-bold text-emerald-800">
-            100% Direct Doorstep Settlement · Zero Needora Commission
-          </span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3.5 py-1.5 text-xs font-bold text-emerald-800">
+              100% Direct Doorstep Settlement · Zero Needora Commission
+            </span>
+            <RoleSwitcherMenu compact />
+          </div>
         </div>
 
         {syncState.banner && (

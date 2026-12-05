@@ -18,15 +18,17 @@ export default function MfaSetupPage() {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    const s = getTrSession();
-    const label = s?.mobile ? `+91${s.mobile}` : 'merchant@needora.in';
     fetch('/api/auth/mfa', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'setup', accountLabel: label, userId: s?.id }),
+      body: JSON.stringify({ action: 'setup' }),
     })
-      .then((r) => r.json())
-      .then((d) => {
+      .then(async (r) => {
+        const d = await r.json();
+        if (!r.ok) {
+          setError(d.error || 'Please sign in first to set up Google Authenticator.');
+          return;
+        }
         setSecret(d.secret || '');
         setOtpauthUri(d.otpauthUri || '');
         setBackupCodes(Array.isArray(d.backupCodes) ? d.backupCodes : []);
@@ -45,11 +47,10 @@ export default function MfaSetupPage() {
 
     setVerifying(true);
     try {
-      const s = getTrSession();
       const res = await fetch('/api/auth/mfa', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'verify', secret, code: clean, userId: s?.id }),
+        body: JSON.stringify({ action: 'verify', code: clean }),
       });
       const data = await res.json();
       if (!res.ok || !data.verified) {
@@ -57,12 +58,8 @@ export default function MfaSetupPage() {
         return;
       }
 
-      patchTrSession({ mfaEnabled: true, mfaVerified: true, mfaSecret: secret });
-      if (s?.merchantRole === 'service_provider') {
-        router.push('/provider/dashboard');
-      } else {
-        router.push('/retailer/dashboard');
-      }
+      patchTrSession({ mfaEnabled: true, mfaVerified: true });
+      router.push(data.redirectTo || '/customer');
     } catch {
       setError('Unable to verify authenticator code. Please retry.');
     } finally {

@@ -1,19 +1,30 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
+import { isAdminRole } from '@/lib/rbac';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request) {
+  const session = getServerUnifiedSession();
+  if (!session) {
+    return NextResponse.json({ error: 'Authentication required to view enquiries.' }, { status: 401 });
+  }
+
   try {
     const { searchParams } = new URL(request.url);
     const businessId = searchParams.get('businessId');
-    const customerId = searchParams.get('customerId');
     const status = searchParams.get('status');
 
     try {
       const where: any = {};
+      if (!isAdminRole(session.roles)) {
+        where.OR = [
+          { customerId: session.userId },
+          { business: { ownerId: session.userId } },
+        ];
+      }
       if (businessId) where.businessId = businessId;
-      if (customerId) where.customerId = customerId;
       if (status && status !== 'all') where.status = status;
 
       const enquiries = await prisma.enquiry.findMany({
@@ -85,6 +96,11 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const session = getServerUnifiedSession();
+  if (!session) {
+    return NextResponse.json({ error: 'Please sign in first to submit an enquiry.' }, { status: 401 });
+  }
+
   try {
     const body = await request.json();
     const {

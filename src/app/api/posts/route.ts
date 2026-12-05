@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
+import { hasPlatformRole, isAdminRole } from '@/lib/rbac';
 
 export const dynamic = 'force-dynamic';
 
@@ -83,67 +85,50 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const session = getServerUnifiedSession();
+  if (!session) {
+    return NextResponse.json({ error: 'Authentication required to create posts.' }, { status: 401 });
+  }
+  if (!hasPlatformRole(session.roles, ['retailer_partner', 'service_provider']) && !isAdminRole(session.roles)) {
+    return NextResponse.json({ error: 'Only approved merchants or admins can publish storefront posts.' }, { status: 403 });
+  }
+
   try {
     const body = await request.json();
-    const { businessName, authorName, content, imageUrl } = body;
+    const { content, imageUrl } = body;
 
     if (!content) {
       return NextResponse.json({ error: 'Post content is required.' }, { status: 400 });
     }
 
-    try {
-      // Find or create default author
-      let author = await prisma.user.findFirst();
-      if (!author) {
-        author = await prisma.user.create({
-          data: {
-            name: authorName || 'Store Owner',
-            email: `store_${Date.now()}@needora.in`,
-            authProvider: 'system',
-          },
-        });
-      }
-
-      const post = await prisma.post.create({
-        data: {
-          authorId: author.id,
-          caption: content,
-          contentType: 'post',
-          publicationStatus: 'published',
-          ...(imageUrl
-            ? {
-                media: {
-                  create: {
-                    media: {
-                      create: {
-                        uploaderId: author.id,
-                        storageKey: 'media_' + Date.now(),
-                        url: imageUrl,
-                        mediaType: 'image',
-                        mimeType: 'image/jpeg',
-                        fileSize: 1024,
-                      },
+    const post = await prisma.post.create({
+      data: {
+        authorId: session.userId,
+        caption: content,
+        contentType: 'post',
+        publicationStatus: 'published',
+        ...(imageUrl
+          ? {
+              media: {
+                create: {
+                  media: {
+                    create: {
+                      uploaderId: session.userId,
+                      storageKey: 'media_' + Date.now(),
+                      url: imageUrl,
+                      mediaType: 'image',
+                      mimeType: 'image/jpeg',
+                      fileSize: 1024,
                     },
                   },
                 },
-              }
-            : {}),
-        },
-      });
+              },
+            }
+          : {}),
+      },
+    });
 
-      return NextResponse.json({ success: true, post }, { status: 201 });
-    } catch (e) {
-      return NextResponse.json({
-        success: true,
-        post: {
-          id: 'POST-' + Date.now().toString().slice(-6),
-          businessName: businessName || 'Local Merchant',
-          content,
-          imageUrl,
-          createdAt: new Date().toISOString(),
-        },
-      }, { status: 201 });
-    }
+    return NextResponse.json({ success: true, post }, { status: 201 });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to create post' }, { status: 500 });
   }

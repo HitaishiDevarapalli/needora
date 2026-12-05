@@ -1,14 +1,14 @@
 import { NextResponse } from 'next/server';
 import { prisma, checkDatabaseConnection } from '@/lib/db';
-import { getServerAdminSession } from '@/lib/admin/session';
+import { revalidateServerAdminSession } from '@/lib/admin/session';
 import { AdminModuleId, canAccessModule } from '@/lib/admin/rbac';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request) {
-  const session = getServerAdminSession();
+  const session = await revalidateServerAdminSession();
   if (!session) {
-    return NextResponse.json({ error: 'Unauthorized: Admin sign-in required.' }, { status: 401 });
+    return NextResponse.json({ error: 'Unauthorized: Admin MFA sign-in required.' }, { status: 401 });
   }
 
   const { searchParams } = new URL(request.url);

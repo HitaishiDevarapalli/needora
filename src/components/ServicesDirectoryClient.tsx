@@ -103,7 +103,7 @@ export default function ServicesDirectoryClient() {
   const handleBookVisit = async (expert: any) => {
     if (!dbConnected) {
       setBookingNotice(
-        'Connect Supabase (NEXT_PUBLIC_SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY) to create live service appointments.'
+        'Database connection required to create live service appointments.'
       );
       setTimeout(() => setBookingNotice(null), 4000);
       return;

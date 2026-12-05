@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import { revalidateServerUnifiedSession } from '@/lib/auth/unifiedSession';
+import { authorizeUserAction } from '@/lib/rbac';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,6 +21,14 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const session = await revalidateServerUnifiedSession();
+  const auth = authorizeUserAction(session, {
+    requiredRoles: ['retailer_partner', 'service_provider', 'admin', 'super_admin'],
+  });
+  if (!auth.authorized) {
+    return NextResponse.json({ error: auth.reason }, { status: auth.status });
+  }
+
   try {
     const body = await request.json();
     const { title, description, imageUrl, destinationUrl, businessId, category, targetCity, budgetTier } = body;

@@ -51,6 +51,7 @@ import {
 } from 'recharts';
 import NeedoraLogo from '@/components/NeedoraLogo';
 import VisualCmsStudio from '@/components/tr/VisualCmsStudio';
+import RoleSwitcherMenu from '@/components/RoleSwitcherMenu';
 import { MANDATORY_INSPECTION_DISCLOSURE } from '@/lib/trValidation';
 import type { AdminModuleSlug } from '@/lib/adminModules';
 
@@ -525,7 +526,7 @@ export default function TrAdminConsole({ activeSlug = 'dashboard' }: { activeSlu
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <Link
               href="/admin/cms"
               className="rounded-lg bg-[#FF681E] hover:bg-[#F15A16] px-3 py-1.5 text-xs font-bold text-white"
@@ -538,6 +539,7 @@ export default function TrAdminConsole({ activeSlug = 'dashboard' }: { activeSlu
             >
               View Website
             </Link>
+            <RoleSwitcherMenu compact dark />
           </div>
         </header>
 

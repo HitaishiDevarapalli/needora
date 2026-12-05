@@ -32,6 +32,7 @@ import {
   setStoredCity,
 } from '@/lib/preferences';
 import type { UnifiedUserSession } from '@/lib/rbac';
+import { logoutAllPortals, switchActivePortalRole } from '@/lib/auth/clientAuth';
 
 interface HeaderProps {
   onOpenSearch?: () => void;
@@ -237,18 +238,25 @@ export default function Header({ onOpenSearch, onOpenAuth }: HeaderProps) {
   };
 
   const handleLogout = async () => {
-    await fetch('/api/auth/session', { method: 'DELETE' }).catch(() => {});
     setUserDropdownOpen(false);
     setSession(null);
     setCartCount(0);
-    window.dispatchEvent(new Event('needora_storage_update'));
+    await logoutAllPortals('/');
+  };
+
+  const handlePortalSwitch = async (
+    role: 'customer' | 'retailer_partner' | 'service_provider' | 'admin'
+  ) => {
+    setUserDropdownOpen(false);
+    const res = await switchActivePortalRole(role);
+    if (res.redirectTo) {
+      window.location.href = res.redirectTo;
+    }
   };
 
   const shortCity = selectedCity.split(',')[0];
-  const isApprovedRetailer =
-    session?.roles.includes('retailer_partner') || session?.retailerStatus === 'approved';
-  const isApprovedService =
-    session?.roles.includes('service_partner') || session?.serviceStatus === 'approved';
+  const isApprovedRetailer = session?.retailerStatus === 'approved';
+  const isApprovedService = session?.serviceStatus === 'approved';
 
   return (
     <>
@@ -370,16 +378,16 @@ export default function Header({ onOpenSearch, onOpenAuth }: HeaderProps) {
                         </div>
 
                         {isApprovedRetailer ? (
-                          <Link
-                            href="/retailer"
-                            onClick={() => setUserDropdownOpen(false)}
-                            className="flex items-center justify-between px-4 py-2 text-emerald-700 hover:bg-emerald-50 font-semibold"
+                          <button
+                            type="button"
+                            onClick={() => handlePortalSwitch('retailer_partner')}
+                            className="w-full flex items-center justify-between px-4 py-2 text-emerald-700 hover:bg-emerald-50 font-semibold cursor-pointer"
                           >
                             <span className="flex items-center gap-2">
                               <ArrowRightLeft className="w-3.5 h-3.5" />
                               <span>Switch to Retailer Dashboard</span>
                             </span>
-                          </Link>
+                          </button>
                         ) : (
                           <Link
                             href="/partner/retailer"
@@ -399,19 +407,19 @@ export default function Header({ onOpenSearch, onOpenAuth }: HeaderProps) {
                         )}
 
                         {isApprovedService ? (
-                          <Link
-                            href="/service-partner"
-                            onClick={() => setUserDropdownOpen(false)}
-                            className="flex items-center justify-between px-4 py-2 text-emerald-700 hover:bg-emerald-50 font-semibold"
+                          <button
+                            type="button"
+                            onClick={() => handlePortalSwitch('service_provider')}
+                            className="w-full flex items-center justify-between px-4 py-2 text-emerald-700 hover:bg-emerald-50 font-semibold cursor-pointer"
                           >
                             <span className="flex items-center gap-2">
                               <ArrowRightLeft className="w-3.5 h-3.5" />
                               <span>Switch to Service Dashboard</span>
                             </span>
-                          </Link>
+                          </button>
                         ) : (
                           <Link
-                            href="/partner/service"
+                            href="/merchant/onboard/service-provider"
                             onClick={() => setUserDropdownOpen(false)}
                             className="flex items-center justify-between px-4 py-2 text-navy-900 hover:bg-slate-50 font-semibold"
                           >
@@ -432,14 +440,14 @@ export default function Header({ onOpenSearch, onOpenAuth }: HeaderProps) {
                         ['super_admin', 'admin', 'moderator', 'content_manager', 'verification_manager'].includes(r)
                       ) && (
                         <div className="border-t border-slate-100 py-1">
-                          <Link
-                            href="/admin"
-                            onClick={() => setUserDropdownOpen(false)}
-                            className="flex items-center gap-2 px-4 py-2 text-navy-900 hover:bg-slate-50 font-semibold"
+                          <button
+                            type="button"
+                            onClick={() => handlePortalSwitch('admin')}
+                            className="w-full flex items-center gap-2 px-4 py-2 text-navy-900 hover:bg-slate-50 font-semibold cursor-pointer"
                           >
                             <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                            <span>Admin Console</span>
-                          </Link>
+                            <span>Admin Console (MFA)</span>
+                          </button>
                         </div>
                       )}
 

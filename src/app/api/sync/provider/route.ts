@@ -1,13 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
-import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
+import { revalidateServerUnifiedSession } from '@/lib/auth/unifiedSession';
+import { authorizeUserAction, isAdminRole } from '@/lib/rbac';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
-  const session = getServerUnifiedSession();
-  if (!session) {
-    return NextResponse.json({ error: 'Authentication required to view service partner records.' }, { status: 401 });
+  const session = await revalidateServerUnifiedSession();
+  const auth = authorizeUserAction(session, {
+    requiredRoles: ['service_provider', 'service_partner'],
+  });
+  if (!auth.authorized) {
+    return NextResponse.json({ error: auth.reason }, { status: auth.status });
   }
 
   const supabase = getSupabaseServiceClient();
@@ -15,13 +19,13 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ dbConnected: false, categories: [], services: [], leads: [], appointments: [], reviews: [] });
   }
 
-  const isAdmin = session.roles?.includes('admin');
+  const isAdmin = isAdminRole(session!.roles);
   const requestedProviderId = req.nextUrl.searchParams.get('providerId');
 
   const profRes =
     isAdmin && requestedProviderId
       ? await supabase.from('service_provider_profiles').select('*').eq('id', requestedProviderId).maybeSingle()
-      : await supabase.from('service_provider_profiles').select('*').eq('customer_id', session.userId).maybeSingle();
+      : await supabase.from('service_provider_profiles').select('*').eq('customer_id', session!.userId).maybeSingle();
   const providerId = profRes.data?.id || null;
 
   const [catRes, srvRes, leadRes, aptRes, revRes] = await Promise.all([
@@ -52,9 +56,13 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const session = getServerUnifiedSession();
-  if (!session) {
-    return NextResponse.json({ error: 'Authentication required to update provider state.' }, { status: 401 });
+  const session = await revalidateServerUnifiedSession();
+  const auth = authorizeUserAction(session, {
+    requiredRoles: ['service_provider', 'service_partner'],
+    requireActivePartnerStatus: 'service',
+  });
+  if (!auth.authorized) {
+    return NextResponse.json({ error: auth.reason }, { status: auth.status });
   }
 
   const supabase = getSupabaseServiceClient();
@@ -70,11 +78,11 @@ export async function POST(req: NextRequest) {
   }
 
   const { action, payload = {} } = body;
-  const isAdmin = session.roles?.includes('admin');
+  const isAdmin = isAdminRole(session!.roles);
   const { data: ownProfile } = await supabase
     .from('service_provider_profiles')
     .select('id')
-    .eq('customer_id', session.userId)
+    .eq('customer_id', session!.userId)
     .maybeSingle();
   const targetProviderId = isAdmin && payload.provider_id ? String(payload.provider_id) : ownProfile?.id;
   if (!targetProviderId) {

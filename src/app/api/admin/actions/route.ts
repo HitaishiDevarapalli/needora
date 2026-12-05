@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma, checkDatabaseConnection } from '@/lib/db';
-import { getServerAdminSession } from '@/lib/admin/session';
+import { revalidateServerAdminSession } from '@/lib/admin/session';
 import { canPerformAdminAction } from '@/lib/admin/rbac';
 
 export const dynamic = 'force-dynamic';
@@ -35,9 +35,9 @@ async function writeAudit(
 }
 
 export async function POST(request: Request) {
-  const session = getServerAdminSession();
+  const session = await revalidateServerAdminSession();
   if (!session) {
-    return NextResponse.json({ error: 'Unauthorized: Please sign in as Admin.' }, { status: 401 });
+    return NextResponse.json({ error: 'Unauthorized: Admin MFA session required.' }, { status: 401 });
   }
 
   let parsedBody: z.infer<typeof actionSchema>;

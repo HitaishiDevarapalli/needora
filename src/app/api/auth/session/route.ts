@@ -1,299 +1,459 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import bcrypt from 'bcryptjs';
-import { z } from 'zod';
 import { prisma, checkDatabaseConnection } from '@/lib/db';
 import {
+  PlatformRole,
+  canSwitchToRole,
+  getApprovedSwitchableRoles,
+  getDefaultDashboardForRole,
+  isAdminRole,
+  normalizePlatformRole,
+} from '@/lib/rbac';
+import {
+  ADMIN_COOKIE_NAME,
+  MFA_COOKIE_NAME,
   USER_SESSION_COOKIE,
   getServerUnifiedSession,
+  revalidateServerUnifiedSession,
   signUnifiedSession,
 } from '@/lib/auth/unifiedSession';
-import { PlatformRole, UnifiedUserSession } from '@/lib/rbac';
 import {
   isSupabaseAuthConfigured,
   loginWithSupabase,
   resolveSupabaseUnifiedSession,
   signupCustomerWithSupabase,
+  verifySupabaseAccessTokenAndResolveSession,
 } from '@/lib/auth/supabaseFallbackAuth';
+import { signAdminToken } from '@/lib/admin/session';
+import type { AdminRoleKey } from '@/lib/admin/rbac';
 
 export const dynamic = 'force-dynamic';
 
-const authBodySchema = z.object({
-  mode: z.enum(['login', 'signup']).default('login'),
-  name: z.string().optional(),
-  email: z.string().email(),
-  phone: z.string().optional(),
-  password: z.string().min(4),
-});
-
-async function resolveUserSessionFromDb(userId: string): Promise<UnifiedUserSession | null> {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    include: {
-      roles: { include: { role: true } },
-      businesses: {
-        where: { deletedAt: null },
-        select: { id: true, businessType: true, status: true, verified: true, kycStatus: true },
-      },
-    },
+function setUnifiedCookieOnStore(signed: string, maxAgeSeconds = 60 * 60 * 24 * 7) {
+  cookies().set(USER_SESSION_COOKIE, signed, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+    maxAge: maxAgeSeconds,
   });
-  if (!user) return null;
+}
 
-  const roles: PlatformRole[] = Array.from(
-    new Set([
-      'customer' as PlatformRole,
-      ...user.roles.map((ur) => ur.role.name as PlatformRole),
-    ])
-  );
-
-  const retailerBiz = user.businesses.find(
-    (b) => b.businessType === 'retailer' || b.businessType === 'both'
-  );
-  const serviceBiz = user.businesses.find(
-    (b) => b.businessType === 'service' || b.businessType === 'both'
-  );
-
-  const mapBizStatus = (
-    b?: { status: string; verified: boolean }
-  ): UnifiedUserSession['retailerStatus'] => {
-    if (!b) return 'none';
-    if (b.status === 'suspended') return 'suspended';
-    if (b.status === 'rejected') return 'rejected';
-    if (b.status === 'active' && b.verified) return 'approved';
-    return 'pending';
-  };
-
-  return {
-    userId: user.id,
-    name: user.name,
-    email: user.email,
-    phone: user.phone || '',
-    roles,
-    retailerStatus: mapBizStatus(retailerBiz),
-    serviceStatus: mapBizStatus(serviceBiz),
-    exp: Date.now() + 1000 * 60 * 60 * 24 * 7,
-  };
+function clearAllAuthCookies() {
+  const store = cookies();
+  for (const name of [USER_SESSION_COOKIE, ADMIN_COOKIE_NAME, MFA_COOKIE_NAME]) {
+    store.set(name, '', {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      path: '/',
+      maxAge: 0,
+    });
+  }
 }
 
 export async function GET() {
-  const existing = getServerUnifiedSession();
-  const dbHealth = await checkDatabaseConnection();
-
-  if (!existing) {
+  const rawSession = getServerUnifiedSession();
+  const session = await revalidateServerUnifiedSession();
+  if (!session) {
+    if (rawSession) {
+      // Session existed in cookie but account was suspended/deleted/revoked in DB
+      clearAllAuthCookies();
+    }
     return NextResponse.json({
       authenticated: false,
-      dbConnected: dbHealth.connected,
       session: null,
+      approvedRoles: [],
+      accountBlocked: Boolean(rawSession),
     });
-  }
-
-  // Refresh live role & partner approval statuses from DB whenever connected
-  if (dbHealth.connected && existing.userId !== 'setup-customer') {
-    try {
-      const fresh = await resolveUserSessionFromDb(existing.userId);
-      if (fresh) {
-        const token = signUnifiedSession(fresh);
-        if (token) {
-          cookies().set(USER_SESSION_COOKIE, token, {
-            httpOnly: true,
-            sameSite: 'lax',
-            secure: process.env.NODE_ENV === 'production',
-            path: '/',
-            maxAge: 60 * 60 * 24 * 7,
-          });
-        }
-        return NextResponse.json({
-          authenticated: true,
-          dbConnected: true,
-          session: fresh,
-        });
-      }
-    } catch {
-      // Fall back to Supabase customer resolution when Prisma tables are not in the target DB
-    }
-  }
-
-  if (isSupabaseAuthConfigured()) {
-    const freshSupa = await resolveSupabaseUnifiedSession(
-      existing.userId,
-      existing.email,
-      existing.name,
-      existing.phone
-    );
-    if (freshSupa) {
-      return NextResponse.json({
-        authenticated: true,
-        dbConnected: true,
-        session: freshSupa,
-      });
-    }
   }
 
   return NextResponse.json({
     authenticated: true,
-    dbConnected: dbHealth.connected || isSupabaseAuthConfigured(),
-    session: existing,
+    session,
+    approvedRoles: getApprovedSwitchableRoles(session),
+    redirectTo: getDefaultDashboardForRole(session.activeRole || session.roles[0]),
   });
 }
 
 export async function POST(request: Request) {
   try {
-    const raw = await request.json();
-    const parsed = authBodySchema.safeParse(raw);
-    if (!parsed.success) {
-      return NextResponse.json({ error: 'Please provide a valid email and password.' }, { status: 400 });
-    }
+    const body = await request.json();
+    const {
+      mode,
+      name,
+      email,
+      phone,
+      password,
+      accessToken,
+      requestedRole,
+    } = body as {
+      mode?: 'login' | 'signup' | 'supabase_sync' | 'switch_role' | 'verify_mobile_status';
+      name?: string;
+      email?: string;
+      phone?: string;
+      password?: string;
+      accessToken?: string;
+      requestedRole?: string;
+    };
 
-    const { mode, name, email, phone, password } = parsed.data;
-    const cleanEmail = email.toLowerCase().trim();
-    const cleanPhone = phone?.replace(/\D/g, '').slice(-10) || undefined;
-    const dbHealth = await checkDatabaseConnection();
-    const supabaseReady = isSupabaseAuthConfigured();
-
-    let sessionPayload: UnifiedUserSession | null = null;
-    let prismaSuccess = false;
-
-    if (dbHealth.connected) {
-      try {
-        // Every user starts as a single Customer account (no duplicate user per phone/email)
-        let existingUser = await prisma.user.findFirst({
-          where: {
-            OR: [
-              { email: cleanEmail },
-              ...(cleanPhone ? [{ phone: cleanPhone }] : []),
-            ],
-          },
-        });
-
-        if (mode === 'signup') {
-          if (existingUser) {
-            return NextResponse.json(
-              { error: 'An account with this email or mobile number already exists. Please sign in.' },
-              { status: 409 }
-            );
-          }
-
-          const hash = await bcrypt.hash(password, 10);
-          const customerRole = await prisma.role.upsert({
-            where: { name: 'customer' },
-            create: { name: 'customer', description: 'Needora Customer Account' },
-            update: {},
-          });
-
-          existingUser = await prisma.user.create({
-            data: {
-              name: (name || cleanEmail.split('@')[0]).trim(),
-              email: cleanEmail,
-              phone: cleanPhone || null,
-              passwordHash: hash,
-              status: 'active',
-              profile: {
-                create: {
-                  username: `${cleanEmail.split('@')[0].replace(/[^a-z0-9]/g, '')}_${Math.floor(
-                    1000 + Math.random() * 9000
-                  )}`,
-                  city: 'Vijayawada',
-                  preferredLanguage: 'English',
-                },
-              },
-              roles: {
-                create: { roleId: customerRole.id },
-              },
-            },
-          });
-        } else {
-          if (!existingUser) {
-            return NextResponse.json({ error: 'No account found with that email.' }, { status: 401 });
-          }
-          if (existingUser.status !== 'active') {
-            return NextResponse.json({ error: 'Account is suspended or inactive.' }, { status: 403 });
-          }
-          const ok = existingUser.passwordHash
-            ? await bcrypt.compare(password, existingUser.passwordHash)
-            : false;
-          if (!ok) {
-            return NextResponse.json({ error: 'Incorrect password.' }, { status: 401 });
-          }
-        }
-
-        const resolved = await resolveUserSessionFromDb(existingUser.id);
-        if (!resolved) {
-          return NextResponse.json({ error: 'Unable to load customer profile.' }, { status: 500 });
-        }
-        sessionPayload = resolved;
-        prismaSuccess = true;
-      } catch (prismaErr: any) {
-        // Fallback to Supabase Auth + public.customers if Prisma "users" table is not initialized in Supabase
-        if (!supabaseReady) {
-          throw prismaErr;
-        }
+    // 1. Authorized Role Switcher (Server-enforced, only DB-approved roles allowed)
+    if (mode === 'switch_role') {
+      const session = await revalidateServerUnifiedSession();
+      if (!session) {
+        return NextResponse.json({ error: 'Authentication required to switch portal role.' }, { status: 401 });
       }
-    }
 
-    if (!prismaSuccess) {
-      if (!supabaseReady) {
+      const targetRole = normalizePlatformRole(requestedRole);
+      if (!canSwitchToRole(session, targetRole)) {
         return NextResponse.json(
           {
-            error:
-              'Database not connected yet: add NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY & SESSION_SECRET in Vercel Settings -> Environment Variables and Redeploy.',
-            dbConnected: false,
+            error: `Access denied: Your account does not have an active/approved "${targetRole}" role.`,
+            approvedRoles: getApprovedSwitchableRoles(session),
           },
-          { status: 503 }
+          { status: 403 }
         );
       }
 
-      const supaResult =
-        mode === 'signup'
-          ? await signupCustomerWithSupabase({
-              name: (name || cleanEmail.split('@')[0]).trim(),
-              email: cleanEmail,
-              phone: cleanPhone,
-              password,
-            })
-          : await loginWithSupabase({ email: cleanEmail, password });
-
-      if (supaResult.error || !supaResult.session) {
+      if (isAdminRole([targetRole]) && !session.mfaVerified) {
         return NextResponse.json(
-          { error: supaResult.error || 'Authentication failed.' },
-          { status: supaResult.status || 400 }
+          {
+            authenticated: true,
+            requiresMfa: true,
+            redirectTo: '/admin/mfa-challenge',
+            error: 'Google Authenticator TOTP verification required before entering Admin CMS.',
+          },
+          { status: 403 }
         );
       }
-      sessionPayload = supaResult.session;
+
+      const updatedSession = {
+        ...session,
+        activeRole: targetRole,
+        exp: Date.now() + 1000 * 60 * 60 * 24 * 7,
+      };
+      const signed = signUnifiedSession(updatedSession);
+      setUnifiedCookieOnStore(signed);
+
+      if (isAdminRole([targetRole]) && session.mfaVerified) {
+        const adminToken = signAdminToken({
+          userId: updatedSession.userId,
+          name: updatedSession.name,
+          email: updatedSession.email,
+          role: (targetRole === 'super_admin' ? 'super_admin' : 'admin') as AdminRoleKey,
+          mfaVerified: true,
+          exp: Date.now() + 1000 * 60 * 60 * 8,
+        });
+        cookies().set(ADMIN_COOKIE_NAME, adminToken, {
+          httpOnly: true,
+          sameSite: 'lax',
+          secure: process.env.NODE_ENV === 'production',
+          path: '/',
+          maxAge: 60 * 60 * 8,
+        });
+      }
+
+      return NextResponse.json({
+        authenticated: true,
+        session: updatedSession,
+        approvedRoles: getApprovedSwitchableRoles(updatedSession),
+        redirectTo: getDefaultDashboardForRole(targetRole),
+      });
     }
 
-    if (!sessionPayload) {
-      return NextResponse.json({ error: 'Unable to initialize session.' }, { status: 500 });
+    // 2. Centralized Supabase Auth Token Sync (Mobile OTP or Google OAuth callback)
+    if (mode === 'supabase_sync') {
+      if (!accessToken || typeof accessToken !== 'string') {
+        return NextResponse.json({ error: 'Supabase access token is required.' }, { status: 400 });
+      }
+
+      const existing = getServerUnifiedSession();
+      const preferredRole = requestedRole ? normalizePlatformRole(requestedRole) : undefined;
+      const syncRes = await verifySupabaseAccessTokenAndResolveSession(accessToken, {
+        preferredRole,
+        preserveMfaVerified: Boolean(existing?.mfaVerified),
+      });
+
+      if (syncRes.error || !syncRes.session) {
+        return NextResponse.json(
+          { error: syncRes.error || 'Unable to verify Supabase session.' },
+          { status: syncRes.status || 401 }
+        );
+      }
+
+      const sess = syncRes.session;
+      const wantsAdmin = preferredRole && isAdminRole([preferredRole]);
+      if (wantsAdmin && !isAdminRole(sess.roles)) {
+        return NextResponse.json(
+          { error: 'This Google account is not authorized as a Needora Administrator.' },
+          { status: 403 }
+        );
+      }
+
+      const signed = signUnifiedSession(sess);
+      setUnifiedCookieOnStore(signed);
+
+      let redirectTo = getDefaultDashboardForRole(sess.activeRole);
+      let requiresMfa = false;
+      if (wantsAdmin || (isAdminRole(sess.roles) && sess.activeRole && isAdminRole([sess.activeRole]))) {
+        if (!sess.mfaVerified) {
+          requiresMfa = true;
+          redirectTo = '/admin/mfa-challenge';
+        }
+      }
+
+      return NextResponse.json({
+        authenticated: true,
+        session: sess,
+        approvedRoles: getApprovedSwitchableRoles(sess),
+        requiresMfa,
+        requiresPhoneVerification: !sess.mobileVerified,
+        redirectTo,
+      });
     }
 
-    const token = signUnifiedSession(sessionPayload);
-    if (!token) {
+    // 3. Password Login / Customer Registration (Never trusts client role field!)
+    if (!email || !password) {
+      return NextResponse.json({ error: 'Email and password are required.' }, { status: 400 });
+    }
+
+    const dbHealth = await checkDatabaseConnection();
+    const supabaseAuthReady = isSupabaseAuthConfigured();
+
+    if (!dbHealth.connected && !supabaseAuthReady) {
       return NextResponse.json(
-        { error: 'SESSION_SECRET is not configured in Vercel Environment Variables.' },
+        {
+          error:
+            'Authentication service is temporarily unavailable because the database is not connected.',
+          needsDatabaseConfig: true,
+        },
         { status: 503 }
       );
     }
-    cookies().set(USER_SESSION_COOKIE, token, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-      path: '/',
-      maxAge: 60 * 60 * 24 * 7,
+
+    const cleanEmail = String(email).toLowerCase().trim();
+
+    if (mode === 'signup') {
+      if (!name || String(name).trim().length < 2) {
+        return NextResponse.json({ error: 'Please enter your full name.' }, { status: 400 });
+      }
+
+      if (supabaseAuthReady) {
+        const sbRes = await signupCustomerWithSupabase({
+          name: String(name).trim(),
+          email: cleanEmail,
+          phone: phone ? String(phone) : undefined,
+          password: String(password),
+        });
+        if (sbRes.error || !sbRes.session) {
+          return NextResponse.json(
+            { error: sbRes.error || 'Registration failed.' },
+            { status: sbRes.status || 400 }
+          );
+        }
+
+        const signed = signUnifiedSession(sbRes.session);
+        setUnifiedCookieOnStore(signed);
+        return NextResponse.json(
+          {
+            authenticated: true,
+            session: sbRes.session,
+            approvedRoles: getApprovedSwitchableRoles(sbRes.session),
+            redirectTo: '/customer',
+          },
+          { status: 201 }
+        );
+      }
+
+      const existing = await prisma.user.findFirst({
+        where: {
+          OR: [{ email: cleanEmail }, ...(phone ? [{ phone: String(phone).trim() }] : [])],
+        },
+      });
+      if (existing) {
+        return NextResponse.json(
+          { error: 'An account with this email or mobile number already exists. Please log in.' },
+          { status: 409 }
+        );
+      }
+
+      const passwordHash = await bcrypt.hash(String(password), 10);
+      const username =
+        cleanEmail.split('@')[0].replace(/[^a-z0-9_]/g, '') + '_' + Math.floor(100 + Math.random() * 900);
+
+      const user = await prisma.$transaction(async (tx) => {
+        let roleRecord = await tx.role.findUnique({ where: { name: 'customer' } });
+        if (!roleRecord) {
+          roleRecord = await tx.role.create({
+            data: { name: 'customer', description: 'Verified Needora customer account' },
+          });
+        }
+        return tx.user.create({
+          data: {
+            name: String(name).trim(),
+            email: cleanEmail,
+            phone: phone ? String(phone).trim() : null,
+            passwordHash,
+            authProvider: 'credentials',
+            status: 'active',
+            profile: { create: { username, preferredLanguage: 'English' } },
+            roles: { create: { roleId: roleRecord.id } },
+          },
+        });
+      });
+
+      const sessionPayload = {
+        userId: user.id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone || '',
+        roles: ['customer' as PlatformRole],
+        activeRole: 'customer' as PlatformRole,
+        accountStatus: 'active' as const,
+        mobileVerified: false,
+        authMethod: 'email_password' as const,
+        retailerStatus: 'none' as const,
+        serviceStatus: 'none' as const,
+        exp: Date.now() + 1000 * 60 * 60 * 24 * 7,
+      };
+
+      setUnifiedCookieOnStore(signUnifiedSession(sessionPayload));
+      return NextResponse.json(
+        {
+          authenticated: true,
+          session: sessionPayload,
+          approvedRoles: ['customer'],
+          redirectTo: '/customer',
+        },
+        { status: 201 }
+      );
+    }
+
+    // Standard Login
+    if (supabaseAuthReady && !dbHealth.connected) {
+      const sbLogin = await loginWithSupabase({ email: cleanEmail, password: String(password) });
+      if (sbLogin.error || !sbLogin.session) {
+        return NextResponse.json(
+          { error: sbLogin.error || 'Invalid credentials.' },
+          { status: sbLogin.status || 401 }
+        );
+      }
+      setUnifiedCookieOnStore(signUnifiedSession(sbLogin.session));
+      return NextResponse.json({
+        authenticated: true,
+        session: sbLogin.session,
+        approvedRoles: getApprovedSwitchableRoles(sbLogin.session),
+        redirectTo: getDefaultDashboardForRole(sbLogin.session.activeRole),
+      });
+    }
+
+    const cleanDigits = cleanEmail.replace(/\D/g, '');
+    const user = await prisma.user.findFirst({
+      where: {
+        OR: [{ email: cleanEmail }, ...(cleanDigits.length >= 10 ? [{ phone: cleanDigits }] : [])],
+      },
+      include: {
+        roles: { include: { role: true } },
+        businesses: { where: { deletedAt: null }, select: { businessType: true, verified: true, status: true } },
+      },
     });
 
+    if (!user || !user.passwordHash) {
+      if (supabaseAuthReady) {
+        const sbLogin = await loginWithSupabase({ email: cleanEmail, password: String(password) });
+        if (sbLogin.session) {
+          setUnifiedCookieOnStore(signUnifiedSession(sbLogin.session));
+          return NextResponse.json({
+            authenticated: true,
+            session: sbLogin.session,
+            approvedRoles: getApprovedSwitchableRoles(sbLogin.session),
+            redirectTo: getDefaultDashboardForRole(sbLogin.session.activeRole),
+          });
+        }
+      }
+      return NextResponse.json({ error: 'Invalid email or password.' }, { status: 401 });
+    }
+
+    if (user.status !== 'active') {
+      return NextResponse.json({ error: 'Your account is suspended or inactive.' }, { status: 403 });
+    }
+
+    const ok = await bcrypt.compare(String(password), user.passwordHash);
+    if (!ok) {
+      return NextResponse.json({ error: 'Invalid email or password.' }, { status: 401 });
+    }
+
+    const sbSession = supabaseAuthReady
+      ? await resolveSupabaseUnifiedSession(user.id, user.email, user.name, user.phone || '')
+      : null;
+
+    const roles: PlatformRole[] = sbSession
+      ? sbSession.roles
+      : Array.from(new Set(['customer' as PlatformRole, ...user.roles.map((r) => normalizePlatformRole(r.role.name))]));
+
+    const retailerBiz = user.businesses.find((b) => b.businessType === 'retailer' || b.businessType === 'both');
+    const serviceBiz = user.businesses.find((b) => b.businessType === 'service' || b.businessType === 'both');
+
+    const retailerStatus = sbSession
+      ? sbSession.retailerStatus
+      : !retailerBiz
+        ? 'none'
+        : retailerBiz.status === 'suspended'
+          ? 'suspended'
+          : retailerBiz.verified
+            ? 'approved'
+            : 'pending';
+
+    const serviceStatus = sbSession
+      ? sbSession.serviceStatus
+      : !serviceBiz
+        ? 'none'
+        : serviceBiz.status === 'suspended'
+          ? 'suspended'
+          : serviceBiz.verified
+            ? 'approved'
+            : 'pending';
+
+    const defaultActive: PlatformRole = isAdminRole(roles)
+      ? 'customer'
+      : retailerStatus === 'approved'
+        ? 'retailer_partner'
+        : serviceStatus === 'approved'
+          ? 'service_provider'
+          : 'customer';
+
+    const sessionPayload = {
+      userId: user.id,
+      name: user.name,
+      email: user.email,
+      phone: user.phone || '',
+      roles,
+      activeRole: defaultActive,
+      accountStatus: 'active' as const,
+      mobileVerified: Boolean(sbSession?.mobileVerified || user.phone),
+      mfaEnabled: Boolean(sbSession?.mfaEnabled),
+      mfaVerified: false,
+      authMethod: 'email_password' as const,
+      retailerStatus,
+      serviceStatus,
+      exp: Date.now() + 1000 * 60 * 60 * 24 * 7,
+    };
+
+    setUnifiedCookieOnStore(signUnifiedSession(sessionPayload));
     return NextResponse.json({
       authenticated: true,
-      dbConnected: true,
       session: sessionPayload,
+      approvedRoles: getApprovedSwitchableRoles(sessionPayload),
+      redirectTo: getDefaultDashboardForRole(sessionPayload.activeRole),
     });
   } catch (err: any) {
-    return NextResponse.json(
-      { error: 'Authentication failed.', details: err?.message },
-      { status: 500 }
-    );
+    console.error('Unified session error:', err);
+    return NextResponse.json({ error: 'Authentication service error.' }, { status: 500 });
   }
 }
 
 export async function DELETE() {
-  cookies().delete(USER_SESSION_COOKIE);
-  return NextResponse.json({ authenticated: false });
+  clearAllAuthCookies();
+  return NextResponse.json({ authenticated: false, loggedOut: true });
 }

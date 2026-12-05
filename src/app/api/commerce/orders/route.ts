@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
+import { revalidateServerUnifiedSession } from '@/lib/auth/unifiedSession';
 
 const VALID_COUPONS: Record<string, { type: 'percentage' | 'flat'; value: number }> = {
   NEEDORA10: { type: 'percentage', value: 10 },
@@ -8,6 +9,10 @@ const VALID_COUPONS: Record<string, { type: 'percentage' | 'flat'; value: number
 };
 
 export async function POST(req: NextRequest) {
+  const session = await revalidateServerUnifiedSession();
+  if (!session) {
+    return NextResponse.json({ error: 'Authentication required to create an order.' }, { status: 401 });
+  }
   let body: {
     items?: Array<{ id: string; title: string; price: number; quantity: number; sellerName?: string }>;
     couponCode?: string;

@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
+import { isAdminRole } from '@/lib/rbac';
 
 export const dynamic = 'force-dynamic';
 
@@ -7,16 +9,18 @@ export async function GET(
   request: Request,
   { params }: { params: { id: string } }
 ) {
+  const session = getServerUnifiedSession();
+  if (!session) {
+    return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
+  }
+
   try {
     const { id } = params;
 
     try {
       const enquiry = await prisma.enquiry.findFirst({
         where: {
-          OR: [
-            { id },
-            { enquiryRef: id },
-          ],
+          OR: [{ id }, { enquiryRef: id }],
         },
         include: {
           business: {
@@ -39,11 +43,16 @@ export async function GET(
         return NextResponse.json({ error: 'Enquiry not found' }, { status: 404 });
       }
 
+      const isOwner = enquiry.customerId === session.userId || enquiry.business.ownerId === session.userId;
+      if (!isOwner && !isAdminRole(session.roles)) {
+        return NextResponse.json({ error: 'Forbidden: You cannot view this enquiry.' }, { status: 403 });
+      }
+
       return NextResponse.json({ enquiry });
-    } catch (e) {
+    } catch {
       return NextResponse.json({ error: 'Enquiry not found' }, { status: 404 });
     }
-  } catch (err: any) {
+  } catch {
     return NextResponse.json({ error: 'Failed to retrieve enquiry' }, { status: 500 });
   }
 }
@@ -52,6 +61,11 @@ export async function PATCH(
   request: Request,
   { params }: { params: { id: string } }
 ) {
+  const session = getServerUnifiedSession();
+  if (!session) {
+    return NextResponse.json({ error: 'Authentication required to update enquiry.' }, { status: 401 });
+  }
+
   try {
     const { id } = params;
     const body = await request.json();
@@ -62,10 +76,21 @@ export async function PATCH(
         where: {
           OR: [{ id }, { enquiryRef: id }],
         },
+        include: {
+          business: { select: { ownerId: true } },
+        },
       });
 
       if (!enquiry) {
         return NextResponse.json({ error: 'Enquiry not found' }, { status: 404 });
+      }
+
+      const isAllowed =
+        enquiry.business.ownerId === session.userId ||
+        enquiry.customerId === session.userId ||
+        isAdminRole(session.roles);
+      if (!isAllowed) {
+        return NextResponse.json({ error: 'Forbidden: You do not have permission to update this enquiry.' }, { status: 403 });
       }
 
       const updated = await prisma.$transaction(async (tx) => {

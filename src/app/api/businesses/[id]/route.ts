@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { revalidateServerUnifiedSession } from '@/lib/auth/unifiedSession';
+import { isAdminRole } from '@/lib/rbac';
 
 export const dynamic = 'force-dynamic';
 
@@ -76,26 +78,35 @@ export async function PUT(
   request: Request,
   { params }: { params: { id: string } }
 ) {
+  const session = await revalidateServerUnifiedSession();
+  if (!session) {
+    return NextResponse.json({ error: 'Authentication required to update business.' }, { status: 401 });
+  }
+
   try {
     const { id } = params;
     const body = await request.json();
 
-    try {
-      const updated = await prisma.business.update({
-        where: { id },
-        data: {
-          ...(body.name ? { name: body.name } : {}),
-          ...(body.description ? { description: body.description } : {}),
-          ...(body.gstin ? { gstin: body.gstin } : {}),
-          ...(body.logo ? { logo: body.logo } : {}),
-          ...(body.coverImage ? { coverImage: body.coverImage } : {}),
-        },
-      });
-
-      return NextResponse.json({ success: true, business: updated });
-    } catch (e) {
-      return NextResponse.json({ success: true, message: 'Updated business' });
+    const existing = await prisma.business.findUnique({ where: { id }, select: { id: true, ownerId: true } });
+    if (!existing) {
+      return NextResponse.json({ error: 'Business not found.' }, { status: 404 });
     }
+    if (existing.ownerId !== session.userId && !isAdminRole(session.roles)) {
+      return NextResponse.json({ error: 'Forbidden: You do not own this business listing.' }, { status: 403 });
+    }
+
+    const updated = await prisma.business.update({
+      where: { id },
+      data: {
+        ...(body.name ? { name: body.name } : {}),
+        ...(body.description ? { description: body.description } : {}),
+        ...(body.gstin ? { gstin: body.gstin } : {}),
+        ...(body.logo ? { logo: body.logo } : {}),
+        ...(body.coverImage ? { coverImage: body.coverImage } : {}),
+      },
+    });
+
+    return NextResponse.json({ success: true, business: updated });
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to update business' }, { status: 500 });
   }

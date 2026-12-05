@@ -3,7 +3,12 @@ import { cookies } from 'next/headers';
 import bcrypt from 'bcryptjs';
 import { prisma, checkDatabaseConnection } from '@/lib/db';
 import { USER_SESSION_COOKIE, signUnifiedSession } from '@/lib/auth/unifiedSession';
-import type { PlatformRole } from '@/lib/rbac';
+import {
+  PlatformRole,
+  getDefaultDashboardForRole,
+  isAdminRole,
+  normalizePlatformRole,
+} from '@/lib/rbac';
 import { isSupabaseAuthConfigured, loginWithSupabase } from '@/lib/auth/supabaseFallbackAuth';
 
 export const dynamic = 'force-dynamic';
@@ -58,8 +63,26 @@ export async function POST(request: Request) {
         }
 
         const roles: PlatformRole[] = Array.from(
-          new Set(['customer' as PlatformRole, ...user.roles.map((r) => r.role.name as PlatformRole)])
+          new Set(['customer' as PlatformRole, ...user.roles.map((r) => normalizePlatformRole(r.role.name))])
         );
+
+        const retailerStatus = user.businesses.some((b) => b.businessType === 'retailer' && b.verified)
+          ? ('approved' as const)
+          : user.businesses.some((b) => b.businessType === 'retailer')
+            ? ('pending' as const)
+            : ('none' as const);
+        const serviceStatus = user.businesses.some((b) => b.businessType === 'service' && b.verified)
+          ? ('approved' as const)
+          : user.businesses.some((b) => b.businessType === 'service')
+            ? ('pending' as const)
+            : ('none' as const);
+        const activeRole: PlatformRole = isAdminRole(roles)
+          ? 'customer'
+          : retailerStatus === 'approved'
+            ? 'retailer_partner'
+            : serviceStatus === 'approved'
+              ? 'service_provider'
+              : 'customer';
 
         const ttlMs = rememberMe ? 30 * 24 * 60 * 60 * 1000 : 24 * 60 * 60 * 1000;
         const sessionToken = 'SES_' + crypto.randomUUID();
@@ -78,16 +101,11 @@ export async function POST(request: Request) {
           email: user.email,
           phone: user.phone || '',
           roles,
-          retailerStatus: user.businesses.some((b) => b.businessType === 'retailer' && b.verified)
-            ? 'approved'
-            : user.businesses.some((b) => b.businessType === 'retailer')
-              ? 'pending'
-              : 'none',
-          serviceStatus: user.businesses.some((b) => b.businessType === 'service' && b.verified)
-            ? 'approved'
-            : user.businesses.some((b) => b.businessType === 'service')
-              ? 'pending'
-              : 'none',
+          activeRole,
+          accountStatus: 'active',
+          mfaVerified: false,
+          retailerStatus,
+          serviceStatus,
           exp: Date.now() + ttlMs,
         });
 
@@ -103,15 +121,22 @@ export async function POST(request: Request) {
           maxAge: Math.floor(ttlMs / 1000),
         });
 
+        const redirectTo = isAdminRole(roles)
+          ? '/admin/mfa-challenge'
+          : getDefaultDashboardForRole(activeRole);
+
         return NextResponse.json({
           success: true,
+          redirectTo,
+          requiresMfa: isAdminRole(roles),
           user: {
             id: user.id,
             name: user.name,
             email: user.email,
             phone: user.phone,
             username: user.profile?.username,
-            role: user.roles[0]?.role.name || 'customer',
+            role: activeRole,
+            roles,
           },
         });
       } catch (prismaErr) {
@@ -140,14 +165,21 @@ export async function POST(request: Request) {
       maxAge: ttlSec,
     });
 
+    const redirectTo = isAdminRole(supaRes.session.roles) && !supaRes.session.mfaVerified
+      ? '/admin/mfa-challenge'
+      : getDefaultDashboardForRole(supaRes.session.activeRole);
+
     return NextResponse.json({
       success: true,
+      redirectTo,
+      requiresMfa: isAdminRole(supaRes.session.roles) && !supaRes.session.mfaVerified,
       user: {
         id: supaRes.session.userId,
         name: supaRes.session.name,
         email: supaRes.session.email,
         phone: supaRes.session.phone,
-        role: supaRes.session.roles[0] || 'customer',
+        role: supaRes.session.activeRole || supaRes.session.roles[0] || 'customer',
+        roles: supaRes.session.roles,
       },
     });
   } catch (err) {

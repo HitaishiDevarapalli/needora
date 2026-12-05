@@ -1,13 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
-import { getServerAdminSession } from '@/lib/admin/session';
+import { revalidateServerAdminSession } from '@/lib/admin/session';
+import { canAccessModule, canPerformAdminAction } from '@/lib/admin/rbac';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const adminSession = getServerAdminSession();
+  const adminSession = await revalidateServerAdminSession();
   if (!adminSession) {
-    return NextResponse.json({ error: 'Unauthorized: Admin authentication required.' }, { status: 401 });
+    return NextResponse.json({ error: 'Unauthorized: Admin MFA authentication required.' }, { status: 401 });
+  }
+  if (!canAccessModule(adminSession.role, 'overview')) {
+    return NextResponse.json({ error: 'Forbidden: Insufficient admin module permission.' }, { status: 403 });
   }
 
   const supabase = getSupabaseServiceClient();
@@ -42,9 +46,9 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const adminSession = getServerAdminSession();
+  const adminSession = await revalidateServerAdminSession();
   if (!adminSession) {
-    return NextResponse.json({ error: 'Unauthorized: Admin authentication required.' }, { status: 401 });
+    return NextResponse.json({ error: 'Unauthorized: Admin MFA authentication required.' }, { status: 401 });
   }
 
   const supabase = getSupabaseServiceClient();
@@ -60,6 +64,21 @@ export async function POST(req: NextRequest) {
   }
 
   const { action, payload = {} } = body;
+  const requiredPermMap: Record<string, string> = {
+    upsert_category: 'upsert_category',
+    update_merchant_status: 'approve_partner_application',
+    moderate_product: 'moderate_listing',
+    moderate_reel: 'moderate_listing',
+    moderate_review: 'moderate_listing',
+    save_platform_setting: 'save_platform_setting',
+  };
+  const mappedAction = (action && requiredPermMap[action]) || String(action || '');
+  if (!canPerformAdminAction(adminSession.role, mappedAction)) {
+    return NextResponse.json(
+      { error: `Forbidden: Role "${adminSession.role}" cannot perform "${mappedAction}".` },
+      { status: 403 }
+    );
+  }
 
   try {
     switch (action) {
