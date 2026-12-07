@@ -3,13 +3,13 @@
 export type SupportedLanguage = 'English' | 'తెలుగు' | 'हिंदी';
 
 export const CITIES_LIST = [
+  'Nidamuru, Andhra Pradesh',
   'Tank Bazar, Mumbai',
   'Andheri West, Mumbai',
   'Banjara Hills, Hyderabad',
   'Hitec City, Hyderabad',
   'Indiranagar, Bengaluru',
   'Koramangala, Bengaluru',
-  'Vijayawada, Andhra Pradesh',
   'Connaught Place, New Delhi',
   'Kothrud, Pune',
 ];
@@ -36,7 +36,8 @@ export const POPULAR_CHIPS_BY_CITY: Record<string, string[]> = {
     'Electricians near me',
     'Home tutors',
   ],
-  Vijayawada: [
+  Nidamuru: [
+    'Daikin AC Nidamuru',
     'Pharmacy',
     'Restaurants',
     'Home Services',
@@ -71,7 +72,7 @@ export function getCityKey(locationLabel: string): string {
   if (lower.includes('mumbai')) return 'Mumbai';
   if (lower.includes('hyderabad')) return 'Hyderabad';
   if (lower.includes('bengaluru') || lower.includes('bangalore')) return 'Bengaluru';
-  if (lower.includes('vijayawada')) return 'Vijayawada';
+  if (lower.includes('nidamuru') || lower.includes('nidamarru') || lower.includes('vijayawada')) return 'Nidamuru';
   if (lower.includes('delhi')) return 'Delhi';
   if (lower.includes('pune')) return 'Pune';
   return 'default';
@@ -84,12 +85,14 @@ export function getPopularChipsForCity(locationLabel: string): string[] {
 
 const CITY_KEY = 'needora_selected_city';
 const LANG_KEY = 'needora_selected_language';
-export const DEFAULT_CITY = 'Vijayawada, Andhra Pradesh';
+export const DEFAULT_CITY = 'Nidamuru, Andhra Pradesh';
 export const DEFAULT_LANGUAGE: SupportedLanguage = 'English';
 
 export function getStoredCity(): string {
   if (typeof window === 'undefined') return DEFAULT_CITY;
-  return localStorage.getItem(CITY_KEY) || DEFAULT_CITY;
+  const saved = localStorage.getItem(CITY_KEY);
+  if (!saved || saved.toLowerCase().includes('vijayawada')) return DEFAULT_CITY;
+  return saved;
 }
 
 export function setStoredCity(city: string): void {

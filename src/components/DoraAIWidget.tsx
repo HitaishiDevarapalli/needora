@@ -524,7 +524,7 @@ export default function DoraAIWidget() {
             {/* Quick Prompts + Composer */}
             <div className="border-t border-slate-200 bg-white p-3 space-y-2">
               <div className="flex gap-1.5 overflow-x-auto pb-1">
-                {['Split AC gas refill', 'Daikin AC Vijayawada', 'Emergency plumber'].map((chip) => (
+                {['Split AC gas refill', 'Daikin AC Nidamuru', 'Emergency plumber'].map((chip) => (
                   <button
                     key={chip}
                     type="button"

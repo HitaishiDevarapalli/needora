@@ -57,6 +57,15 @@ export default function BookingModal({
   useEffect(() => {
     const user = getCurrentUser();
     if (user) { setFullName(user.name); setPhone(user.phone); }
+    fetch('/api/auth/session', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.authenticated && d.session) {
+          setFullName((prev) => prev || d.session.name || '');
+          setPhone((prev) => prev || d.session.phone || '');
+        }
+      })
+      .catch(() => {});
     setIsSuccess(false);
   }, [isOpen, businessId, title]);
 

@@ -36,10 +36,10 @@ export default function BecomeServicePartnerPage() {
     selectedCategory: SERVICE_CATEGORIES[0].name,
     skillsInput: '',
     description: '',
-    locationsInput: 'Benz Circle, MG Road, Patamata',
-    city: 'Vijayawada',
+    locationsInput: 'Nidamuru Main Road, Benz Circle, Patamata',
+    city: 'Nidamuru',
     state: 'Andhra Pradesh' as 'Telangana' | 'Andhra Pradesh',
-    pincode: '520001',
+    pincode: '521104',
     workingHours: '08:00 AM - 08:00 PM',
     latitude: null as number | null,
     longitude: null as number | null,
@@ -49,16 +49,6 @@ export default function BecomeServicePartnerPage() {
   });
 
   useEffect(() => {
-    try {
-      const savedDraft = sessionStorage.getItem(DRAFT_KEY);
-      if (savedDraft) {
-        const parsed = JSON.parse(savedDraft);
-        setForm((prev) => ({ ...prev, ...parsed }));
-      }
-    } catch {
-      // Ignore draft parse error
-    }
-
     Promise.all([
       fetch('/api/auth/session', { cache: 'no-store' }).then((r) => r.json()),
       fetch('/api/partners/profile?kind=provider', { cache: 'no-store' })
@@ -66,6 +56,19 @@ export default function BecomeServicePartnerPage() {
         .catch(() => null),
     ])
       .then(([sJson, pJson]) => {
+        const uid = sJson?.authenticated && sJson?.session?.userId ? String(sJson.session.userId) : '';
+        try {
+          const savedDraft = sessionStorage.getItem(DRAFT_KEY);
+          if (savedDraft) {
+            const parsed = JSON.parse(savedDraft);
+            if (parsed.kycDocUrl && (!uid || !String(parsed.kycDocUrl).startsWith(uid + '/'))) {
+              delete parsed.kycDocUrl;
+            }
+            setForm((prev) => ({ ...prev, ...parsed }));
+          }
+        } catch {
+          // Ignore draft parse error
+        }
         if (sJson?.authenticated && sJson?.session) {
           setSession(sJson.session);
           setForm((prev) => ({
@@ -94,7 +97,9 @@ export default function BecomeServicePartnerPage() {
             pincode: row.pincode || prev.pincode,
             workingHours: row.working_hours || prev.workingHours,
             profileImage: row.profile_image_url || prev.profileImage,
-            kycDocUrl: row.kyc_document_path || prev.kycDocUrl,
+            kycDocUrl: row.kyc_document_path && uid && String(row.kyc_document_path).startsWith(uid + '/')
+              ? row.kyc_document_path
+              : prev.kycDocUrl,
           }));
         }
       })
@@ -103,7 +108,8 @@ export default function BecomeServicePartnerPage() {
 
   useEffect(() => {
     try {
-      sessionStorage.setItem(DRAFT_KEY, JSON.stringify(form));
+      const { kycDocUrl: _omitKyc, ...safeDraft } = form;
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify(safeDraft));
     } catch {
       // Ignore storage error
     }

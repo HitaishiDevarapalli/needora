@@ -5,7 +5,7 @@ import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { authorizeUserAction } from '@/lib/rbac';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import {mapEnquiry} from '@/lib/supabase/enquiries';
-import { mapProduct, mapReel } from '@/lib/supabase/catalog';
+import { mapProduct, mapReel, mapOrder } from '@/lib/supabase/catalog';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
   const profile = data.profile;
   let notifications;try{notifications=profile?await ownerNotifications(profile.customer_id):[];}catch{return NextResponse.json({error:'Unable to load partner notifications.'},{status:503});}
   const orders = database && profile
-    ? await database.from('orders').select('*').eq('retailer_id', profile.id).order('created_at', { ascending: false }).limit(50)
+    ? await database.from('orders').select('*, items:order_items(*), history:order_status_logs(*)').eq('retailer_id', profile.id).order('created_at', { ascending: false }).limit(50)
     : { data: [], error: null };
   if (orders.error) return NextResponse.json({ error: 'Unable to load orders.' }, { status: 503 });
   return NextResponse.json({
@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
     } : null,
     products: (data.products || []).map(mapProduct),
     reels: (data.reels || []).map(mapReel),
-    orders: orders.data,
+    orders: (orders.data || []).map(mapOrder),
     enquiries: (data.enquiries || []).map((row:Record<string,any>)=>mapEnquiry(row,profile)),
     notifications,
     stats: {

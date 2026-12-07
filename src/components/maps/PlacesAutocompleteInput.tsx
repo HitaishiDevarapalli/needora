@@ -81,7 +81,7 @@ export default function PlacesAutocompleteInput({
           placeId: item.placeId,
           formattedAddress: json.place.formattedAddress || item.description,
           locality: json.place.locality || item.mainText || '',
-          city: json.place.city || 'Vijayawada',
+          city: json.place.city || 'Nidamuru',
           state: json.place.state || 'Andhra Pradesh',
           country: json.place.country || 'India',
           postalCode: json.place.postalCode || '',

@@ -9,7 +9,7 @@ import { setStoredCity } from '@/lib/preferences';
 
 const CITIES = [
   { city: 'Hyderabad', state: 'Telangana', stores: '1,420+ Shops' },
-  { city: 'Vijayawada', state: 'Andhra Pradesh', stores: '940+ Shops' },
+  { city: 'Nidamuru', state: 'Andhra Pradesh', stores: '940+ Shops' },
   { city: 'Visakhapatnam', state: 'Andhra Pradesh', stores: '880+ Shops' },
   { city: 'Warangal', state: 'Telangana', stores: '460+ Shops' },
   { city: 'Guntur', state: 'Andhra Pradesh', stores: '510+ Shops' },
@@ -20,7 +20,7 @@ const CITIES = [
 
 export default function LocationsPage() {
   const router = useRouter();
-  const [chosen, setChosen] = useState('Vijayawada');
+  const [chosen, setChosen] = useState('Nidamuru');
 
   const selectCity = (city: string, state: string) => {
     const formatted = `${city}, ${state}`;

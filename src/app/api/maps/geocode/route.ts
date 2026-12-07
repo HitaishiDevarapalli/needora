@@ -29,7 +29,7 @@ export async function GET(request: Request) {
     const queryParam =
       lat && lng
         ? `latlng=${encodeURIComponent(`${lat},${lng}`)}`
-        : `address=${encodeURIComponent(address || 'Vijayawada, India')}`;
+        : `address=${encodeURIComponent(address || 'Nidamuru, India')}`;
 
     const res = await fetch(
       `https://maps.googleapis.com/maps/api/geocode/json?${queryParam}&key=${encodeURIComponent(key)}`,

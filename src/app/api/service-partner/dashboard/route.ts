@@ -5,6 +5,7 @@ import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { authorizeUserAction } from '@/lib/rbac';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { mapReel } from '@/lib/supabase/catalog';
+import { mapEnquiry } from '@/lib/supabase/enquiries';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,12 +16,15 @@ export async function GET(request: NextRequest) {
   const database = getSupabaseServiceClient();
   const profile = data.profile;
   let notifications;try{notifications=profile?await ownerNotifications(profile.customer_id):[];}catch{return NextResponse.json({error:'Unable to load partner notifications.'},{status:503});}
-  const [agreements, reels] = database && profile ? await Promise.all([
+  const [agreements, reels, custEnquiries] = database && profile ? await Promise.all([
     database.from('service_matching_agreements').select('*').eq('provider_id', profile.id),
     database.from('product_reels').select('*').eq('provider_id', profile.id).order('created_at', { ascending: false }),
-  ]) : [{ data: [], error: null }, { data: [], error: null }];
-  if (agreements.error || reels.error) return NextResponse.json({ error: 'Unable to load service records.' }, { status: 503 });
+    database.from('customer_enquiries').select('*, customer:customers(full_name,mobile_number)').eq('target_merchant_id', profile.id).order('created_at', { ascending: false }).limit(50),
+  ]) : [{ data: [], error: null }, { data: [], error: null }, { data: [], error: null }];
+  if (agreements.error || reels.error || custEnquiries.error) return NextResponse.json({ error: 'Unable to load service records.' }, { status: 503 });
   const reviews = data.reviews || [];
+  const appointments = data.appointments || [];
+  const mappedEnquiries = (custEnquiries.data || []).map((row: Record<string, any>) => mapEnquiry(row, profile));
   return NextResponse.json({
     dbConnected: data.dbConnected,
     profile: profile ? {
@@ -39,12 +43,17 @@ export async function GET(request: NextRequest) {
       ...row, agreementStatus: row.agreement_status === 'accepted' ? 'confirmed' : row.agreement_status,
       providerName: profile?.provider_name, createdAt: row.created_at,
     })),
-    enquiries: data.appointments || [],
+    appointments,
+    enquiries: mappedEnquiries,
     reels: (reels.data || []).map(mapReel), reviews, notifications,
     stats: {
-      serviceEnquiries: data.appointments?.length || 0,
-      incomingRequirements: data.leads?.filter((row: Record<string, any>) => row.status === 'pending').length || 0,
-      successfulMatches: data.leads?.filter((row: Record<string, any>) => row.status === 'accepted').length || 0,
+      serviceEnquiries: mappedEnquiries.length,
+      appointmentsCount: appointments.length,
+      incomingRequirements:
+        (data.leads || []).filter((row: Record<string, any>) => row.status === 'pending').length +
+        appointments.filter((row: Record<string, any>) => row.status === 'requested').length +
+        mappedEnquiries.filter((row: Record<string, any>) => row.status === 'Submitted').length,
+      successfulMatches: (data.leads || []).filter((row: Record<string, any>) => row.status === 'accepted').length,
       activeAgreements: agreements.data?.filter(row => row.agreement_status === 'accepted').length || 0,
       ratingAverage: reviews.length ? reviews.reduce((sum: number, row: Record<string, any>) => sum + row.rating, 0) / reviews.length : null,
     },

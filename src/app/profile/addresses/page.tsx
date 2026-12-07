@@ -331,7 +331,7 @@ export default function ProfileAddressesPage() {
             type="text"
             value={city}
             onChange={(e) => setCity(e.target.value)}
-            placeholder="City (e.g. Vijayawada) *"
+            placeholder="City (e.g. Nidamuru) *"
             className="rounded-xl border border-[#dde1d4] bg-white px-3 py-2.5 text-sm text-[#182b2a]"
           />
         </div>

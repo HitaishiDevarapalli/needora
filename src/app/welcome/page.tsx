@@ -71,7 +71,7 @@ export default function WelcomePage() {
               <Store className="h-6 w-6 text-brand-500" />
               <h3 className="mt-3 font-bold text-navy-900">Hyperlocal Retail Enquiry</h3>
               <p className="mt-1 text-xs text-slate-600">
-                Inspect inventory from local Vijayawada, Hyderabad &amp; Warangal shops via WhatsApp enquiry and pay directly in-store.
+                Inspect inventory from local Nidamuru, Hyderabad &amp; Warangal shops via WhatsApp enquiry and pay directly in-store.
               </p>
             </div>
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">

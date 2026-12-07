@@ -27,7 +27,7 @@ export default function NearbyDiscoverySection() {
     longitude: number;
     accuracyMeters?: number;
     label?: string;
-  }>({ latitude: 16.5062, longitude: 80.648, label: 'Vijayawada' });
+  }>({ latitude: 16.5062, longitude: 80.648, label: 'Nidamuru' });
   const [gpsStatus, setGpsStatus] = useState('');
   const [items, setItems] = useState<Array<{
     id: string;

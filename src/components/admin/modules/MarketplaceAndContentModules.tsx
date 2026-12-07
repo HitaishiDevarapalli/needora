@@ -45,7 +45,7 @@ export default function MarketplaceAndContentModules({
     title: '',
     category: 'Food & Music',
     venue: '',
-    city: 'Vijayawada',
+    city: 'Nidamuru',
     offerTag: '',
     bannerUrl: '',
     startDate: '',
@@ -622,7 +622,7 @@ export default function MarketplaceAndContentModules({
             />
             <input
               type="text"
-              placeholder="City (e.g. Vijayawada)"
+              placeholder="City (e.g. Nidamuru)"
               value={newEventForm.city}
               onChange={(e) => setNewEventForm({ ...newEventForm, city: e.target.value })}
               className="px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500"
@@ -654,7 +654,7 @@ export default function MarketplaceAndContentModules({
                   title: '',
                   category: 'Food & Music',
                   venue: '',
-                  city: 'Vijayawada',
+                  city: 'Nidamuru',
                   offerTag: '',
                   bannerUrl: '',
                   startDate: '',

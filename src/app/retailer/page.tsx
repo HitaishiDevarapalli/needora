@@ -57,7 +57,7 @@ export default function RetailerPartnerDashboard() {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const [shopForm, setShopForm] = useState({ name: '', description: '', logo: '', coverImage: '' });
-  const [locForm, setLocForm] = useState({ address: '', locality: '', city: 'Vijayawada', latitude: 16.5062, longitude: 80.648 });
+  const [locForm, setLocForm] = useState({ address: '', locality: '', city: 'Nidamuru', latitude: 16.4326, longitude: 80.6542 });
   const [productForm, setProductForm] = useState({
     name: '',
     brand: '',
@@ -91,9 +91,9 @@ export default function RetailerPartnerDashboard() {
             setLocForm({
               address: json.shop.branch.address || '',
               locality: json.shop.branch.locality || '',
-              city: json.shop.branch.city || 'Vijayawada',
-              latitude: json.shop.branch.latitude ?? 16.5062,
-              longitude: json.shop.branch.longitude ?? 80.648,
+              city: json.shop.branch.city || 'Nidamuru',
+              latitude: json.shop.branch.latitude ?? 16.4326,
+              longitude: json.shop.branch.longitude ?? 80.6542,
             });
           }
         }
@@ -165,6 +165,10 @@ export default function RetailerPartnerDashboard() {
   }
 
   const stats = data?.stats || {};
+  const countsMap: Partial<Record<RetailerTab, number>> = {
+    orders: stats.ordersCount || 0,
+    enquiries: stats.customerEnquiries || 0,
+  };
   const sidebarItems: { id: RetailerTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: 'overview', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'orders', label: 'Orders', icon: ShoppingBag },
@@ -205,12 +209,19 @@ export default function RetailerPartnerDashboard() {
                   key={item.id}
                   type="button"
                   onClick={() => setTab(item.id)}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
+                  className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
                     active ? 'bg-navy-900 text-white' : 'text-navy-800 hover:bg-slate-100'
                   }`}
                 >
-                  <Icon className={`w-4 h-4 ${active ? 'text-brand-400' : 'text-slate-500'}`} />
-                  <span>{item.label}</span>
+                  <span className="flex items-center gap-2.5">
+                    <Icon className={`w-4 h-4 ${active ? 'text-brand-400' : 'text-slate-500'}`} />
+                    <span>{item.label}</span>
+                  </span>
+                  {Number(countsMap[item.id] || 0) > 0 && (
+                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${active ? 'bg-white/20 text-white' : 'bg-[#e9efe1] text-[#183f36]'}`}>
+                      {countsMap[item.id]}
+                    </span>
+                  )}
                 </button>
               );
             })}

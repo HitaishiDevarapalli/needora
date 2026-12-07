@@ -37,10 +37,10 @@ export default function BecomeRetailerPartnerPage() {
     categoryName: SHOP_CATEGORIES[0].name,
     description: '',
     address: '',
-    locality: '',
-    city: 'Vijayawada',
+    locality: 'Nidamuru',
+    city: 'Nidamuru',
     state: 'Andhra Pradesh' as 'Telangana' | 'Andhra Pradesh',
-    pincode: '520001',
+    pincode: '521104',
     latitude: null as number | null,
     longitude: null as number | null,
     imageUrl: '',
@@ -50,16 +50,6 @@ export default function BecomeRetailerPartnerPage() {
   });
 
   useEffect(() => {
-    try {
-      const savedDraft = sessionStorage.getItem(DRAFT_KEY);
-      if (savedDraft) {
-        const parsed = JSON.parse(savedDraft);
-        setForm((prev) => ({ ...prev, ...parsed }));
-      }
-    } catch {
-      // Ignore draft parse errors
-    }
-
     Promise.all([
       fetch('/api/auth/session', { cache: 'no-store' }).then((r) => r.json()),
       fetch('/api/partners/profile?kind=retailer', { cache: 'no-store' })
@@ -67,6 +57,19 @@ export default function BecomeRetailerPartnerPage() {
         .catch(() => null),
     ])
       .then(([sJson, pJson]) => {
+        const uid = sJson?.authenticated && sJson?.session?.userId ? String(sJson.session.userId) : '';
+        try {
+          const savedDraft = sessionStorage.getItem(DRAFT_KEY);
+          if (savedDraft) {
+            const parsed = JSON.parse(savedDraft);
+            if (parsed.kycDocUrl && (!uid || !String(parsed.kycDocUrl).startsWith(uid + '/'))) {
+              delete parsed.kycDocUrl;
+            }
+            setForm((prev) => ({ ...prev, ...parsed }));
+          }
+        } catch {
+          // Ignore draft parse errors
+        }
         if (sJson?.authenticated && sJson?.session) {
           setSession(sJson.session);
           setForm((prev) => ({
@@ -94,7 +97,9 @@ export default function BecomeRetailerPartnerPage() {
             pincode: row.pincode || prev.pincode,
             imageUrl: row.logo_url || prev.imageUrl,
             kycDocType: row.trade_license_number || prev.kycDocType,
-            kycDocUrl: row.kyc_document_path || prev.kycDocUrl,
+            kycDocUrl: row.kyc_document_path && uid && String(row.kyc_document_path).startsWith(uid + '/')
+              ? row.kyc_document_path
+              : prev.kycDocUrl,
             gstin: row.gstin || prev.gstin,
           }));
         }
@@ -104,7 +109,8 @@ export default function BecomeRetailerPartnerPage() {
 
   useEffect(() => {
     try {
-      sessionStorage.setItem(DRAFT_KEY, JSON.stringify(form));
+      const { kycDocUrl: _omitKyc, ...safeDraft } = form;
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify(safeDraft));
     } catch {
       // Ignore storage quota issues
     }

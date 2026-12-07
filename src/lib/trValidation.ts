@@ -13,7 +13,7 @@ export type AllowedState = (typeof ALLOWED_STATES)[number];
 
 export const TS_AP_CITIES: Record<AllowedState, string[]> = {
   Telangana: ['Hyderabad', 'Warangal', 'Nizamabad', 'Karimnagar', 'Khammam', 'Secunderabad'],
-  'Andhra Pradesh': ['Vijayawada', 'Visakhapatnam', 'Guntur', 'Tirupati', 'Nellore', 'Kurnool', 'Rajahmundry'],
+  'Andhra Pradesh': ['Nidamuru', 'Visakhapatnam', 'Guntur', 'Tirupati', 'Nellore', 'Kurnool', 'Rajahmundry'],
 };
 
 export const TS_AP_BOUNDS = {

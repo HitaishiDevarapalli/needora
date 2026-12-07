@@ -72,6 +72,8 @@ export async function POST(request: Request) {
 
   const body = parsed.data;
   const CITY_COORDS: Record<string, { lat: number; lng: number }> = {
+    nidamuru: { lat: 16.4326, lng: 80.6542 },
+    nidamarru: { lat: 16.4326, lng: 80.6542 },
     vijayawada: { lat: 16.5062, lng: 80.648 },
     hyderabad: { lat: 17.385, lng: 78.4867 },
     visakhapatnam: { lat: 17.6868, lng: 83.2185 },
@@ -89,7 +91,7 @@ export async function POST(request: Request) {
   };
   const fallbackCity =
     CITY_COORDS[body.city.trim().toLowerCase()] ||
-    (body.state === 'Telangana' ? CITY_COORDS.hyderabad : CITY_COORDS.vijayawada);
+    (body.state === 'Telangana' ? CITY_COORDS.hyderabad : CITY_COORDS.nidamuru);
   const rawLat = body.latitude;
   const rawLng = body.longitude;
   const inBounds =

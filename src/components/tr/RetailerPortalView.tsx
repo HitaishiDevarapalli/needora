@@ -85,7 +85,7 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
 
   // Branches state
   const [branches, setBranches] = useState([
-    { id: 'BR-1', name: 'Vijay Digitals - Benz Circle', city: 'Vijayawada, AP', pincode: '520010', active: true },
+    { id: 'BR-1', name: 'Vijay Digitals - Benz Circle', city: 'Nidamuru, AP', pincode: '520010', active: true },
     { id: 'BR-2', name: 'Vijay Digitals - Brodipet', city: 'Guntur, AP', pincode: '522002', active: true },
   ]);
 

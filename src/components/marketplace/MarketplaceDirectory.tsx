@@ -1,18 +1,336 @@
 "use client";
-import {useEffect,useMemo,useState} from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import {Search,ArrowRight,ArrowUpRight,Compass,SlidersHorizontal,X,MapPin} from 'lucide-react';
+import { Search, ArrowRight, ArrowUpRight, Compass, SlidersHorizontal, X, MapPin } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import ListingCard,{ListingKind} from './ListingCard';
-import {useMarketplace} from './useMarketplace';
-type Kind=ListingKind|'all';
-const titles={all:'Find your kind of local.',shops:'Small shops. Big discoveries.',products:'Everyday finds, close by.',services:'Good people. In your corner.'};
-export default function MarketplaceDirectory({kind='all',categoryName='all',title}:{kind?:Kind;categoryName?:string;title?:string}){
- const{data,loading,error,refresh}=useMarketplace();const[query,setQuery]=useState('');const[city,setCity]=useState('');const[category,setCategory]=useState(categoryName==='all'?'':categoryName);const[sort,setSort]=useState('recommended');const[filters,setFilters]=useState(false);const[active,setActive]=useState<Kind>(kind);
- useEffect(()=>{const params=new URLSearchParams(window.location.search);setQuery(params.get('q')||'');setCity(params.get('city')||'');setCategory(params.get('category')|| (categoryName==='all'?'':categoryName));},[categoryName]);
- const rows=useMemo(()=>{const list=(['shops','products','services'] as const).filter(type=>active==='all'||type===active).flatMap(type=>data[type].map(item=>({kind:type,item})));const filtered=list.filter(({item})=>{const text=[item.name,item.description,item.category,item.shopName,item.providerName].join(' ').toLowerCase();const location=String(item.city||item.shopCity||'').toLowerCase();const selectedCategory=data.categories.find(row=>row.slug===category)?.name||category;return(!query||query.toLowerCase().split(/\s+/).every(word=>text.includes(word)))&&(!city||location.includes(city.toLowerCase()))&&(!selectedCategory||String(item.category||'').toLowerCase()===selectedCategory.toLowerCase());});if(sort==='name')filtered.sort((a,b)=>String(a.item.name).localeCompare(String(b.item.name)));if(sort==='price')filtered.sort((a,b)=>Number(a.item.price??a.item.priceRange??Infinity)-Number(b.item.price??b.item.priceRange??Infinity));return filtered;},[data,active,query,city,category,sort]);
- const cities=Array.from(new Set([...data.shops,...data.products,...data.services].map(row=>row.city||row.shopCity).filter(Boolean))).sort();
- const submit=(event:React.FormEvent)=>{event.preventDefault();const url=new URL(window.location.href);if(query)url.searchParams.set('q',query);else url.searchParams.delete('q');window.history.replaceState(null,'',url);};
- return <div className="premium-site"><Header/><main className="directory-page"><div className="premium-container"><nav className="directory-breadcrumb"><Link href="/">The neighbourhood</Link><ArrowRight size={11}/><span>{kind==='all'?'Discover':kind}</span></nav><div className="directory-intro"><div><span className="eyebrow">THERE’S SOMETHING GOOD AROUND HERE</span><h1>{title||titles[kind]}</h1><p>{kind==='services'?'Trusted skills for the everyday and the unexpected.':kind==='products'?'Discover what your local stores have in store.':'Discover the people, places and possibilities nearby.'}</p></div><span className="directory-stamp"><Compass size={30} strokeWidth={1}/><small>LOOK LOCAL.<br/>FIND MORE.</small></span></div><form className="directory-search" onSubmit={submit}><Search size={20}/><input aria-label="Search listings" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search a shop, a product, a little help…"/><button type="submit">Find something good <ArrowRight size={17}/></button></form>{kind==='all'&&<div className="editorial-tabs directory-tabs" role="tablist" aria-label="Listing types">{(['all','shops','products','services'] as const).map(type=><button role="tab" aria-selected={active===type} key={type} className={active===type?'active':''} onClick={()=>setActive(type)}>{type==='all'?'Everything local':type[0].toUpperCase()+type.slice(1)}</button>)}</div>}<div className="directory-toolbar"><span>{loading?'Finding your local favourites…':rows.length+' '+(rows.length===1?'discovery':'discoveries')}{query&&<> for <strong>“{query}”</strong></>}</span><div><button className="directory-filter-toggle" aria-expanded={filters} onClick={()=>setFilters(value=>!value)}><SlidersHorizontal size={15}/> Filters{(city||category)&&<span/>}</button><select aria-label="Sort listings" value={sort} onChange={event=>setSort(event.target.value)}><option value="recommended">Local edit</option><option value="name">Name, A–Z</option>{active!=='shops'&&<option value="price">Price, low to high</option>}</select></div></div><div className="directory-layout"><aside className={'directory-filters '+(filters?'open':'')}><div className="directory-filter-heading"><span className="eyebrow">MAKE IT YOURS</span><button aria-label="Close filters" onClick={()=>setFilters(false)}><X size={16}/></button></div><label>Neighbourhood<select value={city} onChange={event=>setCity(event.target.value)}><option value="">All neighbourhoods</option>{cities.map(value=><option key={value}>{value}</option>)}{city&&!cities.includes(city)&&<option>{city}</option>}</select></label><label>Category<select value={category} onChange={event=>setCategory(event.target.value)}><option value="">All categories</option>{data.categories.map(value=><option key={value.id} value={value.name}>{value.name}</option>)}</select></label>{(query||city||category)&&<button className="auth-text-link" onClick={()=>{setQuery('');setCity('');setCategory('');}}>Clear your filters <X size={12}/></button>}<div className="directory-local-note"><MapPin size={22} strokeWidth={1.2}/><h3>A little closer.<br/>A little better.</h3><p>Every discovery starts with a local business.</p><Link href="/profile/become-merchant">Bring yours to Needora <ArrowUpRight size={13}/></Link></div></aside><div className="directory-results">{error?<div className="premium-empty"><Compass size={32}/><h3>Let’s try again.</h3><p>{error}</p><button onClick={()=>void refresh()} className="premium-button">Refresh listings</button></div>:loading?<div className="listing-grid">{[1,2,3,4,5,6].map(id=><div key={id} className="listing-skeleton"/>)}</div>:rows.length?<div className="listing-grid">{rows.map(({kind,item})=><ListingCard key={kind+item.id} kind={kind} item={item}/>)}</div>:<div className="premium-empty"><Compass size={36} strokeWidth={1}/><h3>A new discovery is around the corner.</h3><p>{query||city||category?'Try a different search or clear a filter to explore more.':'Our neighbourhood is growing. Approved listings will appear here as local partners join.'}</p><button className="premium-button" onClick={()=>{setQuery('');setCity('');setCategory('');setActive(kind);}}>Explore all {kind==='all'?'listings':kind}<ArrowRight size={16}/></button><Link className="auth-text-link" href="/profile/become-merchant">Bring your business to Needora <ArrowUpRight size={14}/></Link></div>}</div></div></div></main><Footer/></div>;
+import ListingCard, { ListingKind } from './ListingCard';
+import { useMarketplace } from './useMarketplace';
+
+type Kind = ListingKind | 'all';
+const titles = {
+  all: 'Find your kind of local.',
+  shops: 'Small shops. Big discoveries.',
+  products: 'Everyday finds, close by.',
+  services: 'Good people. In your corner.',
+};
+
+export default function MarketplaceDirectory({
+  kind = 'all',
+  categoryName = 'all',
+  title,
+}: {
+  kind?: Kind;
+  categoryName?: string;
+  title?: string;
+}) {
+  const { data, loading, error, refresh } = useMarketplace();
+  const [query, setQuery] = useState('');
+  const [city, setCity] = useState('');
+  const [category, setCategory] = useState(categoryName === 'all' ? '' : categoryName);
+  const [sort, setSort] = useState('recommended');
+  const [filters, setFilters] = useState(false);
+  const [active, setActive] = useState<Kind>(kind);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setQuery(params.get('q') || '');
+    setCity(params.get('city') || '');
+    setCategory(params.get('category') || (categoryName === 'all' ? '' : categoryName));
+  }, [categoryName]);
+
+  const rows = useMemo(() => {
+    const list = (['shops', 'products', 'services'] as const)
+      .filter((type) => active === 'all' || type === active)
+      .flatMap((type) => data[type].map((item) => ({ kind: type, item })));
+
+    const filtered = list.filter(({ item }) => {
+      const text = [item.name, item.description, item.category, item.shopName, item.providerName]
+        .join(' ')
+        .toLowerCase();
+      const location = String(item.city || item.shopCity || '').toLowerCase();
+      const selectedCategory = (data.categories.find((row) => row.slug === category)?.name || category)
+        .trim()
+        .toLowerCase();
+      const itemCategory = String(item.category || '').trim().toLowerCase();
+      const catOk =
+        !selectedCategory ||
+        itemCategory === selectedCategory ||
+        itemCategory.includes(selectedCategory) ||
+        selectedCategory.includes(itemCategory);
+      const cityOk = !city || location.includes(city.trim().toLowerCase());
+      return (
+        (!query || query.toLowerCase().split(/\s+/).every((word) => text.includes(word))) &&
+        cityOk &&
+        catOk
+      );
+    });
+
+    if (sort === 'name') {
+      filtered.sort((a, b) => String(a.item.name).localeCompare(String(b.item.name)));
+    }
+    if (sort === 'price') {
+      filtered.sort(
+        (a, b) =>
+          Number(a.item.price ?? a.item.priceRange ?? Infinity) -
+          Number(b.item.price ?? b.item.priceRange ?? Infinity)
+      );
+    }
+    return filtered;
+  }, [data, active, query, city, category, sort]);
+
+  const cities = useMemo(
+    () =>
+      Array.from(
+        new Set([...data.shops, ...data.products, ...data.services].map((row) => row.city || row.shopCity).filter(Boolean))
+      ).sort(),
+    [data]
+  );
+
+  const visibleCategories = useMemo(() => {
+    const liveList =
+      active === 'services'
+        ? data.services
+        : active === 'products'
+          ? data.products
+          : active === 'shops'
+            ? data.shops
+            : [...data.shops, ...data.products, ...data.services];
+    const liveNames = new Set(
+      liveList.map((r) => String(r.category || '').trim().toLowerCase()).filter(Boolean)
+    );
+    const scoped = data.categories.filter((c) => {
+      if (active === 'all') return true;
+      if (active === 'services') {
+        return c.categoryType === 'service' || liveNames.has(String(c.name || '').toLowerCase());
+      }
+      return (
+        c.categoryType === 'shop' ||
+        c.categoryType === 'product' ||
+        liveNames.has(String(c.name || '').toLowerCase())
+      );
+    });
+    return scoped.length ? scoped : data.categories;
+  }, [data, active]);
+
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault();
+    const url = new URL(window.location.href);
+    if (query) url.searchParams.set('q', query);
+    else url.searchParams.delete('q');
+    window.history.replaceState(null, '', url);
+  };
+
+  return (
+    <div className="premium-site">
+      <Header />
+      <main className="directory-page">
+        <div className="premium-container">
+          <nav className="directory-breadcrumb">
+            <Link href="/">The neighbourhood</Link>
+            <ArrowRight size={11} />
+            <span>{kind === 'all' ? 'Discover' : kind}</span>
+          </nav>
+
+          <div className="directory-intro">
+            <div>
+              <span className="eyebrow">THERE’S SOMETHING GOOD AROUND HERE</span>
+              <h1>{title || titles[kind]}</h1>
+              <p>
+                {kind === 'services'
+                  ? 'Trusted skills for the everyday and the unexpected.'
+                  : kind === 'products'
+                    ? 'Discover what your local stores have in store.'
+                    : 'Discover the people, places and possibilities nearby.'}
+              </p>
+            </div>
+            <span className="directory-stamp">
+              <Compass size={30} strokeWidth={1} />
+              <small>
+                LOOK LOCAL.
+                <br />
+                FIND MORE.
+              </small>
+            </span>
+          </div>
+
+          <form className="directory-search" onSubmit={submit}>
+            <Search size={20} />
+            <input
+              aria-label="Search listings"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search a shop, a product, a little help…"
+            />
+            <button type="submit">
+              Find something good <ArrowRight size={17} />
+            </button>
+          </form>
+
+          {kind === 'all' && (
+            <div className="editorial-tabs directory-tabs" role="tablist" aria-label="Listing types">
+              {(['all', 'shops', 'products', 'services'] as const).map((type) => (
+                <button
+                  role="tab"
+                  aria-selected={active === type}
+                  key={type}
+                  className={active === type ? 'active' : ''}
+                  onClick={() => {
+                    setActive(type);
+                    setCategory('');
+                  }}
+                >
+                  {type === 'all' ? 'Everything local' : type[0].toUpperCase() + type.slice(1)}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className="directory-toolbar">
+            <span>
+              {loading
+                ? 'Finding your local favourites…'
+                : `${rows.length} ${rows.length === 1 ? 'discovery' : 'discoveries'}`}
+              {query && (
+                <>
+                  {' '}
+                  for <strong>“{query}”</strong>
+                </>
+              )}
+            </span>
+            <div>
+              <button
+                className="directory-filter-toggle"
+                aria-expanded={filters}
+                onClick={() => setFilters((value) => !value)}
+              >
+                <SlidersHorizontal size={15} /> Filters{(city || category) && <span />}
+              </button>
+              <select
+                aria-label="Sort listings"
+                value={sort}
+                onChange={(event) => setSort(event.target.value)}
+              >
+                <option value="recommended">Local edit</option>
+                <option value="name">Name, A–Z</option>
+                {active !== 'shops' && <option value="price">Price, low to high</option>}
+              </select>
+            </div>
+          </div>
+
+          <div className="directory-layout">
+            <aside className={'directory-filters ' + (filters ? 'open' : '')}>
+              <div className="directory-filter-heading">
+                <span className="eyebrow">MAKE IT YOURS</span>
+                <button aria-label="Close filters" onClick={() => setFilters(false)}>
+                  <X size={16} />
+                </button>
+              </div>
+              <label>
+                Neighbourhood
+                <select value={city} onChange={(event) => setCity(event.target.value)}>
+                  <option value="">All neighbourhoods</option>
+                  {cities.map((value) => (
+                    <option key={value} value={value}>
+                      {value}
+                    </option>
+                  ))}
+                  {city && !cities.includes(city) && <option value={city}>{city}</option>}
+                </select>
+              </label>
+              <label>
+                Category
+                <select value={category} onChange={(event) => setCategory(event.target.value)}>
+                  <option value="">All categories</option>
+                  {visibleCategories.map((value) => (
+                    <option key={value.id} value={value.name}>
+                      {value.name}
+                    </option>
+                  ))}
+                  {category &&
+                    !visibleCategories.some(
+                      (v) => v.name.toLowerCase() === category.toLowerCase() || v.slug === category
+                    ) && <option value={category}>{category}</option>}
+                </select>
+              </label>
+              {(query || city || category) && (
+                <button
+                  className="auth-text-link"
+                  onClick={() => {
+                    setQuery('');
+                    setCity('');
+                    setCategory('');
+                  }}
+                >
+                  Clear your filters <X size={12} />
+                </button>
+              )}
+              <div className="directory-local-note">
+                <MapPin size={22} strokeWidth={1.2} />
+                <h3>
+                  A little closer.
+                  <br />
+                  A little better.
+                </h3>
+                <p>Every discovery starts with a local business.</p>
+                <Link href="/profile/become-merchant">
+                  Bring yours to Needora <ArrowUpRight size={13} />
+                </Link>
+              </div>
+            </aside>
+
+            <div className="directory-results">
+              {error ? (
+                <div className="premium-empty">
+                  <Compass size={32} />
+                  <h3>Let’s try again.</h3>
+                  <p>{error}</p>
+                  <button onClick={() => void refresh()} className="premium-button">
+                    Refresh listings
+                  </button>
+                </div>
+              ) : loading ? (
+                <div className="listing-grid">
+                  {[1, 2, 3, 4, 5, 6].map((id) => (
+                    <div key={id} className="listing-skeleton" />
+                  ))}
+                </div>
+              ) : rows.length ? (
+                <div className="listing-grid">
+                  {rows.map(({ kind, item }) => (
+                    <ListingCard key={kind + item.id} kind={kind} item={item} />
+                  ))}
+                </div>
+              ) : (
+                <div className="premium-empty">
+                  <Compass size={36} strokeWidth={1} />
+                  <h3>A new discovery is around the corner.</h3>
+                  <p>
+                    {query || city || category
+                      ? 'Try a different search or clear a filter to explore more.'
+                      : 'Our neighbourhood is growing. Approved listings will appear here as local partners join.'}
+                  </p>
+                  <button
+                    className="premium-button"
+                    onClick={() => {
+                      setQuery('');
+                      setCity('');
+                      setCategory('');
+                      setActive(kind);
+                    }}
+                  >
+                    Explore all {kind === 'all' ? 'listings' : kind} <ArrowRight size={16} />
+                  </button>
+                  <Link className="auth-text-link" href="/profile/become-merchant">
+                    Bring your business to Needora <ArrowUpRight size={14} />
+                  </Link>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
 }
