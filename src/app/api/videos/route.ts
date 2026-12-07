@@ -33,6 +33,7 @@ export async function GET(request: Request) {
   return NextResponse.json({ dbConnected: true, data: visible.map((row: Record<string, any>) => ({
     id: row.id, title: row.caption.split('\n')[0], caption: row.caption,
     merchantId: row.retailer_id || row.provider_id,
+    reelType: row.provider_id ? 'service' : row.product_id ? 'product' : 'shop',
     merchantName: row.retailer?.business_name || row.provider?.provider_name,
     category: row.retailer?.primary_category || row.provider?.primary_category,
     videoUrl: publicAssetUrl('reels-videos', row.video_storage_path),

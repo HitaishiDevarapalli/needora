@@ -32,7 +32,7 @@ export function mapReel(row: Record<string, any>) {
     id: row.id,
     caption: row.caption,
     businessId: row.retailer_id || row.provider_id,
-    reelType: row.provider_id ? 'service' : 'shop',
+    reelType: row.provider_id ? 'service' : row.product_id ? 'product' : 'shop',
     publicationStatus: row.moderation_status,
     createdAt: row.created_at,
     media: [{ media: { url: publicAssetUrl('reels-videos', row.video_storage_path), videoMetadata: {
