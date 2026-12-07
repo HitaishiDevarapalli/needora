@@ -134,8 +134,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true, record: data }, { status: 201 });
   }
   if (resource === 'tickets') {
-    const parsed = z.object({ subject: z.string().trim().min(3).max(200), description: z.string().trim().min(5).max(5000) }).safeParse(body);
-    if (!parsed.success) return NextResponse.json({ error: 'Provide a subject and support request.' }, { status: 400 });
+    const parsed = z
+      .object({
+        subject: z.string().trim().min(2, 'Enter a ticket subject (at least 2 characters).').max(200),
+        description: z.string().trim().min(3, 'Enter support details (at least 3 characters).').max(5000),
+      })
+      .safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message || 'Provide a subject and support request.' },
+        { status: 400 }
+      );
+    }
     const { data, error } = await database.from('support_tickets').insert({ customer_id: session.userId, ...parsed.data }).select().single();
     if (error) return NextResponse.json({ error: 'Unable to save the support request.' }, { status: 400 });
     return NextResponse.json({ success: true, record: data }, { status: 201 });

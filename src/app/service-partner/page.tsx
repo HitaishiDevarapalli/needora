@@ -24,7 +24,9 @@ import {
   Loader2,
   Eye,
   CheckCircle2,
+  LogOut,
 } from 'lucide-react';
+import { performClientSignOut } from '@/lib/auth/clientSignOut';
 
 type ServiceTab =
   | 'overview'
@@ -41,6 +43,12 @@ export default function ServicePartnerDashboard() {
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
+
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    await performClientSignOut('/login');
+  };
 
   const [profileForm, setProfileForm] = useState({
     name: '',
@@ -137,6 +145,15 @@ export default function ServicePartnerDashboard() {
             <Link href="/profile" className="py-2.5 rounded-xl border border-[#dce1d2] text-xs font-semibold text-[#182b2a] hover:bg-[#f5f4ec]">
               Back to Customer Account
             </Link>
+            <button
+              type="button"
+              onClick={() => void handleSignOut()}
+              disabled={signingOut}
+              className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-[#efd6cc] bg-[#f8e8e2]/60 text-xs font-semibold text-[#a24a35] hover:bg-[#f8e8e2] disabled:opacity-60"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>{signingOut ? 'Signing out...' : 'Sign out'}</span>
+            </button>
           </div>
         </div>
       </div>
@@ -209,14 +226,23 @@ export default function ServicePartnerDashboard() {
           </nav>
         </div>
 
-        <div className="p-3 border-t border-slate-100">
+        <div className="p-3 border-t border-[#e5e7df] space-y-2">
           <Link
             href="/profile"
-            className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-navy-900 hover:bg-slate-50"
+            className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-[#dce1d2] text-xs font-semibold text-[#182b2a] hover:bg-[#f5f4ec]"
           >
-            <ArrowRightLeft className="w-3.5 h-3.5 text-brand-500" />
+            <ArrowRightLeft className="w-3.5 h-3.5 text-[#183f36]" />
             <span>Switch to Customer</span>
           </Link>
+          <button
+            type="button"
+            onClick={() => void handleSignOut()}
+            disabled={signingOut}
+            className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-[#efd6cc] bg-[#f8e8e2]/60 text-xs font-semibold text-[#a24a35] hover:bg-[#f8e8e2] disabled:opacity-60"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span>{signingOut ? 'Signing out...' : 'Sign out'}</span>
+          </button>
         </div>
       </aside>
 

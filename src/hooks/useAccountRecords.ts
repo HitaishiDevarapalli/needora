@@ -30,6 +30,7 @@ export function useAccountRecords<T>(resource: string) {
   }, [resource]);
   useEffect(() => { void reload(); }, [reload]);
   const mutate = async (method: string, body: unknown) => {
+    setError('');
     try {
       await accountRequest(resource, method, body);
       await reload();
@@ -39,5 +40,5 @@ export function useAccountRecords<T>(resource: string) {
       return false;
     }
   };
-  return { records, error, loading, reload, mutate };
+  return { records, error, loading, reload, mutate, clearError: () => setError('') };
 }
