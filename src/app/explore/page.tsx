@@ -404,24 +404,34 @@ export default function ExplorePage() {
                       Merchants can share product showcases, workshop walkthroughs, and local offers for nearby customers.
                     </p>
                     <div>
-                      <Link href="/create" className="premium-button">
-                        Upload Local Video <ArrowRight size={15} />
+                      <Link href="/videos" className="premium-button">
+                        Explore Reels <ArrowRight size={15} />
                       </Link>
                     </div>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
                     {filteredVideos.map((vid) => (
-                      <div
+                      <Link
                         key={vid.id}
-                        className="bg-[#182b2a] rounded-2xl overflow-hidden relative aspect-[9/16] max-h-[420px] shadow-xs flex flex-col justify-end border border-[#e5e7df]"
+                        href={`/videos?reel=${encodeURIComponent(vid.id)}`}
+                        className="bg-[#182b2a] rounded-2xl overflow-hidden relative aspect-[9/16] max-h-[420px] shadow-xs flex flex-col justify-end border border-[#e5e7df] group"
                       >
-                        <video
-                          src={vid.videoUrl}
-                          className="absolute inset-0 w-full h-full object-cover"
-                          controls
-                          playsInline
-                        />
+                        {vid.videoUrl && !/\.(jpg|jpeg|png|webp)$/i.test(vid.videoUrl) ? (
+                          <video
+                            src={vid.videoUrl}
+                            poster={vid.thumbnailUrl || undefined}
+                            className="absolute inset-0 w-full h-full object-cover"
+                            controls
+                            playsInline
+                          />
+                        ) : (
+                          <img
+                            src={vid.thumbnailUrl || vid.videoUrl || '/images/catalog/electronics-daikin-ac.jpg'}
+                            alt={vid.title}
+                            className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
+                        )}
                         <div className="relative z-10 p-3.5 bg-gradient-to-t from-black/80 via-black/35 to-transparent pointer-events-none">
                           <span className="text-[10px] font-bold text-white bg-[#183f36]/90 px-2 py-0.5 rounded">
                             {vid.merchantName || 'Needora Partner'}
@@ -429,7 +439,7 @@ export default function ExplorePage() {
                           <h4 className="text-white text-xs font-bold truncate mt-1">{vid.title}</h4>
                           <p className="text-slate-200 text-[11px] truncate">{vid.caption}</p>
                         </div>
-                      </div>
+                      </Link>
                     ))}
                   </div>
                 )}
@@ -446,21 +456,21 @@ export default function ExplorePage() {
                       Local Merchant Updates &amp; Posts ({posts.length})
                     </h2>
                   </div>
-                  <Link href="/create" className="text-arrow">
-                    Publish Update <ArrowRight size={13} />
+                  <Link href="/shops" className="text-arrow">
+                    Browse Shops <ArrowRight size={13} />
                   </Link>
                 </div>
 
                 {posts.length === 0 ? (
                   <div className="premium-empty">
                     <Sparkles size={34} strokeWidth={1.2} />
-                    <h3>No community posts yet</h3>
+                    <h3>No merchant announcements yet</h3>
                     <p>
-                      Share seasonal offers, store announcements, and fresh arrivals to reach nearby residents.
+                      Approved local stores and service partners share seasonal offers and fresh arrivals here for nearby residents.
                     </p>
                     <div>
-                      <Link href="/create" className="premium-button">
-                        Post an Update <ArrowRight size={15} />
+                      <Link href="/shops" className="premium-button">
+                        Explore Local Shops <ArrowRight size={15} />
                       </Link>
                     </div>
                   </div>
