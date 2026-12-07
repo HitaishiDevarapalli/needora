@@ -42,8 +42,8 @@ export async function POST(request: Request) {
       const target = String(body.requestedRole || 'customer');
       const allowed =
         target === 'customer' ||
-        (target === 'retailer_partner' && current.retailerStatus === 'approved') ||
-        ((target === 'service_provider' || target === 'service_partner') && current.serviceStatus === 'approved') ||
+        (target === 'retailer_partner' && current.retailerStatus !== 'none') ||
+        ((target === 'service_provider' || target === 'service_partner') && current.serviceStatus !== 'none') ||
         (['admin', 'super_admin'].includes(target) &&
           current.roles.some((r) => ['admin', 'super_admin', 'moderator', 'content_manager', 'verification_manager'].includes(r)));
 

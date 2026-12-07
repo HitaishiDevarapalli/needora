@@ -50,39 +50,6 @@ export default function AuthForm({mode='login',adminOnly=false,embedded=false,on
   </form>}
   {waiting?mode==='forgot'?<Link className="auth-text-link" href="/login">Back to sign in <ArrowRight size={15}/></Link>:<div className="auth-waiting-actions"><button disabled={busy} onClick={()=>void resend()}>Resend confirmation</button><button onClick={()=>{setWaiting(false);setError('');}}>Change email</button></div>:<p className="auth-switch">{mode==='signup'?'Already part of the neighbourhood?':mode==='forgot'?'Remember your password?':'New around here?'} <Link href={mode==='signup'||mode==='forgot'?'/login':'/signup'}>{mode==='signup'||mode==='forgot'?'Sign in':'Create an account'} <ArrowUpRight size={14}/></Link></p>}
   {mode==='signup'&&!waiting&&<p className="auth-legal">By creating an account, you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.</p>}
-  {!waiting&&mode!=='forgot'&&<div className="mt-4 grid grid-cols-2 gap-2.5">
-    <button
-      type="button"
-      disabled={busy}
-      onClick={async()=>{
-        setError('');
-        const client=getSupabaseBrowserClient();
-        if(!client){setError('Authentication is temporarily unavailable.');return;}
-        const next=new URL(window.location.href).searchParams.get('next');
-        const {error:oauthErr}=await client.auth.signInWithOAuth({
-          provider:'google',
-          options:{redirectTo:window.location.origin+'/auth/callback'+(next?'?next='+encodeURIComponent(next):'')},
-        });
-        if(oauthErr){
-          const msg=(oauthErr.message||'').toLowerCase();
-          setError(
-            msg.includes('not enabled')||msg.includes('unsupported provider')
-              ? 'Google sign-in is not enabled in Supabase Auth yet (enable Google under Authentication → Providers in Supabase Dashboard, or use Email & Password above).'
-              : oauthErr.message
-          );
-        }
-      }}
-      className="rounded-lg border border-[#dde1d4] bg-[#fffefb] px-3 py-2.5 text-xs font-semibold text-[#182b2a] hover:bg-[#edf0e8] cursor-pointer"
-    >
-      Continue with Google
-    </button>
-    <Link
-      href="/auth/phone"
-      className="inline-flex items-center justify-center rounded-lg border border-[#dde1d4] bg-[#f5f4ec] px-3 py-2.5 text-xs font-semibold text-[#182b2a] hover:bg-[#edf0e8]"
-    >
-      Mobile OTP Login
-    </Link>
-  </div>}
   <div className="auth-security"><ShieldCheck size={14}/> Protected with Supabase Auth</div>
  </div>;
  return embedded?content:<AuthShell admin={adminOnly}>{content}</AuthShell>;

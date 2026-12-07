@@ -274,18 +274,28 @@ export default function BecomeServicePartnerPage() {
             <form onSubmit={handleSubmit} className="space-y-5 text-xs">
               {result && (
                 <div
-                  className={`p-3.5 rounded-xl border flex items-center gap-2 font-semibold ${
+                  className={`p-3.5 rounded-xl border flex flex-wrap items-center justify-between gap-2 font-semibold ${
                     result.type === 'success'
                       ? 'bg-[#e9efe1] border-[#d8e6c9] text-[#496d3b]'
                       : 'bg-[#f8e8e2] border-[#efd6cc] text-[#a24a35]'
                   }`}
                 >
-                  {result.type === 'success' ? (
-                    <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  ) : (
-                    <AlertCircle className="w-4 h-4 shrink-0" />
+                  <div className="flex items-center gap-2">
+                    {result.type === 'success' ? (
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    ) : (
+                      <AlertCircle className="w-4 h-4 shrink-0" />
+                    )}
+                    <span>{result.text}</span>
+                  </div>
+                  {result.type === 'success' && (
+                    <Link
+                      href="/service-partner"
+                      className="rounded-lg bg-[#183f36] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#285747]"
+                    >
+                      Open Service Dashboard &rarr;
+                    </Link>
                   )}
-                  <span>{result.text}</span>
                 </div>
               )}
 

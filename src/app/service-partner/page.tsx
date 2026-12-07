@@ -115,25 +115,27 @@ export default function ServicePartnerDashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center text-xs text-navy-900 font-semibold gap-2">
-        <Loader2 className="w-4 h-4 animate-spin text-brand-500" /> Loading Service Partner Dashboard...
+      <div className="premium-site min-h-screen bg-[#faf9f5] flex items-center justify-center text-xs text-[#182b2a] font-semibold gap-2">
+        <Loader2 className="w-4 h-4 animate-spin text-[#183f36]" /> Loading Service Partner Dashboard...
       </div>
     );
   }
 
-  if (authError) {
+  if (authError || !data?.profile) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-        <div className="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-7 text-center space-y-4">
+      <div className="premium-site min-h-screen bg-[#faf9f5] flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl border border-[#e5e7df] max-w-md w-full p-7 text-center space-y-4 shadow-xs">
           <NeedoraLogo variant="light" size="md" className="mx-auto" />
-          <h1 className="font-display text-lg font-bold text-navy-900">Service Partner Access</h1>
-          <p className="text-xs text-slate-600">{authError}</p>
+          <h1 className="text-lg font-bold text-[#182b2a]">Service Partner Dashboard</h1>
+          <p className="text-xs text-[#687761]">
+            {authError || 'Register your service profile and upload KYC details to open your Service Partner workspace.'}
+          </p>
           <div className="flex flex-col gap-2 pt-2">
-            <Link href="/partner/service" className="py-2.5 rounded-xl bg-navy-900 text-white text-xs font-semibold">
-              Apply as a Service Partner
+            <Link href="/partner/service" className="premium-button w-full">
+              Apply / Manage Service Registration
             </Link>
-            <Link href="/profile" className="py-2 rounded-xl border border-slate-200 text-xs font-semibold text-navy-900">
-              Switch to Customer Account
+            <Link href="/profile" className="py-2.5 rounded-xl border border-[#dce1d2] text-xs font-semibold text-[#182b2a] hover:bg-[#f5f4ec]">
+              Back to Customer Account
             </Link>
           </div>
         </div>
@@ -207,15 +209,32 @@ export default function ServicePartnerDashboard() {
       </aside>
 
       <main className="flex-1 p-5 sm:p-8 max-w-6xl w-full mx-auto space-y-6">
-        <div className="flex items-center justify-between bg-white rounded-2xl border border-slate-200 p-5">
+        <div className="flex items-center justify-between bg-white rounded-2xl border border-[#e5e7df] p-5">
           <div>
-            <div className="text-xs text-slate-500">Service Partner Workspace</div>
-            <h1 className="font-display text-xl font-bold text-navy-900">
+            <div className="text-xs text-[#687761]">
+              {data?.profile?.verified ? 'Approved Service Partner Workspace' : 'Registered Service Workspace (KYC Review)'}
+            </div>
+            <h1 className="font-display text-xl font-bold text-[#182b2a]">
               {data?.profile?.name || 'Service Partner'}
             </h1>
           </div>
-          <StatusBadge status={data?.profile?.status || 'active'} />
+          <StatusBadge status={data?.profile?.status || 'pending'} />
         </div>
+
+        {!data?.profile?.verified && (
+          <div className="rounded-2xl border border-[#dce1d2] bg-[#f5f4ec] p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="text-[#182b2a]">
+              <strong>Approval Status: {data?.profile?.status || 'pending'}.</strong>{' '}
+              Admin verification is required before customers can book your services publicly. You can review or update your application &amp; KYC anytime.
+            </div>
+            <Link
+              href="/partner/service"
+              className="rounded-lg bg-[#183f36] px-3.5 py-2 font-semibold text-white hover:bg-[#285747]"
+            >
+              View / Update KYC
+            </Link>
+          </div>
+        )}
 
         {tab === 'overview' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

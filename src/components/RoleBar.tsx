@@ -23,8 +23,8 @@ export default function RoleBar() {
   const hasAdmin = session.roles.some((r) =>
     ['super_admin', 'admin', 'moderator', 'content_manager', 'verification_manager'].includes(r)
   );
-  const canRetailer = session.retailerStatus === 'approved';
-  const canProvider = session.serviceStatus === 'approved';
+  const canRetailer = session.retailerStatus !== 'none';
+  const canProvider = session.serviceStatus !== 'none';
 
   if (!hasAdmin && !canRetailer && !canProvider) return null;
 

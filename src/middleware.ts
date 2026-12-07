@@ -119,26 +119,6 @@ export async function middleware(req: NextRequest) {
     }
 
     if (pathname === '/retailer' || pathname.startsWith('/retailer/')) {
-      const [retRes, admRes] = await Promise.all([
-        fetch(
-          `${supabaseUrl}/rest/v1/retailer_profiles?customer_id=eq.${encodeURIComponent(verifiedUser.id)}&select=kyc_status,is_active&limit=1`,
-          { headers: restHeaders, cache: 'no-store' }
-        ),
-        fetch(
-          `${supabaseUrl}/rest/v1/admin_users?user_id=eq.${encodeURIComponent(verifiedUser.id)}&is_active=eq.true&select=id&limit=1`,
-          { headers: restHeaders, cache: 'no-store' }
-        ),
-      ]);
-      const retRows = (await retRes.json()) as Array<{ kyc_status?: string; is_active?: boolean }>;
-      const admRows = (await admRes.json()) as Array<{ id?: string }>;
-      const isApprovedRetailer = Boolean(retRows?.[0]?.is_active && retRows[0].kyc_status === 'approved');
-      const isAdmin = Array.isArray(admRows) && admRows.length > 0;
-      if (!isApprovedRetailer && !isAdmin) {
-        if (retRows?.[0]) {
-          return redirectTo(req, '/merchant/pending-kyc');
-        }
-        return redirectTo(req, '/profile/become-merchant');
-      }
       return NextResponse.next();
     }
 
@@ -148,26 +128,6 @@ export async function middleware(req: NextRequest) {
       pathname === '/service-partner' ||
       pathname.startsWith('/service-partner/')
     ) {
-      const [provRes, admRes] = await Promise.all([
-        fetch(
-          `${supabaseUrl}/rest/v1/service_provider_profiles?customer_id=eq.${encodeURIComponent(verifiedUser.id)}&select=approval_status,is_active&limit=1`,
-          { headers: restHeaders, cache: 'no-store' }
-        ),
-        fetch(
-          `${supabaseUrl}/rest/v1/admin_users?user_id=eq.${encodeURIComponent(verifiedUser.id)}&is_active=eq.true&select=id&limit=1`,
-          { headers: restHeaders, cache: 'no-store' }
-        ),
-      ]);
-      const provRows = (await provRes.json()) as Array<{ approval_status?: string; is_active?: boolean }>;
-      const admRows = (await admRes.json()) as Array<{ id?: string }>;
-      const isApprovedProvider = Boolean(provRows?.[0]?.is_active && provRows[0].approval_status === 'active');
-      const isAdmin = Array.isArray(admRows) && admRows.length > 0;
-      if (!isApprovedProvider && !isAdmin) {
-        if (provRows?.[0]) {
-          return redirectTo(req, '/merchant/pending-kyc');
-        }
-        return redirectTo(req, '/profile/become-merchant');
-      }
       return NextResponse.next();
     }
   } catch {

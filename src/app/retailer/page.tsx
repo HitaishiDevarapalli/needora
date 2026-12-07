@@ -133,25 +133,27 @@ export default function RetailerPartnerDashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center text-xs text-navy-900 font-semibold gap-2">
-        <Loader2 className="w-4 h-4 animate-spin text-brand-500" /> Loading Retailer Partner Dashboard...
+      <div className="premium-site min-h-screen bg-[#faf9f5] flex items-center justify-center text-xs text-[#182b2a] font-semibold gap-2">
+        <Loader2 className="w-4 h-4 animate-spin text-[#183f36]" /> Loading Retailer Partner Dashboard...
       </div>
     );
   }
 
-  if (authError) {
+  if (authError || !data?.shop) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-        <div className="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-7 text-center space-y-4">
+      <div className="premium-site min-h-screen bg-[#faf9f5] flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl border border-[#e5e7df] max-w-md w-full p-7 text-center space-y-4 shadow-xs">
           <NeedoraLogo variant="light" size="md" className="mx-auto" />
-          <h1 className="font-display text-lg font-bold text-navy-900">Retailer Partner Access</h1>
-          <p className="text-xs text-slate-600">{authError}</p>
+          <h1 className="text-lg font-bold text-[#182b2a]">Retailer Partner Dashboard</h1>
+          <p className="text-xs text-[#687761]">
+            {authError || 'Register your store and upload KYC details to open your Retailer Partner workspace.'}
+          </p>
           <div className="flex flex-col gap-2 pt-2">
-            <Link href="/partner/retailer" className="py-2.5 rounded-xl bg-navy-900 text-white text-xs font-semibold">
-              Apply to Become a Retailer Partner
+            <Link href="/partner/retailer" className="premium-button w-full">
+              Apply / Manage Retailer Registration
             </Link>
-            <Link href="/profile" className="py-2 rounded-xl border border-slate-200 text-xs font-semibold text-navy-900">
-              Switch to Customer Account
+            <Link href="/profile" className="py-2.5 rounded-xl border border-[#dce1d2] text-xs font-semibold text-[#182b2a] hover:bg-[#f5f4ec]">
+              Back to Customer Account
             </Link>
           </div>
         </div>
@@ -224,18 +226,35 @@ export default function RetailerPartnerDashboard() {
 
       {/* Main Content */}
       <main className="flex-1 p-5 sm:p-8 max-w-6xl w-full mx-auto space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white rounded-2xl border border-slate-200 p-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white rounded-2xl border border-[#e5e7df] p-5">
           <div>
-            <div className="text-xs text-slate-500">Approved Store Workspace</div>
-            <h1 className="font-display text-xl font-bold text-navy-900">
+            <div className="text-xs text-[#687761]">
+              {data?.shop?.verified ? 'Approved Store Workspace' : 'Registered Store Workspace (KYC Review)'}
+            </div>
+            <h1 className="font-display text-xl font-bold text-[#182b2a]">
               {data?.shop?.name || 'Retailer Partner Portal'}
             </h1>
           </div>
           <div className="flex items-center gap-2">
             <StatusBadge status={data?.shop?.status || 'active'} />
-            <StatusBadge status={data?.shop?.kycStatus || 'verified'} />
+            <StatusBadge status={data?.shop?.kycStatus || 'pending'} />
           </div>
         </div>
+
+        {!data?.shop?.verified && (
+          <div className="rounded-2xl border border-[#dce1d2] bg-[#f5f4ec] p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="text-[#182b2a]">
+              <strong>KYC Status: {data?.shop?.kycStatus || 'pending'}.</strong>{' '}
+              Admin verification is required before your store &amp; products publish publicly to customers. You can review or update your application &amp; KYC anytime.
+            </div>
+            <Link
+              href="/partner/retailer"
+              className="rounded-lg bg-[#183f36] px-3.5 py-2 font-semibold text-white hover:bg-[#285747]"
+            >
+              View / Update KYC
+            </Link>
+          </div>
+        )}
 
         {tab === 'overview' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
