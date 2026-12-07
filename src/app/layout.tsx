@@ -3,6 +3,7 @@ import './globals.css';
 import RoleBar from '@/components/RoleBar';
 import DoraAIWidget from '@/components/DoraAIWidget';
 import { CmsProvider } from '@/context/CmsContext';
+import { LanguageProvider } from '@/context/LanguageContext';
 
 export const metadata: Metadata = {
   title: 'Needora — Discover Your City. Shop Local. Live Better.',
@@ -18,11 +19,13 @@ export default function RootLayout({
   return (
     <html lang="en" className="scroll-smooth">
       <body className="min-h-screen bg-white text-[#151B35] font-sans antialiased selection:bg-[#FF681E] selection:text-white">
-        <CmsProvider>
-          <RoleBar />
-          {children}
-          <DoraAIWidget />
-        </CmsProvider>
+        <LanguageProvider>
+          <CmsProvider>
+            <RoleBar />
+            {children}
+            <DoraAIWidget />
+          </CmsProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

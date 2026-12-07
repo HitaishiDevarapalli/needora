@@ -23,6 +23,7 @@ import {
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { getTrSession, type TrCustomerSession } from '@/lib/trClientStore';
+import { useLanguage } from '@/context/LanguageContext';
 
 const PROFILE_MENU_ITEMS = [
   { href: '/profile/saved', label: '1. Saved Items', desc: 'Saved products, services & short reels', icon: Bookmark },
@@ -40,11 +41,27 @@ const PROFILE_MENU_ITEMS = [
 ];
 
 export default function CustomerProfilePage() {
+  const { t } = useLanguage();
   const [session, setSession] = useState<TrCustomerSession | null>(null);
+  const [dbProfile, setDbProfile] = useState<{
+    full_name?: string | null;
+    mobile_number?: string | null;
+    state?: string | null;
+  } | null>(null);
 
   useEffect(() => {
     setSession(getTrSession());
+    fetch('/api/auth/profile', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.profile) setDbProfile(data.profile);
+      })
+      .catch(() => {});
   }, []);
+
+  const displayName = dbProfile?.full_name || session?.fullName || t('profile.title');
+  const displayMobile = dbProfile?.mobile_number || (session?.mobile ? `+91 ${session.mobile}` : 'Add mobile in Edit Profile');
+  const displayState = dbProfile?.state || session?.state || 'Andhra Pradesh';
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
@@ -54,12 +71,12 @@ export default function CustomerProfilePage() {
         <section className="rounded-3xl border border-slate-200 bg-white p-6 md:p-8 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-navy-900 text-2xl font-extrabold text-white">
-              {(session?.fullName || 'N').charAt(0).toUpperCase()}
+              {(displayName || 'N').charAt(0).toUpperCase()}
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-xl md:text-2xl font-extrabold text-navy-900">
-                  {session?.fullName || 'Needora Customer'}
+                  {displayName}
                 </h1>
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700 border border-emerald-200">
                   <ShieldCheck className="h-3.5 w-3.5" /> OTP Verified
@@ -68,11 +85,11 @@ export default function CustomerProfilePage() {
               <p className="mt-1 flex items-center gap-3 text-sm text-slate-600">
                 <span className="inline-flex items-center gap-1 font-medium">
                   <Smartphone className="h-4 w-4 text-brand-500" />
-                  +91 {session?.mobile || '9848011223'}
+                  {displayMobile}
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <MapPin className="h-4 w-4 text-navy-900" />
-                  {session?.state || 'Andhra Pradesh'}
+                  {displayState}
                 </span>
               </p>
             </div>

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { useLanguage } from '@/context/LanguageContext';
 
 export default function ProfileSubpageShell({
   title,
@@ -15,6 +16,7 @@ export default function ProfileSubpageShell({
   subtitle?: string;
   children: React.ReactNode;
 }) {
+  const { t } = useLanguage();
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <Header />
@@ -24,7 +26,7 @@ export default function ProfileSubpageShell({
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-navy-900 mb-4"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Customer Profile
+          {t('profile.back')}
         </Link>
         <div className="rounded-2xl border border-slate-200 bg-white p-6 md:p-8 shadow-sm">
           <h1 className="text-2xl font-extrabold text-navy-900">{title}</h1>

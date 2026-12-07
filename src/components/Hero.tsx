@@ -12,6 +12,7 @@ import {
   persistCustomerLocation,
 } from '@/lib/preferences';
 import { describeGpsAccuracy, useBrowserGeolocation } from '@/hooks/useBrowserGeolocation';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface HeroProps {
   onSearchSubmit: (query: string, city?: string) => void;
@@ -19,6 +20,7 @@ interface HeroProps {
 }
 
 export default function Hero({ onSearchSubmit, onOpenVoiceSearch }: HeroProps) {
+  const { t } = useLanguage();
   const [query, setQuery] = useState('');
   const [city, setCity] = useState(DEFAULT_CITY);
   const [customerLoc, setCustomerLoc] = useState<CustomerLocationState | null>(null);
@@ -100,16 +102,16 @@ export default function Hero({ onSearchSubmit, onOpenVoiceSearch }: HeroProps) {
           <div className="lg:col-span-7 space-y-5">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 text-xs font-semibold text-navy-900">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Verified Local Shops, Products &amp; Service Experts</span>
+              <span>{t('hero.badge')}</span>
             </div>
 
             <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-navy-900 leading-[1.1]">
-              Discover Verified Local{' '}
-              <span className="text-brand-500">Shops, Products &amp; Services</span>
+              {t('hero.titleLead')}{' '}
+              <span className="text-brand-500">{t('hero.titleEm')}</span>
             </h1>
 
             <p className="text-sm sm:text-base text-slate-600 max-w-xl leading-relaxed">
-              Browse verified neighborhood retailers, order products in stock nearby, or connect directly with certified local service professionals.
+              {t('hero.desc')}
             </p>
 
             {/* Clean Combined Search Bar + Optional Dora Entry */}
@@ -123,7 +125,7 @@ export default function Hero({ onSearchSubmit, onOpenVoiceSearch }: HeroProps) {
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search shops, products, services, or ask Dora AI..."
+                  placeholder={t('hero.searchPlaceholder')}
                   aria-label="Search local marketplace"
                   className="w-full py-2 text-sm text-navy-900 placeholder:text-slate-400 bg-transparent focus:outline-none min-w-0"
                 />

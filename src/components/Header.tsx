@@ -33,6 +33,7 @@ import {
 } from '@/lib/preferences';
 import type { UnifiedUserSession } from '@/lib/rbac';
 import { logoutAllPortals, switchActivePortalRole } from '@/lib/auth/clientAuth';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface HeaderProps {
   onOpenSearch?: () => void;
@@ -41,17 +42,18 @@ interface HeaderProps {
 
 // Simplified clean top navigation (Dora AI removed from primary header per UX guidelines)
 const NAV_LINKS = [
-  { label: 'Home', href: '/' },
-  { label: 'Explore', href: '/explore' },
-  { label: 'Shops', href: '/shops' },
-  { label: 'Products', href: '/products' },
-  { label: 'Services', href: '/services' },
-  { label: 'Reels', href: '/videos' },
-  { label: 'Events', href: '/events' },
+  { key: 'nav.home', label: 'Home', href: '/' },
+  { key: 'nav.explore', label: 'Explore', href: '/explore' },
+  { key: 'nav.shops', label: 'Shops', href: '/shops' },
+  { key: 'nav.products', label: 'Products', href: '/products' },
+  { key: 'nav.services', label: 'Services', href: '/services' },
+  { key: 'nav.reels', label: 'Reels', href: '/videos' },
+  { key: 'nav.events', label: 'Events', href: '/events' },
 ];
 
 export default function Header({ onOpenSearch, onOpenAuth }: HeaderProps) {
   const pathname = usePathname();
+  const { t } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedCity, setSelectedCity] = useState(DEFAULT_CITY);
   const [customerLoc, setCustomerLoc] = useState<CustomerLocationState | null>(null);
@@ -285,7 +287,7 @@ export default function Header({ onOpenSearch, onOpenAuth }: HeaderProps) {
                         : 'text-slate-600 hover:text-navy-900 hover:bg-slate-50'
                     }`}
                   >
-                    {item.label}
+                    {t(item.key, item.label)}
                   </Link>
                 );
               })}
@@ -359,7 +361,7 @@ export default function Header({ onOpenSearch, onOpenAuth }: HeaderProps) {
                           className="flex items-center gap-2 px-4 py-2 text-navy-800 hover:bg-slate-50 font-medium"
                         >
                           <User className="w-3.5 h-3.5 text-slate-500" />
-                          <span>Customer Profile</span>
+                          <span>{t('nav.yourAccount')}</span>
                         </Link>
                         <Link
                           href="/orders"
@@ -367,14 +369,14 @@ export default function Header({ onOpenSearch, onOpenAuth }: HeaderProps) {
                           className="flex items-center gap-2 px-4 py-2 text-navy-800 hover:bg-slate-50 font-medium"
                         >
                           <Package className="w-3.5 h-3.5 text-slate-500" />
-                          <span>My Orders</span>
+                          <span>{t('nav.orders')}</span>
                         </Link>
                       </div>
 
                       {/* Two Clearly Separated Partner Workflows / Dashboard Switchers */}
                       <div className="border-t border-slate-100 py-1.5">
                         <div className="px-4 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                          Partner Programs
+                          {t('nav.partnerPrograms')}
                         </div>
 
                         {isApprovedRetailer ? (
@@ -458,7 +460,7 @@ export default function Header({ onOpenSearch, onOpenAuth }: HeaderProps) {
                           className="w-full flex items-center gap-2 px-4 py-2 text-rose-600 hover:bg-rose-50 font-semibold cursor-pointer"
                         >
                           <LogOut className="w-3.5 h-3.5" />
-                          <span>Sign Out</span>
+                          <span>{t('nav.signOut')}</span>
                         </button>
                       </div>
                     </div>
@@ -470,7 +472,7 @@ export default function Header({ onOpenSearch, onOpenAuth }: HeaderProps) {
                   onClick={() => (onOpenAuth ? onOpenAuth('login') : (window.location.href = '/login'))}
                   className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition-colors cursor-pointer"
                 >
-                  Sign In
+                  {t('nav.signIn')}
                 </button>
               )}
 
@@ -498,7 +500,7 @@ export default function Header({ onOpenSearch, onOpenAuth }: HeaderProps) {
                   onClick={() => setMobileMenuOpen(false)}
                   className="px-3 py-2 rounded-lg text-xs font-semibold text-navy-900 hover:bg-slate-50"
                 >
-                  {item.label}
+                  {t(item.key, item.label)}
                 </Link>
               ))}
             </div>
