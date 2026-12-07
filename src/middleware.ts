@@ -40,7 +40,8 @@ export async function middleware(req: NextRequest) {
     pathname.startsWith('/auth/') ||
     pathname === '/login' ||
     pathname === '/signup' ||
-    pathname === '/admin/mfa-challenge'
+    pathname === '/admin' ||
+    pathname.startsWith('/admin/')
   ) {
     return NextResponse.next();
   }
@@ -146,6 +147,5 @@ export const config = {
     '/partner/:path*',
     '/provider/:path*',
     '/service-partner/:path*',
-    '/admin/:path*',
   ],
 };

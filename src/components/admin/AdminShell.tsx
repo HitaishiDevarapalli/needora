@@ -170,7 +170,7 @@ interface AdminShellProps {
 }
 
 export default function AdminShell({activeModule,onSelectModule,globalSearch,onGlobalSearchChange,adminSession,pendingApprovals,openReports,unreadNotifications,dbConnected,onLogout,children}:AdminShellProps){
- const[mobile,setMobile]=useState(false);const[expanded,setExpanded]=useState<string[]>([]);
+ const[mobile,setMobile]=useState(false);const[expanded,setExpanded]=useState<string[]>(['Partner Management','User Management']);
  const groups=buildAdminSidebar(pendingApprovals,openReports).map(group=>({...group,items:group.items.filter(item=>canAccessModule(adminSession.role,item.id))})).filter(group=>group.items.length);
  const activeGroup=groups.find(group=>group.items.some(item=>item.id===activeModule));const activeLabel=activeGroup?.items.find(item=>item.id===activeModule)?.label||'Workspace';
  const choose=(id:AdminModuleId)=>{onSelectModule(id);setMobile(false);onGlobalSearchChange('');};

@@ -6,6 +6,7 @@ import OwnerReels from '@/components/OwnerReels';
 import OwnerProfile from '@/components/OwnerProfile';
 import OwnerCatalog from '@/components/OwnerCatalog';
 import OwnerEnquiries from '@/components/OwnerEnquiries';
+import OfflineCustomerRecords from '@/components/OfflineCustomerRecords';
 import NeedoraLogo from '@/components/NeedoraLogo';
 import GoogleMapsView from '@/components/maps/GoogleMapsView';
 import MediaUpload from '@/components/MediaUpload';
@@ -32,12 +33,14 @@ import {
   XCircle,
   Eye,
   Heart,
+  Users,
 } from 'lucide-react';
 import { PRODUCT_CATEGORIES } from '@/data/futuristicCatalog';
 
 type RetailerTab =
   | 'overview'
   | 'orders'
+  | 'offline-customers'
   | 'shop-profile'
   | 'shop-location'
   | 'products'
@@ -165,6 +168,7 @@ export default function RetailerPartnerDashboard() {
   const sidebarItems: { id: RetailerTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: 'overview', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'orders', label: 'Orders', icon: ShoppingBag },
+    { id: 'offline-customers', label: 'Offline Customer Info', icon: Users },
     { id: 'shop-profile', label: 'Shop Profile & Hours', icon: Store },
     { id: 'shop-location', label: 'Shop Location (Maps)', icon: MapPin },
     { id: 'products', label: 'Product Management', icon: Package },
@@ -174,7 +178,7 @@ export default function RetailerPartnerDashboard() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-[#faf9f5] flex flex-col lg:flex-row">
       {toast && (
         <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-navy-900 text-white text-xs font-semibold shadow-xl">
           {toast}
@@ -362,6 +366,8 @@ export default function RetailerPartnerDashboard() {
             </button>
           </div>
         )}
+
+        {tab === 'offline-customers' && <OfflineCustomerRecords />}
 
         {tab === 'products' && <OwnerCatalog kind="product"/>}
 
