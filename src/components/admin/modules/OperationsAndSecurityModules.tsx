@@ -64,6 +64,86 @@ export default function OperationsAndSecurityModules({
   const [doraLangs, setDoraLangs] = useState<string[]>(['English', 'Telugu', 'Hindi']);
   const [maintenanceMode, setMaintenanceMode] = useState(false);
 
+  const renderKycModal = () =>
+    kycPreviewDoc ? (
+      <div className="fixed inset-0 z-50 bg-navy-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl w-full max-w-lg p-6 shadow-2xl space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="font-bold text-navy-900 text-base flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-emerald-600" /> KYC Document Inspection
+            </h3>
+            <button
+              type="button"
+              onClick={() => setKycPreviewDoc(null)}
+              className="p-1 text-slate-400 hover:text-navy-900 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="text-xs space-y-1.5 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+            <div><strong>Business / Partner:</strong> {kycPreviewDoc.businessName || kycPreviewDoc.providerName}</div>
+            <div><strong>Document Type:</strong> {kycPreviewDoc.documentType || 'Partner KYC Document'}</div>
+            {kycPreviewDoc.gstin && <div><strong>GSTIN:</strong> {kycPreviewDoc.gstin}</div>}
+            <div className="pt-1">
+              {kycPreviewDoc.fileUrl ? (
+                <a
+                  href={kycPreviewDoc.fileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-navy-900 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-navy-800"
+                >
+                  <FileText className="w-3.5 h-3.5" /> Open Uploaded KYC Document &rarr;
+                </a>
+              ) : (
+                <span className="text-rose-600 font-semibold">No KYC document uploaded yet.</span>
+              )}
+            </div>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-navy-900 mb-1">
+              Review Notes / Rejection Reason
+            </label>
+            <textarea
+              rows={2}
+              value={kycRejectNotes}
+              onChange={(e) => setKycRejectNotes(e.target.value)}
+              placeholder="Enter approval remarks or clear rejection reason..."
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-brand-500"
+            />
+          </div>
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                onRunAction('moderate_kyc', kycPreviewDoc.id, {
+                  reviewStatus: 'rejected',
+                  reviewNotes: kycRejectNotes || 'Document unclear or invalid.',
+                });
+                setKycPreviewDoc(null);
+              }}
+              className="px-4 py-2 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-semibold cursor-pointer"
+            >
+              Reject KYC
+            </button>
+            <button
+              type="button"
+              disabled={!kycPreviewDoc.fileUrl}
+              onClick={() => {
+                onRunAction('moderate_kyc', kycPreviewDoc.id, {
+                  reviewStatus: 'verified',
+                  reviewNotes: kycRejectNotes || 'Verified successfully.',
+                });
+                setKycPreviewDoc(null);
+              }}
+              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer disabled:opacity-45"
+            >
+              Approve &amp; Verify
+            </button>
+          </div>
+        </div>
+      </div>
+    ) : null;
+
   if (!canAccessModule(adminSession.role, activeModule)) {
     return (
       <div className="bg-white rounded-2xl border border-rose-200 p-10 text-center space-y-3 shadow-xs">
@@ -503,11 +583,32 @@ export default function OperationsAndSecurityModules({
       },
       {
         key: 'status',
-        label: 'KYC / Status',
+        label: 'KYC Document & Status',
         render: (r) => (
-          <div className="flex gap-1">
+          <div className="flex flex-wrap items-center gap-1.5">
             <StatusBadge status={r.status} />
             <StatusBadge status={r.kycStatus} />
+            {r.documentUrl ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setKycRejectNotes('');
+                  setKycPreviewDoc({
+                    id: r.id,
+                    businessName: r.businessName,
+                    documentType: r.documentType || 'Retailer KYC Document',
+                    gstin: r.gstin,
+                    fileUrl: r.documentUrl,
+                    reviewStatus: r.kycStatus,
+                  });
+                }}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-navy-900 text-[11px] font-semibold cursor-pointer"
+              >
+                <FileText className="w-3 h-3" /> View KYC
+              </button>
+            ) : (
+              <span className="text-[10px] text-amber-700 font-semibold">No doc</span>
+            )}
           </div>
         ),
       },
@@ -540,15 +641,18 @@ export default function OperationsAndSecurityModules({
     ];
 
     return (
-      <ReusableDataTable
-        title="Retailer Partner Applications"
-        subtitle="Approving grants Retailer Partner dashboard access and publishes the verified shop on the customer website."
-        rows={data?.retailerApplications || []}
-        columns={cols}
-        loading={loading}
-        dbConnected={data?.dbConnected}
-        getSearchText={(r) => `${r.businessName} ${r.ownerName} ${r.city}`}
-      />
+      <>
+        <ReusableDataTable
+          title="Retailer Partner Applications"
+          subtitle="Approving grants Retailer Partner dashboard access and publishes the verified shop on the customer website."
+          rows={data?.retailerApplications || []}
+          columns={cols}
+          loading={loading}
+          dbConnected={data?.dbConnected}
+          getSearchText={(r) => `${r.businessName} ${r.ownerName} ${r.city}`}
+        />
+        {renderKycModal()}
+      </>
     );
   }
 
@@ -575,7 +679,36 @@ export default function OperationsAndSecurityModules({
           </span>
         ),
       },
-      { key: 'status', label: 'Status', render: (r) => <StatusBadge status={r.status} /> },
+      {
+        key: 'status',
+        label: 'KYC & Status',
+        render: (r) => (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <StatusBadge status={r.status} />
+            {r.documentUrl ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setKycRejectNotes('');
+                  setKycPreviewDoc({
+                    id: r.id,
+                    businessName: r.providerName,
+                    documentType: 'Service Provider KYC',
+                    gstin: '',
+                    fileUrl: r.documentUrl,
+                    reviewStatus: r.status,
+                  });
+                }}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-navy-900 text-[11px] font-semibold cursor-pointer"
+              >
+                <FileText className="w-3 h-3" /> View KYC
+              </button>
+            ) : (
+              <span className="text-[10px] text-amber-700 font-semibold">No doc</span>
+            )}
+          </div>
+        ),
+      },
       {
         key: 'actions',
         label: 'Decision',
@@ -605,15 +738,18 @@ export default function OperationsAndSecurityModules({
     ];
 
     return (
-      <ReusableDataTable
-        title="Service Partner Applications"
-        subtitle="Review skill applications separately from retailer KYC before enabling Service Partner Dashboards."
-        rows={data?.serviceApplications || []}
-        columns={cols}
-        loading={loading}
-        dbConnected={data?.dbConnected}
-        getSearchText={(r) => `${r.providerName} ${r.contactPerson} ${r.city}`}
-      />
+      <>
+        <ReusableDataTable
+          title="Service Partner Applications"
+          subtitle="Review skill applications separately from retailer KYC before enabling Service Partner Dashboards."
+          rows={data?.serviceApplications || []}
+          columns={cols}
+          loading={loading}
+          dbConnected={data?.dbConnected}
+          getSearchText={(r) => `${r.providerName} ${r.contactPerson} ${r.city}`}
+        />
+        {renderKycModal()}
+      </>
     );
   }
 
@@ -854,70 +990,7 @@ export default function OperationsAndSecurityModules({
           getSearchText={(r) => `${r.businessName} ${r.ownerName} ${r.gstin} ${r.documentType}`}
         />
 
-        {kycPreviewDoc && (
-          <div className="fixed inset-0 z-50 bg-navy-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="bg-white rounded-2xl w-full max-w-lg p-6 shadow-2xl space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="font-bold text-navy-900 text-base flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-emerald-600" /> KYC Document Inspection
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setKycPreviewDoc(null)}
-                  className="p-1 text-slate-400 hover:text-navy-900 cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              <div className="text-xs space-y-1 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
-                <div><strong>Business:</strong> {kycPreviewDoc.businessName}</div>
-                <div><strong>Document:</strong> {kycPreviewDoc.documentType}</div>
-                <div><strong>GSTIN:</strong> {kycPreviewDoc.gstin}</div>
-                <div><strong>Document File Ref:</strong> {kycPreviewDoc.fileUrl}</div>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-navy-900 mb-1">
-                  Review Notes / Rejection Reason
-                </label>
-                <textarea
-                  rows={2}
-                  value={kycRejectNotes}
-                  onChange={(e) => setKycRejectNotes(e.target.value)}
-                  placeholder="Enter approval remarks or clear rejection reason..."
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-brand-500"
-                />
-              </div>
-              <div className="flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    onRunAction('moderate_kyc', kycPreviewDoc.id, {
-                      reviewStatus: 'rejected',
-                      reviewNotes: kycRejectNotes || 'Document unclear or invalid.',
-                    });
-                    setKycPreviewDoc(null);
-                  }}
-                  className="px-4 py-2 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-semibold cursor-pointer"
-                >
-                  Reject KYC
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onRunAction('moderate_kyc', kycPreviewDoc.id, {
-                      reviewStatus: 'verified',
-                      reviewNotes: kycRejectNotes || 'Verified successfully.',
-                    });
-                    setKycPreviewDoc(null);
-                  }}
-                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
-                >
-                  Approve &amp; Verify
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+        {renderKycModal()}
       </div>
     );
   }

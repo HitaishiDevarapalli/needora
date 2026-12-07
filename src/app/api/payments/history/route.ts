@@ -1,65 +1,37 @@
 import { NextResponse } from 'next/server';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
-import { getRazorpayEnvStatus } from '@/lib/razorpay';
 
 export const dynamic = 'force-dynamic';
 
-/**
- * GET /api/payments/history
- * Returns authenticated customer's real payments, orders, and ledger records.
- */
 export async function GET() {
-  const session = getServerUnifiedSession();
-  const env = getRazorpayEnvStatus();
-
+  const session = await getServerUnifiedSession();
   if (!session) {
-    return NextResponse.json({
-      authenticated: false,
-      payments: [],
-      orders: [],
-      envConfigured: env.readyForCheckout,
-    });
+    return NextResponse.json({ error: 'Sign in required.' }, { status: 401 });
   }
 
   const supabase = getSupabaseServiceClient();
   if (!supabase) {
-    return NextResponse.json({
-      authenticated: true,
-      dbConnected: false,
-      payments: [],
-      orders: [],
-      envConfigured: env.readyForCheckout,
-    });
+    return NextResponse.json({ payments: [], subscriptions: [] });
   }
 
-  const [payRes, orderRes, txnRes] = await Promise.all([
+  const [{ data: payments }, { data: subscriptions }] = await Promise.all([
     supabase
       .from('payments')
-      .select('id, order_id, subscription_id, gateway, razorpay_order_id, razorpay_payment_id, amount_inr, currency, status, payment_method, failure_reason, metadata, created_at, updated_at')
+      .select('id, order_id, gateway, gateway_order_id, gateway_payment_id, amount_inr, status, created_at, metadata')
       .eq('customer_id', session.userId)
       .order('created_at', { ascending: false })
       .limit(50),
     supabase
-      .from('orders')
-      .select('id, order_number, total_inr, payment_method, payment_status, order_status, created_at')
-      .eq('customer_id', session.userId)
-      .order('created_at', { ascending: false })
-      .limit(30),
-    supabase
-      .from('customer_transactions')
-      .select('*')
+      .from('subscriptions')
+      .select('id, merchant_role, razorpay_subscription_id, status, current_period_start, current_period_end, created_at, plan:subscription_plans(name, price_inr, billing_interval)')
       .eq('customer_id', session.userId)
       .order('created_at', { ascending: false })
       .limit(30),
   ]);
 
   return NextResponse.json({
-    authenticated: true,
-    dbConnected: true,
-    envConfigured: env.readyForCheckout,
-    payments: payRes.data || [],
-    orders: orderRes.data || [],
-    transactions: txnRes.data || [],
+    payments: payments || [],
+    subscriptions: subscriptions || [],
   });
 }

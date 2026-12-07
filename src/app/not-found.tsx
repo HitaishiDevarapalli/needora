@@ -1,0 +1,5 @@
+import Link from 'next/link';
+import {ArrowLeft,ArrowRight,MapPin,Search} from 'lucide-react';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
+export default function NotFound(){return <div className="premium-site"><Header/><main className="premium-container py-24 text-center"><div className="mx-auto mb-7 flex h-24 w-24 items-center justify-center rounded-full bg-[#e9eddf] text-[#83966d]"><MapPin size={45} strokeWidth={1}/></div><span className="eyebrow">404 · A LITTLE OFF THE BEATEN PATH</span><h1 className="mt-5 text-4xl font-medium tracking-tight text-[#203e32]">This discovery isn’t here.</h1><p className="mx-auto mt-5 max-w-md text-sm leading-7 text-[#738568]">The page may have moved, or this listing is no longer available. There’s plenty more to discover around the neighbourhood.</p><div className="mt-9 flex flex-wrap justify-center gap-5"><Link className="premium-button" href="/"><ArrowLeft size={16}/> Back to the neighbourhood</Link><Link className="premium-button" href="/search"><Search size={16}/> Find something local <ArrowRight size={16}/></Link></div></main><Footer/></div>;}

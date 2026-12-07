@@ -1,222 +1,47 @@
-import crypto from 'crypto';
-import { cookies } from 'next/headers';
-import { NextRequest, NextResponse } from 'next/server';
-import { buildOtpAuthUri, generateBase32Secret, verifyTotpCode } from '@/lib/totp';
+import { NextResponse } from 'next/server';
+import { getSupabaseUserClient, saveSupabaseSession } from '@/lib/supabase/session';
+import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
-import {
-  ADMIN_COOKIE_NAME,
-  MFA_COOKIE_NAME,
-  USER_SESSION_COOKIE,
-  getServerUnifiedSession,
-  revalidateServerUnifiedSession,
-  signMfaAal2Cookie,
-  signUnifiedSession,
-} from '@/lib/auth/unifiedSession';
-import { getDefaultDashboardForRole, isAdminRole } from '@/lib/rbac';
-import { signAdminToken } from '@/lib/admin/session';
-import type { AdminRoleKey } from '@/lib/admin/rbac';
+import { isAdminRole } from '@/lib/rbac';
 
-export const dynamic = 'force-dynamic';
-
-/**
- * POST /api/auth/mfa
- * Hardened RFC 6238 Google Authenticator AAL2 Setup & Verification.
- * - Requires authenticated session (never trusts arbitrary client userId or raw secret spoofing).
- * - Persists TOTP secrets strictly server-side in public.user_mfa_credentials.
- * - Issues HMAC-signed AAL2 cookie + refreshes unified/admin session upon verification.
- */
-export async function POST(req: NextRequest) {
-  const session = await revalidateServerUnifiedSession();
-  if (!session) {
-    return NextResponse.json(
-      { error: 'Please sign in first before enrolling or verifying Google Authenticator.' },
-      { status: 401 }
-    );
+export async function POST(request: Request) {
+  const client = await getSupabaseUserClient();
+  if (!client) return NextResponse.json({ error: 'Sign in before configuring MFA.' }, { status: 401 });
+  const identity = await client.auth.getUser();
+  const profile = identity.data.user
+    ? await getSupabaseServiceClient()?.from('customers').select('is_active,is_deleted').eq('id', identity.data.user.id).maybeSingle()
+    : null;
+  if (!profile?.data?.is_active || profile.data.is_deleted) {
+    return NextResponse.json({ error: 'An active account is required.' }, { status: 403 });
   }
-
-  let body: { action?: 'status' | 'setup' | 'verify'; code?: string } = {};
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: 'Invalid JSON request.' }, { status: 400 });
-  }
-
-  const supabase = getSupabaseServiceClient();
-
-  if (body.action === 'status') {
-    let mfaEnabled = Boolean(session.mfaEnabled);
-    if (supabase) {
-      const { data } = await supabase
-        .from('user_mfa_credentials')
-        .select('is_mfa_enabled, last_verified_at')
-        .eq('user_id', session.userId)
-        .maybeSingle();
-      if (data) {
-        mfaEnabled = Boolean(data.is_mfa_enabled);
-      }
-    }
-    return NextResponse.json({
-      userId: session.userId,
-      email: session.email,
-      mfaEnabled,
-      mfaVerified: Boolean(session.mfaVerified),
-      isAdmin: isAdminRole(session.roles),
-    });
-  }
-
+  const body = await request.json().catch(() => null);
+  if (!body) return NextResponse.json({ error: 'Invalid JSON.' }, { status: 400 });
+  const factors = await client.auth.mfa.listFactors();
+  if (factors.error) return NextResponse.json({ error: 'Unable to load authentication factors.' }, { status: 503 });
   if (body.action === 'setup') {
-    if (!supabase) {
-      return NextResponse.json(
-        { error: 'Database connection required to store MFA enrollment secrets securely.' },
-        { status: 503 }
-      );
+    if (factors.data.totp.some(factor => factor.status === 'verified')) {
+      return NextResponse.json({ error: 'An authenticator is already enrolled. Use the verification page.' }, { status: 409 });
     }
-
-    const secret = generateBase32Secret(20);
-    const label = (session.email || session.phone || 'partner@needora.in').trim();
-    const otpauthUri = buildOtpAuthUri(label, secret, 'Needora');
-    const backupCodes = Array.from({ length: 6 }, () =>
-      crypto.randomBytes(4).toString('hex').toUpperCase()
-    );
-
-    const { error } = await supabase.from('user_mfa_credentials').upsert(
-      {
-        user_id: session.userId,
-        totp_secret_encrypted: secret,
-        is_mfa_enabled: false,
-        backup_codes_hash: backupCodes.map((c) => crypto.createHash('sha256').update(c).digest('hex')),
-      },
-      { onConflict: 'user_id' }
-    );
-
-    if (error) {
-      return NextResponse.json({ error: `Unable to initialize MFA setup: ${error.message}` }, { status: 400 });
+    for (const factor of factors.data.all.filter(factor => factor.factor_type === 'totp' && factor.status === 'unverified')) {
+      const unenroll = await client.auth.mfa.unenroll({ factorId: factor.id });
+      if (unenroll.error) return NextResponse.json({ error: 'Unable to restart authenticator enrollment.' }, { status: 503 });
     }
-
-    return NextResponse.json({
-      secret,
-      otpauthUri,
-      backupCodes,
-    });
+    const { data, error } = await client.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Needora authenticator' });
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    return NextResponse.json({ factorId: data.id, secret: data.totp.secret, otpauthUri: data.totp.uri, qrCode: data.totp.qr_code, backupCodes: [] });
   }
-
-  if (body.action === 'verify') {
-    const cleanCode = (body.code || '').trim();
-    if (!/^\d{6}$/.test(cleanCode)) {
-      return NextResponse.json(
-        { verified: false, error: 'Verification code must be exactly 6 digits.' },
-        { status: 400 }
-      );
-    }
-
-    if (!supabase) {
-      return NextResponse.json(
-        { verified: false, error: 'Database connection required to verify stored MFA secret.' },
-        { status: 503 }
-      );
-    }
-
-    // Fetch secret strictly from server-side DB for session.userId (never accept raw secret from client)
-    const { data: cred } = await supabase
-      .from('user_mfa_credentials')
-      .select('totp_secret_encrypted, backup_codes_hash')
-      .eq('user_id', session.userId)
-      .maybeSingle();
-
-    const secret = cred?.totp_secret_encrypted || '';
-    if (!secret) {
-      return NextResponse.json(
-        {
-          verified: false,
-          needsEnrollment: true,
-          error: 'Google Authenticator is not enrolled yet. Complete MFA setup first.',
-        },
-        { status: 400 }
-      );
-    }
-
-    const ok = verifyTotpCode(secret, cleanCode, 1);
-    if (!ok) {
-      return NextResponse.json(
-        { verified: false, error: 'Invalid authenticator code. Please check your Google Authenticator app.' },
-        { status: 401 }
-      );
-    }
-
-    await supabase
-      .from('user_mfa_credentials')
-      .update({ is_mfa_enabled: true, last_verified_at: new Date().toISOString() })
-      .eq('user_id', session.userId);
-
-    const store = cookies();
-    const mfaCookieVal = signMfaAal2Cookie(session.userId, 60 * 60 * 8);
-    store.set(MFA_COOKIE_NAME, mfaCookieVal, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-      path: '/',
-      maxAge: 60 * 60 * 8,
-    });
-
-    const refreshedSession = {
-      ...session,
-      mfaEnabled: true,
-      mfaVerified: true,
-      activeRole: isAdminRole(session.roles)
-        ? (session.roles.find((r) => isAdminRole([r])) || session.activeRole || 'admin')
-        : session.activeRole,
-      exp: Date.now() + 1000 * 60 * 60 * 24 * 7,
-    };
-
-    store.set(USER_SESSION_COOKIE, signUnifiedSession(refreshedSession), {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-      path: '/',
-      maxAge: 60 * 60 * 24 * 7,
-    });
-
-    if (isAdminRole(refreshedSession.roles)) {
-      const adminRole = (refreshedSession.roles.find((r) =>
-        ['super_admin', 'admin', 'moderator', 'content_manager', 'verification_manager'].includes(r)
-      ) || 'admin') as AdminRoleKey;
-
-      const adminToken = signAdminToken({
-        userId: refreshedSession.userId,
-        name: refreshedSession.name,
-        email: refreshedSession.email,
-        role: adminRole,
-        mfaVerified: true,
-        exp: Date.now() + 1000 * 60 * 60 * 8,
-      });
-
-      store.set(ADMIN_COOKIE_NAME, adminToken, {
-        httpOnly: true,
-        sameSite: 'lax',
-        secure: process.env.NODE_ENV === 'production',
-        path: '/',
-        maxAge: 60 * 60 * 8,
-      });
-    }
-
-    return NextResponse.json({
-      verified: true,
-      aal: 'aal2',
-      redirectTo: getDefaultDashboardForRole(refreshedSession.activeRole),
-    });
+  if (body.action !== 'verify' || !/^\d{6}$/.test(String(body.code || ''))) {
+    return NextResponse.json({ error: 'Enter a six-digit authenticator code.' }, { status: 400 });
   }
-
-  return NextResponse.json({ error: 'Unsupported MFA action.' }, { status: 400 });
-}
-
-export async function GET() {
-  const session = getServerUnifiedSession();
-  if (!session) {
-    return NextResponse.json({ authenticated: false, mfaVerified: false }, { status: 401 });
-  }
-  return NextResponse.json({
-    authenticated: true,
-    mfaEnabled: Boolean(session.mfaEnabled),
-    mfaVerified: Boolean(session.mfaVerified),
-  });
+  const factor = factors.data.all.find(factor =>
+    factor.factor_type === 'totp' && (!body.factorId || factor.id === body.factorId));
+  if (!factor) return NextResponse.json({ error: 'Enroll an authenticator first.' }, { status: 400 });
+  const { data, error } = await client.auth.mfa.challengeAndVerify({ factorId: factor.id, code: String(body.code) });
+  if (error) return NextResponse.json({ error: 'Invalid or expired authenticator code.' }, { status: 401 });
+  await saveSupabaseSession(data);
+  const session = await getServerUnifiedSession();
+  const redirectTo = session && isAdminRole(session.roles) ? '/admin'
+    : session?.retailerStatus === 'approved' ? '/retailer'
+    : session?.serviceStatus === 'approved' ? '/service-partner' : '/customer/home';
+  return NextResponse.json({ verified: true, aal: 'aal2', redirectTo });
 }

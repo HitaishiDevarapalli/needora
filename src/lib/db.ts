@@ -1,31 +1,13 @@
-// NEEDORA POSTGRESQL DATABASE & PRISMA CLIENT ENGINE
-// Provides safe singleton PrismaClient connection and transactions.
+import { getSupabaseServiceClient } from '@/lib/supabase/server';
 
-import { PrismaClient } from '@prisma/client';
-
-const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined;
-};
-
-export const prisma =
-  globalForPrisma.prisma ??
-  new PrismaClient({
-    log: process.env.NODE_ENV === 'development' ? ['query', 'error', 'warn'] : ['error'],
-  });
-
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
-
-/**
- * Health check helper to verify database connection
- */
 export async function checkDatabaseConnection(): Promise<{ connected: boolean; latencyMs?: number; error?: string }> {
+  const database = getSupabaseServiceClient();
+  if (!database) return { connected: false, error: 'Supabase server credentials are missing.' };
   const start = Date.now();
   try {
-    await prisma.$queryRaw`SELECT 1`;
-    return { connected: true, latencyMs: Date.now() - start };
-  } catch (err: any) {
-    return { connected: false, error: err?.message || 'Database unavailable' };
+    const { error } = await database.from('platform_settings').select('id').limit(0);
+    return { connected: !error, latencyMs: Date.now() - start, ...(error ? { error: error.message } : {}) };
+  } catch {
+    return { connected: false, error: 'Unable to reach Supabase.' };
   }
 }
-
-export default prisma;

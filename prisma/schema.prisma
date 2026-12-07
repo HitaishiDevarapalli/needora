@@ -1082,8 +1082,6 @@ model Order {
   longitude          Float?
   subtotal           Float
   totalAmount        Float
-  paymentStatus      String               @default("pending") @map("payment_status")
-  paymentMethod      String               @default("upi") @map("payment_method")
   status             String               @default("pending") // "pending" | "accepted" | "rejected" | "packed" | "out_for_delivery" | "delivered" | "cancelled"
   cancellationReason String?
   deletedAt          DateTime?
@@ -1092,7 +1090,6 @@ model Order {
 
   items              OrderItem[]
   history            OrderStatusHistory[]
-  payments           Payment[]
 
   @@index([customerId])
   @@index([businessId])
@@ -1130,93 +1127,4 @@ model OrderStatusHistory {
 
   @@index([orderId])
   @@map("order_status_history")
-}
-
-model Payment {
-  id                String    @id @default(uuid())
-  customerId        String?   @map("customer_id")
-  orderId           String?   @map("order_id")
-  order             Order?    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  subscriptionId    String?   @map("subscription_id")
-  gateway           String    @default("razorpay")
-  gatewayPaymentId  String?   @unique @map("gateway_payment_id")
-  razorpayOrderId   String?   @unique @map("razorpay_order_id")
-  razorpayPaymentId String?   @unique @map("razorpay_payment_id")
-  razorpaySignature String?   @map("razorpay_signature")
-  amountInr         Float     @map("amount_inr")
-  currency          String    @default("INR")
-  status            String    @default("created")
-  paymentMethod     String?   @map("payment_method")
-  failureReason     String?   @map("failure_reason")
-  metadata          Json?
-  createdAt         DateTime  @default(now()) @map("created_at")
-  updatedAt         DateTime  @updatedAt @map("updated_at")
-
-  @@index([customerId, createdAt])
-  @@index([orderId])
-  @@map("payments")
-}
-
-model SubscriptionPlan {
-  id                  String   @id @default(uuid())
-  planCode            String   @unique @map("plan_code")
-  name                String
-  description         String?
-  priceInr            Float    @map("price_inr")
-  currency            String   @default("INR")
-  billingInterval     String   @default("monthly") @map("billing_interval")
-  merchantRole        String   @default("all") @map("merchant_role")
-  razorpayPlanId      String?  @map("razorpay_plan_id")
-  maxProducts         Int      @default(50) @map("max_products")
-  maxReels            Int      @default(5) @map("max_reels")
-  hasPosIngestion     Boolean  @default(false) @map("has_pos_ingestion")
-  hasPriorityListing  Boolean  @default(false) @map("has_priority_listing")
-  hasMultiBranch      Boolean  @default(false) @map("has_multi_branch")
-  isActive            Boolean  @default(true) @map("is_active")
-  createdAt           DateTime @default(now()) @map("created_at")
-  updatedAt           DateTime @updatedAt @map("updated_at")
-
-  subscriptions       Subscription[]
-
-  @@map("subscription_plans")
-}
-
-model Subscription {
-  id                     String           @id @default(uuid())
-  retailerId             String?          @map("retailer_id")
-  providerId             String?          @map("provider_id")
-  customerId             String?          @map("customer_id")
-  merchantId             String?          @map("merchant_id")
-  merchantRole           String           @default("retailer") @map("merchant_role")
-  planId                 String           @map("plan_id")
-  plan                   SubscriptionPlan @relation(fields: [planId], references: [id], onDelete: Restrict)
-  razorpaySubscriptionId String?          @unique @map("razorpay_subscription_id")
-  razorpayPlanId         String?          @map("razorpay_plan_id")
-  shortUrl               String?          @map("short_url")
-  status                 String           @default("created")
-  currentPeriodStart     DateTime         @map("current_period_start")
-  currentPeriodEnd       DateTime         @map("current_period_end")
-  nextBillingAt          DateTime?        @map("next_billing_at")
-  pausedAt               DateTime?        @map("paused_at")
-  cancelledAt            DateTime?        @map("cancelled_at")
-  endedAt                DateTime?        @map("ended_at")
-  createdAt              DateTime         @default(now()) @map("created_at")
-  updatedAt              DateTime         @updatedAt @map("updated_at")
-
-  @@index([customerId, merchantRole])
-  @@map("subscriptions")
-}
-
-model PaymentWebhookEvent {
-  id                String   @id @default(uuid())
-  razorpayEventId   String   @unique @map("razorpay_event_id")
-  eventType         String   @map("event_type")
-  payload           Json
-  signatureVerified Boolean  @default(true) @map("signature_verified")
-  processingStatus  String   @default("received") @map("processing_status")
-  processingError   String?  @map("processing_error")
-  createdAt         DateTime @default(now()) @map("created_at")
-  processedAt       DateTime @default(now()) @map("processed_at")
-
-  @@map("payment_webhook_events")
 }

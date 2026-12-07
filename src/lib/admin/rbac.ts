@@ -30,6 +30,12 @@ export type AdminModuleId =
   | 'reports'
   | 'kyc'
   | 'orders'
+  | 'bookings'
+  | 'payments'
+  | 'subscriptions'
+  | 'banners'
+  | 'services'
+  | 'reviews'
   | 'retailer-applications'
   | 'service-applications'
   | 'enquiries'
@@ -79,6 +85,12 @@ const ALL_MODULES: AdminModuleId[] = [
   'reports',
   'kyc',
   'orders',
+  'bookings',
+  'payments',
+  'subscriptions',
+  'banners',
+  'services',
+  'reviews',
   'retailer-applications',
   'service-applications',
   'enquiries',
@@ -92,6 +104,8 @@ export const ROLE_ALLOWED_MODULES: Record<AdminRoleKey, AdminModuleId[]> = {
   super_admin: ALL_MODULES,
   admin: ALL_MODULES.filter((m) => m !== 'roles'),
   moderator: [
+    'services',
+    'reviews',
     'overview',
     'customers',
     'shops',
@@ -108,6 +122,8 @@ export const ROLE_ALLOWED_MODULES: Record<AdminRoleKey, AdminModuleId[]> = {
     'profile',
   ],
   content_manager: [
+    'banners',
+    'services',
     'overview',
     'shops',
     'products',
@@ -145,13 +161,8 @@ export function canAccessModule(role: AdminRoleKey, moduleId: AdminModuleId): bo
 export function canPerformAdminAction(role: AdminRoleKey, action: string): boolean {
   if (role === 'super_admin') return true;
 
-  // Sensitive privilege escalation & platform governance actions locked strictly to Super Admin
-  if (
-    action === 'update_admin_role' ||
-    action === 'update_platform_settings' ||
-    action === 'save_platform_setting' ||
-    action === 'delete_user'
-  ) {
+  // Privilege escalation & role changes strictly locked to Super Admin
+  if (action === 'update_admin_role' || action === 'update_platform_settings') {
     return false;
   }
 

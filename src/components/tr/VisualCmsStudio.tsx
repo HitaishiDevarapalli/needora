@@ -61,6 +61,7 @@ export default function VisualCmsStudio({
         body: JSON.stringify({ action, state: draft }),
       });
       const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Unable to save site content.');
       if (json.draft) setDraft(json.draft);
       if (action === 'publish' || action === 'reset') {
         applyCmsThemeCss(json.published || DEFAULT_CMS_STATE);
@@ -75,6 +76,8 @@ export default function VisualCmsStudio({
             ? 'Reset to Needora official #101A43 / #FF681E defaults.'
             : 'Draft saved cleanly! Click Preview Live or Publish when ready.'
       );
+    } catch (error) {
+      setStatusMessage(error instanceof Error ? error.message : 'Unable to save site content.');
     } finally {
       setSaving(false);
     }

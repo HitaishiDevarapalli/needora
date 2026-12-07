@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Trash2, ArrowUpRight } from 'lucide-react';
+import { useAccountRecords } from '@/hooks/useAccountRecords';
 import ProfileSubpageShell from '@/components/tr/ProfileSubpageShell';
 
 interface SavedRow {
@@ -13,22 +14,17 @@ interface SavedRow {
   href: string;
 }
 
-const INITIAL_SAVED: SavedRow[] = [
-  { id: 'sv-1', entity_type: 'product', title: 'Daikin 1.5T 5-Star Inverter Split AC', subtitle: 'Vijay Digitals · Vijayawada · ₹39,490', href: '/products' },
-  { id: 'sv-2', entity_type: 'service', title: 'Split AC Gas Refill & Cooling Service', subtitle: 'Sai CoolTech · Hyderabad · Starts ₹499', href: '/services' },
-  { id: 'sv-3', entity_type: 'reel', title: '4K QLED TV Live Store Demo (10s Reel)', subtitle: 'Vijay Digitals · Benz Circle', href: '/videos' },
-];
-
 export default function ProfileSavedPage() {
   const [tab, setTab] = useState<'all' | 'product' | 'service' | 'reel'>('all');
-  const [items, setItems] = useState<SavedRow[]>(INITIAL_SAVED);
+  const { records: items, error, loading, mutate } = useAccountRecords<SavedRow>('saved');
 
   const visible = items.filter((i) => tab === 'all' || i.entity_type === tab);
 
   return (
     <ProfileSubpageShell
+      error={error} loading={loading}
       title="Saved Items"
-      subtitle="Manage saved products, services, and 9:16 merchant reels from saved_list."
+      subtitle="Manage your saved products, services and community content."
     >
       <div className="flex flex-wrap gap-2 mb-5">
         {(['all', 'product', 'service', 'reel'] as const).map((t) => (
@@ -72,7 +68,7 @@ export default function ProfileSavedPage() {
                 </Link>
                 <button
                   type="button"
-                  onClick={() => setItems((prev) => prev.filter((x) => x.id !== item.id))}
+                  onClick={() => void mutate('DELETE', { id: item.id })}
                   className="rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600"
                 >
                   <Trash2 className="h-4 w-4" />

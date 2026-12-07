@@ -14,7 +14,7 @@ import {
   Check,
   Store,
 } from 'lucide-react';
-import { LOCAL_REELS, LocalReelItem, LocalReelType } from '@/data/futuristicCatalog';
+import { LocalReelItem, LocalReelType } from '@/data/futuristicCatalog';
 
 type ReelTab = 'All' | 'Shop Reels' | 'Product Reels' | 'Service Reels';
 
@@ -30,12 +30,12 @@ export default function VideoReelsSection() {
   const [liveReels, setLiveReels] = useState<LocalReelItem[]>([]);
 
   useEffect(() => {
-    fetch('/api/discovery', { cache: 'no-store' })
+    fetch('/api/videos', { cache: 'no-store' })
       .then((r) => r.json())
       .then((json) => {
-        if (json.dbConnected && Array.isArray(json.reels) && json.reels.length > 0) {
+        if (Array.isArray(json.data)) {
           setLiveReels(
-            json.reels.map((r: any) => ({
+            json.data.map((r: any) => ({
               id: r.id,
               type:
                 r.reelType === 'product'
@@ -46,11 +46,11 @@ export default function VideoReelsSection() {
               badgeLabel: `${(r.reelType || 'shop').toUpperCase()} REEL`,
               badgeBg: 'bg-navy-900 text-white',
               title: r.caption,
-              businessName: r.businessName || 'Verified Store',
+              businessName: r.merchantName || 'Verified Store',
               subjectName: r.caption,
               city: 'Local',
               views: `${r.views || 0} views`,
-              likes: r.likes || 0,
+              likes: r.likes?.length || 0,
               duration: '0:30',
               thumbnail:
                 r.thumbnailUrl ||
@@ -63,7 +63,7 @@ export default function VideoReelsSection() {
       .catch(() => {});
   }, []);
 
-  const pool = liveReels.length > 0 ? liveReels : LOCAL_REELS;
+  const pool = liveReels;
   const tabToType: Record<Exclude<ReelTab, 'All'>, LocalReelType> = {
     'Shop Reels': 'Shop',
     'Product Reels': 'Product',
@@ -79,14 +79,24 @@ export default function VideoReelsSection() {
     scrollContainerRef.current.scrollBy({ left: offset, behavior: 'smooth' });
   };
 
-  const toggleLike = (e: React.MouseEvent, id: string) => {
+  const [error, setError] = useState('');
+  const toggleLike = async (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
-    setLikedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+    try {
+      const response = await fetch('/api/posts/' + id + '/like', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Unable to like reel.');
+      setLikedIds(previous => ({ ...previous, [id]: data.liked }));
+      setLiveReels(previous => previous.map(reel => reel.id === id ? { ...reel, likes: Math.max(0, reel.likes + (data.liked ? 1 : -1)) } : reel));
+    } catch (error) { setError(error instanceof Error ? error.message : 'Unable to like reel.'); }
   };
-
-  const toggleSave = (e: React.MouseEvent, id: string) => {
+  const toggleSave = async (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
-    setSavedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+    try {
+      const value = !savedIds[id];
+      const response = await fetch('/api/account/saved', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'save', entityType: 'reel', entityId: id, value }) });
+      const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Unable to save reel.');
+      setSavedIds(previous => ({ ...previous, [id]: value }));
+    } catch (error) { setError(error instanceof Error ? error.message : 'Unable to save reel.'); }
   };
 
   const handleShare = (e: React.MouseEvent, reel: LocalReelItem) => {
@@ -101,6 +111,7 @@ export default function VideoReelsSection() {
   return (
     <section id="local-reels" className="py-10 sm:py-12 bg-white overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {error && <p role="alert" className="mb-4 text-red-700">{error}</p>}
         {/* Top Row matching Reference */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
           <div>
@@ -169,7 +180,7 @@ export default function VideoReelsSection() {
               return (
                 <div
                   key={reel.id}
-                  onClick={() => setSelectedReel(reel)}
+                  onClick={() => { window.location.href = '/videos?reel=' + reel.id; }}
                   className="snap-start shrink-0 w-[200px] sm:w-[215px] h-[136px] relative rounded-xl overflow-hidden bg-navy-900 shadow-xs hover:shadow-card transition-all cursor-pointer group"
                 >
                   <img

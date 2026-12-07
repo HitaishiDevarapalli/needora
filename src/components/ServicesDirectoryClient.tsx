@@ -3,8 +3,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { POPULAR_SERVICES } from '@/data/mockData';
-import { SERVICE_CATEGORIES, SERVICE_EXPERTS } from '@/data/futuristicCatalog';
+
+
 import { useSupabaseRealtimeSync } from '@/hooks/useSupabaseRealtimeSync';
 import { MANDATORY_INSPECTION_DISCLOSURE } from '@/lib/trValidation';
 import {
@@ -61,7 +61,7 @@ export default function ServicesDirectoryClient() {
   const categoryTabs =
     dbConnected && liveCategories.length > 0
       ? liveCategories.map((c: any) => ({ id: c.id, slug: c.slug, name: c.name }))
-      : SERVICE_CATEGORIES;
+      : [];
 
   const expertsPool = dbConnected
     ? liveProviders.map((p: any) => {
@@ -69,25 +69,25 @@ export default function ServicesDirectoryClient() {
         const minPrice =
           providerServices.length > 0
             ? Math.min(...providerServices.map((s: any) => Number(s.price_inr || 199)))
-            : 299;
+            : null;
         return {
           id: p.id,
           name: p.provider_name,
           role: p.primary_category || 'Home Service Specialist',
-          rating: 4.9,
+          rating: 'No reviews yet',
           jobsCompleted: 'Verified',
           skills: Array.isArray(p.skills) && p.skills.length > 0 ? p.skills : [p.primary_category || 'Inspection'],
           availability: p.is_online ? 'Online Now' : 'Scheduled Visits',
-          startingPrice: `₹${minPrice} visit`,
+          startingPrice: minPrice === null ? 'Rate card pending' : `₹${minPrice} visit`,
           location: `${p.workshop_address || ''}, ${p.city || 'Vijayawada'}`,
           avatar:
             'https://images.unsplash.com/photo-1581578731548-c64645cc6952?w=300&auto=format&fit=crop&q=80',
-          phone: '',
-          whatsapp: '',
+          phone: p.contact_phone || '',
+          whatsapp: (p.contact_phone || '').replace(/\D/g, ''),
           firstServiceId: providerServices[0]?.id || null,
         };
       })
-    : SERVICE_EXPERTS.map((e) => ({ ...e, firstServiceId: null }));
+    : [];
 
   const activeCategoryName =
     categoryTabs.find((c) => c.slug === selectedSlug)?.name.toLowerCase() || '';
@@ -100,39 +100,9 @@ export default function ServicesDirectoryClient() {
     );
   });
 
-  const handleBookVisit = async (expert: any) => {
-    if (!dbConnected) {
-      setBookingNotice(
-        'Database connection required to create live service appointments.'
-      );
-      setTimeout(() => setBookingNotice(null), 4000);
-      return;
-    }
-    const res = await fetch('/api/sync/customer', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'book_appointment',
-        payload: {
-          provider_id: expert.id,
-          service_id: expert.firstServiceId,
-          customer_name: 'Verified Customer',
-          customer_phone: '+919848000000',
-          service_address: expert.location,
-          appointment_date: new Date().toISOString().slice(0, 10),
-          time_slot: '10:00 AM - 12:00 PM',
-          service_latitude: 16.5062,
-          service_longitude: 80.648,
-        },
-      }),
-    });
-    const json = await res.json();
-    if (res.status === 401) {
-      window.location.href = '/login';
-      return;
-    }
-    setBookingNotice(json.error || `Appointment booked with ${expert.name}! Live update sent to Provider Portal.`);
-    setTimeout(() => setBookingNotice(null), 4500);
+  const handleBookVisit = (expert: any) => {
+    if (!expert.firstServiceId) { setBookingNotice('This provider has no published service rate card yet.'); return; }
+    window.location.assign('/service/book/' + expert.firstServiceId);
   };
 
   return (
@@ -143,6 +113,7 @@ export default function ServicesDirectoryClient() {
         </div>
       )}
 
+      {dbConnected === false && <p role="alert" className="mb-5 text-red-700">Unable to load current services. Please try again.</p>}
       {/* Breadcrumb & Title */}
       <div className="mb-6">
         <div className="flex items-center gap-3 mb-3">
@@ -300,12 +271,12 @@ export default function ServicesDirectoryClient() {
               description: s.additional_charges_note || MANDATORY_INSPECTION_DISCLOSURE,
               tagline: `₹${s.price_inr} Inspection Visit`,
               badge: 'Verified Rate Card',
-              rating: 4.8,
-              reviewCount: 42,
+              rating: null,
+              reviewCount: 0,
               image:
                 'https://images.unsplash.com/photo-1581578731548-c64645cc6952?w=700&auto=format&fit=crop&q=80',
             }))
-          : POPULAR_SERVICES
+          : []
         ).map((serv) => (
           <Link
             key={serv.id}

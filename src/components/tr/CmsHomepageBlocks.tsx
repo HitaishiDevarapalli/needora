@@ -79,7 +79,7 @@ export function CmsDiscoveryExtensionSections() {
                       <Tag className="h-4 w-4" /> Trending Local Offers
                     </span>
                     <h3 className="mt-2 font-display text-2xl font-extrabold text-[#101A43]">
-                      Use Code NEEDORA10 &amp; Save Locally
+                      Explore Current Local Offers
                     </h3>
                     <p className="mt-1.5 text-xs text-[#70778A]">
                       Verified coupons across electronics, home services, beauty salons &amp; lifestyle stores.
@@ -101,17 +101,17 @@ export function CmsDiscoveryExtensionSections() {
                       <Calendar className="h-4 w-4" /> Upcoming Local Events
                     </span>
                     <h3 className="mt-2 font-display text-2xl font-extrabold text-[#101A43]">
-                      Mega Electronics &amp; Local Bazaar Expo
+                      Discover Upcoming Local Events
                     </h3>
                     <p className="mt-1.5 text-xs text-[#70778A]">
                       Discover live store showcases, workshops &amp; spot festive discounts happening near your city.
                     </p>
                   </div>
                   <Link
-                    href="/events/vijayawada-2026"
+                    href="/events"
                     className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-[#101A43] hover:text-[#FF681E]"
                   >
-                    Reserve Free Pass <ArrowRight className="h-4 w-4" />
+                    Browse Events <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
               )}

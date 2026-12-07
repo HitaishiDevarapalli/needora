@@ -1,10 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Header from '@/components/Header';
 import BottomCtaSection from '@/components/BottomCtaSection';
-import { MOCK_CUSTOMER_ENQUIRIES } from '@/data/mockData';
 import { CustomerEnquiry } from '@/types';
 import { 
   MessageSquare, 
@@ -27,7 +26,17 @@ import {
 } from 'lucide-react';
 
 export default function MyEnquiriesPage() {
-  const [enquiries, setEnquiries] = useState<CustomerEnquiry[]>(MOCK_CUSTOMER_ENQUIRIES);
+  const [enquiries, setEnquiries] = useState<CustomerEnquiry[]>([]);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/enquiries', { cache: 'no-store', signal: controller.signal }).then(async response => {
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Unable to load enquiries.');
+      setEnquiries(data.data);
+    }).catch(error => { if (!controller.signal.aborted) setError(error.message); });
+    return () => controller.abort();
+  }, []);
   const [activeFilter, setActiveFilter] = useState<'All' | 'Quotes Received' | 'Awaiting Response' | 'Business Responded' | 'Closed'>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedEnquiry, setSelectedEnquiry] = useState<CustomerEnquiry | null>(null);
@@ -51,15 +60,23 @@ export default function MyEnquiriesPage() {
     return true;
   });
 
-  const handleCloseEnquiry = (id: string) => {
-    setEnquiries((prev) =>
-      prev.map((e) => (e.id === id ? { ...e, status: 'Closed' } : e))
-    );
+  const handleCloseEnquiry = async (id: string) => {
+    try {
+      const response = await fetch('/api/enquiries/' + id, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: 'Closed' }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Unable to close enquiry.');
+      setEnquiries(previous => previous.map(enquiry => enquiry.id === id ? { ...enquiry, status: 'Closed' } : enquiry));
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Unable to close enquiry.');
+    }
   };
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
       <Header />
+      {error && <p role="alert" className="bg-red-50 p-4 text-sm text-red-700">{error}</p>}
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         

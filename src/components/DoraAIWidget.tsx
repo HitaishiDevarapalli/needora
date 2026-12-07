@@ -14,6 +14,7 @@ import {
   MessageCircle,
   MapPin,
   ArrowUpRight,
+  Globe,
 } from 'lucide-react';
 import { getStoredCity } from '@/lib/preferences';
 
@@ -37,6 +38,7 @@ interface DoraMessage {
 }
 
 interface DoraConversation {
+  serverId?:string;
   id: string;
   title: string;
   is_deleted: boolean;
@@ -63,48 +65,27 @@ export default function DoraAIWidget() {
   const [showHistory, setShowHistory] = useState(false);
   const [input, setInput] = useState('');
   const [language, setLanguage] = useState<'en' | 'te' | 'hi'>('en');
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [conversations, setConversations] = useState<DoraConversation[]>([]);
+  const [accountId,setAccountId]=useState<string|null|undefined>(undefined);
+  const [historyError,setHistoryError]=useState('');
   const [activeId, setActiveId] = useState<string>('');
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as DoraConversation[];
-        const activeList = parsed.filter((c) => !c.is_deleted);
-        if (activeList.length > 0) {
-          setConversations(parsed);
-          setActiveId(activeList[0].id);
-          return;
-        }
-      }
-    } catch {
-      // Ignore parse failures
-    }
-    const fresh: DoraConversation = {
-      id: `conv-${Date.now()}`,
-      title: 'New Conversation',
-      is_deleted: false,
-      deleted_at: null,
-      updated_at: new Date().toISOString(),
-      messages: [makeWelcomeMessage('en')],
-    };
-    setConversations([fresh]);
-    setActiveId(fresh.id);
-  }, []);
-
-  useEffect(() => {
-    if (conversations.length > 0) {
-      try {
-        localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(conversations));
-      } catch {
-        // Ignore storage errors
-      }
-    }
-  }, [conversations]);
+    let active=true;
+    const fresh=()=>{const conversation:DoraConversation={id:'conv-'+Date.now(),title:'New Conversation',is_deleted:false,deleted_at:null,updated_at:new Date().toISOString(),messages:[makeWelcomeMessage('en')]};setConversations([conversation]);setActiveId(conversation.id);};
+    const load=async()=>{
+      try{const response=await fetch('/api/auth/session',{cache:'no-store'});if(!response.ok)throw new Error('Session unavailable.');const identity=await response.json();if(!active)return;const id=identity.authenticated?identity.session.userId:null;setAccountId(id);setHistoryError('');
+        if(id){const saved=await fetch('/api/dora/conversations',{cache:'no-store'});const body=await saved.json();if(!saved.ok)throw new Error(body.error);if(!active)return;if(body.conversations.length){setConversations(body.conversations);setActiveId(body.conversations[0].id);}else fresh();}
+        else{const cached=JSON.parse(localStorage.getItem(HISTORY_STORAGE_KEY)||'[]') as DoraConversation[];if(cached.length){setConversations(cached);setActiveId(cached.find(row=>!row.is_deleted)?.id||'');}else fresh();}
+      }catch{if(active){fresh();setHistoryError('Saved history could not be loaded. You can still search.');}}
+    };void load();window.addEventListener('needora_auth_update',load);
+    return()=>{active=false;window.removeEventListener('needora_auth_update',load);};
+  },[]);
+  useEffect(()=>{if(accountId===null&&conversations.length){try{localStorage.setItem(HISTORY_STORAGE_KEY,JSON.stringify(conversations.slice(0,20)));}catch{}}},[conversations,accountId]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -125,7 +106,7 @@ export default function DoraAIWidget() {
     return () => window.removeEventListener('needora_open_dora', handleOpenDora);
   }, []);
 
-  if (pathname === '/dora') return null;
+  if (pathname === '/dora' || pathname?.startsWith('/auth/') || pathname === '/login' || pathname === '/signup' || pathname?.startsWith('/admin')) return null;
 
   const activeConv =
     conversations.find((c) => c.id === activeId && !c.is_deleted) ||
@@ -148,7 +129,11 @@ export default function DoraAIWidget() {
   };
 
   // Soft-delete conversation matching TR Section 5.6 (is_deleted = true, deleted_at = now())
-  const handleSoftDelete = (convId: string) => {
+  const handleSoftDelete = async (convId: string) => {
+    if(!window.confirm('Delete this conversation from your history?'))return;
+    const conversation=conversations.find(row=>row.id===convId);
+    if(conversation?.serverId){try{const response=await fetch('/api/dora/conversations',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:conversation.serverId,deleted:true})});const body=await response.json();if(!response.ok)throw new Error(body.error);setHistoryError('');}catch(error){setHistoryError(error instanceof Error?error.message:'Unable to delete conversation.');return;}}
+
     const deletedAt = new Date().toISOString();
     setConversations((prev) => {
       const updated = prev.map((c) =>
@@ -182,7 +167,7 @@ export default function DoraAIWidget() {
     setShowHistory(false);
 
     const customerMsg: DoraMessage = {
-      id: `msg-u-${Date.now()}`,
+      id: `msg-u-${crypto.randomUUID()}`,
       sender: 'customer',
       text,
     };
@@ -212,13 +197,15 @@ export default function DoraAIWidget() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           message: text,
+          conversationId:accountId?activeConv.serverId:undefined,
           language,
           city: getStoredCity(),
         }),
       });
       const data = await res.json();
+      if(accountId&&!data.conversationId)setHistoryError('This reply could not be saved. Please retry later.');
       const doraMsg: DoraMessage = {
-        id: `msg-d-${Date.now()}`,
+        id: `msg-d-${crypto.randomUUID()}`,
         sender: 'dora_ai',
         text: data.reply || data.error || 'Here are the nearest verified Needora listings.',
         recommendations: Array.isArray(data.recommendations) ? data.recommendations : [],
@@ -226,7 +213,7 @@ export default function DoraAIWidget() {
       setConversations((prev) =>
         prev.map((c) =>
           c.id === activeConv.id
-            ? { ...c, updated_at: new Date().toISOString(), messages: [...c.messages, doraMsg] }
+            ? { ...c, serverId:data.conversationId||c.serverId, updated_at: new Date().toISOString(), messages: [...c.messages, doraMsg] }
             : c
         )
       );
@@ -320,41 +307,79 @@ export default function DoraAIWidget() {
 
   return (
     <>
-      {/* Persistent Bottom-Right Floating Pill (TR Section 5.1, z-50) */}
+      {/* Persistent Bottom-Right Floating Pill (Beige & Forest Green UI, single Sparkles icon) */}
       {!isOpen && (
         <button
           type="button"
           onClick={() => setIsOpen(true)}
           aria-label="Ask Dora AI"
-          className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 rounded-full bg-navy-900 px-5 py-3 text-sm font-semibold text-white shadow-xl ring-1 ring-white/15 transition-all hover:scale-[1.03] hover:bg-navy-800"
+          className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 rounded-full bg-[#183f36] px-5 py-3 text-sm font-semibold text-white shadow-xl ring-1 ring-white/15 transition-all hover:scale-[1.03] hover:bg-[#285747]"
         >
-          <Sparkles className="h-4 w-4 text-brand-400" />
-          <span>✨ Ask Dora</span>
+          <Sparkles className="h-4 w-4 text-[#ed6c37]" />
+          <span>Ask Dora</span>
         </button>
       )}
 
       {/* Slide-Over Drawer: 420px Desktop, 100% Mobile */}
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/35 backdrop-blur-[2px]">
-          <aside className="flex h-full w-full sm:w-[420px] flex-col bg-white shadow-2xl border-l border-slate-200">
+        <div className="fixed inset-0 z-50 flex justify-end bg-[#152e26]/40 backdrop-blur-[2px]">
+          <aside className="flex h-full w-full sm:w-[420px] flex-col bg-[#faf9f5] shadow-2xl border-l border-[#e5e7df]">
             {/* Drawer Header */}
-            <div className="flex items-center justify-between border-b border-slate-200 bg-navy-900 px-4 py-3 text-white">
+            <div className="flex items-center justify-between border-b border-[#255447] bg-[#183f36] px-4 py-3 text-white relative">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-500 text-white">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#ed6c37] text-white">
                   <Sparkles className="h-4 w-4" />
                 </div>
                 <div>
                   <p className="text-sm font-bold leading-tight">Dora AI Assistant</p>
-                  <p className="text-[11px] text-slate-300">Telangana &amp; Andhra Pradesh · Zero Fee</p>
+                  <p className="text-[11px] text-[#d5e2d6]">Telangana &amp; Andhra Pradesh · Zero Fee</p>
                 </div>
               </div>
 
               <div className="flex items-center gap-1.5">
+                {/* Language Switcher Inside Compact Globe Shape */}
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setLangMenuOpen((v) => !v)}
+                    title="Voice & Chat Language"
+                    aria-label="Choose Dora Language"
+                    className={`inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[11px] font-bold transition cursor-pointer ${
+                      langMenuOpen ? 'bg-[#ed6c37] text-white' : 'bg-white/15 hover:bg-white/25 text-white'
+                    }`}
+                  >
+                    <Globe className="h-3.5 w-3.5" />
+                    <span className="uppercase">{language}</span>
+                  </button>
+                  {langMenuOpen && (
+                    <div className="absolute right-0 mt-2 w-40 rounded-xl border border-[#e5e7df] bg-[#faf9f5] p-1.5 shadow-xl z-50 text-[#182b2a]">
+                      {(['en', 'te', 'hi'] as const).map((code) => (
+                        <button
+                          key={code}
+                          type="button"
+                          onClick={() => {
+                            setLanguage(code);
+                            setLangMenuOpen(false);
+                          }}
+                          className={`w-full flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-semibold transition cursor-pointer ${
+                            language === code
+                              ? 'bg-[#183f36] text-white'
+                              : 'hover:bg-[#edf0e8] text-[#182b2a]'
+                          }`}
+                        >
+                          <span>{code === 'en' ? 'English' : code === 'te' ? 'తెలుగు' : 'हिंदी'}</span>
+                          <span className="text-[10px] opacity-75 uppercase">{code}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
                 <button
                   type="button"
                   onClick={handleNewChat}
                   title="New Chat"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 transition"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 transition cursor-pointer"
                 >
                   <Plus className="h-4 w-4" />
                 </button>
@@ -362,8 +387,8 @@ export default function DoraAIWidget() {
                   type="button"
                   onClick={() => setShowHistory((v) => !v)}
                   title="Chat History"
-                  className={`inline-flex h-8 w-8 items-center justify-center rounded-lg transition ${
-                    showHistory ? 'bg-brand-500 text-white' : 'bg-white/10 hover:bg-white/20'
+                  className={`inline-flex h-8 w-8 items-center justify-center rounded-lg transition cursor-pointer ${
+                    showHistory ? 'bg-[#ed6c37] text-white' : 'bg-white/10 hover:bg-white/20'
                   }`}
                 >
                   <Clock className="h-4 w-4" />
@@ -372,34 +397,14 @@ export default function DoraAIWidget() {
                   type="button"
                   onClick={() => setIsOpen(false)}
                   aria-label="Close Dora Drawer"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 transition"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 transition cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
             </div>
 
-            {/* Language Selector Row */}
-            <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-2 text-xs">
-              <span className="font-medium text-slate-500">Voice &amp; Chat Language:</span>
-              <div className="flex items-center gap-1">
-                {(['en', 'te', 'hi'] as const).map((code) => (
-                  <button
-                    key={code}
-                    type="button"
-                    onClick={() => setLanguage(code)}
-                    className={`rounded-md px-2.5 py-1 font-semibold transition ${
-                      language === code
-                        ? 'bg-navy-900 text-white'
-                        : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
-                    }`}
-                  >
-                    {code === 'en' ? 'English' : code === 'te' ? 'తెలుగు' : 'हिंदी'}
-                  </button>
-                ))}
-              </div>
-            </div>
-
+            {historyError&&<p role="alert" className="border-b bg-amber-50 px-4 py-3 text-xs text-amber-800">{historyError}</p>}
             {/* History Panel OR Active Chat Messages */}
             {showHistory ? (
               <div className="flex-1 overflow-y-auto p-4 space-y-2">
@@ -552,6 +557,7 @@ export default function DoraAIWidget() {
                 </button>
                 <input
                   type="text"
+                  aria-label="Ask Dora"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   placeholder={
@@ -561,6 +567,7 @@ export default function DoraAIWidget() {
                 />
                 <button
                   type="submit"
+                  aria-label="Send message to Dora"
                   disabled={!input.trim() || isLoading}
                   className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-white hover:bg-brand-600 disabled:opacity-40"
                 >

@@ -1,79 +1,131 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Clock, ShieldCheck, FileCheck2, ArrowRight } from 'lucide-react';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
+import { Store, Wrench, ArrowRight, Clock, CheckCircle2, AlertCircle } from 'lucide-react';
+import ProfileSubpageShell from '@/components/tr/ProfileSubpageShell';
+
+interface PartnerRecord {
+  kind: 'retailer' | 'provider';
+  name: string;
+  status: string;
+  reason?: string | null;
+}
 
 export default function PendingKycPage() {
-  const [appData, setAppData] = useState<{
-    business_name?: string;
-    city?: string;
-    state?: string;
-    gstin?: string;
-    trade_license_number?: string;
-    kyc_status?: string;
-  }>({
-    business_name: 'Your Store Application',
-    city: 'Vijayawada',
-    state: 'Andhra Pradesh',
-    kyc_status: 'pending',
-  });
+  const [records, setRecords] = useState<PartnerRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem('needora_retailer_application_v35');
-      if (raw) setAppData(JSON.parse(raw));
-    } catch {
-      // ignore
-    }
+    Promise.all([
+      fetch('/api/partners/profile?kind=retailer', { cache: 'no-store' }).then(async (r) => {
+        const d = await r.json();
+        return r.ok && d.profile
+          ? ({
+              kind: 'retailer',
+              name: d.profile.business_name,
+              status: d.profile.kyc_status || 'pending',
+              reason: d.profile.kyc_rejection_reason,
+            } as PartnerRecord)
+          : null;
+      }),
+      fetch('/api/partners/profile?kind=provider', { cache: 'no-store' }).then(async (r) => {
+        const d = await r.json();
+        return r.ok && d.profile
+          ? ({
+              kind: 'provider',
+              name: d.profile.provider_name,
+              status: d.profile.approval_status || 'pending',
+              reason: d.profile.review_notes,
+            } as PartnerRecord)
+          : null;
+      }),
+    ])
+      .then((list) => setRecords(list.filter((item): item is PartnerRecord => Boolean(item))))
+      .catch((err) => setError(err instanceof Error ? err.message : 'Unable to load application status.'))
+      .finally(() => setLoading(false));
   }, []);
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
-      <Header />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-12">
-        <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm text-center space-y-4">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
-            <Clock className="h-7 w-7" />
-          </div>
-          <span className="inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase text-amber-800">
-            KYC Status: {appData.kyc_status || 'pending'}
-          </span>
-          <h1 className="text-2xl font-extrabold text-navy-900">
-            {appData.business_name} Under Admin KYC Verification
-          </h1>
-          <p className="text-sm text-slate-600">
-            Our Telangana &amp; Andhra Pradesh compliance team is reviewing your Trade License (
-            <span className="font-mono font-semibold">{appData.trade_license_number || 'Verified Upload'}</span>) and PostGIS store coordinates in{' '}
-            {appData.city}, {appData.state}.
-          </p>
+    <ProfileSubpageShell
+      loading={loading}
+      error={error}
+      title="Partner Application & KYC Status"
+      subtitle="Admin verifies your submitted KYC before unlocking your Retailer or Service Partner Dashboard."
+    >
+      <div className="space-y-4">
+        {records.map((row) => {
+          const isApproved = row.status === 'approved' || row.status === 'active';
+          const isRejected = row.status === 'rejected' || row.status === 'requires_reupload';
+          const editHref = row.kind === 'retailer' ? '/partner/retailer' : '/partner/service';
+          const dashHref = row.kind === 'retailer' ? '/retailer' : '/service-partner';
 
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-left text-xs text-slate-700 space-y-2">
-            <p className="flex items-center gap-2 font-bold text-navy-900">
-              <FileCheck2 className="h-4 w-4 text-brand-500" /> Next Required Step While Waiting:
-            </p>
-            <p>Enroll Google Authenticator (RFC 6238 TOTP) so you can unlock the Retailer Dashboard immediately once Admin approves KYC.</p>
-          </div>
+          return (
+            <div
+              key={`${row.kind}-${row.name}`}
+              className="rounded-2xl border border-[#e5e7df] bg-[#f5f4ec] p-5 flex flex-wrap items-center justify-between gap-4"
+            >
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-xl bg-white border border-[#e5e7df] flex items-center justify-center text-[#183f36] shrink-0">
+                  {row.kind === 'retailer' ? <Store className="w-5 h-5" /> : <Wrench className="w-5 h-5" />}
+                </div>
+                <div>
+                  <div className="font-bold text-[#182b2a] text-base">{row.name}</div>
+                  <div className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold">
+                    {isApproved ? (
+                      <span className="text-[#496d3b] inline-flex items-center gap-1">
+                        <CheckCircle2 className="w-3.5 h-3.5" /> Approved &amp; Active
+                      </span>
+                    ) : isRejected ? (
+                      <span className="text-[#a24a35] inline-flex items-center gap-1">
+                        <AlertCircle className="w-3.5 h-3.5" /> {row.status} {row.reason ? `— ${row.reason}` : ''}
+                      </span>
+                    ) : (
+                      <span className="text-[#ed6c37] inline-flex items-center gap-1">
+                        <Clock className="w-3.5 h-3.5" /> Pending Admin KYC Verification
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
 
-          <div className="flex flex-wrap justify-center gap-3 pt-2">
-            <Link
-              href="/auth/mfa-setup"
-              className="inline-flex items-center gap-2 rounded-xl bg-navy-900 px-5 py-3 text-xs font-bold text-white hover:bg-navy-800"
-            >
-              <ShieldCheck className="h-4 w-4" /> Set Up Google Authenticator 2FA
-            </Link>
-            <Link
-              href="/retailer/dashboard"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-5 py-3 text-xs font-bold text-navy-900 hover:bg-slate-50"
-            >
-              Preview Retailer Workspace <ArrowRight className="h-4 w-4" />
-            </Link>
+              <div className="flex items-center gap-2">
+                {isApproved ? (
+                  <Link href={dashHref} className="premium-button">
+                    <span>Open Dashboard</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                ) : (
+                  <Link
+                    href={editHref}
+                    className="rounded-lg border border-[#dce1d2] bg-white px-4 py-2.5 text-xs font-bold text-[#183f36] hover:bg-[#edf0e8]"
+                  >
+                    View / Update Application &amp; KYC
+                  </Link>
+                )}
+              </div>
+            </div>
+          );
+        })}
+
+        {!loading && !records.length && !error && (
+          <div className="rounded-2xl border border-[#e5e7df] bg-[#f5f4ec] p-6 text-center space-y-3">
+            <p className="text-sm font-semibold text-[#182b2a]">No partner application submitted yet.</p>
+            <div className="flex flex-wrap justify-center gap-3">
+              <Link href="/partner/retailer" className="premium-button">
+                Apply as Retailer Partner
+              </Link>
+              <Link
+                href="/partner/service"
+                className="rounded-lg border border-[#dce1d2] bg-white px-4 py-3 text-xs font-bold text-[#183f36] hover:bg-[#edf0e8]"
+              >
+                Apply as Service Provider
+              </Link>
+            </div>
           </div>
-        </div>
-      </main>
-      <Footer />
-    </div>
+        )}
+      </div>
+    </ProfileSubpageShell>
   );
 }

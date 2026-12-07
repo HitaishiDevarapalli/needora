@@ -1,2 +1,5 @@
-import ProviderPortalView from '@/components/tr/ProviderPortalView';
-export default function Page() { return <ProviderPortalView initialTab="dashboard" />; }
+import { redirect } from 'next/navigation';
+
+export default function PartnerDashboardRedirect() {
+  redirect('/service-partner');
+}

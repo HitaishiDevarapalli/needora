@@ -1,135 +1,46 @@
 import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/db';
+import { z } from 'zod';
+import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
-import { hasPlatformRole, isAdminRole } from '@/lib/rbac';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request) {
-  try {
-    const { searchParams } = new URL(request.url);
-    const page = parseInt(searchParams.get('page') || '1', 10);
-    const limit = parseInt(searchParams.get('limit') || '10', 10);
-    const skip = (page - 1) * limit;
-
-    try {
-      const [posts, total] = await Promise.all([
-        prisma.post.findMany({
-          where: { publicationStatus: 'published' },
-          include: {
-            author: {
-              select: {
-                id: true,
-                name: true,
-                profile: { select: { profileImage: true, username: true } },
-              },
-            },
-            business: {
-              select: {
-                id: true,
-                name: true,
-                slug: true,
-              },
-            },
-            media: {
-              include: {
-                media: true,
-              },
-              orderBy: { displayOrder: 'asc' },
-            },
-            likes: { select: { userId: true } },
-            comments: {
-              include: {
-                author: { select: { name: true } },
-              },
-              orderBy: { createdAt: 'desc' },
-              take: 5,
-            },
-          },
-          orderBy: { createdAt: 'desc' },
-          skip,
-          take: limit,
-        }),
-        prisma.post.count({ where: { publicationStatus: 'published' } }),
-      ]);
-
-      return NextResponse.json({
-        data: posts.map(p => ({
-          id: p.id,
-          businessId: p.businessId,
-          businessName: p.business?.name || p.author.name,
-          authorName: p.author.name,
-          content: p.caption,
-          imageUrl: p.media[0]?.media.url || null,
-          likes: p.likes.map(l => l.userId),
-          comments: p.comments.map(c => ({
-            id: c.id,
-            userName: c.author.name,
-            text: c.content,
-            createdAt: c.createdAt,
-          })),
-          createdAt: p.createdAt,
-        })),
-        pagination: { total, page, limit, totalPages: Math.ceil(total / limit) },
-      });
-    } catch (e) {
-      return NextResponse.json({
-        data: [],
-        pagination: { total: 0, page: 1, limit, totalPages: 0 },
-        notice: 'Zero fake posts. No posts found in database.',
-      });
-    }
-  } catch (err: any) {
-    return NextResponse.json({ error: 'Failed to retrieve posts' }, { status: 500 });
-  }
+  const database = getSupabaseServiceClient();
+  if (!database) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
+  const params = new URL(request.url).searchParams;
+  const page = Math.max(1, Number(params.get('page')) || 1);
+  const limit = Math.max(1, Math.min(50, Number(params.get('limit')) || 10));
+  const { data, error, count } = await database.from('community_posts')
+    .select('*, author:customers!community_posts_customer_id_fkey(full_name,avatar_url), likes:community_post_likes(user_id), comments:community_post_comments(id,comment_text,created_at,author:customers!community_post_comments_user_id_fkey(full_name))', { count: 'exact' })
+    .eq('is_active', true).eq('moderation_status', 'approved').order('created_at', { ascending: false })
+    .range((page - 1) * limit, page * limit - 1);
+  if (error) return NextResponse.json({ error: 'Unable to load posts.' }, { status: 503 });
+  return NextResponse.json({ data: data.map(row => ({
+    id: row.id, businessId: '', businessName: row.author.full_name, authorName: row.author.full_name,
+    content: row.content, imageUrl: row.image_url, createdAt: row.created_at,
+    likes: row.likes.map((like: Record<string, any>) => like.user_id),
+    comments: row.comments.map((comment: Record<string, any>) => ({
+      id: comment.id, text: comment.comment_text, userName: comment.author.full_name, createdAt: comment.created_at,
+    })),
+  })), pagination: { total: count, page, limit, totalPages: Math.ceil((count || 0) / limit) } });
 }
 
 export async function POST(request: Request) {
-  const session = getServerUnifiedSession();
-  if (!session) {
-    return NextResponse.json({ error: 'Authentication required to create posts.' }, { status: 401 });
-  }
-  if (!hasPlatformRole(session.roles, ['retailer_partner', 'service_provider']) && !isAdminRole(session.roles)) {
-    return NextResponse.json({ error: 'Only approved merchants or admins can publish storefront posts.' }, { status: 403 });
-  }
-
-  try {
-    const body = await request.json();
-    const { content, imageUrl } = body;
-
-    if (!content) {
-      return NextResponse.json({ error: 'Post content is required.' }, { status: 400 });
-    }
-
-    const post = await prisma.post.create({
-      data: {
-        authorId: session.userId,
-        caption: content,
-        contentType: 'post',
-        publicationStatus: 'published',
-        ...(imageUrl
-          ? {
-              media: {
-                create: {
-                  media: {
-                    create: {
-                      uploaderId: session.userId,
-                      storageKey: 'media_' + Date.now(),
-                      url: imageUrl,
-                      mediaType: 'image',
-                      mimeType: 'image/jpeg',
-                      fileSize: 1024,
-                    },
-                  },
-                },
-              },
-            }
-          : {}),
-      },
-    });
-
-    return NextResponse.json({ success: true, post }, { status: 201 });
-  } catch (err: any) {
-    return NextResponse.json({ error: 'Failed to create post' }, { status: 500 });
-  }
+  const session = await getServerUnifiedSession();
+  if (!session) return NextResponse.json({ error: 'Sign in to publish a post.' }, { status: 401 });
+  const parsed = z.object({
+    content: z.string().trim().min(1).max(5000), imageUrl: z.string().url().max(2000).optional(),
+  }).safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: 'Provide post content and a valid uploaded image URL.' }, { status: 400 });
+  const database = getSupabaseServiceClient();
+  if (!database) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
+  const { data, error } = await database.from('community_posts').insert({
+    customer_id: session.userId, content: parsed.data.content, image_url: parsed.data.imageUrl || null,
+  }).select().single();
+  if (error) return NextResponse.json({ error: 'Unable to save the post.' }, { status: 400 });
+  return NextResponse.json({ success: true, post: {
+    id: data.id, businessId: '', businessName: session.name, authorName: session.name,
+    content: data.content, imageUrl: data.image_url, likes: [], comments: [], createdAt: data.created_at,
+  } }, { status: 201 });
 }

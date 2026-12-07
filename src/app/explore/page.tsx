@@ -1,435 +1,518 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { 
-  ArrowLeft, 
-  Search, 
-  MapPin, 
-  Store, 
-  Video, 
-  Share2, 
-  Heart, 
-  MessageCircle, 
-  Filter, 
-  PlusCircle, 
-  Sparkles, 
-  CheckCircle,
-  ExternalLink
+import {
+  ArrowRight,
+  Search,
+  MapPin,
+  Store,
+  Video,
+  Heart,
+  MessageCircle,
+  PlusCircle,
+  Sparkles,
+  CheckCircle2,
+  Compass,
+  Phone,
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import BookingModal from '@/components/BookingModal';
-import { 
-  getStoredBusinesses, 
-  getStoredPosts, 
-  getStoredVideos, 
-  getCurrentUser, 
-  toggleFollowMerchant, 
+import { useSupabaseRealtimeSync } from '@/hooks/useSupabaseRealtimeSync';
+import {
+  getStoredBusinesses,
+  getStoredPosts,
+  getStoredVideos,
+  getCurrentUser,
+  toggleFollowMerchant,
   togglePostLike,
-  StoredBusiness, 
-  StoredPost, 
-  StoredVideo 
+  StoredBusiness,
+  StoredPost,
+  StoredVideo,
 } from '@/lib/storage';
 import { CATEGORIES } from '@/data/mockData';
 
 export default function ExplorePage() {
   const [activeTab, setActiveTab] = useState<'all' | 'businesses' | 'posts' | 'videos'>('all');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
   const [businesses, setBusinesses] = useState<StoredBusiness[]>([]);
   const [posts, setPosts] = useState<StoredPost[]>([]);
   const [videos, setVideos] = useState<StoredVideo[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [actionError, setActionError] = useState('');
   const [currentUser, setCurrentUser] = useState(getCurrentUser());
-  const [selectedBusinessForEnquiry, setSelectedBusinessForEnquiry] = useState<{ id: string; name: string; category: string } | null>(null);
+  const [selectedBusinessForEnquiry, setSelectedBusinessForEnquiry] = useState<{
+    id: string;
+    name: string;
+    category: string;
+  } | null>(null);
 
-  const loadData = () => {
-    setBusinesses(getStoredBusinesses());
-    setPosts(getStoredPosts());
-    setVideos(getStoredVideos());
+  const loadData = useCallback(async () => {
     setCurrentUser(getCurrentUser());
-  };
+    try {
+      const [bizRes, vidRes, postRes] = await Promise.all([
+        fetch('/api/businesses?limit=50', { cache: 'no-store' }),
+        fetch('/api/videos', { cache: 'no-store' }),
+        fetch('/api/posts?limit=25', { cache: 'no-store' }),
+      ]);
 
-  useEffect(() => {
-    loadData();
-    window.addEventListener('needora_storage_update', loadData);
-    return () => window.removeEventListener('needora_storage_update', loadData);
+      const [bizJson, vidJson, postJson] = await Promise.all([
+        bizRes.ok ? bizRes.json() : { data: [] },
+        vidRes.ok ? vidRes.json() : { data: [] },
+        postRes.ok ? postRes.json() : { data: [] },
+      ]);
+
+      const dbBusinesses: StoredBusiness[] = Array.isArray(bizJson.data)
+        ? bizJson.data.map((s: Record<string, any>) => ({
+            id: s.id,
+            name: s.name || s.businessName || 'Local Store',
+            slug: s.slug || s.id,
+            category: s.category || 'Local Business',
+            city: s.city || '',
+            pincode: s.pincode || '',
+            address: s.address || s.locality || '',
+            phone: s.phone || '',
+            ownerName: s.ownerName || '',
+            verified: Boolean(s.verified ?? true),
+            status: 'active',
+            description: s.description || '',
+            hours: s.workingHours || '',
+            coverImage: s.logo || s.coverImage || s.imageUrl || undefined,
+            followersCount: s.followersCount || 0,
+            createdAt: s.createdAt || new Date().toISOString(),
+          }))
+        : [];
+
+      const dbVideos: StoredVideo[] = Array.isArray(vidJson.data) ? vidJson.data : [];
+      const dbPosts: StoredPost[] = Array.isArray(postJson.data) ? postJson.data : [];
+
+      setBusinesses(dbBusinesses.length ? dbBusinesses : getStoredBusinesses());
+      setVideos(dbVideos.length ? dbVideos : getStoredVideos());
+      setPosts(dbPosts.length ? dbPosts : getStoredPosts());
+    } catch {
+      setBusinesses(getStoredBusinesses());
+      setPosts(getStoredPosts());
+      setVideos(getStoredVideos());
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const handleLikePost = (postId: string) => {
+  useEffect(() => {
+    void loadData();
+    const handler = () => void loadData();
+    window.addEventListener('needora_storage_update', handler);
+    return () => window.removeEventListener('needora_storage_update', handler);
+  }, [loadData]);
+
+  useSupabaseRealtimeSync({
+    channelName: 'needora-discover-sync',
+    tables: ['retailer_profiles', 'product_reels', 'community_posts'],
+    onSync: () => void loadData(),
+  });
+
+  const handleLikePost = async (postId: string) => {
     const uid = currentUser?.id || 'guest_user';
-    togglePostLike(postId, uid);
-    loadData();
+    try {
+      await togglePostLike(postId, uid);
+      await loadData();
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Unable to update like.');
+    }
   };
 
-  const handleFollow = (merchantId: string) => {
+  const handleFollow = async (merchantId: string) => {
     const uid = currentUser?.id || 'guest_user';
-    toggleFollowMerchant(merchantId, uid);
-    loadData();
+    try {
+      await toggleFollowMerchant(merchantId, uid);
+      await loadData();
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Unable to follow merchant.');
+    }
   };
 
-  const filteredBusinesses = businesses.filter(b => 
-    selectedCategory === 'all' || b.category.toLowerCase().includes(selectedCategory.toLowerCase())
-  );
+  const q = searchQuery.trim().toLowerCase();
+  const filteredBusinesses = businesses.filter((b) => {
+    const catOk =
+      selectedCategory === 'all' ||
+      (b.category || '').toLowerCase().includes(selectedCategory.toLowerCase());
+    const qOk =
+      !q ||
+      [b.name, b.category, b.city, b.address, b.description].join(' ').toLowerCase().includes(q);
+    return catOk && qOk;
+  });
 
-  const filteredVideos = videos.filter(v => 
-    selectedCategory === 'all' || v.category.toLowerCase().includes(selectedCategory.toLowerCase())
-  );
+  const filteredVideos = videos.filter((v) => {
+    const catOk =
+      selectedCategory === 'all' ||
+      (v.category || '').toLowerCase().includes(selectedCategory.toLowerCase());
+    const qOk =
+      !q ||
+      [v.title, v.caption, v.merchantName, v.category].join(' ').toLowerCase().includes(q);
+    return catOk && qOk;
+  });
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
+    <div className="premium-site min-h-screen flex flex-col">
       <Header />
 
-      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
-        {/* Navigation & Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200">
-          <div>
-            <div className="flex items-center gap-2 text-xs text-slate-500 mb-2">
-              <Link href="/" className="hover:text-blue-600 flex items-center gap-1">
-                <ArrowLeft className="w-3.5 h-3.5" /> Back to Home
-              </Link>
-              <span>/</span>
-              <span className="text-slate-800 font-semibold">Explore Local Community</span>
+      <main className="directory-page flex-1">
+        <div className="premium-container">
+          <nav className="directory-breadcrumb">
+            <Link href="/">The neighbourhood</Link>
+            <ArrowRight size={11} />
+            <span>Discover Community</span>
+          </nav>
+
+          <div className="directory-intro">
+            <div>
+              <span className="eyebrow">THERE&apos;S SOMETHING GOOD AROUND HERE</span>
+              <h1>Explore Hyperlocal Needora</h1>
+              <p>
+                Discover verified local shops, store updates, and short reels shared directly by neighbourhood merchants.
+              </p>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
-              Explore Hyperlocal Needora
-              <span className="text-xs bg-blue-100 text-blue-700 font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">
-                Live Community
+            <div className="hidden sm:flex items-center gap-3">
+              <Link href="/create" className="premium-button">
+                <PlusCircle className="w-4 h-4" />
+                <span>Create / Upload</span>
+              </Link>
+              <span className="directory-stamp">
+                <Compass size={30} strokeWidth={1} />
+                <small>LOOK LOCAL.<br />FIND MORE.</small>
               </span>
-            </h1>
-            <p className="text-sm text-slate-600 mt-1">
-              Discover real verified local shops, store updates, and promotional videos directly from merchants.
-            </p>
+            </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <Link
-              href="/create"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl shadow-sm transition-all"
-            >
-              <PlusCircle className="w-4 h-4" />
-              <span>Create / Upload</span>
-            </Link>
-            <Link
-              href="/search"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-sm font-semibold rounded-xl shadow-xs transition-all"
-            >
-              <Search className="w-4 h-4 text-blue-600" />
-              <span>Advanced Search</span>
-            </Link>
-          </div>
-        </div>
+          {actionError && (
+            <div role="alert" className="mb-5 rounded-xl bg-[#f8e8e2] border border-[#efd6cc] px-4 py-3 text-xs font-semibold text-[#a24a35]">
+              {actionError}
+            </div>
+          )}
 
-        {/* Filter Pills */}
-        <div className="py-6 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-2 bg-white p-1 rounded-xl border border-slate-200 shadow-xs">
-            {(['all', 'businesses', 'posts', 'videos'] as const).map(tab => (
+          {/* Warm Cream Search Bar matching MarketplaceDirectory */}
+          <form
+            className="directory-search"
+            onSubmit={(e) => {
+              e.preventDefault();
+            }}
+          >
+            <Search size={20} />
+            <input
+              aria-label="Search local shops, reels, and updates"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search verified shops, video reels, categories, or cities…"
+            />
+            <button type="submit">
+              Find nearby <ArrowRight size={17} />
+            </button>
+          </form>
+
+          {/* Editorial Underline Tabs */}
+          <div className="editorial-tabs directory-tabs" role="tablist" aria-label="Discover sections">
+            {(['all', 'businesses', 'videos', 'posts'] as const).map((tab) => (
               <button
                 key={tab}
                 type="button"
+                role="tab"
+                aria-selected={activeTab === tab}
                 onClick={() => setActiveTab(tab)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold capitalize transition-all ${
-                  activeTab === tab
-                    ? 'bg-blue-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                }`}
+                className={`${activeTab === tab ? 'active' : ''} cursor-pointer`}
               >
-                {tab === 'all' ? 'All Content' : tab}
+                {tab === 'all'
+                  ? 'All Content'
+                  : tab === 'businesses'
+                    ? 'Verified Merchants'
+                    : tab === 'videos'
+                      ? 'Merchant Reels'
+                      : 'Local Updates'}
+                <span>
+                  {tab === 'all'
+                    ? filteredBusinesses.length + filteredVideos.length + posts.length
+                    : tab === 'businesses'
+                      ? filteredBusinesses.length
+                      : tab === 'videos'
+                        ? filteredVideos.length
+                        : posts.length}
+                </span>
               </button>
             ))}
           </div>
 
-          {/* Category Scroller */}
-          <div className="flex items-center gap-2 overflow-x-auto max-w-full pb-1 no-scrollbar">
+          {/* Warm Olive Category Pills */}
+          <div className="flex items-center gap-2 overflow-x-auto py-5 no-scrollbar">
             <button
               type="button"
               onClick={() => setSelectedCategory('all')}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all border ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all border cursor-pointer ${
                 selectedCategory === 'all'
-                  ? 'bg-slate-900 text-white border-slate-900'
-                  : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+                  ? 'bg-[#183f36] text-white border-[#183f36]'
+                  : 'bg-[#f5f4ec] text-[#52614d] border-[#e5e5d8] hover:bg-[#ecefdf]'
               }`}
             >
               All Categories
             </button>
-            {CATEGORIES.slice(0, 8).map(c => (
+            {CATEGORIES.slice(0, 8).map((c) => (
               <button
                 key={c.id}
                 type="button"
                 onClick={() => setSelectedCategory(c.name)}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all border ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all border cursor-pointer ${
                   selectedCategory === c.name
-                    ? 'bg-blue-600 text-white border-blue-600'
-                    : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+                    ? 'bg-[#183f36] text-white border-[#183f36]'
+                    : 'bg-[#f5f4ec] text-[#52614d] border-[#e5e5d8] hover:bg-[#ecefdf]'
                 }`}
               >
                 {c.name}
               </button>
             ))}
           </div>
-        </div>
 
-        {/* CONTENT SECTIONS */}
-        <div className="space-y-12">
-          
-          {/* 1. Real Businesses Section */}
-          {(activeTab === 'all' || activeTab === 'businesses') && (
-            <section>
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2">
-                  <Store className="w-5 h-5 text-blue-600" />
-                  <h2 className="text-xl font-bold text-slate-900">Verified Local Merchants</h2>
-                  <span className="text-xs bg-slate-200 text-slate-700 font-bold px-2 py-0.5 rounded-full">
-                    {filteredBusinesses.length}
-                  </span>
+          {/* CONTENT SECTIONS */}
+          <div className="space-y-14 mt-4">
+            {/* 1. Verified Local Merchants */}
+            {(activeTab === 'all' || activeTab === 'businesses') && (
+              <section>
+                <div className="flex items-center justify-between mb-5">
+                  <div className="flex items-center gap-2.5">
+                    <Store className="w-5 h-5 text-[#183f36]" />
+                    <h2 className="text-xl font-medium tracking-tight text-[#182b2a]">
+                      Verified Local Merchants ({filteredBusinesses.length})
+                    </h2>
+                  </div>
+                  <Link href="/profile/become-merchant" className="text-arrow">
+                    Add Your Business <ArrowRight size={13} />
+                  </Link>
                 </div>
-                <Link href="/listing" className="text-xs font-bold text-blue-600 hover:underline">
-                  + Add Your Business
-                </Link>
-              </div>
 
-              {filteredBusinesses.length === 0 ? (
-                <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center max-w-xl mx-auto my-4">
-                  <div className="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3">
-                    <Store className="w-6 h-6" />
+                {loading ? (
+                  <div className="listing-grid">
+                    {[1, 2, 3].map((k) => (
+                      <div key={k} className="listing-skeleton" />
+                    ))}
                   </div>
-                  <h3 className="font-bold text-slate-900 text-base">No registered businesses in this view yet</h3>
-                  <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
-                    Be the first local merchant to get listed in your neighborhood or invite your favorite local store to join for free.
-                  </p>
-                  <div className="mt-4 flex items-center justify-center gap-3">
-                    <Link
-                      href="/listing"
-                      className="px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl hover:bg-blue-700 shadow-xs transition-all"
-                    >
-                      Register Business Free
-                    </Link>
+                ) : filteredBusinesses.length === 0 ? (
+                  <div className="premium-empty">
+                    <Store size={34} strokeWidth={1.2} />
+                    <h3>No registered businesses in this view yet</h3>
+                    <p>
+                      Be the first local merchant listed in your neighbourhood or invite a store you love to join Needora with ₹0 commission.
+                    </p>
+                    <div>
+                      <Link href="/profile/become-merchant" className="premium-button">
+                        Register Business Free <ArrowRight size={15} />
+                      </Link>
+                    </div>
                   </div>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {filteredBusinesses.map(biz => {
-                    const isFollowing = currentUser?.following.includes(biz.id);
-                    return (
-                      <div 
-                        key={biz.id}
-                        className="bg-white rounded-2xl border border-slate-200 shadow-xs hover:shadow-md transition-all overflow-hidden flex flex-col justify-between"
-                      >
-                        <div className="p-5">
-                          <div className="flex items-start justify-between gap-3 mb-3">
-                            <div>
-                              <div className="flex items-center gap-1.5">
-                                <Link href={`/businesses/${biz.id}`}>
-                                  <h3 className="font-bold text-slate-900 text-base hover:text-blue-600 transition-colors hover:underline">
-                                    {biz.name}
-                                  </h3>
+                ) : (
+                  <div className="listing-grid">
+                    {filteredBusinesses.map((biz) => {
+                      const isFollowing = currentUser?.following?.includes(biz.id);
+                      return (
+                        <div key={biz.id} className="listing-card flex flex-col justify-between">
+                          <div className="listing-details">
+                            <div className="flex items-start justify-between gap-2 mb-2">
+                              <div>
+                                <div className="listing-meta">
+                                  <span>{biz.category}</span>
+                                  {biz.verified && (
+                                    <span className="inline-flex items-center gap-1 text-[#183f36] font-semibold">
+                                      <CheckCircle2 className="w-3.5 h-3.5" /> Verified
+                                    </span>
+                                  )}
+                                </div>
+                                <Link href={`/businesses/${biz.slug}`}>
+                                  <h3 className="hover:text-[#ed6c37] transition-colors">{biz.name}</h3>
                                 </Link>
-                                {biz.verified && (
-                                  <span title="Verified Business">
-                                    <CheckCircle className="w-4 h-4 text-emerald-600" />
-                                  </span>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => void handleFollow(biz.id)}
+                                className={`px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer ${
+                                  isFollowing
+                                    ? 'bg-[#edf0e8] text-[#182b2a] border border-[#dce1d2]'
+                                    : 'bg-[#183f36] text-white hover:bg-[#285747]'
+                                }`}
+                              >
+                                {isFollowing ? 'Following' : 'Follow'}
+                              </button>
+                            </div>
+                            <p>
+                              {biz.description ||
+                                'Verified local partner ready to serve your neighbourhood.'}
+                            </p>
+                            <div className="listing-bottom">
+                              <span>
+                                <MapPin className="w-3.5 h-3.5 text-[#ed6c37]" />
+                                <span className="truncate max-w-[160px]">
+                                  {biz.address ? `${biz.address}, ` : ''}
+                                  {biz.city}
+                                </span>
+                              </span>
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setSelectedBusinessForEnquiry({
+                                      id: biz.id,
+                                      name: biz.name,
+                                      category: biz.category,
+                                    })
+                                  }
+                                  className="px-3 py-1.5 rounded-md bg-[#183f36] text-white text-[11px] font-semibold hover:bg-[#285747] cursor-pointer"
+                                >
+                                  Enquire
+                                </button>
+                                {biz.phone && (
+                                  <a
+                                    href={`tel:${biz.phone}`}
+                                    className="px-2.5 py-1.5 rounded-md border border-[#e5e7df] text-[#182b2a] text-[11px] font-semibold hover:bg-[#f5f4ec]"
+                                  >
+                                    <Phone className="w-3 h-3" />
+                                  </a>
                                 )}
                               </div>
-                              <span className="inline-block mt-1 text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">
-                                {biz.category}
-                              </span>
                             </div>
-                            <button
-                              type="button"
-                              onClick={() => handleFollow(biz.id)}
-                              className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
-                                isFollowing
-                                  ? 'bg-slate-100 text-slate-700 border border-slate-300'
-                                  : 'bg-blue-600 text-white hover:bg-blue-700'
-                              }`}
-                            >
-                              {isFollowing ? 'Following' : 'Follow'}
-                            </button>
-                          </div>
-
-                          <p className="text-xs text-slate-600 line-clamp-2 mb-3">
-                            {biz.description || 'Verified local provider ready to assist with custom quotes and rapid customer service.'}
-                          </p>
-
-                          <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-2">
-                            <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                            <span className="truncate">{biz.address}, {biz.city}</span>
-                          </div>
-
-                          <div className="text-[11px] text-slate-400">
-                            <span>Followers: </span>
-                            <span className="font-bold text-slate-700">{biz.followersCount || 0}</span>
                           </div>
                         </div>
-
-                        <div className="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setSelectedBusinessForEnquiry({ id: biz.id, name: biz.name, category: biz.category })}
-                            className="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg text-center transition-all"
-                          >
-                            Send Free Enquiry
-                          </button>
-                          <a
-                            href={`tel:${biz.phone}`}
-                            className="px-3 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold rounded-lg transition-all"
-                          >
-                            Call
-                          </a>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </section>
-          )}
-
-          {/* 2. Real Store Videos / Reels Section */}
-          {(activeTab === 'all' || activeTab === 'videos') && (
-            <section>
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2">
-                  <Video className="w-5 h-5 text-rose-600" />
-                  <h2 className="text-xl font-bold text-slate-900">Merchant Video Reels</h2>
-                  <span className="text-xs bg-slate-200 text-slate-700 font-bold px-2 py-0.5 rounded-full">
-                    {filteredVideos.length}
-                  </span>
-                </div>
-                <Link href="/videos" className="text-xs font-bold text-blue-600 hover:underline">
-                  Full Video Player →
-                </Link>
-              </div>
-
-              {filteredVideos.length === 0 ? (
-                <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center max-w-xl mx-auto my-4">
-                  <div className="w-12 h-12 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-3">
-                    <Video className="w-6 h-6" />
+                      );
+                    })}
                   </div>
-                  <h3 className="font-bold text-slate-900 text-base">No merchant videos uploaded yet</h3>
-                  <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
-                    Merchants can upload promotional walkthroughs, work showcases, and product reviews to gain real local visibility.
-                  </p>
-                  <div className="mt-4">
-                    <Link
-                      href="/create"
-                      className="px-4 py-2 bg-rose-600 text-white text-xs font-bold rounded-xl hover:bg-rose-700 shadow-xs transition-all inline-flex items-center gap-1.5"
-                    >
-                      <PlusCircle className="w-4 h-4" /> Upload Local Video
-                    </Link>
+                )}
+              </section>
+            )}
+
+            {/* 2. Published Merchant Video Reels */}
+            {(activeTab === 'all' || activeTab === 'videos') && (
+              <section>
+                <div className="flex items-center justify-between mb-5">
+                  <div className="flex items-center gap-2.5">
+                    <Video className="w-5 h-5 text-[#ed6c37]" />
+                    <h2 className="text-xl font-medium tracking-tight text-[#182b2a]">
+                      Merchant Video Reels ({filteredVideos.length})
+                    </h2>
                   </div>
+                  <Link href="/videos" className="text-arrow">
+                    Full Video Player <ArrowRight size={13} />
+                  </Link>
                 </div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                  {filteredVideos.map(vid => (
-                    <div 
-                      key={vid.id}
-                      className="bg-black rounded-2xl overflow-hidden relative group aspect-[9/16] max-h-[420px] shadow-sm flex flex-col justify-end"
-                    >
-                      <video 
-                        src={vid.videoUrl} 
-                        className="absolute inset-0 w-full h-full object-cover"
-                        controls
-                        playsInline
-                      />
-                      <div className="relative z-10 p-3 bg-gradient-to-t from-black/80 via-black/40 to-transparent pointer-events-none">
-                        <span className="text-[10px] font-bold text-white bg-blue-600/80 px-2 py-0.5 rounded">
-                          {vid.merchantName}
-                        </span>
-                        <h4 className="text-white text-xs font-bold truncate mt-1">{vid.title}</h4>
-                        <p className="text-slate-300 text-[11px] truncate">{vid.caption}</p>
-                      </div>
+
+                {filteredVideos.length === 0 ? (
+                  <div className="premium-empty">
+                    <Video size={34} strokeWidth={1.2} />
+                    <h3>No merchant reels published yet</h3>
+                    <p>
+                      Merchants can share product showcases, workshop walkthroughs, and local offers for nearby customers.
+                    </p>
+                    <div>
+                      <Link href="/create" className="premium-button">
+                        Upload Local Video <ArrowRight size={15} />
+                      </Link>
                     </div>
-                  ))}
-                </div>
-              )}
-            </section>
-          )}
-
-          {/* 3. Real Social Posts Section */}
-          {(activeTab === 'all' || activeTab === 'posts') && (
-            <section>
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-indigo-600" />
-                  <h2 className="text-xl font-bold text-slate-900">Local Merchant Updates & Posts</h2>
-                  <span className="text-xs bg-slate-200 text-slate-700 font-bold px-2 py-0.5 rounded-full">
-                    {posts.length}
-                  </span>
-                </div>
-                <Link href="/create" className="text-xs font-bold text-blue-600 hover:underline">
-                  + Publish Update
-                </Link>
-              </div>
-
-              {posts.length === 0 ? (
-                <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center max-w-xl mx-auto my-4">
-                  <div className="w-12 h-12 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3">
-                    <Sparkles className="w-6 h-6" />
                   </div>
-                  <h3 className="font-bold text-slate-900 text-base">No community posts yet</h3>
-                  <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
-                    Publish seasonal offers, announcements, and store arrivals to reach nearby residents.
-                  </p>
-                  <div className="mt-4">
-                    <Link
-                      href="/create"
-                      className="px-4 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl hover:bg-indigo-700 shadow-xs transition-all inline-block"
-                    >
-                      Post an Update
-                    </Link>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+                    {filteredVideos.map((vid) => (
+                      <div
+                        key={vid.id}
+                        className="bg-[#182b2a] rounded-2xl overflow-hidden relative aspect-[9/16] max-h-[420px] shadow-xs flex flex-col justify-end border border-[#e5e7df]"
+                      >
+                        <video
+                          src={vid.videoUrl}
+                          className="absolute inset-0 w-full h-full object-cover"
+                          controls
+                          playsInline
+                        />
+                        <div className="relative z-10 p-3.5 bg-gradient-to-t from-black/80 via-black/35 to-transparent pointer-events-none">
+                          <span className="text-[10px] font-bold text-white bg-[#183f36]/90 px-2 py-0.5 rounded">
+                            {vid.merchantName || 'Needora Partner'}
+                          </span>
+                          <h4 className="text-white text-xs font-bold truncate mt-1">{vid.title}</h4>
+                          <p className="text-slate-200 text-[11px] truncate">{vid.caption}</p>
+                        </div>
+                      </div>
+                    ))}
                   </div>
+                )}
+              </section>
+            )}
+
+            {/* 3. Community Posts */}
+            {(activeTab === 'all' || activeTab === 'posts') && (
+              <section>
+                <div className="flex items-center justify-between mb-5">
+                  <div className="flex items-center gap-2.5">
+                    <Sparkles className="w-5 h-5 text-[#183f36]" />
+                    <h2 className="text-xl font-medium tracking-tight text-[#182b2a]">
+                      Local Merchant Updates &amp; Posts ({posts.length})
+                    </h2>
+                  </div>
+                  <Link href="/create" className="text-arrow">
+                    Publish Update <ArrowRight size={13} />
+                  </Link>
                 </div>
-              ) : (
-                <div className="max-w-2xl mx-auto space-y-4">
-                  {posts.map(post => {
-                    const isLiked = post.likes.includes(currentUser?.id || 'guest_user');
-                    return (
-                      <div key={post.id} className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
-                        <div className="flex items-center justify-between mb-3">
-                          <div>
-                            <h4 className="font-bold text-slate-900 text-sm">{post.businessName}</h4>
-                            <span className="text-[10px] text-slate-400">
-                              By {post.authorName} • {new Date(post.createdAt).toLocaleDateString()}
+
+                {posts.length === 0 ? (
+                  <div className="premium-empty">
+                    <Sparkles size={34} strokeWidth={1.2} />
+                    <h3>No community posts yet</h3>
+                    <p>
+                      Share seasonal offers, store announcements, and fresh arrivals to reach nearby residents.
+                    </p>
+                    <div>
+                      <Link href="/create" className="premium-button">
+                        Post an Update <ArrowRight size={15} />
+                      </Link>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="max-w-2xl space-y-4">
+                    {posts.map((post) => {
+                      const isLiked = post.likes.includes(currentUser?.id || 'guest_user');
+                      return (
+                        <div key={post.id} className="bg-white rounded-2xl border border-[#e5e7df] p-5">
+                          <div className="mb-3">
+                            <h4 className="font-bold text-[#182b2a] text-sm">{post.businessName}</h4>
+                            <span className="text-[10px] text-[#687761]">
+                              By {post.authorName} · {new Date(post.createdAt).toLocaleDateString()}
                             </span>
                           </div>
-                        </div>
-
-                        <p className="text-sm text-slate-700 mb-4 whitespace-pre-line">{post.content}</p>
-
-                        {post.imageUrl && (
-                          <div className="mb-4 rounded-xl overflow-hidden max-h-80 bg-slate-100 border border-slate-100">
-                            <img src={post.imageUrl} alt="Post attachment" className="w-full h-full object-cover" />
-                          </div>
-                        )}
-
-                        <div className="flex items-center gap-4 pt-3 border-t border-slate-100 text-xs text-slate-600">
-                          <button
-                            type="button"
-                            onClick={() => handleLikePost(post.id)}
-                            className={`flex items-center gap-1.5 font-semibold transition-colors ${
-                              isLiked ? 'text-rose-600' : 'hover:text-rose-600'
-                            }`}
-                          >
-                            <Heart className={`w-4 h-4 ${isLiked ? 'fill-rose-600' : ''}`} />
-                            <span>{post.likes.length} Likes</span>
-                          </button>
-                          <div className="flex items-center gap-1.5 font-semibold">
-                            <MessageCircle className="w-4 h-4 text-slate-400" />
-                            <span>{post.comments.length} Comments</span>
+                          <p className="text-sm text-[#182b2a] mb-4 whitespace-pre-line">{post.content}</p>
+                          {post.imageUrl && (
+                            <div className="mb-4 rounded-xl overflow-hidden max-h-80 bg-[#f5f4ec] border border-[#e5e7df]">
+                              <img src={post.imageUrl} alt="Post attachment" className="w-full h-full object-cover" />
+                            </div>
+                          )}
+                          <div className="flex items-center gap-4 pt-3 border-t border-[#e5e7df] text-xs text-[#687761]">
+                            <button
+                              type="button"
+                              onClick={() => void handleLikePost(post.id)}
+                              className={`flex items-center gap-1.5 font-semibold cursor-pointer ${
+                                isLiked ? 'text-[#ed6c37]' : 'hover:text-[#183f36]'
+                              }`}
+                            >
+                              <Heart className={`w-4 h-4 ${isLiked ? 'fill-[#ed6c37]' : ''}`} />
+                              <span>{post.likes.length} Likes</span>
+                            </button>
+                            <div className="flex items-center gap-1.5 font-semibold">
+                              <MessageCircle className="w-4 h-4" />
+                              <span>{post.comments.length} Comments</span>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </section>
-          )}
-
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+            )}
+          </div>
         </div>
       </main>
 
-      {/* Free Direct Enquiry Modal */}
       {selectedBusinessForEnquiry && (
         <BookingModal
           isOpen={true}

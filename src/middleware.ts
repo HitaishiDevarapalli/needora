@@ -1,17 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import {
-  ADMIN_COOKIE_NAME,
-  MFA_COOKIE_NAME,
-  USER_SESSION_COOKIE,
-  verifyAdminTokenEdge,
-  verifyMfaAal2CookieEdge,
-  verifyUnifiedSessionTokenEdge,
-} from '@/lib/auth/edgeSession';
-import { isAdminRole, isServiceRole } from '@/lib/rbac';
 
-function buildRedirect(req: NextRequest, targetPath: string, params?: Record<string, string>) {
+const ACCESS_COOKIE = 'needora_supabase_access';
+
+function redirectTo(req: NextRequest, path: string, params?: Record<string, string>) {
   const url = req.nextUrl.clone();
-  url.pathname = targetPath;
+  url.pathname = path;
   url.search = '';
   if (params) {
     for (const [k, v] of Object.entries(params)) {
@@ -21,120 +14,164 @@ function buildRedirect(req: NextRequest, targetPath: string, params?: Record<str
   return NextResponse.redirect(url);
 }
 
+function decodeJwtPayload(token: string): { sub?: string; exp?: number; aal?: string } | null {
+  try {
+    const part = token.split('.')[1];
+    if (!part) return null;
+    const padded = part.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((part.length + 3) % 4);
+    return JSON.parse(atob(padded)) as { sub?: string; exp?: number; aal?: string };
+  } catch {
+    return null;
+  }
+}
+
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  const supabaseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').trim();
+  const publicKey = (
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    ''
+  ).trim();
+  const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
 
-  // Never block Next internals, static assets, or public auth entry pages
   if (
     pathname.startsWith('/_next') ||
-    pathname.startsWith('/favicon') ||
     pathname.startsWith('/auth/') ||
     pathname === '/login' ||
+    pathname === '/signup' ||
     pathname === '/admin/mfa-challenge'
   ) {
     return NextResponse.next();
   }
 
-  const userToken = req.cookies.get(USER_SESSION_COOKIE)?.value;
-  const adminToken = req.cookies.get(ADMIN_COOKIE_NAME)?.value;
-  const mfaToken = req.cookies.get(MFA_COOKIE_NAME)?.value;
+  const token = req.cookies.get(ACCESS_COOKIE)?.value;
+  if (!token) {
+    return redirectTo(req, '/login', { next: pathname });
+  }
 
-  const [session, adminSession] = await Promise.all([
-    verifyUnifiedSessionTokenEdge(userToken),
-    verifyAdminTokenEdge(adminToken),
-  ]);
+  const claims = decodeJwtPayload(token);
+  if (!claims?.sub || (claims.exp && claims.exp * 1000 < Date.now())) {
+    return redirectTo(req, '/login', { next: pathname });
+  }
 
-  // 1. Protect Admin Portal Routes (/admin, /admin/dashboard, /admin/[module])
-  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
-    const hasUnifiedAdmin = Boolean(session && isAdminRole(session.roles));
-    const unifiedMfaOk = Boolean(
-      session &&
-        (session.mfaVerified || (await verifyMfaAal2CookieEdge(mfaToken, session.userId)))
+  if (!supabaseUrl || !publicKey) {
+    return redirectTo(req, '/login', { next: pathname });
+  }
+
+  // Cryptographically verify user JWT with Supabase Auth in Edge runtime
+  let verifiedUser: { id: string; factors?: Array<{ status?: string }> } | null = null;
+  try {
+    const userRes = await fetch(`${supabaseUrl}/auth/v1/user`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        apikey: publicKey,
+      },
+      cache: 'no-store',
+    });
+    if (!userRes.ok) {
+      return redirectTo(req, '/login', { next: pathname });
+    }
+    verifiedUser = (await userRes.json()) as { id: string; factors?: Array<{ status?: string }> };
+  } catch {
+    return redirectTo(req, '/login', { next: pathname });
+  }
+
+  if (!verifiedUser?.id) {
+    return redirectTo(req, '/login', { next: pathname });
+  }
+
+  // Enforce MFA AAL2 when verified TOTP factor exists
+  const hasVerifiedMfa = Boolean(verifiedUser.factors?.some((f) => f.status === 'verified'));
+  if (hasVerifiedMfa && claims.aal !== 'aal2') {
+    return redirectTo(req, '/auth/mfa-verify', { next: pathname });
+  }
+
+  if (!serviceKey) {
+    return NextResponse.next();
+  }
+
+  const restHeaders = {
+    apikey: serviceKey,
+    Authorization: `Bearer ${serviceKey}`,
+  };
+
+  try {
+    const custRes = await fetch(
+      `${supabaseUrl}/rest/v1/customers?id=eq.${encodeURIComponent(verifiedUser.id)}&select=is_active,is_deleted&limit=1`,
+      { headers: restHeaders, cache: 'no-store' }
     );
+    const custRows = (await custRes.json()) as Array<{ is_active?: boolean; is_deleted?: boolean }>;
+    if (custRows?.[0] && (custRows[0].is_active === false || custRows[0].is_deleted === true)) {
+      return redirectTo(req, '/login', { blocked: '1' });
+    }
 
-    if (adminSession && adminSession.mfaVerified) {
+    if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+      const admRes = await fetch(
+        `${supabaseUrl}/rest/v1/admin_users?user_id=eq.${encodeURIComponent(verifiedUser.id)}&is_active=eq.true&select=role_key&limit=1`,
+        { headers: restHeaders, cache: 'no-store' }
+      );
+      const admRows = (await admRes.json()) as Array<{ role_key?: string }>;
+      if (!Array.isArray(admRows) || admRows.length === 0) {
+        return redirectTo(req, '/customer', { denied: 'admin' });
+      }
       return NextResponse.next();
     }
 
-    if (hasUnifiedAdmin && unifiedMfaOk) {
+    if (pathname === '/retailer' || pathname.startsWith('/retailer/')) {
+      const [retRes, admRes] = await Promise.all([
+        fetch(
+          `${supabaseUrl}/rest/v1/retailer_profiles?customer_id=eq.${encodeURIComponent(verifiedUser.id)}&select=kyc_status,is_active&limit=1`,
+          { headers: restHeaders, cache: 'no-store' }
+        ),
+        fetch(
+          `${supabaseUrl}/rest/v1/admin_users?user_id=eq.${encodeURIComponent(verifiedUser.id)}&is_active=eq.true&select=id&limit=1`,
+          { headers: restHeaders, cache: 'no-store' }
+        ),
+      ]);
+      const retRows = (await retRes.json()) as Array<{ kyc_status?: string; is_active?: boolean }>;
+      const admRows = (await admRes.json()) as Array<{ id?: string }>;
+      const isApprovedRetailer = Boolean(retRows?.[0]?.is_active && retRows[0].kyc_status === 'approved');
+      const isAdmin = Array.isArray(admRows) && admRows.length > 0;
+      if (!isApprovedRetailer && !isAdmin) {
+        if (retRows?.[0]) {
+          return redirectTo(req, '/merchant/pending-kyc');
+        }
+        return redirectTo(req, '/profile/become-merchant');
+      }
       return NextResponse.next();
     }
 
-    if (hasUnifiedAdmin && !unifiedMfaOk) {
-      return buildRedirect(req, '/admin/mfa-challenge', { next: pathname });
-    }
-
-    // Authenticated non-admin attempting direct Admin URL access -> deny back to their own portal
-    if (session && !hasUnifiedAdmin) {
-      return buildRedirect(req, '/customer', { denied: 'admin_required' });
-    }
-
-    return buildRedirect(req, '/admin/mfa-challenge', { next: pathname });
-  }
-
-  // 2. Protect Retailer Partner Portal Routes (/retailer, /retailer/*, /partner/retailer)
-  if (
-    pathname === '/retailer' ||
-    pathname.startsWith('/retailer/') ||
-    pathname === '/partner/retailer'
-  ) {
-    if (!session) {
-      return buildRedirect(req, '/auth/login', { portal: 'retailer_partner', next: pathname });
-    }
-    const adminBypass = isAdminRole(session.roles) && Boolean(session.mfaVerified);
-    if (!adminBypass) {
-      const hasRetailerRole = session.roles.includes('retailer_partner');
-      if (session.retailerStatus === 'pending' || session.retailerStatus === 'rejected' || session.retailerStatus === 'suspended') {
-        return buildRedirect(req, '/profile/become-merchant', {
-          type: 'retailer',
-          status: session.retailerStatus,
-        });
+    if (
+      pathname === '/provider' ||
+      pathname.startsWith('/provider/') ||
+      pathname === '/service-partner' ||
+      pathname.startsWith('/service-partner/')
+    ) {
+      const [provRes, admRes] = await Promise.all([
+        fetch(
+          `${supabaseUrl}/rest/v1/service_provider_profiles?customer_id=eq.${encodeURIComponent(verifiedUser.id)}&select=approval_status,is_active&limit=1`,
+          { headers: restHeaders, cache: 'no-store' }
+        ),
+        fetch(
+          `${supabaseUrl}/rest/v1/admin_users?user_id=eq.${encodeURIComponent(verifiedUser.id)}&is_active=eq.true&select=id&limit=1`,
+          { headers: restHeaders, cache: 'no-store' }
+        ),
+      ]);
+      const provRows = (await provRes.json()) as Array<{ approval_status?: string; is_active?: boolean }>;
+      const admRows = (await admRes.json()) as Array<{ id?: string }>;
+      const isApprovedProvider = Boolean(provRows?.[0]?.is_active && provRows[0].approval_status === 'active');
+      const isAdmin = Array.isArray(admRows) && admRows.length > 0;
+      if (!isApprovedProvider && !isAdmin) {
+        if (provRows?.[0]) {
+          return redirectTo(req, '/merchant/pending-kyc');
+        }
+        return redirectTo(req, '/profile/become-merchant');
       }
-      if (!hasRetailerRole || session.retailerStatus !== 'approved') {
-        return buildRedirect(req, '/customer', { denied: 'retailer_approval_required' });
-      }
+      return NextResponse.next();
     }
-    return NextResponse.next();
-  }
-
-  // 3. Protect Service Provider Portal Routes (/provider/*, /service-partner*)
-  if (
-    pathname === '/provider' ||
-    pathname.startsWith('/provider/') ||
-    pathname === '/service-partner' ||
-    pathname.startsWith('/service-partner/')
-  ) {
-    if (!session) {
-      return buildRedirect(req, '/auth/login', { portal: 'service_provider', next: pathname });
-    }
-    const adminBypass = isAdminRole(session.roles) && Boolean(session.mfaVerified);
-    if (!adminBypass) {
-      const hasProviderRole = session.roles.some((r) => isServiceRole(r));
-      if (session.serviceStatus === 'pending' || session.serviceStatus === 'rejected' || session.serviceStatus === 'suspended') {
-        return buildRedirect(req, '/profile/become-merchant', {
-          type: 'service',
-          status: session.serviceStatus,
-        });
-      }
-      if (!hasProviderRole || session.serviceStatus !== 'approved') {
-        return buildRedirect(req, '/customer', { denied: 'provider_approval_required' });
-      }
-    }
-    return NextResponse.next();
-  }
-
-  // 4. Protect Customer Portal & Profile Routes (/customer, /customer/*, /dashboard/customer, /profile/*)
-  if (
-    pathname === '/customer' ||
-    pathname.startsWith('/customer/') ||
-    pathname === '/dashboard/customer' ||
-    pathname === '/profile' ||
-    pathname.startsWith('/profile/')
-  ) {
-    if (!session) {
-      return buildRedirect(req, '/auth/login', { portal: 'customer', next: pathname });
-    }
-    return NextResponse.next();
+  } catch {
+    return redirectTo(req, '/login', { next: pathname });
   }
 
   return NextResponse.next();
@@ -142,13 +179,13 @@ export async function middleware(req: NextRequest) {
 
 export const config = {
   matcher: [
-    '/admin/:path*',
+    '/customer/:path*',
+    '/dashboard/customer',
+    '/profile/:path*',
     '/retailer/:path*',
     '/partner/:path*',
     '/provider/:path*',
     '/service-partner/:path*',
-    '/customer/:path*',
-    '/dashboard/customer',
-    '/profile/:path*',
+    '/admin/:path*',
   ],
 };

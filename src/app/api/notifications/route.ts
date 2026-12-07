@@ -1,85 +1,33 @@
 import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/db';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
-import { isAdminRole } from '@/lib/rbac';
+import { getSupabaseServiceClient } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(request: Request) {
-  const session = getServerUnifiedSession();
-  if (!session) {
-    return NextResponse.json({ error: 'Authentication required to view notifications.' }, { status: 401 });
-  }
-
-  try {
-    const { searchParams } = new URL(request.url);
-    const requestedUserId = searchParams.get('userId');
-    const targetUserId =
-      requestedUserId && isAdminRole(session.roles) ? requestedUserId : session.userId;
-
-    try {
-      const notifications = await prisma.notification.findMany({
-        where: { recipientId: targetUserId },
-        orderBy: { createdAt: 'desc' },
-        take: 30,
-      });
-
-      return NextResponse.json({
-        notifications: notifications.map((n) => ({
-          id: n.id,
-          title: n.title,
-          message: n.message,
-          read: n.isRead,
-          link: n.relatedEntityType === 'enquiry' ? '/my-enquiries' : '/explore',
-          createdAt: n.createdAt,
-        })),
-      });
-    } catch {
-      return NextResponse.json({ notifications: [] });
-    }
-  } catch {
-    return NextResponse.json({ error: 'Failed to retrieve notifications' }, { status: 500 });
-  }
+export async function GET() {
+  const session = await getServerUnifiedSession();
+  if (!session) return NextResponse.json({ error: 'Sign in required.' }, { status: 401 });
+  const database = getSupabaseServiceClient();
+  if (!database) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
+  const { data, error } = await database.from('notifications').select('*')
+    .eq('user_id', session.userId).order('created_at', { ascending: false }).limit(30);
+  if (error) return NextResponse.json({ error: 'Unable to load notifications.' }, { status: 503 });
+  return NextResponse.json({ notifications: data.map(notification => ({
+    id: notification.id, title: notification.title, message: notification.message,
+    read: notification.is_read, link: notification.action_url, createdAt: notification.created_at,
+  })) });
 }
 
 export async function PATCH(request: Request) {
-  const session = getServerUnifiedSession();
-  if (!session) {
-    return NextResponse.json({ error: 'Authentication required to update notifications.' }, { status: 401 });
-  }
-
-  try {
-    const body = await request.json().catch(() => ({}));
-    const { notificationId } = body;
-
-    try {
-      if (notificationId) {
-        const note = await prisma.notification.findUnique({
-          where: { id: notificationId },
-          select: { id: true, recipientId: true },
-        });
-        if (!note) {
-          return NextResponse.json({ error: 'Notification not found.' }, { status: 404 });
-        }
-        if (note.recipientId !== session.userId && !isAdminRole(session.roles)) {
-          return NextResponse.json({ error: 'Forbidden: Cannot modify another user\'s notification.' }, { status: 403 });
-        }
-        await prisma.notification.update({
-          where: { id: notificationId },
-          data: { isRead: true, readAt: new Date() },
-        });
-      } else {
-        await prisma.notification.updateMany({
-          where: { recipientId: session.userId, isRead: false },
-          data: { isRead: true, readAt: new Date() },
-        });
-      }
-
-      return NextResponse.json({ success: true, message: 'Notifications marked as read' });
-    } catch {
-      return NextResponse.json({ success: true, message: 'Notifications marked as read' });
-    }
-  } catch {
-    return NextResponse.json({ error: 'Failed to update notifications' }, { status: 500 });
-  }
+  const session = await getServerUnifiedSession();
+  if (!session) return NextResponse.json({ error: 'Sign in required.' }, { status: 401 });
+  const database = getSupabaseServiceClient();
+  if (!database) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
+  const body = await request.json().catch(() => null);
+  if (!body) return NextResponse.json({ error: 'Invalid JSON.' }, { status: 400 });
+  let query = database.from('notifications').update({ is_read: true }).eq('user_id', session.userId);
+  if (body.notificationId) query = query.eq('id', body.notificationId);
+  const { error } = await query;
+  if (error) return NextResponse.json({ error: 'Unable to update notifications.' }, { status: 503 });
+  return NextResponse.json({ success: true });
 }

@@ -1,123 +1,102 @@
 import { NextResponse } from 'next/server';
-import { prisma, checkDatabaseConnection } from '@/lib/db';
+import { z } from 'zod';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
-import { isAdminRole } from '@/lib/rbac';
+import { getSupabaseServiceClient } from '@/lib/supabase/server';
+import { publicAssetUrl } from '@/lib/supabase/catalog';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
-  const dbHealth = await checkDatabaseConnection();
-  if (!dbHealth.connected) {
-    return NextResponse.json({ data: [], dbConnected: false });
+export async function GET(request: Request) {
+  const database = getSupabaseServiceClient();
+  if (!database) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
+  if(new URL(request.url).searchParams.get('preview')==='1'){
+    const result=await database.from('product_reels').select('id,caption,thumbnail_storage_path,retailer:retailer_profiles(business_name,is_active,kyc_status),provider:service_provider_profiles(provider_name,is_active,approval_status)').eq('is_active',true).in('moderation_status',['approved','published']).order('created_at',{ascending:false}).limit(24);
+    if(result.error)return NextResponse.json({error:'Unable to load reels.'},{status:503});
+    return NextResponse.json({data:(result.data as unknown as Record<string,any>[]).filter(row=>row.retailer?.is_active&&row.retailer.kyc_status==='approved'||row.provider?.is_active&&row.provider.approval_status==='active').slice(0,6).map(row=>({id:row.id,title:row.caption.split('\n')[0],merchantName:row.retailer?.business_name||row.provider?.provider_name,thumbnailUrl:publicAssetUrl('product-images',row.thumbnail_storage_path)}))});
   }
-
-  try {
-    const videos = await prisma.post.findMany({
-      where: { contentType: 'reel', publicationStatus: 'published' },
-      include: {
-        author: { select: { name: true } },
-        business: { select: { id: true, name: true, category: { select: { name: true } } } },
-        media: { include: { media: { include: { videoMetadata: true } } } },
-        likes: { select: { userId: true } },
-        comments: { include: { author: { select: { name: true } } }, orderBy: { createdAt: 'desc' } },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
-
-    return NextResponse.json({
-      dbConnected: true,
-      data: videos.map((v) => ({
-        id: v.id,
-        title: v.caption?.split('\n')[0] || 'Merchant Showcase',
-        caption: v.caption || '',
-        videoUrl: v.media[0]?.media.url || v.media[0]?.media.videoMetadata?.playbackUrl || '',
-        thumbnailUrl: v.media[0]?.media.videoMetadata?.thumbnailUrl || null,
-        merchantId: v.businessId || v.authorId,
-        merchantName: v.business?.name || v.author.name,
-        category: v.business?.category?.name || 'Local Store',
-        likes: v.likes.map((l) => l.userId),
-        comments: v.comments.map((c) => ({
-          id: c.id,
-          userName: c.author.name,
-          text: c.content,
-          createdAt: c.createdAt,
-        })),
-        views: v.media[0]?.media.videoMetadata?.viewsCount || 1,
-        createdAt: v.createdAt,
-      })),
-    });
-  } catch (err) {
-    console.error('Reels GET Error:', err);
-    return NextResponse.json({ error: 'Failed to retrieve videos' }, { status: 500 });
+  let query = database.from('product_reels')
+    .select('*, retailer:retailer_profiles(id,business_name,primary_category,is_active,kyc_status), provider:service_provider_profiles(id,provider_name,primary_category,is_active,approval_status), likes:reel_likes(user_id), comments:reel_comments(id,comment_text,user_id,created_at)')
+    .eq('is_active', true).in('moderation_status', ['approved', 'published']).order('created_at', { ascending: false }).limit(100);
+  const merchantId = new URL(request.url).searchParams.get('merchantId');
+  if (merchantId) {
+    if (!z.string().uuid().safeParse(merchantId).success) return NextResponse.json({ error: 'Invalid partner ID.' }, { status: 400 });
+    query = query.or('retailer_id.eq.' + merchantId + ',provider_id.eq.' + merchantId);
   }
+  const { data, error } = await query;
+  if (error) return NextResponse.json({ error: 'Unable to load reels.' }, { status: 503 });
+  const visible = data.filter((row: Record<string, any>) =>
+    row.retailer?.is_active && row.retailer.kyc_status === 'approved' ||
+    row.provider?.is_active && row.provider.approval_status === 'active');
+  const authorIds = [...new Set(visible.flatMap((row: Record<string, any>) => row.comments.map((comment: Record<string, any>) => comment.user_id)))] as string[];
+  const authors = authorIds.length ? await database.from('customers').select('id,full_name').in('id', authorIds) : { data: [], error: null };
+  if (authors.error) return NextResponse.json({ error: 'Unable to load reel comments.' }, { status: 503 });
+  return NextResponse.json({ dbConnected: true, data: visible.map((row: Record<string, any>) => ({
+    id: row.id, title: row.caption.split('\n')[0], caption: row.caption,
+    merchantId: row.retailer_id || row.provider_id,
+    merchantName: row.retailer?.business_name || row.provider?.provider_name,
+    category: row.retailer?.primary_category || row.provider?.primary_category,
+    videoUrl: publicAssetUrl('reels-videos', row.video_storage_path),
+    thumbnailUrl: publicAssetUrl('product-images', row.thumbnail_storage_path),
+    likes: row.likes.map((like: Record<string, any>) => like.user_id),
+    comments: row.comments.map((comment: Record<string, any>) => ({
+      id: comment.id, text: comment.comment_text, userName: authors.data?.find(author => author.id === comment.user_id)?.full_name || 'Customer',
+      userPhone: '', createdAt: comment.created_at,
+    })),
+    createdAt: row.created_at,
+  })) });
 }
 
 export async function POST(request: Request) {
-  const session = getServerUnifiedSession();
-  if (!session) {
-    return NextResponse.json({ error: 'Authentication required to upload reels.' }, { status: 401 });
-  }
+  const session = await getServerUnifiedSession();
+  if (!session) return NextResponse.json({ error: 'Sign in to submit a reel.' }, { status: 401 });
+  const parsed = z.object({
+    title: z.string().trim().min(1), caption: z.string().trim().default(''),
+    videoUrl: z.string().url().refine(value => /^https?:\/\//.test(value)),
+    thumbnailUrl: z.string().url().optional(), businessId: z.string().uuid().optional(),
+    videoDurationSeconds: z.number().int().min(3).max(30).default(10),
+  }).safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: 'Provide a title, uploaded video URL, and duration between 3 and 30 seconds.' }, { status: 400 });
+  const database = getSupabaseServiceClient();
+  if (!database) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
+  const body = parsed.data;
+  const [retailer, provider] = await Promise.all([
+    database.from('retailer_profiles').select('id,business_name').eq('customer_id', session.userId).eq('is_active', true).eq('kyc_status', 'approved').maybeSingle(),
+    database.from('service_provider_profiles').select('id,provider_name').eq('customer_id', session.userId).eq('is_active', true).eq('approval_status', 'active').maybeSingle(),
+  ]);
+  if (retailer.error || provider.error) return NextResponse.json({ error: 'Unable to verify partner ownership.' }, { status: 503 });
+  const useProvider = body.businessId ? body.businessId === provider.data?.id : !retailer.data;
+  const owner = useProvider ? provider.data : retailer.data;
+  if (!owner || (body.businessId && body.businessId !== owner.id)) return NextResponse.json({ error: 'An approved partner profile is required.' }, { status: 403 });
+  const caption = [body.title, body.caption].filter(Boolean).join('\n');
+  if (caption.length > 300) return NextResponse.json({ error: 'Title and caption must total at most 300 characters.' }, { status: 400 });
+  const { data, error } = await database.from('product_reels').insert({
+    retailer_id: useProvider ? null : owner.id, provider_id: useProvider ? owner.id : null,
+    caption, video_storage_path: body.videoUrl, thumbnail_storage_path: body.thumbnailUrl || '',
+    video_duration_seconds: body.videoDurationSeconds, is_active: true, moderation_status: 'published',
+  }).select().single();
+  if (error) return NextResponse.json({ error: 'Unable to submit the reel.' }, { status: 400 });
+  return NextResponse.json({ success: true, video: {
+    id: data.id, title: body.title, caption: body.caption, merchantId: owner.id,
+    videoUrl: body.videoUrl, likes: [], comments: [], createdAt: data.created_at,
+  }, message: 'Reel published to Needora Customer Reels.' }, { status: 201 });
+}
 
-  const isMerchantOrAdmin =
-    session.roles.includes('retailer_partner') ||
-    session.roles.includes('service_partner') ||
-    isAdminRole(session.roles);
-
-  if (!isMerchantOrAdmin) {
-    return NextResponse.json(
-      { error: 'Only verified Retailer Partners, Service Providers, or Admins can publish reels.' },
-      { status: 403 }
-    );
-  }
-
-  const dbHealth = await checkDatabaseConnection();
-  if (!dbHealth.connected) {
-    return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
-  }
-
-  try {
-    const body = await request.json();
-    const { title, caption, videoUrl, businessId } = body;
-
-    if (!title || !videoUrl) {
-      return NextResponse.json({ error: 'Video title and URL are required.' }, { status: 400 });
-    }
-
-    const post = await prisma.$transaction(async (tx) => {
-      const media = await tx.mediaAsset.create({
-        data: {
-          uploaderId: session.userId,
-          storageKey: 'video_' + Date.now(),
-          url: String(videoUrl),
-          mediaType: 'video',
-          mimeType: 'video/mp4',
-          fileSize: 1048576,
-          videoMetadata: {
-            create: {
-              playbackUrl: String(videoUrl),
-              duration: 15.0,
-              viewsCount: 0,
-            },
-          },
-        },
-      });
-
-      return tx.post.create({
-        data: {
-          authorId: session.userId,
-          businessId: businessId || null,
-          caption: `${String(title).trim()}\n${String(caption || '').trim()}`,
-          contentType: 'reel',
-          // Admin approval required before public listing
-          publicationStatus: isAdminRole(session.roles) ? 'published' : 'pending_moderation',
-          media: { create: { mediaId: media.id } },
-        },
-      });
-    });
-
-    return NextResponse.json({ success: true, post }, { status: 201 });
-  } catch (err) {
-    console.error('Upload video error:', err);
-    return NextResponse.json({ error: 'Failed to publish video reel.' }, { status: 500 });
-  }
+async function ownedReel(userId:string,id:string){
+ const db=getSupabaseServiceClient();if(!db)return null;
+ const reel=await db.from('product_reels').select('id,retailer_id,provider_id').eq('id',id).maybeSingle();if(!reel.data)return null;
+ const partner=await db.from(reel.data.retailer_id?'retailer_profiles':'service_provider_profiles').select('id').eq('id',reel.data.retailer_id||reel.data.provider_id).eq('customer_id',userId).maybeSingle();
+ return partner.data?db:null;
+}
+export async function PATCH(request:Request){
+ const session=await getServerUnifiedSession();if(!session)return NextResponse.json({error:'Sign in required.'},{status:401});
+ const body=z.object({id:z.string().uuid(),caption:z.string().trim().min(1).max(300)}).safeParse(await request.json().catch(()=>null));if(!body.success)return NextResponse.json({error:'Add a caption of 1–300 characters.'},{status:400});
+ const db=await ownedReel(session.userId,body.data.id);if(!db)return NextResponse.json({error:'Owned reel not found.'},{status:404});
+ const result=await db.from('product_reels').update({caption:body.data.caption,moderation_status:'pending',is_active:true}).eq('id',body.data.id).select('id').single();
+ if(result.error)return NextResponse.json({error:'Unable to update reel.'},{status:400});return NextResponse.json({success:true,message:'Caption saved for moderation.'});
+}
+export async function DELETE(request:Request){
+ const session=await getServerUnifiedSession();if(!session)return NextResponse.json({error:'Sign in required.'},{status:401});
+ const body=z.object({id:z.string().uuid()}).safeParse(await request.json().catch(()=>null));if(!body.success)return NextResponse.json({error:'Select a reel.'},{status:400});
+ const db=await ownedReel(session.userId,body.data.id);if(!db)return NextResponse.json({error:'Owned reel not found.'},{status:404});
+ const result=await db.from('product_reels').update({is_active:false,moderation_status:'archived'}).eq('id',body.data.id).select('id').single();if(result.error)return NextResponse.json({error:'Unable to archive reel.'},{status:400});return NextResponse.json({success:true});
 }

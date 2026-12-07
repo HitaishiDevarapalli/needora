@@ -19,7 +19,7 @@ export default function DoraEventSplitSection() {
       .catch(() => {});
   }, []);
 
-  const displayedEvents = (liveEvents.length > 0 ? liveEvents : LOCAL_EVENTS).slice(0, 2);
+  const displayedEvents = liveEvents.slice(0, 2);
 
   return (
     <section className="py-10 bg-white border-b border-slate-100">

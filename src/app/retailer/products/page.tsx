@@ -1,2 +1,2 @@
-import RetailerPortalView from '@/components/tr/RetailerPortalView';
-export default function Page() { return <RetailerPortalView initialTab="products" />; }
+import { redirect } from 'next/navigation';
+export default function Page() { redirect('/retailer'); }

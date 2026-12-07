@@ -4,13 +4,12 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { MapPin, User, CheckCircle2, AlertCircle } from 'lucide-react';
 import NeedoraLogo from '@/components/NeedoraLogo';
-import { ALLOWED_STATES, validateFullName, mapPostgresError, type AllowedState } from '@/lib/trValidation';
+import { ALLOWED_STATES, validateFullName, type AllowedState } from '@/lib/trValidation';
 import { getTrSession, patchTrSession, setTrSession } from '@/lib/trClientStore';
-import { getSupabaseBrowserClient } from '@/lib/supabase/browser';
 
 export default function CustomerOnboardProfilePage() {
   const router = useRouter();
-  const [mobile, setMobile] = useState('9848011223');
+  const [mobile, setMobile] = useState('');
   const [userId, setUserId] = useState('');
   const [fullName, setFullName] = useState('');
   const [stateName, setStateName] = useState<AllowedState>('Andhra Pradesh');
@@ -39,20 +38,14 @@ export default function CustomerOnboardProfilePage() {
     const cleanName = fullName.trim();
     setSaving(true);
     try {
-      const supabase = getSupabaseBrowserClient();
-      if (supabase && userId) {
-        const { error: dbErr } = await supabase.from('customers').upsert({
-          id: userId,
-          mobile_number: `+91${mobile}`,
-          full_name: cleanName,
-          state: stateName,
-          is_profile_completed: true,
-        });
-        if (dbErr) {
-          setError(mapPostgresError(dbErr.code, 'Unable to save profile. Please try again.'));
-          setSaving(false);
-          return;
-        }
+      const response = await fetch('/api/auth/profile', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fullName: cleanName, state: stateName }),
+      });
+      if (!response.ok) {
+        const result = await response.json();
+        throw new Error(result.error || 'Unable to save profile');
       }
 
       const updated = patchTrSession({

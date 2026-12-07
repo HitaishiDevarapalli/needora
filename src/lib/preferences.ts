@@ -2,39 +2,39 @@
 
 export type SupportedLanguage = 'English' | 'తెలుగు' | 'हिंदी';
 
-export interface CustomerLocationState {
-  formattedAddress: string;
-  streetAddress?: string;
-  locality: string;
-  city: string;
-  state: string;
-  country: string;
-  postalCode: string;
-  latitude: number | null;
-  longitude: number | null;
-  accuracyMeters?: number;
-  source: 'gps' | 'places' | 'manual' | 'saved';
-  updatedAt: string;
-}
-
 export const CITIES_LIST = [
+  'Tank Bazar, Mumbai',
+  'Andheri West, Mumbai',
+  'Banjara Hills, Hyderabad',
+  'Hitec City, Hyderabad',
+  'Indiranagar, Bengaluru',
+  'Koramangala, Bengaluru',
   'Vijayawada, Andhra Pradesh',
-  'Hyderabad, Telangana',
-  'Guntur, Andhra Pradesh',
-  'Visakhapatnam, Andhra Pradesh',
-  'Warangal, Telangana',
-  'Tirupati, Andhra Pradesh',
-  'Bengaluru, Karnataka',
-  'Mumbai, Maharashtra',
+  'Connaught Place, New Delhi',
+  'Kothrud, Pune',
 ];
 
 export const POPULAR_CHIPS_BY_CITY: Record<string, string[]> = {
+  Mumbai: [
+    'AC repair in Andheri',
+    'Plumbers in Tank Bazar',
+    'Home deep cleaning',
+    'Interior designers',
+    'Pure veg caterers',
+  ],
   Hyderabad: [
     'AC repair in Banjara Hills',
     'Home cleaning Hitec City',
-    'Electricians nearby',
-    'Electronics stores',
-    'Pharmacies open now',
+    'Interior designers',
+    'Packers & movers',
+    'Dentists near me',
+  ],
+  Bengaluru: [
+    'Plumbers in Indiranagar',
+    'Salon at home Koramangala',
+    '2BHK deep cleaning',
+    'Electricians near me',
+    'Home tutors',
   ],
   Vijayawada: [
     'Pharmacy',
@@ -43,19 +43,19 @@ export const POPULAR_CHIPS_BY_CITY: Record<string, string[]> = {
     'Electronics',
     'Grocery Stores',
   ],
-  Bengaluru: [
-    'Plumbers in Indiranagar',
-    'Salon at home',
-    '2BHK deep cleaning',
-    'Electricians near me',
-    'Home tutors',
-  ],
-  Mumbai: [
-    'AC repair',
-    'Plumbers nearby',
+  Delhi: [
+    'AC service Connaught Place',
     'Home deep cleaning',
-    'Interior designers',
-    'Grocery stores',
+    'Estate agents near me',
+    'Packers & movers',
+    'Dental clinics',
+  ],
+  Pune: [
+    'Plumbers in Kothrud',
+    'Packers & movers Pune',
+    'AC repair & service',
+    'Furniture showrooms',
+    'Salon & spa',
   ],
   default: [
     'AC repair near me',
@@ -72,6 +72,8 @@ export function getCityKey(locationLabel: string): string {
   if (lower.includes('hyderabad')) return 'Hyderabad';
   if (lower.includes('bengaluru') || lower.includes('bangalore')) return 'Bengaluru';
   if (lower.includes('vijayawada')) return 'Vijayawada';
+  if (lower.includes('delhi')) return 'Delhi';
+  if (lower.includes('pune')) return 'Pune';
   return 'default';
 }
 
@@ -81,15 +83,12 @@ export function getPopularChipsForCity(locationLabel: string): string[] {
 }
 
 const CITY_KEY = 'needora_selected_city';
-const LOCATION_KEY = 'needora_customer_location_v2';
 const LANG_KEY = 'needora_selected_language';
 export const DEFAULT_CITY = 'Vijayawada, Andhra Pradesh';
 export const DEFAULT_LANGUAGE: SupportedLanguage = 'English';
 
 export function getStoredCity(): string {
   if (typeof window === 'undefined') return DEFAULT_CITY;
-  const loc = getStoredCustomerLocation();
-  if (loc?.city) return loc.state ? `${loc.city}, ${loc.state}` : loc.city;
   return localStorage.getItem(CITY_KEY) || DEFAULT_CITY;
 }
 
@@ -97,45 +96,6 @@ export function setStoredCity(city: string): void {
   if (typeof window === 'undefined') return;
   localStorage.setItem(CITY_KEY, city);
   window.dispatchEvent(new CustomEvent('needora_city_change', { detail: city }));
-}
-
-export function getStoredCustomerLocation(): CustomerLocationState | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    const raw = localStorage.getItem(LOCATION_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as CustomerLocationState;
-    if (!parsed || typeof parsed !== 'object') return null;
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-
-export async function persistCustomerLocation(
-  loc: CustomerLocationState,
-  syncServer = true
-): Promise<void> {
-  if (typeof window === 'undefined') return;
-  localStorage.setItem(LOCATION_KEY, JSON.stringify(loc));
-  const label = loc.locality && loc.city && loc.locality !== loc.city
-    ? `${loc.locality}, ${loc.city}`
-    : loc.city || loc.formattedAddress;
-  localStorage.setItem(CITY_KEY, label);
-  window.dispatchEvent(new CustomEvent('needora_location_change', { detail: loc }));
-  window.dispatchEvent(new CustomEvent('needora_city_change', { detail: label }));
-
-  if (syncServer && loc.latitude !== null && loc.longitude !== null) {
-    try {
-      await fetch('/api/customer/location', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(loc),
-      });
-    } catch {
-      // Guest sessions cleanly stay in browser storage until login
-    }
-  }
 }
 
 export function getStoredLanguage(): SupportedLanguage {

@@ -1,19 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
-import { revalidateServerAdminSession } from '@/lib/admin/session';
-import { canAccessModule, canPerformAdminAction } from '@/lib/admin/rbac';
+import { getServerAdminSession } from '@/lib/admin/session';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const adminSession = await revalidateServerAdminSession();
+  const adminSession = await getServerAdminSession();
   if (!adminSession) {
-    return NextResponse.json({ error: 'Unauthorized: Admin MFA authentication required.' }, { status: 401 });
-  }
-  if (!canAccessModule(adminSession.role, 'overview')) {
-    return NextResponse.json({ error: 'Forbidden: Insufficient admin module permission.' }, { status: 403 });
+    return NextResponse.json({ error: 'Unauthorized: Admin authentication required.' }, { status: 401 });
   }
 
+  if (!['super_admin', 'admin'].includes(adminSession.role)) return NextResponse.json({ error: 'Operations administrator access required.' }, { status: 403 });
   const supabase = getSupabaseServiceClient();
   if (!supabase) {
     return NextResponse.json({ dbConnected: false, message: 'Supabase credentials not configured yet.' });
@@ -46,11 +43,12 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const adminSession = await revalidateServerAdminSession();
+  const adminSession = await getServerAdminSession();
   if (!adminSession) {
-    return NextResponse.json({ error: 'Unauthorized: Admin MFA authentication required.' }, { status: 401 });
+    return NextResponse.json({ error: 'Unauthorized: Admin authentication required.' }, { status: 401 });
   }
 
+  if (!['super_admin', 'admin'].includes(adminSession.role)) return NextResponse.json({ error: 'Operations administrator access required.' }, { status: 403 });
   const supabase = getSupabaseServiceClient();
   if (!supabase) {
     return NextResponse.json({ error: 'Database unavailable. Configure Supabase env vars.' }, { status: 503 });
@@ -64,21 +62,6 @@ export async function POST(req: NextRequest) {
   }
 
   const { action, payload = {} } = body;
-  const requiredPermMap: Record<string, string> = {
-    upsert_category: 'upsert_category',
-    update_merchant_status: 'approve_partner_application',
-    moderate_product: 'moderate_listing',
-    moderate_reel: 'moderate_listing',
-    moderate_review: 'moderate_listing',
-    save_platform_setting: 'save_platform_setting',
-  };
-  const mappedAction = (action && requiredPermMap[action]) || String(action || '');
-  if (!canPerformAdminAction(adminSession.role, mappedAction)) {
-    return NextResponse.json(
-      { error: `Forbidden: Role "${adminSession.role}" cannot perform "${mappedAction}".` },
-      { status: 403 }
-    );
-  }
 
   try {
     switch (action) {

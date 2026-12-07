@@ -1,70 +1,105 @@
 'use client';
 
-import React from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { Store, ShieldCheck, ShoppingBag, ArrowRight } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { Store, ShieldCheck, ShoppingBag, Wrench, LogOut } from 'lucide-react';
+import type { UnifiedUserSession } from '@/lib/rbac';
+import { getSupabaseBrowserClient } from '@/lib/supabase/browser';
 
 export default function RoleBar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const [session, setSession] = useState<UnifiedUserSession | null>(null);
 
-  if (process.env.NODE_ENV !== 'development') {
-    return null;
-  }
+  useEffect(() => {
+    fetch('/api/auth/session', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((d) => setSession(d?.authenticated ? d.session : null))
+      .catch(() => {});
+  }, [pathname]);
 
-  const isCustomer = pathname === '/';
-  const isMerchant = pathname.startsWith('/merchant');
-  const isAdmin = pathname.startsWith('/admin');
+  if (!session) return null;
+
+  const hasAdmin = session.roles.some((r) =>
+    ['super_admin', 'admin', 'moderator', 'content_manager', 'verification_manager'].includes(r)
+  );
+  const canRetailer = session.retailerStatus === 'approved';
+  const canProvider = session.serviceStatus === 'approved';
+
+  if (!hasAdmin && !canRetailer && !canProvider) return null;
+
+  const switchRole = async (requestedRole: string) => {
+    const res = await fetch('/api/auth/session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'switch_role', requestedRole }),
+    });
+    const json = await res.json();
+    if (res.ok && json.redirectTo) {
+      router.push(json.redirectTo);
+    }
+  };
+
+  const logout = async () => {
+    await fetch('/api/auth/session', { method: 'DELETE' }).catch(() => {});
+    await getSupabaseBrowserClient()?.auth.signOut().catch(() => {});
+    window.location.assign('/login');
+  };
 
   return (
-    <div className="bg-slate-900 text-white text-xs py-2 px-4 border-b border-slate-800 transition-all">
+    <div className="bg-slate-900 text-white text-xs py-2 px-4 border-b border-slate-800">
       <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center justify-center w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span className="font-medium text-slate-300">
-            Needora Multi-Role Platform:
-          </span>
-          <span className="text-slate-400 hidden sm:inline">
-            Explore authentic customer, merchant, and administrator experiences
-          </span>
+          <span className="inline-flex items-center justify-center w-2 h-2 rounded-full bg-emerald-400" />
+          <span className="font-medium text-slate-300">Approved Role Switcher</span>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Link
-            href="/"
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-medium transition-colors ${
-              isCustomer
-                ? 'bg-brand-600 text-white shadow-sm'
-                : 'text-slate-300 hover:text-white hover:bg-slate-800'
-            }`}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void switchRole('customer')}
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-medium text-slate-200 hover:bg-slate-800 cursor-pointer"
           >
-            <ShoppingBag className="w-3.5 h-3.5" />
-            <span>Customer Marketplace</span>
-          </Link>
+            <ShoppingBag className="w-3.5 h-3.5" /> Customer
+          </button>
 
-          <Link
-            href="/merchant"
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-medium transition-colors ${
-              isMerchant
-                ? 'bg-brand-600 text-white shadow-sm'
-                : 'text-slate-300 hover:text-white hover:bg-slate-800'
-            }`}
-          >
-            <Store className="w-3.5 h-3.5" />
-            <span>Merchant Portal</span>
-          </Link>
+          {canRetailer && (
+            <button
+              type="button"
+              onClick={() => void switchRole('retailer_partner')}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-medium text-emerald-300 hover:bg-slate-800 cursor-pointer"
+            >
+              <Store className="w-3.5 h-3.5" /> Retailer
+            </button>
+          )}
 
-          <Link
-            href="/admin"
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-medium transition-colors ${
-              isAdmin
-                ? 'bg-brand-600 text-white shadow-sm'
-                : 'text-slate-300 hover:text-white hover:bg-slate-800'
-            }`}
+          {canProvider && (
+            <button
+              type="button"
+              onClick={() => void switchRole('service_provider')}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-medium text-emerald-300 hover:bg-slate-800 cursor-pointer"
+            >
+              <Wrench className="w-3.5 h-3.5" /> Service Partner
+            </button>
+          )}
+
+          {hasAdmin && (
+            <button
+              type="button"
+              onClick={() => void switchRole('admin')}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-medium text-amber-300 hover:bg-slate-800 cursor-pointer"
+            >
+              <ShieldCheck className="w-3.5 h-3.5" /> Admin
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => void logout()}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md font-medium text-rose-300 hover:bg-rose-950/50 cursor-pointer"
           >
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Admin Verification</span>
-          </Link>
+            <LogOut className="w-3.5 h-3.5" /> Sign Out
+          </button>
         </div>
       </div>
     </div>

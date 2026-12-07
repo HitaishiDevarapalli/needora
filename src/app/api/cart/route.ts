@@ -1,160 +1,48 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { prisma, checkDatabaseConnection } from '@/lib/db';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
+import { getSupabaseServiceClient } from '@/lib/supabase/server';
+import { mapProduct } from '@/lib/supabase/catalog';
 
 export const dynamic = 'force-dynamic';
 
-const cartMutationSchema = z.object({
-  action: z.enum(['add', 'update_qty', 'remove', 'clear']),
-  productId: z.string().optional(),
-  variantId: z.string().optional(),
-  quantity: z.number().int().min(1).max(50).optional(),
-  itemId: z.string().optional(),
-});
-
 export async function GET() {
-  const session = getServerUnifiedSession();
-  if (!session) {
-    return NextResponse.json({ authenticated: false, items: [] });
-  }
-  const dbHealth = await checkDatabaseConnection();
-  if (!dbHealth.connected) {
-    return NextResponse.json({ authenticated: true, dbConnected: false, items: [] });
-  }
-
-  try {
-    const cart = await prisma.cart.findUnique({
-      where: { userId: session.userId },
-      include: {
-        items: {
-          include: {
-            product: {
-              include: {
-                business: { select: { id: true, name: true, slug: true } },
-                images: { include: { media: true }, take: 1 },
-              },
-            },
-            variant: true,
-          },
-          orderBy: { createdAt: 'desc' },
-        },
-      },
-    });
-    return NextResponse.json({
-      authenticated: true,
-      dbConnected: true,
-      items: cart?.items || [],
-    });
-  } catch (err: any) {
-    return NextResponse.json({ error: 'Failed to load cart.', details: err?.message }, { status: 500 });
-  }
+  const session = await getServerUnifiedSession();
+  if (!session) return NextResponse.json({ authenticated: false, items: [] });
+  const database = getSupabaseServiceClient();
+  if (!database) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
+  const { data, error } = await database.from('product_cart_items')
+    .select('*, product:products(*, retailer:retailer_profiles(id,business_name,city,address_line,contact_phone)), variant:product_variants(*)')
+    .eq('customer_id', session.userId).order('created_at', { ascending: false });
+  if (error) return NextResponse.json({ error: 'Unable to load the basket.' }, { status: 503 });
+  return NextResponse.json({ authenticated: true, dbConnected: true, items: data.map(row => ({
+    id: row.id, productId: row.product_id, variantId: row.variant_id, quantity: row.quantity,
+    product: { ...mapProduct(row.product), business: {
+      id: row.product.retailer.id, name: row.product.retailer.business_name, slug: row.product.retailer.id,
+      city: row.product.retailer.city, address: row.product.retailer.address_line, phone: row.product.retailer.contact_phone,
+    } },
+    variant: row.variant ? { id: row.variant.id, name: row.variant.variant_label,
+      priceInr: Number(row.variant.price_inr), stockQuantity: row.variant.stock_qty } : null,
+  })) });
 }
 
 export async function POST(request: Request) {
-  const session = getServerUnifiedSession();
-  if (!session) {
-    return NextResponse.json({ error: 'Sign in required to manage cart.' }, { status: 401 });
-  }
-  const dbHealth = await checkDatabaseConnection();
-  if (!dbHealth.connected) {
-    return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
-  }
-
-  let body: z.infer<typeof cartMutationSchema>;
-  try {
-    const raw = await request.json();
-    const res = cartMutationSchema.safeParse(raw);
-    if (!res.success) return NextResponse.json({ error: 'Invalid cart operation.' }, { status: 400 });
-    body = res.data;
-  } catch {
-    return NextResponse.json({ error: 'Malformed JSON' }, { status: 400 });
-  }
-
-  try {
-    const cart = await prisma.cart.upsert({
-      where: { userId: session.userId },
-      create: { userId: session.userId },
-      update: {},
-    });
-
-    if (body.action === 'clear') {
-      await prisma.cartItem.deleteMany({ where: { cartId: cart.id } });
-      return NextResponse.json({ success: true, message: 'Cart cleared.' });
-    }
-
-    if (body.action === 'remove' && body.itemId) {
-      const existing = await prisma.cartItem.findUnique({ where: { id: body.itemId } });
-      if (!existing || existing.cartId !== cart.id) {
-        return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-      }
-      await prisma.cartItem.delete({ where: { id: body.itemId } });
-      return NextResponse.json({ success: true, message: 'Item removed from cart.' });
-    }
-
-    if (body.action === 'update_qty' && body.itemId && body.quantity) {
-      const existing = await prisma.cartItem.findUnique({
-        where: { id: body.itemId },
-        include: { product: true },
-      });
-      if (!existing || existing.cartId !== cart.id) {
-        return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-      }
-      if (existing.product.stockQuantity < body.quantity) {
-        return NextResponse.json(
-          { error: `Only ${existing.product.stockQuantity} unit(s) available.` },
-          { status: 400 }
-        );
-      }
-      await prisma.cartItem.update({
-        where: { id: body.itemId },
-        data: { quantity: body.quantity },
-      });
-      return NextResponse.json({ success: true, message: 'Quantity updated.' });
-    }
-
-    if (body.action === 'add' && body.productId) {
-      const prod = await prisma.product.findUnique({ where: { id: body.productId } });
-      if (!prod || prod.deletedAt || prod.listingStatus !== 'published') {
-        return NextResponse.json({ error: 'Product unavailable.' }, { status: 404 });
-      }
-      const qty = body.quantity || 1;
-      if (prod.stockQuantity < qty) {
-        return NextResponse.json({ error: 'Insufficient stock.' }, { status: 400 });
-      }
-
-      const existing = await prisma.cartItem.findFirst({
-        where: {
-          cartId: cart.id,
-          productId: body.productId,
-          variantId: body.variantId || null,
-        },
-      });
-
-      if (existing) {
-        const nextQty = existing.quantity + qty;
-        if (prod.stockQuantity < nextQty) {
-          return NextResponse.json({ error: 'Exceeds available stock.' }, { status: 400 });
-        }
-        await prisma.cartItem.update({
-          where: { id: existing.id },
-          data: { quantity: nextQty },
-        });
-      } else {
-        await prisma.cartItem.create({
-          data: {
-            cartId: cart.id,
-            productId: body.productId,
-            variantId: body.variantId || null,
-            quantity: qty,
-          },
-        });
-      }
-      return NextResponse.json({ success: true, message: `Added "${prod.name}" to cart.` });
-    }
-
-    return NextResponse.json({ error: 'Invalid cart request' }, { status: 400 });
-  } catch (err: any) {
-    return NextResponse.json({ error: 'Cart error.', details: err?.message }, { status: 500 });
-  }
+  const session = await getServerUnifiedSession();
+  if (!session) return NextResponse.json({ error: 'Sign in to manage your basket.' }, { status: 401 });
+  const parsed = z.object({
+    action: z.enum(['add', 'update_qty', 'remove', 'clear']),
+    productId: z.string().uuid().optional(), variantId: z.string().uuid().optional(),
+    itemId: z.string().uuid().optional(), quantity: z.number().int().min(1).max(10).default(1),
+  }).safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: 'Invalid basket operation.' }, { status: 400 });
+  const database = getSupabaseServiceClient();
+  if (!database) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
+  const body = parsed.data;
+  const { error } = await database.rpc('needora_mutate_cart', {
+    p_customer_id: session.userId, p_action: body.action,
+    p_product_id: body.productId || null, p_variant_id: body.variantId || null,
+    p_item_id: body.itemId || null, p_quantity: body.quantity,
+  });
+  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  return NextResponse.json({ success: true, message: 'Basket updated.' });
 }

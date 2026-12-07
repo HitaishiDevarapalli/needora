@@ -119,7 +119,7 @@ export async function GET(req: NextRequest) {
   }
 
   const runMutations = req.nextUrl.searchParams.get('runMutations') === '1';
-  const adminSession = getServerAdminSession();
+  const adminSession = await getServerAdminSession();
 
   if (runMutations && !adminSession) {
     return NextResponse.json(

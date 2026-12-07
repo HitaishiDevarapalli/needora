@@ -1,0 +1,9 @@
+import env from '@next/env';import fs from 'node:fs';import {PrismaClient} from '@prisma/client';env.loadEnvConfig(process.cwd());const db=new PrismaClient();
+try{const rows=await db.$queryRawUnsafe("SELECT pg_get_functiondef('public.needora_create_orders(uuid,jsonb,jsonb,text,uuid,text)'::regprocedure) AS definition");const original=rows[0].definition;const needle="p_payment_method NOT IN ('cod','in_store_pickup')";if(!original.includes(needle))throw new Error('Unexpected checkout definition; inspect before editing.');const definition=original.replace(needle,"p_payment_method NOT IN ('cod','in_store_pickup','card')");const files=fs.readdirSync('supabase/migrations').filter(x=>x.endsWith('_verified_razorpay_checkout.sql'));if(files.length!==1)throw new Error('Select one payment migration.');const file='supabase/migrations/'+files[0];fs.writeFileSync(file,`-- Preserve the existing atomic checkout implementation and add verified online payments.
+ALTER TABLE public.payments ADD COLUMN IF NOT EXISTS customer_id uuid REFERENCES public.customers(id) ON DELETE SET NULL;
+ALTER TABLE public.payments ADD COLUMN IF NOT EXISTS gateway_order_id text;
+ALTER TABLE public.payments ADD COLUMN IF NOT EXISTS request_key uuid;
+CREATE UNIQUE INDEX payments_gateway_order_unique ON public.payments(gateway_order_id) WHERE gateway_order_id IS NOT NULL;
+CREATE UNIQUE INDEX payments_request_key_unique ON public.payments(request_key) WHERE request_key IS NOT NULL;
+CREATE UNIQUE INDEX payments_gateway_payment_unique ON public.payments(gateway,gateway_payment_id) WHERE gateway_payment_id IS NOT NULL;
+`+definition+";\nNOTIFY pgrst,'reload schema';\n");console.log(JSON.stringify({prepared:file,checkoutChange:'Allow card checkout; preserve current pricing, ownership, stock and retry logic.'}));}finally{await db.$disconnect();}

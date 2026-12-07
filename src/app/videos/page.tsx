@@ -56,36 +56,14 @@ export default function VideosPage() {
     'Healthcare',
   ];
 
+  const [actionError, setActionError] = useState('');
   const loadVideos = useCallback(() => {
     setCurrentUser(getCurrentUser());
-    fetch('/api/sync/discovery', { cache: 'no-store' })
-      .then((r) => r.json())
-      .then((json) => {
-        if (json.dbConnected) {
-          const shopMap = new Map<string, any>(
-            (Array.isArray(json.retailers) ? json.retailers : []).map((r: any) => [r.id, r])
-          );
-          const dbReels: StoredVideo[] = (Array.isArray(json.reels) ? json.reels : []).map((reel: any) => {
-            const shop = shopMap.get(reel.retailer_id);
-            return {
-              id: reel.id,
-              businessId: reel.retailer_id || 'needora-shop',
-              businessName: shop?.business_name || 'Verified Needora Partner',
-              category: shop?.primary_category || 'Local Shop Reel',
-              title: reel.caption || 'Local Shop Showcase',
-              caption: reel.caption || '',
-              videoUrl: reel.video_storage_path || '',
-              likes: [],
-              comments: [],
-              createdAt: reel.created_at || new Date().toISOString(),
-            };
-          });
-          setVideos(dbReels);
-        } else {
-          setVideos(getStoredVideos());
-        }
-      })
-      .catch(() => setVideos(getStoredVideos()));
+    fetch('/api/videos', { cache: 'no-store' }).then(async response => {
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Unable to load reels.');
+      setVideos(data.data);
+    }).catch(error => setActionError(error.message));
   }, []);
 
   useEffect(() => {
@@ -102,23 +80,26 @@ export default function VideosPage() {
 
   const filteredVideos = selectedCategory === 'All'
     ? videos
-    : videos.filter(v => v.category.toLowerCase().includes(selectedCategory.toLowerCase()) || selectedCategory.toLowerCase().includes(v.category.toLowerCase()));
+    : videos.filter(v => {
+        const cat = (v.category || '').toLowerCase();
+        const sel = selectedCategory.toLowerCase();
+        return cat.includes(sel) || sel.includes(cat);
+      });
 
   const currentVideo = filteredVideos[currentIndex] || filteredVideos[0];
 
-  const handleLike = (videoId: string) => {
+  const handleLike = async (videoId: string) => {
     const uid = currentUser?.id || 'guest_user';
-    toggleVideoLike(videoId, uid);
-    loadVideos();
+    try { await toggleVideoLike(videoId, uid); loadVideos(); }
+    catch (error) { setActionError(error instanceof Error ? error.message : 'Unable to update like.'); }
   };
 
-  const handleAddComment = (e: React.FormEvent) => {
+  const handleAddComment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newComment.trim() || !currentVideo) return;
     const author = commentAuthor.trim() || currentUser?.name || 'Verified Customer';
-    addVideoComment(currentVideo.id, author, newComment.trim());
-    setNewComment('');
-    loadVideos();
+    try { await addVideoComment(currentVideo.id, author, newComment.trim()); setNewComment(''); loadVideos(); }
+    catch (error) { setActionError(error instanceof Error ? error.message : 'Unable to save comment.'); }
   };
 
   const handleNext = () => {
@@ -136,6 +117,7 @@ export default function VideosPage() {
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col font-sans">
       <Header />
+      {actionError && <p role="alert" className="bg-red-50 p-4 text-sm text-red-700">{actionError}</p>}
 
       <main className="flex-1 flex flex-col items-center justify-center p-4 relative">
         {/* Top Back Navigation */}

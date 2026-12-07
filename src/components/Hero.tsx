@@ -2,17 +2,14 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Search, Mic, MapPin, ShieldCheck, ArrowRight, Sparkles, Compass, AlertTriangle } from 'lucide-react';
+import { Search, Mic, MapPin, ShieldCheck, ArrowRight, Sparkles } from 'lucide-react';
 import {
-  CustomerLocationState,
   DEFAULT_CITY,
   getPopularChipsForCity,
   getStoredCity,
-  getStoredCustomerLocation,
-  persistCustomerLocation,
+  setStoredCity,
+  CITIES_LIST,
 } from '@/lib/preferences';
-import { describeGpsAccuracy, useBrowserGeolocation } from '@/hooks/useBrowserGeolocation';
-import { useLanguage } from '@/context/LanguageContext';
 
 interface HeroProps {
   onSearchSubmit: (query: string, city?: string) => void;
@@ -20,76 +17,27 @@ interface HeroProps {
 }
 
 export default function Hero({ onSearchSubmit, onOpenVoiceSearch }: HeroProps) {
-  const { t } = useLanguage();
   const [query, setQuery] = useState('');
   const [city, setCity] = useState(DEFAULT_CITY);
-  const [customerLoc, setCustomerLoc] = useState<CustomerLocationState | null>(null);
-  const { detecting, error: gpsError, detectLocation } = useBrowserGeolocation();
 
   useEffect(() => {
     setCity(getStoredCity());
-    setCustomerLoc(getStoredCustomerLocation());
-
     const handleCityChange = (e: Event) => {
       const custom = e as CustomEvent<string>;
       setCity(custom.detail || getStoredCity());
     };
-    const handleLocationChange = (e: Event) => {
-      const custom = e as CustomEvent<CustomerLocationState>;
-      if (custom.detail) setCustomerLoc(custom.detail);
-    };
     window.addEventListener('needora_city_change', handleCityChange);
-    window.addEventListener('needora_location_change', handleLocationChange);
-    return () => {
-      window.removeEventListener('needora_city_change', handleCityChange);
-      window.removeEventListener('needora_location_change', handleLocationChange);
-    };
+    return () => window.removeEventListener('needora_city_change', handleCityChange);
   }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSearchSubmit(query, customerLoc?.city || city);
+    onSearchSubmit(query, city);
   };
 
-  const handleDetectMyLocation = async () => {
-    const gps = await detectLocation();
-    if (!gps) return;
-    let formattedAddress = `${gps.latitude.toFixed(5)}, ${gps.longitude.toFixed(5)}`;
-    let locality = '';
-    let resolvedCity = '';
-    let state = '';
-    let country = 'India';
-    let postalCode = '';
-    try {
-      const res = await fetch(`/api/maps/geocode?lat=${gps.latitude}&lng=${gps.longitude}`);
-      const json = await res.json();
-      const hit = json.results?.[0];
-      if (hit) {
-        formattedAddress = hit.formattedAddress || formattedAddress;
-        locality = hit.locality || '';
-        resolvedCity = hit.city || '';
-        state = hit.state || '';
-        country = hit.country || 'India';
-        postalCode = hit.postalCode || '';
-      }
-    } catch {
-      // Keep raw coordinates if reverse geocode fails
-    }
-    const next: CustomerLocationState = {
-      formattedAddress,
-      locality,
-      city: resolvedCity || locality || 'Current Location',
-      state,
-      country,
-      postalCode,
-      latitude: gps.latitude,
-      longitude: gps.longitude,
-      accuracyMeters: gps.accuracyMeters,
-      source: 'gps',
-      updatedAt: new Date().toISOString(),
-    };
-    setCustomerLoc(next);
-    await persistCustomerLocation(next, true);
+  const handleCitySelect = (val: string) => {
+    setCity(val);
+    setStoredCity(val);
   };
 
   const chips = getPopularChipsForCity(city).slice(0, 4);
@@ -102,16 +50,16 @@ export default function Hero({ onSearchSubmit, onOpenVoiceSearch }: HeroProps) {
           <div className="lg:col-span-7 space-y-5">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 text-xs font-semibold text-navy-900">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-              <span>{t('hero.badge')}</span>
+              <span>Verified Local Shops, Products &amp; Service Experts</span>
             </div>
 
             <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-navy-900 leading-[1.1]">
-              {t('hero.titleLead')}{' '}
-              <span className="text-brand-500">{t('hero.titleEm')}</span>
+              Discover Verified Local{' '}
+              <span className="text-brand-500">Shops, Products &amp; Services</span>
             </h1>
 
             <p className="text-sm sm:text-base text-slate-600 max-w-xl leading-relaxed">
-              {t('hero.desc')}
+              Browse verified neighborhood retailers, order products in stock nearby, or connect directly with certified local service professionals.
             </p>
 
             {/* Clean Combined Search Bar + Optional Dora Entry */}
@@ -125,7 +73,7 @@ export default function Hero({ onSearchSubmit, onOpenVoiceSearch }: HeroProps) {
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder={t('hero.searchPlaceholder')}
+                  placeholder="Search shops, products, services, or ask Dora AI..."
                   aria-label="Search local marketplace"
                   className="w-full py-2 text-sm text-navy-900 placeholder:text-slate-400 bg-transparent focus:outline-none min-w-0"
                 />
@@ -155,29 +103,21 @@ export default function Hero({ onSearchSubmit, onOpenVoiceSearch }: HeroProps) {
               <div className="hidden sm:block w-px h-6 bg-slate-200 mx-1" />
 
               <div className="flex items-center justify-between gap-2 pl-3 sm:pl-2 pr-0.5">
-                <button
-                  type="button"
-                  onClick={() => window.dispatchEvent(new Event('needora_open_location_modal'))}
-                  title="Choose or edit location with Google Places"
-                  className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-navy-900 hover:text-brand-600 cursor-pointer truncate max-w-[140px]"
-                >
+                <div className="flex items-center gap-1.5 min-w-0">
                   <MapPin className="w-4 h-4 text-brand-500 shrink-0" />
-                  <span className="truncate">
-                    {customerLoc?.locality || customerLoc?.city || city.split(',')[0]}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => void handleDetectMyLocation()}
-                  disabled={detecting}
-                  title="Detect my location (GPS)"
-                  aria-label="Detect my location"
-                  className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-navy-900 cursor-pointer shrink-0 disabled:opacity-50"
-                >
-                  <Compass className="w-3.5 h-3.5 text-brand-500" />
-                  <span className="hidden md:inline">{detecting ? 'GPS...' : 'Detect'}</span>
-                </button>
+                  <select
+                    value={city}
+                    onChange={(e) => handleCitySelect(e.target.value)}
+                    aria-label="Select city"
+                    className="bg-transparent text-xs sm:text-sm font-semibold text-navy-900 focus:outline-none cursor-pointer truncate max-w-[130px]"
+                  >
+                    {CITIES_LIST.map((c) => (
+                      <option key={c} value={c}>
+                        {c.split(',')[0]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
                 <button
                   type="submit"
@@ -188,44 +128,6 @@ export default function Hero({ onSearchSubmit, onOpenVoiceSearch }: HeroProps) {
                 </button>
               </div>
             </form>
-
-            {/* Customer GPS Status / Accuracy / Error Readout */}
-            {gpsError && (
-              <div className="max-w-2xl rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900 flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5">
-                  <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                  {gpsError}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => window.dispatchEvent(new Event('needora_open_location_modal'))}
-                  className="underline font-bold shrink-0 cursor-pointer"
-                >
-                  Search Place
-                </button>
-              </div>
-            )}
-
-            {customerLoc?.latitude != null && customerLoc?.longitude != null && (
-              <div className="max-w-2xl flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
-                <span className="inline-flex items-center gap-1 font-semibold text-navy-900">
-                  <MapPin className="w-3.5 h-3.5 text-brand-500" />
-                  {customerLoc.formattedAddress}
-                </span>
-                {customerLoc.accuracyMeters !== undefined && (
-                  <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
-                    {describeGpsAccuracy(customerLoc.accuracyMeters).note}
-                  </span>
-                )}
-                <button
-                  type="button"
-                  onClick={() => window.dispatchEvent(new Event('needora_open_location_modal'))}
-                  className="text-brand-600 font-bold hover:underline cursor-pointer"
-                >
-                  Change location
-                </button>
-              </div>
-            )}
 
             {/* Popular Searches */}
             <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">

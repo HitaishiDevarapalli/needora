@@ -1,2 +1,2 @@
-import RetailerPortalView from '@/components/tr/RetailerPortalView';
-export default function Page() { return <RetailerPortalView initialTab="referrals" />; }
+import RetailerRecords from '@/components/RetailerRecords';
+export default function Page() { return <RetailerRecords resource='referrals' />; }

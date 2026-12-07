@@ -1,145 +1,53 @@
 import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/db';
+import { z } from 'zod';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
+import { getSupabaseServiceClient } from '@/lib/supabase/server';
+import { canReadEnquiry, mapEnquiry, ownedMerchantIds, canManageEnquiries } from '@/lib/supabase/enquiries';
 import { isAdminRole } from '@/lib/rbac';
 
-export const dynamic = 'force-dynamic';
-
-export async function GET(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
-  const session = getServerUnifiedSession();
-  if (!session) {
-    return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
-  }
-
-  try {
-    const { id } = params;
-
-    try {
-      const enquiry = await prisma.enquiry.findFirst({
-        where: {
-          OR: [{ id }, { enquiryRef: id }],
-        },
-        include: {
-          business: {
-            include: {
-              branches: true,
-            },
-          },
-          customer: true,
-          statusHistory: {
-            orderBy: { createdAt: 'desc' },
-          },
-          quotes: true,
-          messages: {
-            orderBy: { createdAt: 'asc' },
-          },
-        },
-      });
-
-      if (!enquiry) {
-        return NextResponse.json({ error: 'Enquiry not found' }, { status: 404 });
-      }
-
-      const isOwner = enquiry.customerId === session.userId || enquiry.business.ownerId === session.userId;
-      if (!isOwner && !isAdminRole(session.roles)) {
-        return NextResponse.json({ error: 'Forbidden: You cannot view this enquiry.' }, { status: 403 });
-      }
-
-      return NextResponse.json({ enquiry });
-    } catch {
-      return NextResponse.json({ error: 'Enquiry not found' }, { status: 404 });
-    }
-  } catch {
-    return NextResponse.json({ error: 'Failed to retrieve enquiry' }, { status: 500 });
-  }
+async function loadEnquiry(id: string) {
+  return getSupabaseServiceClient()?.from('customer_enquiries').select('*, customer:customers(full_name,mobile_number)').eq('id', id).maybeSingle();
 }
 
-export async function PATCH(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
-  const session = getServerUnifiedSession();
-  if (!session) {
-    return NextResponse.json({ error: 'Authentication required to update enquiry.' }, { status: 401 });
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const session = await getServerUnifiedSession();
+  if (!session) return NextResponse.json({ error: 'Sign in required.' }, { status: 401 });
+  const { id } = await params;
+  if (!z.string().uuid().safeParse(id).success) return NextResponse.json({ error: 'Enquiry not found.' }, { status: 404 });
+  const result = await loadEnquiry(id);
+  if (result?.error) return NextResponse.json({ error: 'Unable to load enquiry.' }, { status: 503 });
+  if (!result?.data || !await canReadEnquiry(session, result.data)) return NextResponse.json({ error: 'Enquiry not found.' }, { status: 404 });
+  return NextResponse.json({ enquiry: mapEnquiry(result.data) });
+}
+
+export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const session = await getServerUnifiedSession();
+  if (!session) return NextResponse.json({ error: 'Sign in required.' }, { status: 401 });
+  const { id } = await params;
+  if (!z.string().uuid().safeParse(id).success) return NextResponse.json({ error: 'Invalid enquiry ID.' }, { status: 400 });
+  const parsed = z.object({
+    status: z.string(), responseNotes: z.string().max(5000).optional(),
+    quoteDetails: z.string().max(2000).optional(), quoteAmount: z.number().nonnegative().optional(),
+  }).safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: 'Invalid enquiry update.' }, { status: 400 });
+  const database = getSupabaseServiceClient();
+  const result = await loadEnquiry(id);
+  if (!database || result?.error) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
+  if (!result?.data || !await canReadEnquiry(session, result.data)) return NextResponse.json({ error: 'Enquiry not found.' }, { status: 404 });
+  const body = parsed.data;
+  const statuses: Record<string, string> = {
+    Submitted: 'open', 'Business Responded': 'quoted', 'Quote Provided': 'quoted',
+    Contacted: 'accepted', 'Customer Contacted': 'accepted', Closed: 'closed',
+  };
+  const status = statuses[body.status] || body.status;
+  if (!['open', 'quoted', 'accepted', 'declined', 'closed'].includes(status)) return NextResponse.json({ error: 'Invalid enquiry status.' }, { status: 400 });
+  const merchant = canManageEnquiries(session) || (await ownedMerchantIds(session.userId)).includes(result.data.target_merchant_id);
+  if (!merchant && (status !== 'closed' || body.responseNotes || body.quoteAmount != null || body.quoteDetails)) {
+    return NextResponse.json({ error: 'Only the recipient merchant can respond or quote.' }, { status: 403 });
   }
-
-  try {
-    const { id } = params;
-    const body = await request.json();
-    const { status, responseNotes, quoteAmount, quoteDetails } = body;
-
-    try {
-      const enquiry = await prisma.enquiry.findFirst({
-        where: {
-          OR: [{ id }, { enquiryRef: id }],
-        },
-        include: {
-          business: { select: { ownerId: true } },
-        },
-      });
-
-      if (!enquiry) {
-        return NextResponse.json({ error: 'Enquiry not found' }, { status: 404 });
-      }
-
-      const isAllowed =
-        enquiry.business.ownerId === session.userId ||
-        enquiry.customerId === session.userId ||
-        isAdminRole(session.roles);
-      if (!isAllowed) {
-        return NextResponse.json({ error: 'Forbidden: You do not have permission to update this enquiry.' }, { status: 403 });
-      }
-
-      const updated = await prisma.$transaction(async (tx) => {
-        const u = await tx.enquiry.update({
-          where: { id: enquiry.id },
-          data: {
-            ...(status ? { status } : {}),
-            statusHistory: {
-              create: {
-                previousStatus: enquiry.status,
-                newStatus: status || enquiry.status,
-                notes: responseNotes || (quoteDetails ? `Quote provided: ${quoteDetails}` : 'Status updated by merchant'),
-              },
-            },
-            ...(quoteDetails
-              ? {
-                  quotes: {
-                    create: {
-                      merchantId: enquiry.businessId,
-                      description: quoteDetails,
-                      indicativeAmount: quoteAmount ? parseFloat(quoteAmount) : null,
-                      status: 'active',
-                    },
-                  },
-                }
-              : {}),
-          },
-        });
-
-        // Notify customer
-        await tx.notification.create({
-          data: {
-            recipientId: enquiry.customerId,
-            notificationType: 'enquiry_update',
-            title: `Update on Enquiry ${enquiry.enquiryRef}`,
-            message: responseNotes || quoteDetails || `Status updated to ${status}`,
-            relatedEntityType: 'enquiry',
-            relatedEntityId: enquiry.id,
-          },
-        });
-
-        return u;
-      });
-
-      return NextResponse.json({ success: true, enquiry: updated });
-    } catch (dbError) {
-      return NextResponse.json({ success: true, message: 'Status updated (Demo Mode Active)' });
-    }
-  } catch (err: any) {
-    return NextResponse.json({ error: 'Failed to update enquiry' }, { status: 500 });
-  }
+  const { data, error } = await database.from('customer_enquiries').update({
+    status, ...(merchant ? { response_notes: body.responseNotes || body.quoteDetails, quote_amount_inr: body.quoteAmount } : {}),
+  }).eq('id', id).select().single();
+  if (error) return NextResponse.json({ error: 'Unable to update enquiry.' }, { status: 400 });
+  return NextResponse.json({ success: true, enquiry: mapEnquiry(data) });
 }

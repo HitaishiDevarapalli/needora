@@ -1,48 +1,26 @@
-'use client';
-
-import React, { useState } from 'react';
-import { Power, PowerOff, CheckCircle2 } from 'lucide-react';
+"use client";
+import { useEffect, useState } from 'react';
 import ProfileSubpageShell from '@/components/tr/ProfileSubpageShell';
-
+import { accountRequest } from '@/hooks/useAccountRecords';
 export default function DeactivateBusinessPage() {
-  const [isActive, setIsActive] = useState(true);
-
-  return (
-    <ProfileSubpageShell
-      title="Deactivate Business Profile"
-      subtitle="Hide your store, products, or service listings from public discovery without deleting your underlying customer account."
-    >
-      {!isActive && (
-        <div className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs font-bold text-amber-900">
-          Your business profile is now deactivated and hidden from search results. Your customer account remains active.
-        </div>
-      )}
-
-      {isActive && (
-        <div className="mb-5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-bold text-emerald-800">
-          <CheckCircle2 className="h-4 w-4" /> Your business listing is currently ACTIVE and visible across Telangana &amp; Andhra Pradesh.
-        </div>
-      )}
-
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 p-5">
-        <div>
-          <h3 className="font-bold text-navy-900">Public Business Visibility</h3>
-          <p className="text-xs text-slate-600 mt-0.5">
-            Sets <code className="font-mono">retailer_profiles.is_active</code> or{' '}
-            <code className="font-mono">service_provider_profiles.is_active</code> (and <code className="font-mono">is_online = false</code>).
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setIsActive((v) => !v)}
-          className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold text-white transition ${
-            isActive ? 'bg-red-600 hover:bg-red-700' : 'bg-emerald-600 hover:bg-emerald-700'
-          }`}
-        >
-          {isActive ? <PowerOff className="h-4 w-4" /> : <Power className="h-4 w-4" />}
-          {isActive ? 'Deactivate Business Profile' : 'Re-Activate Business Profile'}
-        </button>
-      </div>
-    </ProfileSubpageShell>
-  );
+  const [profiles, setProfiles] = useState<Array<{ id: string; name: string; active: boolean }>>([]);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const load = async () => {
+    try { const data = await accountRequest('business', 'GET'); setProfiles(data.records); setError(''); }
+    catch (error) { setError(error instanceof Error ? error.message : 'Unable to load business status.'); }
+    finally { setLoading(false); }
+  };
+  useEffect(() => { void load(); }, []);
+  const change = async (active: boolean) => {
+    setLoading(true);
+    try { await accountRequest('business', 'POST', { active }); await load(); }
+    catch (error) { setError(error instanceof Error ? error.message : 'Unable to update business status.'); }
+    finally { setLoading(false); }
+  };
+  return <ProfileSubpageShell title="Business availability" subtitle="Choose whether your approved business listings appear in discovery." error={error} loading={loading}>
+    {profiles.map(profile => <p className="mb-3" key={profile.id}>{profile.name} — {profile.active ? 'Active' : 'Inactive'}</p>)}
+    {!profiles.length && !loading && <p>No business profile is linked to this account.</p>}
+    {!!profiles.length && <div className="mt-5 flex gap-3"><button disabled={loading} className="rounded-xl bg-red-600 px-4 py-2 text-white" onClick={() => void change(false)}>Deactivate listings</button><button disabled={loading} className="rounded-xl bg-emerald-700 px-4 py-2 text-white" onClick={() => void change(true)}>Activate eligible listings</button></div>}
+  </ProfileSubpageShell>;
 }

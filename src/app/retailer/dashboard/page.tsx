@@ -1,5 +1,5 @@
-import RetailerPortalView from '@/components/tr/RetailerPortalView';
+import { redirect } from 'next/navigation';
 
-export default function RetailerDashboardPage() {
-  return <RetailerPortalView initialTab="dashboard" />;
+export default function PartnerDashboardRedirect() {
+  redirect('/retailer');
 }

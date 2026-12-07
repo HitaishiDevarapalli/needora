@@ -1,11 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
-import { MapPin, Plus, CheckCircle2, Trash2, AlertCircle } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { MapPin, Plus, CheckCircle2, Trash2, AlertCircle, Compass, Loader2 } from 'lucide-react';
+import { useAccountRecords } from '@/hooks/useAccountRecords';
 import ProfileSubpageShell from '@/components/tr/ProfileSubpageShell';
 import {
   ALLOWED_STATES,
-  isWithinTelanganaAndhraPradesh,
   validatePincode,
   type AllowedState,
 } from '@/lib/trValidation';
@@ -18,50 +18,105 @@ interface AddressItem {
   city: string;
   state: AllowedState;
   pincode: string;
-  latitude: number;
-  longitude: number;
+  latitude: number | null;
+  longitude: number | null;
   is_default: boolean;
 }
 
-export default function ProfileAddressesPage() {
-  const [addresses, setAddresses] = useState<AddressItem[]>([
-    {
-      id: 'addr-1',
-      label: 'Home',
-      address_line: 'Flat 402, Sri Sai Towers',
-      locality: 'Benz Circle',
-      city: 'Vijayawada',
-      state: 'Andhra Pradesh',
-      pincode: '520010',
-      latitude: 16.4971,
-      longitude: 80.6548,
-      is_default: true,
-    },
-    {
-      id: 'addr-2',
-      label: 'Work',
-      address_line: 'Plot 18, Madhapur Main Rd',
-      locality: 'Madhapur',
-      city: 'Hyderabad',
-      state: 'Telangana',
-      pincode: '500081',
-      latitude: 17.4486,
-      longitude: 78.3908,
-      is_default: false,
-    },
-  ]);
+const DRAFT_KEY = 'needora_address_form_draft';
 
+export default function ProfileAddressesPage() {
+  const { records: addresses, error: loadError, loading, mutate } = useAccountRecords<AddressItem>('addresses');
+
+  const [editingId, setEditingId] = useState<string | undefined>();
+  const [editingDefault, setEditingDefault] = useState(false);
   const [label, setLabel] = useState<'Home' | 'Work' | 'Other'>('Home');
   const [addressLine, setAddressLine] = useState('');
   const [locality, setLocality] = useState('');
-  const [city, setCity] = useState('Vijayawada');
+  const [city, setCity] = useState('');
   const [stateName, setStateName] = useState<AllowedState>('Andhra Pradesh');
-  const [pincode, setPincode] = useState('520010');
-  const [lat, setLat] = useState('16.5062');
-  const [lng, setLng] = useState('80.6480');
+  const [pincode, setPincode] = useState('');
+  const [coords, setCoords] = useState<{ latitude: number | null; longitude: number | null }>({
+    latitude: null,
+    longitude: null,
+  });
+  const [detecting, setDetecting] = useState(false);
+  const [detectMsg, setDetectMsg] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleAdd = (e: React.FormEvent) => {
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(DRAFT_KEY);
+      if (raw) {
+        const d = JSON.parse(raw);
+        if (d.label) setLabel(d.label);
+        if (d.addressLine) setAddressLine(d.addressLine);
+        if (d.locality) setLocality(d.locality);
+        if (d.city) setCity(d.city);
+        if (d.stateName) setStateName(d.stateName);
+        if (d.pincode) setPincode(d.pincode);
+      }
+    } catch {
+      // Ignore draft restore issues
+    }
+  }, []);
+
+  useEffect(() => {
+    if (editingId) return;
+    try {
+      sessionStorage.setItem(
+        DRAFT_KEY,
+        JSON.stringify({ label, addressLine, locality, city, stateName, pincode })
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [editingId, label, addressLine, locality, city, stateName, pincode]);
+
+  const handleAutoDetect = () => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setError('Automatic location detection is not supported in this browser.');
+      return;
+    }
+    setDetecting(true);
+    setError(null);
+    setDetectMsg(null);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        setCoords({ latitude: lat, longitude: lng });
+        try {
+          const res = await fetch(`/api/maps/geocode?lat=${lat}&lng=${lng}`, { cache: 'no-store' });
+          const json = await res.json();
+          const hit = json.results?.[0];
+          if (hit) {
+            if (hit.formattedAddress) setAddressLine(hit.formattedAddress);
+            if (hit.locality) setLocality(hit.locality);
+            if (hit.city) setCity(hit.city);
+            if (hit.state && String(hit.state).includes('Telangana')) setStateName('Telangana');
+            else if (hit.state) setStateName('Andhra Pradesh');
+            if (hit.postalCode && /^[1-9][0-9]{5}$/.test(hit.postalCode)) setPincode(hit.postalCode);
+            setDetectMsg(`Location auto-detected: ${hit.locality || hit.city || 'GPS Pin'}`);
+          } else {
+            setDetectMsg('GPS location detected. Complete street & city if needed.');
+          }
+        } catch {
+          setDetectMsg('GPS location attached.');
+        } finally {
+          setDetecting(false);
+        }
+      },
+      () => {
+        setDetecting(false);
+        setError('Could not read GPS location. Enter your address & city manually below.');
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
+
+  const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     const pinErr = validatePincode(pincode);
@@ -69,84 +124,122 @@ export default function ProfileAddressesPage() {
       setError(pinErr);
       return;
     }
-    const nLat = Number(lat);
-    const nLng = Number(lng);
-    if (!isWithinTelanganaAndhraPradesh(nLat, nLng)) {
-      setError('Location coordinates must be inside Telangana or Andhra Pradesh bounds (lat 12.6–19.95, lng 76.7–84.85).');
-      return;
-    }
     if (!addressLine.trim() || !locality.trim() || !city.trim()) {
-      setError('Please complete street address, locality, and city.');
+      setError('Please enter street address, locality, and city.');
       return;
     }
 
-    setAddresses((prev) => [
-      ...prev,
-      {
-        id: `addr-${Date.now()}`,
-        label,
-        address_line: addressLine.trim(),
-        locality: locality.trim(),
-        city: city.trim(),
-        state: stateName,
-        pincode: pincode.trim(),
-        latitude: nLat,
-        longitude: nLng,
-        is_default: false,
-      },
-    ]);
+    setSaving(true);
+    let finalLat = coords.latitude;
+    let finalLng = coords.longitude;
+
+    // Auto-resolve coordinates cleanly in the background if user typed address manually
+    if (finalLat == null || finalLng == null) {
+      try {
+        const q = encodeURIComponent(`${locality.trim()}, ${city.trim()}, ${stateName} ${pincode.trim()}`);
+        const res = await fetch(`/api/maps/geocode?q=${q}`, { cache: 'no-store' });
+        const json = await res.json();
+        const hit = json.results?.[0];
+        if (hit && hit.lat >= 12.6 && hit.lat <= 19.95 && hit.lng >= 76.7 && hit.lng <= 84.85) {
+          finalLat = hit.lat;
+          finalLng = hit.lng;
+        }
+      } catch {
+        // Coordinates stay null safely when unavailable
+      }
+    }
+
+    const saved = await mutate('POST', {
+      id: editingId,
+      label,
+      addressLine: addressLine.trim(),
+      locality: locality.trim(),
+      city: city.trim(),
+      state: stateName,
+      pincode: pincode.trim(),
+      latitude: finalLat,
+      longitude: finalLng,
+      isDefault: editingId ? editingDefault : addresses.length === 0,
+    });
+    setSaving(false);
+    if (!saved) return;
+
+    setEditingId(undefined);
+    setEditingDefault(false);
     setAddressLine('');
     setLocality('');
-  };
-
-  const setDefault = (id: string) => {
-    setAddresses((prev) => prev.map((a) => ({ ...a, is_default: a.id === id })));
-  };
-
-  const remove = (id: string) => {
-    const target = addresses.find((a) => a.id === id);
-    if (target?.is_default && addresses.length > 1) {
-      setError('Please set another address as default before deleting the primary address.');
-      return;
+    setCity('');
+    setPincode('');
+    setCoords({ latitude: null, longitude: null });
+    setDetectMsg(null);
+    try {
+      sessionStorage.removeItem(DRAFT_KEY);
+    } catch {
+      // Ignore
     }
-    setAddresses((prev) => prev.filter((a) => a.id !== id));
+  };
+
+  const setDefault = (id: string) => void mutate('PATCH', { id });
+  const remove = (id: string) => {
+    if (window.confirm('Remove this saved address? Existing order details will be retained.')) {
+      void mutate('DELETE', { id });
+    }
   };
 
   return (
     <ProfileSubpageShell
+      error={error || loadError}
+      loading={loading}
       title="Saved Service & Pickup Addresses"
-      subtitle="Telangana & Andhra Pradesh PostGIS-validated locations (coordinates geography Point, 4326)."
+      subtitle="Manage your delivery and service addresses across Telangana and Andhra Pradesh."
     >
       <div className="space-y-3 mb-8">
         {addresses.map((a) => (
           <div
             key={a.id}
-            className={`rounded-2xl border p-4 flex flex-wrap items-center justify-between gap-3 ${
-              a.is_default ? 'border-navy-900 bg-slate-50' : 'border-slate-200 bg-white'
+            className={`rounded-xl border p-4 flex flex-wrap items-center justify-between gap-3 ${
+              a.is_default ? 'border-[#183f36] bg-[#f5f4ec]' : 'border-[#e5e7df] bg-white'
             }`}
           >
             <div>
               <div className="flex items-center gap-2">
-                <span className="rounded bg-navy-900 px-2 py-0.5 text-[10px] font-bold uppercase text-white">
+                <span className="rounded bg-[#183f36] px-2 py-0.5 text-[10px] font-bold uppercase text-white">
                   {a.label}
                 </span>
                 {a.is_default && (
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
-                    <CheckCircle2 className="h-3.5 w-3.5" /> Default Pin
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#183f36]">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-[#496d3b]" /> Default Address
                   </span>
                 )}
               </div>
-              <p className="mt-1 font-bold text-navy-900">{a.address_line}</p>
-              <p className="text-xs text-slate-600">
-                {a.locality}, {a.city}, {a.state} — {a.pincode} ({a.latitude.toFixed(4)}, {a.longitude.toFixed(4)})
+              <p className="mt-1 font-bold text-[#182b2a]">{a.address_line}</p>
+              <p className="text-xs text-[#687761]">
+                {a.locality}, {a.city}, {a.state} — {a.pincode}
               </p>
             </div>
             <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingId(a.id);
+                  setEditingDefault(a.is_default);
+                  setLabel(a.label);
+                  setAddressLine(a.address_line);
+                  setLocality(a.locality);
+                  setCity(a.city);
+                  setStateName(a.state);
+                  setPincode(a.pincode);
+                  setCoords({ latitude: a.latitude, longitude: a.longitude });
+                }}
+                className="rounded-lg border border-[#dce1d2] bg-white px-3 py-1.5 text-xs font-semibold text-[#182b2a] hover:bg-[#edf0e8] cursor-pointer"
+              >
+                Edit
+              </button>
               {!a.is_default && (
                 <button
                   type="button"
                   onClick={() => setDefault(a.id)}
-                  className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-navy-900 hover:bg-slate-100"
+                  className="rounded-lg border border-[#dce1d2] bg-white px-3 py-1.5 text-xs font-bold text-[#183f36] hover:bg-[#edf0e8] cursor-pointer"
                 >
                   Set Default
                 </button>
@@ -154,7 +247,8 @@ export default function ProfileAddressesPage() {
               <button
                 type="button"
                 onClick={() => remove(a.id)}
-                className="rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                className="rounded-lg p-2 text-[#687761] hover:bg-[#f8e8e2] hover:text-[#a24a35] cursor-pointer"
+                aria-label="Delete address"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
@@ -163,15 +257,34 @@ export default function ProfileAddressesPage() {
         ))}
       </div>
 
-      <form onSubmit={handleAdd} className="rounded-2xl border border-slate-200 bg-slate-50 p-5 space-y-4">
-        <h3 className="flex items-center gap-2 text-sm font-extrabold text-navy-900">
-          <Plus className="h-4 w-4 text-brand-500" /> Add New TS / AP Address
-        </h3>
+      <form onSubmit={handleAdd} className="rounded-2xl border border-[#e5e7df] bg-[#f5f4ec] p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="flex items-center gap-2 text-sm font-bold text-[#182b2a]">
+            <Plus className="h-4 w-4 text-[#ed6c37]" />{' '}
+            {editingId ? 'Edit saved address' : 'Add New TS / AP Address'}
+          </h3>
+          <button
+            type="button"
+            onClick={handleAutoDetect}
+            disabled={detecting}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#dce1d2] bg-white px-3 py-1.5 text-xs font-semibold text-[#183f36] hover:bg-[#edf0e8] cursor-pointer disabled:opacity-50"
+          >
+            {detecting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Compass className="h-3.5 w-3.5 text-[#ed6c37]" />}
+            <span>{detecting ? 'Detecting location…' : 'Auto-Detect Location'}</span>
+          </button>
+        </div>
+
+        {detectMsg && (
+          <p className="rounded-lg bg-[#e9efe1] border border-[#d8e6c9] px-3 py-2 text-xs font-semibold text-[#496d3b]">
+            {detectMsg}
+          </p>
+        )}
+
         <div className="grid gap-3 sm:grid-cols-3">
           <select
             value={label}
             onChange={(e) => setLabel(e.target.value as 'Home' | 'Work' | 'Other')}
-            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="rounded-xl border border-[#dde1d4] bg-white px-3 py-2.5 text-sm text-[#182b2a]"
           >
             <option value="Home">Home</option>
             <option value="Work">Work</option>
@@ -180,7 +293,7 @@ export default function ProfileAddressesPage() {
           <select
             value={stateName}
             onChange={(e) => setStateName(e.target.value as AllowedState)}
-            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="rounded-xl border border-[#dde1d4] bg-white px-3 py-2.5 text-sm text-[#182b2a]"
           >
             {ALLOWED_STATES.map((s) => (
               <option key={s} value={s}>
@@ -191,62 +304,69 @@ export default function ProfileAddressesPage() {
           <input
             type="text"
             maxLength={6}
+            inputMode="numeric"
             value={pincode}
-            onChange={(e) => setPincode(e.target.value)}
+            onChange={(e) => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
             placeholder="Pincode (e.g. 520010)"
-            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="rounded-xl border border-[#dde1d4] bg-white px-3 py-2.5 text-sm text-[#182b2a]"
           />
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">
+
+        <div className="grid gap-3 sm:grid-cols-3">
           <input
             type="text"
             value={addressLine}
             onChange={(e) => setAddressLine(e.target.value)}
-            placeholder="House / Flat / Street Address"
-            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+            placeholder="House / Flat / Street Address *"
+            className="sm:col-span-3 rounded-xl border border-[#dde1d4] bg-white px-3 py-2.5 text-sm text-[#182b2a]"
           />
           <input
             type="text"
             value={locality}
             onChange={(e) => setLocality(e.target.value)}
-            placeholder="Locality (e.g. Hanamkonda / Benz Circle)"
-            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+            placeholder="Locality (e.g. Benz Circle) *"
+            className="sm:col-span-2 rounded-xl border border-[#dde1d4] bg-white px-3 py-2.5 text-sm text-[#182b2a]"
           />
           <input
             type="text"
             value={city}
             onChange={(e) => setCity(e.target.value)}
-            placeholder="City"
-            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+            placeholder="City (e.g. Vijayawada) *"
+            className="rounded-xl border border-[#dde1d4] bg-white px-3 py-2.5 text-sm text-[#182b2a]"
           />
-          <div className="grid grid-cols-2 gap-2">
-            <input
-              type="text"
-              value={lat}
-              onChange={(e) => setLat(e.target.value)}
-              placeholder="Latitude"
-              className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
-            />
-            <input
-              type="text"
-              value={lng}
-              onChange={(e) => setLng(e.target.value)}
-              placeholder="Longitude"
-              className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
-            />
-          </div>
         </div>
+
         {error && (
-          <p className="flex items-center gap-1.5 text-xs font-bold text-red-600">
+          <p className="flex items-center gap-1.5 text-xs font-bold text-[#a24a35]">
             <AlertCircle className="h-4 w-4" /> {error}
           </p>
         )}
-        <button
-          type="submit"
-          className="inline-flex items-center gap-2 rounded-xl bg-navy-900 px-5 py-2.5 text-xs font-bold text-white hover:bg-navy-800"
-        >
-          <MapPin className="h-4 w-4" /> Save Verified TS/AP Pin
-        </button>
+
+        <div className="flex items-center gap-3">
+          <button
+            type="submit"
+            disabled={saving}
+            className="inline-flex items-center gap-2 rounded-lg bg-[#183f36] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#285747] cursor-pointer disabled:opacity-50"
+          >
+            <MapPin className="h-4 w-4" />
+            <span>{saving ? 'Saving Address…' : editingId ? 'Update Address' : 'Save Address'}</span>
+          </button>
+          {editingId && (
+            <button
+              type="button"
+              onClick={() => {
+                setEditingId(undefined);
+                setAddressLine('');
+                setLocality('');
+                setCity('');
+                setPincode('');
+              }}
+              className="rounded-lg border border-[#dde1d4] bg-white px-4 py-2.5 text-xs font-semibold text-[#182b2a]"
+            >
+              Cancel Edit
+            </button>
+          )}
+        </div>
       </form>
     </ProfileSubpageShell>
   );

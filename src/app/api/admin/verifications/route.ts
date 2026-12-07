@@ -1,77 +1,29 @@
 import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/db';
-import { revalidateServerAdminSession } from '@/lib/admin/session';
-import { canPerformAdminAction } from '@/lib/admin/rbac';
-
-export const dynamic = 'force-dynamic';
+import { getServerAdminSession } from '@/lib/admin/session';
+import { canAccessModule } from '@/lib/admin/rbac';
+import { getSupabaseServiceClient } from '@/lib/supabase/server';
+import { POST as adminAction } from '@/app/api/admin/actions/route';
 
 export async function GET() {
-  const admin = await revalidateServerAdminSession();
-  if (!admin) {
-    return NextResponse.json({ error: 'Unauthorized: Admin MFA session required.' }, { status: 401 });
-  }
-  if (!canPerformAdminAction(admin.role, 'toggle_business_verify')) {
-    return NextResponse.json({ error: 'Forbidden: Verification permission required.' }, { status: 403 });
-  }
-
-  try {
-    const pendingClaims = await prisma.businessClaim.findMany({
-      where: { claimStatus: 'pending' },
-      include: {
-        business: {
-          include: {
-            branches: { take: 1 },
-            documents: true,
-          },
-        },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
-
-    return NextResponse.json({
-      requests: pendingClaims.map((c) => ({
-        id: c.id,
-        businessId: c.businessId,
-        businessName: c.business.name,
-        city: c.business.branches[0]?.city || 'Local',
-        status: c.claimStatus,
-        submittedAt: c.createdAt,
-      })),
-    });
-  } catch {
-    return NextResponse.json({ error: 'Database unavailable to query verifications.' }, { status: 503 });
-  }
+  const admin = await getServerAdminSession();
+  if (!admin) return NextResponse.json({ error: 'Admin sign-in required.' }, { status: 401 });
+  if (!canAccessModule(admin.role, 'kyc')) return NextResponse.json({ error: 'Access denied.' }, { status: 403 });
+  const database = getSupabaseServiceClient();
+  if (!database) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
+  const { data, error } = await database.from('retailer_profiles').select('id, business_name, city, kyc_status, created_at').eq('kyc_status', 'pending');
+  if (error) return NextResponse.json({ error: 'Unable to load verification requests.' }, { status: 503 });
+  return NextResponse.json({ requests: data.map(row => ({
+    id: row.id, businessId: row.id, businessName: row.business_name, city: row.city,
+    status: row.kyc_status, submittedAt: row.created_at,
+  })) });
 }
 
 export async function PATCH(request: Request) {
-  const admin = await revalidateServerAdminSession();
-  if (!admin) {
-    return NextResponse.json({ error: 'Unauthorized: Admin MFA session required.' }, { status: 401 });
-  }
-  if (!canPerformAdminAction(admin.role, 'toggle_business_verify')) {
-    return NextResponse.json({ error: 'Forbidden: Verification permission required.' }, { status: 403 });
-  }
-
-  try {
-    const body = await request.json();
-    const { id, businessId, status, reviewNotes } = body;
-
-    if (businessId) {
-      await prisma.business.update({
-        where: { id: businessId },
-        data: { verified: status === 'approved', status: status === 'approved' ? 'active' : 'pending' },
-      });
-    }
-
-    if (id) {
-      await prisma.businessClaim.update({
-        where: { id },
-        data: { claimStatus: status, reviewNotes },
-      });
-    }
-
-    return NextResponse.json({ success: true, message: `Verification status updated to ${status}` });
-  } catch {
-    return NextResponse.json({ error: 'Failed to update verification status in database.' }, { status: 500 });
-  }
+  const body = await request.json().catch(() => null);
+  if (!body) return NextResponse.json({ error: 'Invalid JSON.' }, { status: 400 });
+  return adminAction(new Request(request.url, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'moderate_kyc', targetId: body.businessId || body.id,
+      payload: { reviewStatus: body.status === 'approved' ? 'verified' : body.status, reviewNotes: body.reviewNotes } }),
+  }));
 }

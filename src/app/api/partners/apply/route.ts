@@ -1,312 +1,252 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { cookies } from 'next/headers';
-import { prisma, checkDatabaseConnection } from '@/lib/db';
-import {
-  USER_SESSION_COOKIE,
-  getServerUnifiedSession,
-  signUnifiedSession,
-} from '@/lib/auth/unifiedSession';
-import { applyPartnerWithSupabase, isSupabaseAuthConfigured } from '@/lib/auth/supabaseFallbackAuth';
+import { getSupabaseServiceClient } from '@/lib/supabase/server';
+import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
+import { requireOwnedVerification } from '@/lib/supabase/verification';
 
 export const dynamic = 'force-dynamic';
 
+const GSTIN_REGEX = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
+
 const retailerApplySchema = z.object({
   type: z.literal('retailer'),
-  businessName: z.string().min(2),
-  ownerName: z.string().min(2),
-  phone: z.string().min(8),
-  email: z.string().email(),
-  categoryName: z.string().min(2),
-  description: z.string().min(5),
-  address: z.string().min(4),
-  locality: z.string().optional().default(''),
-  city: z.string().min(2),
-  pincode: z.string().optional().default('520001'),
+  businessName: z.string().trim().min(2, 'Enter a valid business / shop name.'),
+  ownerName: z.string().trim().min(2, 'Enter the owner full name.'),
+  phone: z.string().trim().min(8, 'Enter a valid 10-digit mobile number.'),
+  email: z.string().trim().email('Enter a valid email address.'),
+  categoryName: z.string().trim().min(2, 'Select a business category.'),
+  description: z.string().trim().min(5, 'Enter at least 5 characters for business description.'),
+  address: z.string().trim().min(4, 'Enter the shop street address.'),
+  locality: z.string().trim().optional().default(''),
+  city: z.string().trim().min(2, 'Enter the shop city.'),
+  state: z.enum(['Telangana', 'Andhra Pradesh']).default('Andhra Pradesh'),
+  pincode: z.string().trim().regex(/^[1-9][0-9]{5}$/, 'Enter a valid 6-digit Indian pincode (e.g. 520001).'),
   latitude: z.number().nullable().optional(),
   longitude: z.number().nullable().optional(),
-  imageUrl: z.string().optional().default(''),
-  kycDocType: z.string().min(2),
-  kycDocUrl: z.string().min(2),
-  gstin: z.string().optional().default(''),
+  imageUrl: z.string().trim().optional().default(''),
+  kycDocType: z.string().trim().min(2, 'Select a KYC document type.'),
+  kycDocUrl: z.string().trim().min(2, 'Upload a KYC verification document before submitting.'),
+  gstin: z
+    .string()
+    .trim()
+    .optional()
+    .default('')
+    .transform((v) => v.toUpperCase())
+    .refine((v) => !v || GSTIN_REGEX.test(v), 'Enter a valid 15-character GSTIN or leave it blank.'),
 });
 
 const serviceApplySchema = z.object({
   type: z.literal('service'),
-  providerName: z.string().min(2),
-  contactPerson: z.string().min(2),
-  phone: z.string().min(8),
-  email: z.string().email(),
-  serviceCategories: z.array(z.string()).min(1),
-  skills: z.array(z.string()).min(1),
-  description: z.string().min(5),
-  serviceLocations: z.array(z.string()).min(1),
-  city: z.string().min(2),
-  workingHours: z.string().min(2),
+  pincode: z.string().trim().regex(/^[1-9][0-9]{5}$/, 'Enter a valid 6-digit Indian pincode (e.g. 520001).'),
+  providerName: z.string().trim().min(2, 'Enter a valid practice / technician name.'),
+  contactPerson: z.string().trim().min(2, 'Enter the contact person name.'),
+  phone: z.string().trim().min(8, 'Enter a valid mobile number.'),
+  email: z.string().trim().email('Enter a valid email address.'),
+  serviceCategories: z.array(z.string()).min(1, 'Select at least one service category.'),
+  skills: z.array(z.string()).min(1, 'Enter at least one skill.'),
+  description: z.string().trim().min(5, 'Enter at least 5 characters describing your services.'),
+  serviceLocations: z.array(z.string()).min(1, 'Enter service localities.'),
+  city: z.string().trim().min(2, 'Enter your base city.'),
+  state: z.enum(['Telangana', 'Andhra Pradesh']).default('Andhra Pradesh'),
+  kycDocUrl: z.string().trim().min(2, 'Upload a KYC verification document before submitting.').max(500),
+  workingHours: z.string().trim().min(2, 'Enter your working hours.'),
   latitude: z.number().nullable().optional(),
   longitude: z.number().nullable().optional(),
-  profileImage: z.string().optional().default(''),
-  serviceImage: z.string().optional().default(''),
+  profileImage: z.string().trim().optional().default(''),
+  serviceImage: z.string().trim().optional().default(''),
 });
 
 const applySchema = z.discriminatedUnion('type', [retailerApplySchema, serviceApplySchema]);
 
 export async function POST(request: Request) {
-  const session = getServerUnifiedSession();
+  const session = await getServerUnifiedSession();
   if (!session) {
+    return NextResponse.json({ error: 'Sign in before applying.' }, { status: 401 });
+  }
+
+  const parsed = applySchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) {
+    const firstMsg = parsed.error.issues[0]?.message || 'Complete the required application fields.';
+    return NextResponse.json({ error: firstMsg, issues: parsed.error.issues }, { status: 400 });
+  }
+
+  const body = parsed.data;
+  const CITY_COORDS: Record<string, { lat: number; lng: number }> = {
+    vijayawada: { lat: 16.5062, lng: 80.648 },
+    hyderabad: { lat: 17.385, lng: 78.4867 },
+    visakhapatnam: { lat: 17.6868, lng: 83.2185 },
+    vizag: { lat: 17.6868, lng: 83.2185 },
+    guntur: { lat: 16.3067, lng: 80.4365 },
+    tirupati: { lat: 13.6288, lng: 79.4192 },
+    warangal: { lat: 17.9689, lng: 79.5941 },
+    secunderabad: { lat: 17.4399, lng: 78.4983 },
+    karimnagar: { lat: 18.4386, lng: 79.1288 },
+    khammam: { lat: 17.2473, lng: 80.1514 },
+    nellore: { lat: 14.4426, lng: 79.9865 },
+    kurnool: { lat: 15.8281, lng: 78.0373 },
+    rajahmundry: { lat: 17.0005, lng: 81.804 },
+    nizamabad: { lat: 18.6725, lng: 78.0941 },
+  };
+  const fallbackCity =
+    CITY_COORDS[body.city.trim().toLowerCase()] ||
+    (body.state === 'Telangana' ? CITY_COORDS.hyderabad : CITY_COORDS.vijayawada);
+  const rawLat = body.latitude;
+  const rawLng = body.longitude;
+  const inBounds =
+    rawLat != null &&
+    rawLng != null &&
+    rawLat >= 12.6 &&
+    rawLat <= 19.95 &&
+    rawLng >= 76.7 &&
+    rawLng <= 84.85;
+  const latitude = inBounds ? rawLat! : fallbackCity.lat;
+  const longitude = inBounds ? rawLng! : fallbackCity.lng;
+
+  const database = getSupabaseServiceClient();
+  if (!database) {
+    return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
+  }
+
+  try {
+    await requireOwnedVerification(session.userId, body.kycDocUrl);
+  } catch (error) {
     return NextResponse.json(
-      { error: 'Please sign in as a Customer first to apply as a partner.' },
-      { status: 401 }
+      { error: error instanceof Error ? error.message : 'Verification document unavailable.' },
+      { status: 400 }
     );
   }
 
-  let body: z.infer<typeof applySchema>;
-  try {
-    const raw = await request.json();
-    const parsed = applySchema.safeParse(raw);
-    if (!parsed.success) {
+  // Ensure the customer parent record exists before inserting partner profile (prevents FK 23503 on fresh OAuth accounts)
+  const customerCheck = await database
+    .from('customers')
+    .select('id')
+    .eq('id', session.userId)
+    .maybeSingle();
+
+  if (!customerCheck.data) {
+    const fallbackName =
+      body.type === 'retailer' ? body.ownerName : body.contactPerson;
+    await database.from('customers').insert({
+      id: session.userId,
+      email: session.email || body.email,
+      full_name: fallbackName || session.name || 'Needora Customer',
+      state: body.state,
+      is_active: true,
+      is_deleted: false,
+    });
+  }
+
+  const location = `SRID=4326;POINT(${longitude} ${latitude})`;
+  const record: Record<string, unknown> =
+    body.type === 'retailer'
+      ? {
+          customer_id: session.userId,
+          business_name: body.businessName,
+          legal_name: body.ownerName,
+          contact_email: body.email,
+          contact_phone: body.phone,
+          primary_category: body.categoryName,
+          address_line: body.address,
+          locality: body.locality || body.city,
+          city: body.city,
+          state: body.state,
+          pincode: body.pincode,
+          latitude,
+          longitude,
+          location,
+          description: body.description,
+          gstin: body.gstin || null,
+          trade_license_number: body.kycDocType || '',
+          kyc_document_path: body.kycDocUrl,
+          logo_url: body.imageUrl || null,
+          kyc_status: 'pending',
+          kyc_rejection_reason: null,
+        }
+      : {
+          customer_id: session.userId,
+          provider_name: body.providerName,
+          contact_email: body.email,
+          contact_phone: body.phone,
+          primary_category: body.serviceCategories[0],
+          skills: body.skills,
+          workshop_address: body.serviceLocations.join(', '),
+          locality: body.serviceLocations[0] || body.city,
+          city: body.city,
+          state: body.state,
+          pincode: body.pincode,
+          kyc_document_path: body.kycDocUrl,
+          latitude,
+          longitude,
+          workshop_location: location,
+          description: body.description,
+          service_localities: body.serviceLocations,
+          working_hours: body.workingHours,
+          profile_image_url: body.profileImage || null,
+          approval_status: 'pending',
+          review_notes: null,
+        };
+
+  const table = body.type === 'retailer' ? 'retailer_profiles' : 'service_provider_profiles';
+
+  // Allow re-submitting a rejected / requires_reupload application instead of failing on duplicate customer_id
+  const existing = await database
+    .from(table)
+    .select(body.type === 'retailer' ? 'id, kyc_status' : 'id, approval_status')
+    .eq('customer_id', session.userId)
+    .maybeSingle();
+
+  let savedId: string | null = null;
+  let dbError: { code?: string; message?: string; details?: string } | null = null;
+
+  if (existing.data) {
+    const existingStatus =
+      body.type === 'retailer'
+        ? (existing.data as { kyc_status?: string }).kyc_status
+        : (existing.data as { approval_status?: string }).approval_status;
+
+    if (existingStatus === 'rejected' || existingStatus === 'requires_reupload' || existingStatus === 'pending') {
+      const { customer_id: _omitCustomer, ...updatePatch } = record;
+      const upd = await database
+        .from(table)
+        .update(updatePatch)
+        .eq('id', existing.data.id)
+        .select('id')
+        .single();
+      savedId = upd.data?.id || null;
+      dbError = upd.error;
+    } else {
       return NextResponse.json(
-        { error: 'Please complete all required registration fields.', issues: parsed.error.issues },
-        { status: 400 }
+        { error: 'Your partner application is already active for this account.' },
+        { status: 409 }
       );
     }
-    body = parsed.data;
-  } catch {
-    return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
+  } else {
+    const ins = await database.from(table).insert(record).select('id').single();
+    savedId = ins.data?.id || null;
+    dbError = ins.error;
   }
 
-  const dbHealth = await checkDatabaseConnection();
-  const supabaseReady = isSupabaseAuthConfigured();
-  if (!dbHealth.connected && !supabaseReady) {
+  if (dbError || !savedId) {
+    console.error('Partner application save error:', dbError);
+    if (dbError?.code === '23505') {
+      return NextResponse.json(
+        { error: 'A partner application already exists for this account or contact email.' },
+        { status: 409 }
+      );
+    }
     return NextResponse.json(
-      {
-        error:
-          'Database connection required to submit partner application (configure Supabase env vars in Vercel).',
-      },
-      { status: 503 }
+      { error: dbError?.message || 'Unable to save the application.' },
+      { status: 400 }
     );
   }
 
-  try {
-    let customer: { id: string } | null = null;
-    if (dbHealth.connected) {
-      try {
-        customer = await prisma.user.findUnique({ where: { id: session.userId }, select: { id: true } });
-      } catch {
-        customer = null;
-      }
-    }
-
-    if (!customer && supabaseReady) {
-      const supaPartner = await applyPartnerWithSupabase(session.userId, body);
-      if (supaPartner.error) {
-        return NextResponse.json({ error: supaPartner.error }, { status: supaPartner.status || 400 });
-      }
-      if (supaPartner.session) {
-        const refreshed = signUnifiedSession(supaPartner.session);
-        if (refreshed) {
-          cookies().set(USER_SESSION_COOKIE, refreshed, {
-            httpOnly: true,
-            sameSite: 'lax',
-            secure: process.env.NODE_ENV === 'production',
-            path: '/',
-            maxAge: 60 * 60 * 24 * 7,
-          });
-        }
-      }
-      return NextResponse.json({
-        success: true,
-        businessId: supaPartner.id,
-        status: 'pending',
-        message:
-          body.type === 'retailer'
-            ? 'Retailer Partner application submitted! Pending Admin KYC approval.'
-            : 'Service Partner application submitted! Pending Admin review before activation.',
-      });
-    }
-
-    if (!customer) {
-      return NextResponse.json({ error: 'Customer account not found.' }, { status: 404 });
-    }
-
-    if (body.type === 'retailer') {
-      const slugBase = body.businessName.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40);
-      const duplicateShop = await prisma.business.findFirst({
-        where: {
-          deletedAt: null,
-          businessType: 'retailer',
-          OR: [
-            {
-              name: { equals: body.businessName.trim(), mode: 'insensitive' },
-              branches: { some: { city: { equals: body.city.trim(), mode: 'insensitive' } } },
-            },
-            {
-              ownerId: customer.id,
-              businessType: 'retailer',
-            },
-          ],
-        },
-      });
-
-      if (duplicateShop) {
-        return NextResponse.json(
-          {
-            error:
-              'A retailer shop registration already exists for your account or at this city location.',
-          },
-          { status: 409 }
-        );
-      }
-
-      const category = await prisma.category.upsert({
-        where: { slug: `shop-${body.categoryName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}` },
-        create: {
-          name: body.categoryName,
-          slug: `shop-${body.categoryName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
-          categoryType: 'shop',
-        },
-        update: {},
-      });
-
-      const createdShop = await prisma.business.create({
-        data: {
-          ownerId: customer.id,
-          name: body.businessName.trim(),
-          slug: `${slugBase}-${Math.floor(1000 + Math.random() * 9000)}`,
-          description: body.description,
-          categoryId: category.id,
-          coverImage: body.imageUrl || null,
-          gstin: body.gstin || null,
-          businessType: 'retailer',
-          kycStatus: 'pending',
-          verified: false,
-          status: 'pending',
-          branches: {
-            create: {
-              name: 'Main Store',
-              address: body.address,
-              locality: body.locality || null,
-              city: body.city,
-              pincode: body.pincode || '520001',
-              latitude: body.latitude ?? null,
-              longitude: body.longitude ?? null,
-              phone: body.phone,
-              email: body.email,
-              isPrimary: true,
-            },
-          },
-          documents: {
-            create: {
-              documentType: body.kycDocType,
-              storageKey: `kyc/${customer.id}/${Date.now()}`,
-              fileUrl: body.kycDocUrl,
-              reviewStatus: 'pending',
-            },
-          },
-        },
-      });
-
-      await prisma.auditLog.create({
-        data: {
-          actorId: customer.id,
-          action: 'retailer_application_submitted',
-          entityType: 'business',
-          entityId: createdShop.id,
-          metadata: { businessName: body.businessName, city: body.city },
-        },
-      });
-
-      return NextResponse.json({
-        success: true,
-        businessId: createdShop.id,
-        status: 'pending',
-        message:
-          'Retailer application and KYC documents submitted! Pending Admin verification before Retailer Dashboard unlocks.',
-      });
-    } else {
-      // Service Partner Application (kept separate from retailer KYC)
-      const duplicateProvider = await prisma.business.findFirst({
-        where: {
-          ownerId: customer.id,
-          businessType: 'service',
-          deletedAt: null,
-        },
-      });
-
-      if (duplicateProvider) {
-        return NextResponse.json(
-          { error: 'A Service Partner profile already exists on your customer account.' },
-          { status: 409 }
-        );
-      }
-
-      const slugBase = body.providerName.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40);
-      const createdProvider = await prisma.business.create({
-        data: {
-          ownerId: customer.id,
-          name: body.providerName.trim(),
-          slug: `${slugBase}-pro-${Math.floor(1000 + Math.random() * 9000)}`,
-          description: body.description,
-          logo: body.profileImage || null,
-          coverImage: body.serviceImage || null,
-          businessType: 'service',
-          kycStatus: 'pending',
-          verified: false,
-          status: 'pending',
-          branches: {
-            create: {
-              name: 'Service Base',
-              address: body.serviceLocations[0] || body.city,
-              locality: body.serviceLocations[0] || null,
-              city: body.city,
-              pincode: '520001',
-              latitude: body.latitude ?? null,
-              longitude: body.longitude ?? null,
-              phone: body.phone,
-              email: body.email,
-              isPrimary: true,
-            },
-          },
-          services: {
-            create: {
-              name: body.serviceCategories.join(', '),
-              description: body.description,
-              skills: body.skills,
-              workingHours: body.workingHours,
-              serviceStatus: 'pending',
-              serviceAreas: {
-                create: body.serviceLocations.map((loc) => ({
-                  city: body.city,
-                  locality: loc,
-                })),
-              },
-            },
-          },
-        },
-      });
-
-      await prisma.auditLog.create({
-        data: {
-          actorId: customer.id,
-          action: 'service_partner_application_submitted',
-          entityType: 'business',
-          entityId: createdProvider.id,
-          metadata: { providerName: body.providerName, categories: body.serviceCategories },
-        },
-      });
-
-      return NextResponse.json({
-        success: true,
-        businessId: createdProvider.id,
-        status: 'pending',
-        message:
-          'Service Partner application submitted! Pending Admin review before activation.',
-      });
-    }
-  } catch (err: any) {
-    return NextResponse.json(
-      { error: 'Failed to submit partner application.', details: err?.message },
-      { status: 500 }
-    );
-  }
+  return NextResponse.json(
+    {
+      success: true,
+      businessId: savedId,
+      status: 'pending',
+      message: 'Application and KYC document saved. Admin approval is required before publishing.',
+    },
+    { status: 201 }
+  );
 }

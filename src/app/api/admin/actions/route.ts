@@ -1,373 +1,185 @@
 import { NextResponse } from 'next/server';
+import { randomUUID } from 'crypto';
+import { PATCH as updateOrder } from '@/app/api/orders/route';
 import { z } from 'zod';
-import { prisma, checkDatabaseConnection } from '@/lib/db';
-import { revalidateServerAdminSession } from '@/lib/admin/session';
+import { getServerAdminSession } from '@/lib/admin/session';
 import { canPerformAdminAction } from '@/lib/admin/rbac';
-
-export const dynamic = 'force-dynamic';
-
-const actionSchema = z.object({
-  action: z.string().min(2),
-  targetId: z.string().optional(),
-  payload: z.record(z.string(), z.unknown()).optional(),
-});
-
-async function writeAudit(
-  actorId: string,
-  action: string,
-  entityType: string,
-  entityId: string,
-  metadata?: Record<string, unknown>
-) {
-  try {
-    await prisma.auditLog.create({
-      data: {
-        actorId: actorId === 'needora-admin-session' ? null : actorId,
-        action,
-        entityType,
-        entityId,
-        metadata: (metadata || {}) as any,
-      },
-    });
-  } catch {
-    // Non-fatal if actorId is non-UUID
-  }
-}
+import { getSupabaseServiceClient } from '@/lib/supabase/server';
+import {requireOwnedVerification} from '@/lib/supabase/verification';
 
 export async function POST(request: Request) {
-  const session = await revalidateServerAdminSession();
-  if (!session) {
-    return NextResponse.json({ error: 'Unauthorized: Admin MFA session required.' }, { status: 401 });
-  }
-
-  let parsedBody: z.infer<typeof actionSchema>;
+  const session = await getServerAdminSession();
+  if (!session) return NextResponse.json({ error: 'Admin sign-in required.' }, { status: 401 });
+  const parsed = z.object({
+    action: z.string(), targetId: z.string().uuid().optional(),
+    payload: z.record(z.string(), z.unknown()).default({}),
+  }).safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: 'Invalid action payload.' }, { status: 400 });
+  const { action, targetId, payload } = parsed.data;
+  if (!canPerformAdminAction(session.role, action)) return NextResponse.json({ error: 'Action access denied.' }, { status: 403 });
+  const database = getSupabaseServiceClient();
+  if (!database) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
   try {
-    const raw = await request.json();
-    const res = actionSchema.safeParse(raw);
-    if (!res.success) {
-      return NextResponse.json({ error: 'Invalid request payload' }, { status: 400 });
-    }
-    parsedBody = res.data;
-  } catch {
-    return NextResponse.json({ error: 'Malformed JSON body' }, { status: 400 });
-  }
-
-  const { action, targetId, payload = {} } = parsedBody;
-
-  if (!canPerformAdminAction(session.role, action)) {
-    return NextResponse.json(
-      { error: `Forbidden: Role "${session.role}" cannot perform "${action}".` },
-      { status: 403 }
-    );
-  }
-
-  const dbHealth = await checkDatabaseConnection();
-  if (!dbHealth.connected) {
-    return NextResponse.json(
-      {
-        error:
-          'Database connection unavailable (configure DATABASE_URL / Supabase env vars to persist changes).',
-      },
-      { status: 503 }
-    );
-  }
-
-  try {
+    let result;
+    let itemType = 'setting';
+    const update = (table: string, values: Record<string, unknown>, key = 'id') =>
+      database.from(table).update(values).eq(key, targetId!).select().single();
+    const createActions = ['create_category', 'create_event', 'send_notification', 'update_platform_settings'];
+    if (!targetId && !createActions.includes(action)) return NextResponse.json({ error: 'Select a target record.' }, { status: 400 });
     switch (action) {
-      case 'toggle_user_status': {
-        if (!targetId) return NextResponse.json({ error: 'Missing target user ID' }, { status: 400 });
-        const nextStatus = String(payload.status || 'suspended');
-        await prisma.user.update({ where: { id: targetId }, data: { status: nextStatus } });
-        await writeAudit(session.userId, 'toggle_user_status', 'user', targetId, { status: nextStatus });
-        return NextResponse.json({ success: true, message: `User account marked ${nextStatus}.` });
-      }
-
-      case 'delete_user': {
-        if (!targetId) return NextResponse.json({ error: 'Missing target user ID' }, { status: 400 });
-        await prisma.user.delete({ where: { id: targetId } });
-        await writeAudit(session.userId, 'delete_user', 'user', targetId);
-        return NextResponse.json({ success: true, message: 'Customer account deleted.' });
-      }
-
-      case 'toggle_business_verify': {
-        if (!targetId) return NextResponse.json({ error: 'Missing business ID' }, { status: 400 });
-        const verified = Boolean(payload.verified);
-        const updatedBiz = await prisma.business.update({
-          where: { id: targetId },
-          data: { verified, status: verified ? 'active' : 'pending', kycStatus: verified ? 'verified' : 'pending' },
-        });
-        if (verified) {
-          const roleName = updatedBiz.businessType === 'service' ? 'service_partner' : 'retailer_partner';
-          const r = await prisma.role.upsert({
-            where: { name: roleName },
-            create: { name: roleName, description: `Needora ${roleName}` },
-            update: {},
-          });
-          await prisma.userRole.upsert({
-            where: { userId_roleId: { userId: updatedBiz.ownerId, roleId: r.id } },
-            create: { userId: updatedBiz.ownerId, roleId: r.id },
-            update: {},
-          });
-          if (updatedBiz.businessType === 'service') {
-            await prisma.service.updateMany({
-              where: { businessId: updatedBiz.id },
-              data: { serviceStatus: 'active' },
-            });
-          }
-        }
-        await writeAudit(session.userId, 'toggle_business_verify', 'business', targetId, { verified });
-        return NextResponse.json({
-          success: true,
-          message: verified ? 'Partner approved, verified & dashboard unlocked.' : 'Shop verification revoked.',
-        });
-      }
-
+      case 'admin_update_order_status':
+        return updateOrder(new Request(request.url, {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ orderId: targetId, status: payload.status, note: 'Updated by admin' }),
+        }));
+      case 'toggle_user_status':
+        itemType = 'customer';
+        result = await update('customers', { is_active: payload.status === 'active' });
+        break;
+      case 'delete_user':
+        itemType = 'customer';
+        result = await update('customers', { is_active: false, is_deleted: true, deleted_at: new Date().toISOString() });
+        break;
+      case 'toggle_business_verify':
       case 'reject_partner_application': {
-        if (!targetId) return NextResponse.json({ error: 'Missing business ID' }, { status: 400 });
-        const reason = String(payload.reason || 'Application rejected after verification review');
-        await prisma.business.update({
-          where: { id: targetId },
-          data: { verified: false, status: 'rejected', kycStatus: 'rejected' },
+        const retailer = await database.from('retailer_profiles').select('id,customer_id,kyc_document_path').eq('id', targetId!).maybeSingle();
+        const approved = action === 'toggle_business_verify' && Boolean(payload.verified);
+        if (retailer.error) throw retailer.error;
+        if (retailer.data) {
+          if(approved)await requireOwnedVerification(retailer.data.customer_id,retailer.data.kyc_document_path||'');
+          itemType = 'shop';
+          result = await update('retailer_profiles', {
+            kyc_status: approved ? 'approved' : action === 'reject_partner_application' ? 'rejected' : 'pending',
+            is_active: true, kyc_rejection_reason: payload.reason || null,
+          });
+        } else {
+          if(approved){const provider=await database.from('service_provider_profiles').select('customer_id,kyc_document_path').eq('id',targetId!).single();if(!provider.data)throw new Error('Provider unavailable.');await requireOwnedVerification(provider.data.customer_id,provider.data.kyc_document_path||'');}
+          itemType = 'technician';
+          result = await update('service_provider_profiles', {
+            approval_status: approved ? 'active' : 'under_review', is_active: true,review_notes:payload.reason||null,
+          });
+        }
+        break;
+      }
+      case 'update_business_status':
+        itemType = 'shop';
+        if(payload.status==='active'){const row=await database.from('retailer_profiles').select('customer_id,kyc_document_path').eq('id',targetId!).single();if(!row.data)throw new Error('Retailer unavailable.');await requireOwnedVerification(row.data.customer_id,row.data.kyc_document_path||'');}
+        result = await update('retailer_profiles', { is_active: payload.status === 'active', kyc_status: payload.status === 'active' ? 'approved' : 'suspended' });
+        break;
+      case 'update_provider_status':
+        itemType = 'technician';
+        if(payload.serviceStatus==='active'){const row=await database.from('service_provider_profiles').select('customer_id,kyc_document_path').eq('id',targetId!).single();if(!row.data)throw new Error('Provider unavailable.');await requireOwnedVerification(row.data.customer_id,row.data.kyc_document_path||'');}
+        result = await update('service_provider_profiles', { approval_status: payload.serviceStatus });
+        break;
+      case 'update_product_status':
+        itemType = 'product';
+        result = await update('products', {
+          moderation_status: payload.listingStatus || 'published',
+          is_active: ['approved', 'published'].includes(String(payload.listingStatus || 'published')),
+          ...(payload.availabilityStatus ? { is_available: payload.availabilityStatus === 'available', in_stock: payload.availabilityStatus === 'available' } : {}),
         });
-        await writeAudit(session.userId, 'reject_partner_application', 'business', targetId, { reason });
-        return NextResponse.json({ success: true, message: 'Partner application rejected.' });
-      }
-
-      case 'admin_update_order_status': {
-        if (!targetId) return NextResponse.json({ error: 'Missing order ID' }, { status: 400 });
-        const status = String(payload.status || 'accepted');
-        await prisma.order.update({ where: { id: targetId }, data: { status } });
-        await prisma.orderStatusHistory.create({
-          data: { orderId: targetId, newStatus: status, changedById: session.userId, note: 'Updated by Admin' },
-        });
-        await writeAudit(session.userId, 'admin_update_order_status', 'order', targetId, { status });
-        return NextResponse.json({ success: true, message: `Order updated to ${status}.` });
-      }
-
-      case 'update_business_status': {
-        if (!targetId) return NextResponse.json({ error: 'Missing business ID' }, { status: 400 });
-        const status = String(payload.status || 'active');
-        await prisma.business.update({ where: { id: targetId }, data: { status } });
-        await writeAudit(session.userId, 'update_business_status', 'business', targetId, { status });
-        return NextResponse.json({ success: true, message: `Listing status updated to ${status}.` });
-      }
-
-      case 'update_provider_status': {
-        if (!targetId) return NextResponse.json({ error: 'Missing service ID' }, { status: 400 });
-        const serviceStatus = String(payload.serviceStatus || 'active');
-        await prisma.service.update({ where: { id: targetId }, data: { serviceStatus } });
-        await writeAudit(session.userId, 'update_provider_status', 'service', targetId, { serviceStatus });
-        return NextResponse.json({ success: true, message: `Provider status updated to ${serviceStatus}.` });
-      }
-
-      case 'update_product_status': {
-        if (!targetId) return NextResponse.json({ error: 'Missing product ID' }, { status: 400 });
-        const listingStatus = String(payload.listingStatus || 'published');
-        const availabilityStatus = payload.availabilityStatus
-          ? String(payload.availabilityStatus)
-          : undefined;
-        await prisma.product.update({
-          where: { id: targetId },
-          data: { listingStatus, ...(availabilityStatus ? { availabilityStatus } : {}) },
-        });
-        await writeAudit(session.userId, 'update_product_status', 'product', targetId, {
-          listingStatus,
-        });
-        return NextResponse.json({ success: true, message: `Product status set to ${listingStatus}.` });
-      }
-
+        break;
       case 'create_category': {
         const name = String(payload.name || '').trim();
-        const categoryType = String(payload.categoryType || 'shop');
-        if (!name) return NextResponse.json({ error: 'Category name is required' }, { status: 400 });
-        const slug = `${categoryType}-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
-        const created = await prisma.category.create({
-          data: {
-            name,
-            slug,
-            categoryType,
-            description: String(payload.description || ''),
-          },
+        if (!name) return NextResponse.json({ error: 'Category name required.' }, { status: 400 });
+        result = await database.from('categories').insert({
+          name, slug: String(payload.slug || name.toLowerCase().replace(/[^a-z0-9]+/g, '-')),
+          category_type: payload.categoryType || 'shop',
+        }).select().single();
+        break;
+      }
+      case 'moderate_reel':
+        itemType = 'video_reel';
+        result = await update('product_reels', {
+          moderation_status: payload.publicationStatus || 'published',
+          is_active: ['approved', 'published'].includes(String(payload.publicationStatus || 'published')),
         });
-        await writeAudit(session.userId, 'create_category', 'category', created.id, { name, categoryType });
-        return NextResponse.json({ success: true, message: `Created category "${name}".`, record: created });
-      }
-
-      case 'moderate_reel': {
-        if (!targetId) return NextResponse.json({ error: 'Missing reel ID' }, { status: 400 });
-        const publicationStatus = String(payload.publicationStatus || 'published');
-        await prisma.post.update({ where: { id: targetId }, data: { publicationStatus } });
-        await writeAudit(session.userId, 'moderate_reel', 'post', targetId, { publicationStatus });
-        return NextResponse.json({ success: true, message: `Reel status set to ${publicationStatus}.` });
-      }
-
-      case 'create_event': {
-        const title = String(payload.title || '').trim();
-        const venue = String(payload.venue || '').trim();
-        const city = String(payload.city || 'Vijayawada').trim();
-        if (!title || !venue) {
-          return NextResponse.json({ error: 'Event title and venue are required.' }, { status: 400 });
-        }
-        const created = await prisma.localEvent.create({
-          data: {
-            title,
-            category: String(payload.category || 'Community'),
-            description: String(payload.description || ''),
-            bannerUrl: payload.bannerUrl ? String(payload.bannerUrl) : null,
-            venue,
-            city,
-            offerTag: payload.offerTag ? String(payload.offerTag) : null,
-            startDate: new Date(String(payload.startDate || new Date().toISOString())),
-            endDate: new Date(String(payload.endDate || new Date().toISOString())),
-            status: String(payload.status || 'published'),
-          },
-        });
-        await writeAudit(session.userId, 'create_event', 'local_event', created.id, { title, city });
-        return NextResponse.json({ success: true, message: `Event "${title}" created.`, record: created });
-      }
-
-      case 'toggle_event_status': {
-        if (!targetId) return NextResponse.json({ error: 'Missing event ID' }, { status: 400 });
-        const status = String(payload.status || 'published');
-        await prisma.localEvent.update({ where: { id: targetId }, data: { status } });
-        await writeAudit(session.userId, 'toggle_event_status', 'local_event', targetId, { status });
-        return NextResponse.json({ success: true, message: `Event status changed to ${status}.` });
-      }
-
-      case 'delete_event': {
-        if (!targetId) return NextResponse.json({ error: 'Missing event ID' }, { status: 400 });
-        await prisma.localEvent.delete({ where: { id: targetId } });
-        await writeAudit(session.userId, 'delete_event', 'local_event', targetId);
-        return NextResponse.json({ success: true, message: 'Event deleted.' });
-      }
-
+        break;
+      case 'create_event':
+        result = await database.from('events').insert({
+          title: payload.title, slug: String(payload.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + randomUUID().slice(0, 8),
+          description: payload.description || '', city: payload.city, venue: payload.venue,
+          starts_at: payload.startDate, ends_at: payload.endDate || null, banner_url: payload.bannerUrl || null,
+          category: payload.category || 'Community', is_published: payload.status === 'published',
+        }).select().single();
+        break;
+      case 'toggle_event_status':
+        result = await update('events', { is_published: payload.status === 'published' });
+        break;
+      case 'delete_event':
+        result = await database.from('events').delete().eq('id', targetId!).select().single();
+        break;
       case 'moderate_kyc': {
-        if (!targetId) return NextResponse.json({ error: 'Missing KYC document ID' }, { status: 400 });
-        const reviewStatus = String(payload.reviewStatus || 'verified');
-        const reviewNotes = String(payload.reviewNotes || '');
-        const doc = await prisma.businessVerificationDocument.update({
-          where: { id: targetId },
-          data: { reviewStatus, reviewNotes },
-        });
-        if (reviewStatus === 'verified') {
-          await prisma.business.update({
-            where: { id: doc.businessId },
-            data: { verified: true, status: 'active' },
-          });
+        const retailer=await database.from('retailer_profiles').select('id,customer_id,kyc_document_path').eq('id',targetId!).maybeSingle();
+        if(retailer.error)throw retailer.error;
+        const approved=payload.reviewStatus==='verified'||payload.reviewStatus==='approved';
+        if(retailer.data){
+          itemType='shop';if(approved)await requireOwnedVerification(retailer.data.customer_id,retailer.data.kyc_document_path||'');
+          result=await update('retailer_profiles',{kyc_status:approved?'approved':payload.reviewStatus==='rejected'?'rejected':'pending',kyc_rejection_reason:payload.reviewNotes||null});
+        }else{
+          itemType='technician';const provider=await database.from('service_provider_profiles').select('customer_id,kyc_document_path').eq('id',targetId!).single();if(!provider.data)throw new Error('Provider unavailable.');
+          if(approved)await requireOwnedVerification(provider.data.customer_id,provider.data.kyc_document_path||'');
+          result=await update('service_provider_profiles',{approval_status:approved?'active':'under_review',review_notes:payload.reviewNotes||null});
         }
-        await writeAudit(session.userId, 'moderate_kyc', 'kyc_document', targetId, {
-          reviewStatus,
-          reviewNotes,
-        });
-        return NextResponse.json({ success: true, message: `KYC marked as ${reviewStatus}.` });
+        break;
       }
-
       case 'resolve_report': {
-        if (!targetId) return NextResponse.json({ error: 'Missing report ID' }, { status: 400 });
-        const status = String(payload.status || 'actioned');
-        await prisma.report.update({ where: { id: targetId }, data: { status } });
-        await writeAudit(session.userId, 'resolve_report', 'report', targetId, { status });
-        return NextResponse.json({ success: true, message: `Report marked as ${status}.` });
+        itemType = 'report';
+        if(!['actioned','dismissed'].includes(String(payload.status)))return NextResponse.json({error:'Choose a valid resolution.'},{status:400});
+        const complaint=await database.from('platform_reports_complaints').select('id').eq('id',targetId!).maybeSingle();
+        if(complaint.error)throw complaint.error;
+        if(complaint.data){result = await update('platform_reports_complaints', {
+          status: payload.status === 'actioned' ? 'solved' : 'dismissed',
+          solution_note: String(payload.solutionNote||'Reviewed from the admin console.').slice(0,2000), solved_at: new Date().toISOString(),
+        });}else{
+          const reviewer=await database.from('admin_users').select('id').eq('user_id',session.userId).single();if(!reviewer.data)throw new Error('Reviewer unavailable.');
+          result=await update('flagged_content',{admin_action:'approved_keep',admin_id:reviewer.data.id,checked_at:new Date().toISOString(),admin_note:payload.status==='dismissed'?'Dismissed after admin review.':'Resolved after admin review. Use the content moderation module for any publication changes.'});
+        }
+        break;
       }
-
-      case 'update_match': {
-        if (!targetId) return NextResponse.json({ error: 'Missing match ID' }, { status: 400 });
-        const matchStatus = String(payload.matchStatus || 'matched');
-        const matchedProviderName = payload.matchedProviderName
-          ? String(payload.matchedProviderName)
-          : undefined;
-        await prisma.providerMatch.update({
-          where: { id: targetId },
-          data: {
-            matchStatus,
-            ...(matchedProviderName ? { matchedProviderName } : {}),
-            failureReason: payload.failureReason ? String(payload.failureReason) : null,
-          },
+      case 'update_match':
+        result = await update('provider_leads', { status: payload.matchStatus });
+        break;
+      case 'update_agreement':
+        result = await update('service_matching_agreements', {
+          agreement_status: payload.agreementStatus === 'confirmed' ? 'accepted' : payload.agreementStatus,
         });
-        await writeAudit(session.userId, 'update_match', 'provider_match', targetId, { matchStatus });
-        return NextResponse.json({ success: true, message: `Match status updated to ${matchStatus}.` });
-      }
-
-      case 'update_agreement': {
-        if (!targetId) return NextResponse.json({ error: 'Missing agreement ID' }, { status: 400 });
-        const agreementStatus = String(payload.agreementStatus || 'confirmed');
-        await prisma.serviceAgreement.update({
-          where: { id: targetId },
-          data: { agreementStatus },
-        });
-        await writeAudit(session.userId, 'update_agreement', 'service_agreement', targetId, {
-          agreementStatus,
-        });
-        return NextResponse.json({
-          success: true,
-          message: `Agreement status updated to ${agreementStatus}.`,
-        });
-      }
-
+        break;
       case 'send_notification': {
-        const title = String(payload.title || '').trim();
-        const message = String(payload.message || '').trim();
-        const notificationType = String(payload.notificationType || 'admin_broadcast');
-        if (!title || !message) {
-          return NextResponse.json({ error: 'Notification title and message required.' }, { status: 400 });
-        }
-        const recipients = await prisma.user.findMany({ take: 25, select: { id: true } });
-        await prisma.notification.createMany({
-          data: recipients.map((r) => ({
-            recipientId: r.id,
-            title,
-            message,
-            notificationType,
-          })),
-        });
-        await writeAudit(session.userId, 'send_notification', 'notification', title, {
-          recipientCount: recipients.length,
-        });
-        return NextResponse.json({
-          success: true,
-          message: `Sent notification to ${recipients.length} users.`,
-        });
+        const recipients = await database.from('customers').select('id').eq('is_active', true).eq('is_deleted', false).limit(25);
+        if (recipients.error) throw recipients.error;
+        result = await database.from('notifications').insert(recipients.data.map(row => ({
+          user_id: row.id, title: payload.title, message: payload.message,
+        }))).select();
+        break;
       }
-
-      case 'update_admin_role': {
-        if (!targetId) return NextResponse.json({ error: 'Missing admin user ID' }, { status: 400 });
-        if (targetId === session.userId) {
-          return NextResponse.json(
-            { error: 'Security Policy: Administrators cannot modify their own privileges.' },
-            { status: 403 }
-          );
-        }
-        const nextRole = String(payload.role || 'moderator');
-        const roleRow = await prisma.role.upsert({
-          where: { name: nextRole },
-          create: { name: nextRole, description: `Needora ${nextRole} role` },
-          update: {},
-        });
-        await prisma.userRole.deleteMany({ where: { userId: targetId } });
-        await prisma.userRole.create({ data: { userId: targetId, roleId: roleRow.id } });
-        await writeAudit(session.userId, 'update_admin_role', 'user_role', targetId, { nextRole });
-        return NextResponse.json({ success: true, message: `Updated admin role to ${nextRole}.` });
-      }
-
-      case 'update_platform_settings': {
-        const key = String(payload.key || '').trim();
-        if (!key) return NextResponse.json({ error: 'Setting key is required' }, { status: 400 });
-        await prisma.adminSetting.upsert({
-          where: { key },
-          create: { key, value: (payload.value || {}) as any, description: String(payload.description || '') },
-          update: { value: (payload.value || {}) as any },
-        });
-        await writeAudit(session.userId, 'update_platform_settings', 'admin_setting', key, payload);
-        return NextResponse.json({ success: true, message: `Saved setting "${key}".` });
-      }
-
+      case 'update_admin_role':
+        if (targetId === session.userId) return NextResponse.json({ error: 'Self role changes are prohibited.' }, { status: 403 });
+        itemType = 'admin';
+        result = await update('admin_users', { role_key: payload.role }, 'user_id');
+        break;
+      case 'update_platform_settings':
+        if (!payload.key) return NextResponse.json({ error: 'Setting key required.' }, { status: 400 });
+        result = await database.from('platform_settings').upsert({
+          setting_name: payload.key, setting_value: payload.value ?? {},
+          change_reason: payload.description || 'Updated in the admin console',
+        }, { onConflict: 'setting_name' }).select().single();
+        break;
       default:
-        return NextResponse.json({ error: `Unsupported admin action "${action}".` }, { status: 400 });
+        return NextResponse.json({ error: 'Unsupported admin action.' }, { status: 400 });
     }
-  } catch (err: any) {
-    return NextResponse.json(
-      { error: 'Operation failed on server.', details: err?.message },
-      { status: 500 }
-    );
+    if (result.error) return NextResponse.json({ error: result.error.message }, { status: 400 });
+    const admin = await database.from('admin_users').select('id').eq('user_id', session.userId).maybeSingle();
+    let auditLogged = false;
+    if (admin.data) {
+      const audit = await database.from('admin_audit_logs').insert({
+        admin_id: admin.data.id, action_done: action, item_type: itemType,
+        item_id: targetId || null, change_details: payload,
+      });
+      auditLogged = !audit.error;
+    }
+    return NextResponse.json({ success: true, message: 'Changes saved.', record: result.data, auditLogged });
+  } catch(error) {
+    return NextResponse.json({ error: error instanceof Error && /verification document|Upload your/.test(error.message)?error.message:'Unable to save the admin action.' }, { status: 400 });
   }
 }

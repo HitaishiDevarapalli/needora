@@ -1,0 +1,5 @@
+import env from '@next/env';import {createClient} from '@supabase/supabase-js';import {randomUUID} from 'node:crypto';
+env.loadEnvConfig(process.cwd());const database=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL,process.env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+const email='needora-integration-'+randomUUID()+'@example.com';
+const user=await database.auth.admin.createUser({email,email_confirm:true,user_metadata:{full_name:'Integration Test'}});if(user.error)throw user.error;
+try{const link=await database.auth.admin.generateLink({type:'magiclink',email,options:{redirectTo:'https://needora-theta.vercel.app/auth/callback'}});if(link.error)throw link.error;const destination=new URL(link.data.properties.action_link).searchParams.get('redirect_to');console.log(JSON.stringify({productionRedirectAccepted:destination==='https://needora-theta.vercel.app/auth/callback',redirectDestination:destination}));}finally{const result=await database.auth.admin.deleteUser(user.data.user.id);if(result.error)throw result.error;}

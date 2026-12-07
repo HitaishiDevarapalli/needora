@@ -10,8 +10,6 @@ interface VoiceSearchModalProps {
 }
 
 export default function VoiceSearchModal({ isOpen, onClose, onSelectResult }: VoiceSearchModalProps) {
-  if (!isOpen) return null;
-
   const [language, setLanguage] = useState<'Telugu' | 'Hindi' | 'English'>('Telugu');
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('నాకు దగ్గరలో మంచి స్వీట్స్ షాప్ కావాలి');
@@ -19,6 +17,7 @@ export default function VoiceSearchModal({ isOpen, onClose, onSelectResult }: Vo
 
   // Close on Escape key
   useEffect(() => {
+    if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose();
@@ -26,7 +25,9 @@ export default function VoiceSearchModal({ isOpen, onClose, onSelectResult }: Vo
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
 
   const samplePrompts = {
     Telugu: [

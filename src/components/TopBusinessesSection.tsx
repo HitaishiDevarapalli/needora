@@ -43,14 +43,15 @@ export default function TopBusinessesSection({ onEnquire }: TopBusinessesSection
   }, []);
 
   useEffect(() => {
+    const update = () => {
     const stored = getStoredBusinesses().map((b, idx): MerchantListing => ({
       id: b.id,
       name: b.name,
       slug: b.slug,
       categorySlug: b.category.toLowerCase().replace(/\s+/g, '-'),
       subCategorySlug: 'general',
-      rating: 4.8,
-      ratingCount: 18 + idx * 5,
+      rating: 0,
+      ratingCount: 0,
       location: b.address || b.city,
       city: b.city,
       address: b.address,
@@ -62,10 +63,10 @@ export default function TopBusinessesSection({ onEnquire }: TopBusinessesSection
         'https://images.unsplash.com/photo-1556740738-b6a63e27c4df?w=600&auto=format&fit=crop&q=80',
       services: [b.category],
       verified: b.verified,
-      distanceKm: 0.9 + idx * 0.4,
+      distanceKm: undefined,
     }));
 
-    const combined = [...stored, ...MOCK_MERCHANT_LISTINGS];
+    const combined = stored;
     const cityKey = getCityKey(selectedCity);
 
     const inCity =
@@ -77,6 +78,10 @@ export default function TopBusinessesSection({ onEnquire }: TopBusinessesSection
     );
 
     setDisplayedMerchants([...inCity, ...others].slice(0, 4));
+    };
+    update();
+    window.addEventListener('needora_storage_update', update);
+    return () => window.removeEventListener('needora_storage_update', update);
   }, [selectedCity]);
 
   const cityKey = getCityKey(selectedCity);
@@ -106,7 +111,7 @@ export default function TopBusinessesSection({ onEnquire }: TopBusinessesSection
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {displayedMerchants.map((merchant, idx) => {
-            const distance = merchant.distanceKm ?? (1.1 + idx * 0.6);
+            const distance = merchant.distanceKm;
             const cleanWhatsapp = merchant.whatsapp.startsWith('91')
               ? merchant.whatsapp
               : `91${merchant.whatsapp.replace(/\D/g, '')}`;
@@ -160,7 +165,7 @@ export default function TopBusinessesSection({ onEnquire }: TopBusinessesSection
                       </span>
                     </div>
                     <span className="text-slate-600 font-medium">
-                      {distance.toFixed(1)} km away
+                      {distance == null ? merchant.city : distance.toFixed(1) + ' km away'}
                     </span>
                   </div>
 

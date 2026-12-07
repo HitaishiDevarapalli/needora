@@ -4,5 +4,6 @@ out
 .DS_Store
 *.log
 .env*.local
-
 .vercel
+tsconfig.tsbuildinfo
+supabase/.temp/

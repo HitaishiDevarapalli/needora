@@ -75,7 +75,12 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
       refreshCms();
     };
     window.addEventListener('needora_cms_updated', onCmsChanged);
-    return () => window.removeEventListener('needora_cms_updated', onCmsChanged);
+    const visibleRefresh=()=>{if(document.visibilityState==='visible')void refreshCms();};
+    const storageRefresh=(event:StorageEvent)=>{if(event.key===CMS_LOCAL_KEY||event.key==='needora_catalog_changed')visibleRefresh();};
+    const timer=setInterval(visibleRefresh,30000);
+    window.addEventListener('focus',visibleRefresh);
+    window.addEventListener('storage',storageRefresh);
+    return () => {clearInterval(timer);window.removeEventListener('needora_cms_updated', onCmsChanged);window.removeEventListener('focus',visibleRefresh);window.removeEventListener('storage',storageRefresh);};
   }, []);
 
   return (

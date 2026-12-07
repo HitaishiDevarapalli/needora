@@ -2,17 +2,31 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import MediaUpload from '@/components/MediaUpload';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import GoogleMapsView from '@/components/maps/GoogleMapsView';
-import { Store, ShieldCheck, CheckCircle2, AlertCircle, Loader2, ArrowLeft } from 'lucide-react';
+import {
+  Store,
+  ShieldCheck,
+  CheckCircle2,
+  AlertCircle,
+  Loader2,
+  ArrowLeft,
+  Compass,
+  MapPin,
+} from 'lucide-react';
 import { SHOP_CATEGORIES } from '@/data/futuristicCatalog';
 import type { UnifiedUserSession } from '@/lib/rbac';
+
+const DRAFT_KEY = 'needora_retailer_apply_draft';
 
 export default function BecomeRetailerPartnerPage() {
   const [session, setSession] = useState<UnifiedUserSession | null>(null);
   const [loadingSession, setLoadingSession] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [detectingLoc, setDetectingLoc] = useState(false);
+  const [locNotice, setLocNotice] = useState<string | null>(null);
+  const [existingStatus, setExistingStatus] = useState<string | null>(null);
   const [result, setResult] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const [form, setForm] = useState({
@@ -25,9 +39,10 @@ export default function BecomeRetailerPartnerPage() {
     address: '',
     locality: '',
     city: 'Vijayawada',
+    state: 'Andhra Pradesh' as 'Telangana' | 'Andhra Pradesh',
     pincode: '520001',
-    latitude: 16.5062,
-    longitude: 80.648,
+    latitude: null as number | null,
+    longitude: null as number | null,
     imageUrl: '',
     kycDocType: 'Shop & Establishment License / GSTIN',
     kycDocUrl: '',
@@ -35,36 +50,150 @@ export default function BecomeRetailerPartnerPage() {
   });
 
   useEffect(() => {
-    fetch('/api/auth/session', { cache: 'no-store' })
-      .then((r) => r.json())
-      .then((json) => {
-        if (json.authenticated && json.session) {
-          setSession(json.session);
+    try {
+      const savedDraft = sessionStorage.getItem(DRAFT_KEY);
+      if (savedDraft) {
+        const parsed = JSON.parse(savedDraft);
+        setForm((prev) => ({ ...prev, ...parsed }));
+      }
+    } catch {
+      // Ignore draft parse errors
+    }
+
+    Promise.all([
+      fetch('/api/auth/session', { cache: 'no-store' }).then((r) => r.json()),
+      fetch('/api/partners/profile?kind=retailer', { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+    ])
+      .then(([sJson, pJson]) => {
+        if (sJson?.authenticated && sJson?.session) {
+          setSession(sJson.session);
           setForm((prev) => ({
             ...prev,
-            ownerName: prev.ownerName || json.session.name || '',
-            email: prev.email || json.session.email || '',
-            phone: prev.phone || json.session.phone || '',
+            ownerName: prev.ownerName || sJson.session.name || '',
+            email: prev.email || sJson.session.email || '',
+            phone: prev.phone || sJson.session.phone || '',
+          }));
+        }
+        const row = pJson?.profile;
+        if (row) {
+          setExistingStatus(row.kyc_status || 'pending');
+          setForm((prev) => ({
+            ...prev,
+            businessName: row.business_name || prev.businessName,
+            ownerName: row.legal_name || prev.ownerName,
+            phone: row.contact_phone || prev.phone,
+            email: row.contact_email || prev.email,
+            categoryName: row.primary_category || prev.categoryName,
+            description: row.description || prev.description,
+            address: row.address_line || prev.address,
+            locality: row.locality || prev.locality,
+            city: row.city || prev.city,
+            state: row.state === 'Telangana' ? 'Telangana' : 'Andhra Pradesh',
+            pincode: row.pincode || prev.pincode,
+            imageUrl: row.logo_url || prev.imageUrl,
+            kycDocType: row.trade_license_number || prev.kycDocType,
+            kycDocUrl: row.kyc_document_path || prev.kycDocUrl,
+            gstin: row.gstin || prev.gstin,
           }));
         }
       })
       .finally(() => setLoadingSession(false));
   }, []);
 
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify(form));
+    } catch {
+      // Ignore storage quota issues
+    }
+  }, [form]);
+
+  const handleAutoDetect = () => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setResult({ type: 'error', text: 'Automatic GPS detection is not supported in this browser.' });
+      return;
+    }
+    setDetectingLoc(true);
+    setLocNotice(null);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        setForm((prev) => ({ ...prev, latitude: lat, longitude: lng }));
+        try {
+          const res = await fetch(`/api/maps/geocode?lat=${lat}&lng=${lng}`, { cache: 'no-store' });
+          const json = await res.json();
+          const hit = json.results?.[0];
+          if (hit) {
+            setForm((prev) => ({
+              ...prev,
+              address: hit.formattedAddress || prev.address,
+              locality: hit.locality || prev.locality,
+              city: hit.city || prev.city,
+              state: String(hit.state || '').includes('Telangana') ? 'Telangana' : 'Andhra Pradesh',
+              pincode:
+                hit.postalCode && /^[1-9][0-9]{5}$/.test(hit.postalCode) ? hit.postalCode : prev.pincode,
+              latitude: lat,
+              longitude: lng,
+            }));
+            setLocNotice(`Location automatically detected: ${hit.city || 'GPS Pin'}`);
+          } else {
+            setLocNotice('Location automatically detected from your device.');
+          }
+        } catch {
+          setLocNotice('Location automatically detected from your device.');
+        } finally {
+          setDetectingLoc(false);
+        }
+      },
+      () => {
+        setDetectingLoc(false);
+        setLocNotice('Could not read device GPS. City & address fields remain ready to save.');
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
     setResult(null);
+
+    let lat = form.latitude;
+    let lng = form.longitude;
+    if (lat == null || lng == null) {
+      try {
+        const q = encodeURIComponent(`${form.address}, ${form.city}, ${form.state} ${form.pincode}`);
+        const gRes = await fetch(`/api/maps/geocode?q=${q}`, { cache: 'no-store' });
+        const gJson = await gRes.json();
+        const hit = gJson.results?.[0];
+        if (hit) {
+          lat = hit.lat;
+          lng = hit.lng;
+        }
+      } catch {
+        // Server automatically resolves TS/AP city center when coords are null
+      }
+    }
+
     try {
       const res = await fetch('/api/partners/apply', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type: 'retailer', ...form }),
+        body: JSON.stringify({
+          type: 'retailer',
+          ...form,
+          latitude: lat,
+          longitude: lng,
+        }),
       });
       const json = await res.json();
       if (!res.ok) {
         setResult({ type: 'error', text: json.error || 'Failed to submit application.' });
       } else {
+        setExistingStatus('pending');
         setResult({ type: 'success', text: json.message });
         window.dispatchEvent(new Event('needora_storage_update'));
       }
@@ -76,78 +205,58 @@ export default function BecomeRetailerPartnerPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50/40">
+    <div className="premium-site min-h-screen flex flex-col bg-[#faf9f5] text-[#182b2a]">
       <Header />
       <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
         <div className="flex items-center justify-between">
           <Link
             href="/profile"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-navy-900"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#687761] hover:text-[#183f36]"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Back to Profile
           </Link>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-bold">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#e9efe1] text-[#183f36] text-xs font-bold">
             <ShieldCheck className="w-3.5 h-3.5" /> Retailer KYC Verification
           </span>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
-          <div className="flex items-start gap-3 pb-4 border-b border-slate-100">
-            <div className="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
-              <Store className="w-5 h-5" />
-            </div>
-            <div>
-              <h1 className="font-display text-xl sm:text-2xl font-bold text-navy-900">
-                Become a Retailer Partner
-              </h1>
-              <p className="text-xs text-slate-600 mt-1">
-                Uses your existing Customer account &amp; mobile number &mdash; no duplicate account created. Admin verifies KYC before publishing your shop &amp; unlocking the Retailer Dashboard.
-              </p>
-            </div>
-          </div>
-
-          {loadingSession ? (
-            <div className="py-10 flex items-center justify-center gap-2 text-xs text-slate-500">
-              <Loader2 className="w-4 h-4 animate-spin" /> Loading customer account...
-            </div>
-          ) : !session ? (
-            <div className="p-6 rounded-xl bg-slate-50 border border-slate-200 text-center space-y-3">
-              <div className="text-sm font-bold text-navy-900">Sign in as a Customer first</div>
-              <p className="text-xs text-slate-600">
-                Every Needora partner links directly to their verified Customer identity.
-              </p>
-              <Link
-                href="/login"
-                className="inline-block px-5 py-2 rounded-lg bg-navy-900 text-white text-xs font-semibold"
-              >
-                Sign In / Create Customer Account
-              </Link>
-            </div>
-          ) : session.retailerStatus === 'approved' ? (
-            <div className="p-6 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-white rounded-2xl border border-[#e5e7df] p-6 sm:p-8 shadow-xs space-y-6">
+          <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#e5e7df]">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#edf0e8] text-[#183f36] flex items-center justify-center shrink-0">
+                <Store className="w-5 h-5" />
+              </div>
               <div>
-                <div className="text-sm font-bold text-emerald-900">
-                  Retailer Partner Approved
-                </div>
-                <p className="text-xs text-emerald-700 mt-0.5">
-                  Your shop KYC is verified and your Retailer Partner Dashboard is active.
+                <h1 className="text-xl font-bold text-[#182b2a]">Become a Retailer Partner</h1>
+                <p className="text-xs text-[#687761] mt-0.5">
+                  Uses your existing Customer account. Admin verifies your KYC before publishing your shop &amp; unlocking the Retailer Dashboard.
                 </p>
               </div>
-              <Link
-                href="/retailer"
-                className="px-4 py-2 rounded-lg bg-emerald-700 text-white text-xs font-semibold text-center"
-              >
-                Open Retailer Dashboard &rarr;
+            </div>
+            {existingStatus && (
+              <span className="rounded-full bg-[#f5f4ec] border border-[#dce1d2] px-3 py-1 text-[11px] font-bold uppercase text-[#183f36]">
+                Status: {existingStatus}
+              </span>
+            )}
+          </div>
+
+          {!loadingSession && !session ? (
+            <div className="p-6 rounded-xl bg-[#f5f4ec] border border-[#e5e7df] text-center space-y-3">
+              <p className="text-sm font-semibold text-[#182b2a]">
+                Sign in with your Customer account to apply as a Retailer Partner.
+              </p>
+              <Link href="/auth/login?next=/partner/retailer" className="premium-button">
+                Sign In to Continue
               </Link>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-5 text-xs">
               {result && (
                 <div
-                  className={`p-3.5 rounded-xl border flex items-center gap-2 font-medium ${
+                  className={`p-3.5 rounded-xl border flex items-center gap-2 font-semibold ${
                     result.type === 'success'
-                      ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                      : 'bg-rose-50 border-rose-200 text-rose-700'
+                      ? 'bg-[#e9efe1] border-[#d8e6c9] text-[#496d3b]'
+                      : 'bg-[#f8e8e2] border-[#efd6cc] text-[#a24a35]'
                   }`}
                 >
                   {result.type === 'success' ? (
@@ -161,7 +270,7 @@ export default function BecomeRetailerPartnerPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-semibold text-navy-900 mb-1">
+                  <label className="block font-semibold text-[#182b2a] mb-1">
                     Business / Shop Name *
                   </label>
                   <input
@@ -170,52 +279,46 @@ export default function BecomeRetailerPartnerPage() {
                     value={form.businessName}
                     onChange={(e) => setForm({ ...form, businessName: e.target.value })}
                     placeholder="e.g. Sri Sai Digital Electronics"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500"
+                    className="w-full px-3 py-2.5 rounded-lg border border-[#dde1d4] bg-[#fffefb] focus:outline-none focus:border-[#183f36]"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-navy-900 mb-1">Owner Name *</label>
+                  <label className="block font-semibold text-[#182b2a] mb-1">Owner Name *</label>
                   <input
                     type="text"
                     required
                     value={form.ownerName}
                     onChange={(e) => setForm({ ...form, ownerName: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500"
+                    className="w-full px-3 py-2.5 rounded-lg border border-[#dde1d4] bg-[#fffefb] focus:outline-none focus:border-[#183f36]"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-navy-900 mb-1">
-                    Mobile Number *
-                  </label>
+                  <label className="block font-semibold text-[#182b2a] mb-1">Mobile Number *</label>
                   <input
                     type="tel"
                     required
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
                     placeholder="9876543210"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500"
+                    className="w-full px-3 py-2.5 rounded-lg border border-[#dde1d4] bg-[#fffefb] focus:outline-none focus:border-[#183f36]"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-navy-900 mb-1">
-                    Email Address *
-                  </label>
+                  <label className="block font-semibold text-[#182b2a] mb-1">Email Address *</label>
                   <input
                     type="email"
                     required
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500"
+                    className="w-full px-3 py-2.5 rounded-lg border border-[#dde1d4] bg-[#fffefb] focus:outline-none focus:border-[#183f36]"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-navy-900 mb-1">
-                    Business Category *
-                  </label>
+                  <label className="block font-semibold text-[#182b2a] mb-1">Business Category *</label>
                   <select
                     value={form.categoryName}
                     onChange={(e) => setForm({ ...form, categoryName: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-brand-500"
+                    className="w-full px-3 py-2.5 rounded-lg border border-[#dde1d4] bg-white focus:outline-none focus:border-[#183f36]"
                   >
                     {SHOP_CATEGORIES.map((c) => (
                       <option key={c.id} value={c.name}>
@@ -225,21 +328,38 @@ export default function BecomeRetailerPartnerPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block font-semibold text-navy-900 mb-1">
-                    Shop Image URL (Storefront Photo)
+                  <label className="block font-semibold text-[#182b2a] mb-1">
+                    Upload Shop / Storefront Photo (Optional)
                   </label>
-                  <input
-                    type="url"
-                    value={form.imageUrl}
-                    onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-                    placeholder="https://..."
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500"
+                  <MediaUpload
+                    purpose="image"
+                    label="Choose Shop Image"
+                    onUploaded={({ url }) => setForm((prev) => ({ ...prev, imageUrl: url }))}
                   />
+                  {form.imageUrl && (
+                    <div className="mt-2 flex items-center gap-3 rounded-lg border border-[#e5e7df] bg-[#f5f4ec] p-2">
+                      <img
+                        src={form.imageUrl}
+                        alt="Uploaded storefront"
+                        className="h-11 w-11 rounded-md object-cover border border-[#e5e7df]"
+                      />
+                      <span className="text-[11px] font-medium text-[#496d3b] flex-1 truncate">
+                        Storefront photo uploaded
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setForm((prev) => ({ ...prev, imageUrl: '' }))}
+                        className="text-[11px] font-semibold text-[#a24a35] hover:underline cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
 
               <div>
-                <label className="block font-semibold text-navy-900 mb-1">
+                <label className="block font-semibold text-[#182b2a] mb-1">
                   Business Description *
                 </label>
                 <textarea
@@ -248,21 +368,45 @@ export default function BecomeRetailerPartnerPage() {
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                   placeholder="Describe your products, brands stocked, and customer service highlights..."
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500"
+                  className="w-full px-3 py-2.5 rounded-lg border border-[#dde1d4] bg-[#fffefb] focus:outline-none focus:border-[#183f36]"
                 />
               </div>
 
-              {/* Shop Address + Google Maps Pin Selection */}
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                <div className="font-bold text-navy-900">Shop Address &amp; Google Maps Pin</div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {/* Clean Shop Address with Automatic Location Detection (No Manual Lat/Lng or Failing Map) */}
+              <div className="p-4 rounded-xl bg-[#f5f4ec] border border-[#e5e7df] space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="font-bold text-[#182b2a] flex items-center gap-1.5">
+                    <MapPin className="w-4 h-4 text-[#ed6c37]" /> Shop Address &amp; Automatic Location
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleAutoDetect}
+                    disabled={detectingLoc}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#dce1d2] bg-white px-3 py-1.5 text-xs font-semibold text-[#183f36] hover:bg-[#edf0e8] cursor-pointer disabled:opacity-50"
+                  >
+                    {detectingLoc ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Compass className="w-3.5 h-3.5 text-[#ed6c37]" />
+                    )}
+                    <span>{detectingLoc ? 'Detecting location…' : 'Auto-Detect Shop Location'}</span>
+                  </button>
+                </div>
+
+                {locNotice && (
+                  <p className="rounded-lg bg-[#e9efe1] border border-[#d8e6c9] px-3 py-2 text-[11px] font-semibold text-[#496d3b]">
+                    {locNotice}
+                  </p>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   <input
                     type="text"
                     required
                     placeholder="Shop Address *"
                     value={form.address}
                     onChange={(e) => setForm({ ...form, address: e.target.value })}
-                    className="sm:col-span-2 px-3 py-2 rounded-lg border border-slate-200 bg-white"
+                    className="sm:col-span-2 px-3 py-2.5 rounded-lg border border-[#dde1d4] bg-white"
                   />
                   <input
                     type="text"
@@ -270,37 +414,51 @@ export default function BecomeRetailerPartnerPage() {
                     placeholder="City *"
                     value={form.city}
                     onChange={(e) => setForm({ ...form, city: e.target.value })}
-                    className="px-3 py-2 rounded-lg border border-slate-200 bg-white"
+                    className="px-3 py-2.5 rounded-lg border border-[#dde1d4] bg-white"
+                  />
+                  <input
+                    type="text"
+                    required
+                    inputMode="numeric"
+                    maxLength={6}
+                    pattern="[1-9][0-9]{5}"
+                    placeholder="6-Digit Pincode *"
+                    value={form.pincode}
+                    onChange={(e) =>
+                      setForm({ ...form, pincode: e.target.value.replace(/\D/g, '').slice(0, 6) })
+                    }
+                    className="px-3 py-2.5 rounded-lg border border-[#dde1d4] bg-white"
                   />
                 </div>
-                <GoogleMapsView
-                  mode="picker"
-                  heightClass="h-56"
-                  selectedLocation={{
-                    address: form.address,
-                    city: form.city,
-                    latitude: form.latitude,
-                    longitude: form.longitude,
-                  }}
-                  onLocationChange={(loc) =>
-                    setForm((prev) => ({
-                      ...prev,
-                      address: loc.address || prev.address,
-                      latitude: loc.latitude,
-                      longitude: loc.longitude,
-                    }))
-                  }
-                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input
+                    type="text"
+                    placeholder="Locality / Area (optional)"
+                    value={form.locality}
+                    onChange={(e) => setForm({ ...form, locality: e.target.value })}
+                    className="px-3 py-2.5 rounded-lg border border-[#dde1d4] bg-white"
+                  />
+                  <select
+                    value={form.state}
+                    onChange={(e) =>
+                      setForm({ ...form, state: e.target.value as 'Telangana' | 'Andhra Pradesh' })
+                    }
+                    className="px-3 py-2.5 rounded-lg border border-[#dde1d4] bg-white"
+                  >
+                    <option value="Andhra Pradesh">Andhra Pradesh</option>
+                    <option value="Telangana">Telangana</option>
+                  </select>
+                </div>
               </div>
 
               {/* Separate Retailer KYC Section */}
-              <div className="p-4 rounded-xl bg-brand-50/40 border border-brand-200 space-y-3">
-                <div className="font-bold text-navy-900">KYC Verification Documents</div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="p-4 rounded-xl bg-[#edf0e8]/70 border border-[#dce1d2] space-y-3">
+                <div className="font-bold text-[#182b2a]">KYC Verification Documents *</div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-start">
                   <select
                     value={form.kycDocType}
                     onChange={(e) => setForm({ ...form, kycDocType: e.target.value })}
-                    className="px-3 py-2 rounded-lg border border-slate-200 bg-white"
+                    className="px-3 py-2.5 rounded-lg border border-[#dde1d4] bg-white"
                   >
                     <option>Shop &amp; Establishment License / GSTIN</option>
                     <option>Udyam MSME Registration</option>
@@ -311,24 +469,34 @@ export default function BecomeRetailerPartnerPage() {
                     type="text"
                     placeholder="GSTIN (Optional)"
                     value={form.gstin}
-                    onChange={(e) => setForm({ ...form, gstin: e.target.value })}
-                    className="px-3 py-2 rounded-lg border border-slate-200 bg-white"
+                    onChange={(e) => setForm({ ...form, gstin: e.target.value.toUpperCase() })}
+                    className="px-3 py-2.5 rounded-lg border border-[#dde1d4] bg-white uppercase"
                   />
-                  <input
-                    type="text"
-                    required
-                    placeholder="KYC Document Reference / Link *"
-                    value={form.kycDocUrl}
-                    onChange={(e) => setForm({ ...form, kycDocUrl: e.target.value })}
-                    className="px-3 py-2 rounded-lg border border-slate-200 bg-white"
-                  />
+                  <div>
+                    <MediaUpload
+                      purpose="kyc"
+                      label="Upload KYC Document (PDF/Image) *"
+                      onUploaded={({ storageKey }) =>
+                        setForm((prev) => ({ ...prev, kycDocUrl: storageKey }))
+                      }
+                    />
+                    {form.kycDocUrl ? (
+                      <p className="mt-1 text-xs font-semibold text-[#496d3b]">
+                        KYC document attached for admin review.
+                      </p>
+                    ) : (
+                      <p className="mt-1 text-[11px] text-[#a24a35]">
+                        Required: Upload license, GSTIN, or owner ID proof.
+                      </p>
+                    )}
+                  </div>
                 </div>
               </div>
 
               <button
                 type="submit"
-                disabled={submitting}
-                className="w-full py-3 rounded-xl bg-navy-900 hover:bg-brand-600 text-white font-semibold flex items-center justify-center gap-2 cursor-pointer"
+                disabled={submitting || !form.kycDocUrl}
+                className="premium-button w-full cursor-pointer disabled:opacity-50"
               >
                 {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
                 <span>Submit Retailer Partner Application &amp; KYC</span>

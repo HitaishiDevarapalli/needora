@@ -1,113 +1,59 @@
 import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/db';
-import { revalidateServerUnifiedSession } from '@/lib/auth/unifiedSession';
+import { z } from 'zod';
+import { getSupabaseServiceClient } from '@/lib/supabase/server';
+import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { isAdminRole } from '@/lib/rbac';
+import { mapProduct } from '@/lib/supabase/catalog';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
-  try {
-    const { id } = params;
-
-    try {
-      const business = await prisma.business.findFirst({
-        where: {
-          OR: [
-            { id },
-            { slug: id },
-          ],
-        },
-        include: {
-          category: true,
-          branches: {
-            include: {
-              hours: true,
-            },
-          },
-          products: {
-            include: {
-              images: {
-                include: {
-                  media: true,
-                },
-              },
-            },
-          },
-          services: true,
-          offers: {
-            where: { publicationStatus: 'active' },
-          },
-          reviews: {
-            include: {
-              customer: {
-                select: {
-                  name: true,
-                },
-              },
-              reply: true,
-            },
-            take: 10,
-            orderBy: { createdAt: 'desc' },
-          },
-          posts: {
-            take: 6,
-            orderBy: { createdAt: 'desc' },
-          },
-        },
-      });
-
-      if (!business) {
-        return NextResponse.json({ error: 'Business not found' }, { status: 404 });
-      }
-
-      return NextResponse.json({ business });
-
-    } catch (dbError) {
-      return NextResponse.json({ error: 'Business not found in database' }, { status: 404 });
-    }
-
-  } catch (err: any) {
-    return NextResponse.json({ error: 'Failed to retrieve business' }, { status: 500 });
-  }
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!z.string().uuid().safeParse(id).success) return NextResponse.json({ error: 'Business not found.' }, { status: 404 });
+  const database = getSupabaseServiceClient();
+  if (!database) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
+  const profile = await database.from('retailer_profiles').select('*').eq('id', id).eq('is_active', true).eq('kyc_status', 'approved').maybeSingle();
+  if (profile.error) return NextResponse.json({ error: 'Unable to load business.' }, { status: 503 });
+  if (!profile.data) return NextResponse.json({ error: 'Business not found.' }, { status: 404 });
+  const [products, branches, categories, followers] = await Promise.all([
+    database.from('products').select('*').eq('retailer_id', id).eq('is_active', true).in('moderation_status', ['approved', 'published']),
+    database.from('retailer_branches').select('*').eq('retailer_id', id).eq('is_active', true),
+    database.from('categories').select('id, name, slug').eq('name', profile.data.primary_category).maybeSingle(),
+    database.from('shop_follows').select('retailer_id', { count: 'exact', head: true }).eq('retailer_id', id),
+  ]);
+  if (products.error || branches.error || categories.error || followers.error) return NextResponse.json({ error: 'Unable to load business records.' }, { status: 503 });
+  const row = profile.data;
+  return NextResponse.json({ business: {
+    id: row.id, slug: row.slug, name: row.business_name, followersCount: followers.count || 0, description: row.description, verified: true,
+    logo: row.logo_url, coverImage: row.cover_image_url, category: categories.data,
+    branches: [{ id: row.id, address: row.address_line, city: row.city, phone: row.contact_phone,
+      pincode: row.pincode, latitude: row.latitude, longitude: row.longitude, hours: [] },
+      ...branches.data.map(branch => ({ id: branch.id, name: branch.branch_name, address: branch.address_line,
+        city: branch.city, phone: branch.contact_phone, latitude: branch.latitude, longitude: branch.longitude, hours: [] }))],
+    products: products.data.map(mapProduct), services: [], offers: [], reviews: [], posts: [],
+  } });
 }
 
-export async function PUT(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
-  const session = await revalidateServerUnifiedSession();
-  if (!session) {
-    return NextResponse.json({ error: 'Authentication required to update business.' }, { status: 401 });
-  }
-
-  try {
-    const { id } = params;
-    const body = await request.json();
-
-    const existing = await prisma.business.findUnique({ where: { id }, select: { id: true, ownerId: true } });
-    if (!existing) {
-      return NextResponse.json({ error: 'Business not found.' }, { status: 404 });
-    }
-    if (existing.ownerId !== session.userId && !isAdminRole(session.roles)) {
-      return NextResponse.json({ error: 'Forbidden: You do not own this business listing.' }, { status: 403 });
-    }
-
-    const updated = await prisma.business.update({
-      where: { id },
-      data: {
-        ...(body.name ? { name: body.name } : {}),
-        ...(body.description ? { description: body.description } : {}),
-        ...(body.gstin ? { gstin: body.gstin } : {}),
-        ...(body.logo ? { logo: body.logo } : {}),
-        ...(body.coverImage ? { coverImage: body.coverImage } : {}),
-      },
-    });
-
-    return NextResponse.json({ success: true, business: updated });
-  } catch (err: any) {
-    return NextResponse.json({ error: 'Failed to update business' }, { status: 500 });
-  }
+export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const session = await getServerUnifiedSession();
+  if (!session) return NextResponse.json({ error: 'Sign in required.' }, { status: 401 });
+  const { id } = await params;
+  if (!z.string().uuid().safeParse(id).success) return NextResponse.json({ error: 'Invalid business ID.' }, { status: 400 });
+  const database = getSupabaseServiceClient();
+  if (!database) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
+  const parsed = z.object({
+    name: z.string().trim().min(2).optional(), description: z.string().optional(),
+    gstin: z.string().optional(), logo: z.string().optional(), coverImage: z.string().optional(),
+  }).safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: 'Invalid profile fields.' }, { status: 400 });
+  const body = parsed.data;
+  const patch = Object.fromEntries(Object.entries({
+    business_name: body.name, description: body.description, gstin: body.gstin,
+    logo_url: body.logo, cover_image_url: body.coverImage,
+  }).filter(([, value]) => value !== undefined));
+  let query = database.from('retailer_profiles').update(patch).eq('id', id);
+  query = query.eq('customer_id', session.userId);
+  const { data, error } = await query.select().single();
+  if (error) return NextResponse.json({ error: 'Unable to update this business.' }, { status: 400 });
+  return NextResponse.json({ success: true, business: data });
 }

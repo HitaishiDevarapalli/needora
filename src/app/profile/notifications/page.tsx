@@ -1,70 +1,39 @@
-'use client';
-
-import React, { useState } from 'react';
+"use client";
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Bell, CheckCheck } from 'lucide-react';
 import ProfileSubpageShell from '@/components/tr/ProfileSubpageShell';
 
-const INITIAL_NOTIFS = [
-  {
-    id: 'nt-1',
-    title: 'Split AC Gas Refill Booking Confirmed (₹0 Fee)',
-    message: 'Sai CoolTech technician is scheduled for Tomorrow, 10:00 AM - 12:00 PM.',
-    action_url: '/appointments',
-    is_read: false,
-    time: '12 mins ago',
-  },
-  {
-    id: 'nt-2',
-    title: 'Vijay Digitals Responded to Your Enquiry',
-    message: 'Daikin 1.5T 5-Star AC ready for physical inspection at Benz Circle store.',
-    action_url: '/profile/transactions',
-    is_read: true,
-    time: 'Yesterday',
-  },
-];
-
+type Notice = { id: string; title: string; message: string; read: boolean; link?: string; createdAt: string };
 export default function ProfileNotificationsPage() {
-  const [notifs, setNotifs] = useState(INITIAL_NOTIFS);
-
-  return (
-    <ProfileSubpageShell
-      title="Notifications Center"
-      subtitle="Live Supabase Realtime status alerts, appointment updates, and admin notices."
-    >
-      <div className="flex justify-end mb-4">
-        <button
-          type="button"
-          onClick={() => setNotifs((prev) => prev.map((n) => ({ ...n, is_read: true })))}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-navy-900 hover:bg-slate-50"
-        >
-          <CheckCheck className="h-3.5 w-3.5 text-emerald-600" />
-          Mark all as read
-        </button>
-      </div>
-      <div className="space-y-3">
-        {notifs.map((n) => (
-          <Link
-            key={n.id}
-            href={n.action_url}
-            onClick={() =>
-              setNotifs((prev) => prev.map((x) => (x.id === n.id ? { ...x, is_read: true } : x)))
-            }
-            className={`block rounded-xl border p-4 transition ${
-              n.is_read ? 'border-slate-200 bg-white' : 'border-brand-300 bg-orange-50/40'
-            }`}
-          >
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Bell className={`h-4 w-4 ${n.is_read ? 'text-slate-400' : 'text-brand-500'}`} />
-                <p className="font-bold text-sm text-navy-900">{n.title}</p>
-              </div>
-              <span className="text-[11px] text-slate-500">{n.time}</span>
-            </div>
-            <p className="mt-1 text-xs text-slate-600">{n.message}</p>
-          </Link>
-        ))}
-      </div>
-    </ProfileSubpageShell>
-  );
+  const [notices, setNotices] = useState<Notice[]>([]);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const load = async () => {
+    try {
+      const response = await fetch('/api/notifications', { cache: 'no-store' });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Unable to load notifications.');
+      setNotices(data.notifications); setError('');
+    } catch (error) { setError(error instanceof Error ? error.message : 'Unable to load notifications.'); }
+    finally { setLoading(false); }
+  };
+  useEffect(() => { void load(); }, []);
+  const read = async (notificationId?: string) => {
+    try {
+      const response = await fetch('/api/notifications', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ notificationId }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Unable to mark notifications as read.');
+      await load();
+    } catch (error) { setError(error instanceof Error ? error.message : 'Unable to update notifications.'); }
+  };
+  return <ProfileSubpageShell title="Notifications" subtitle="Your appointment updates, quotes and account notices." error={error} loading={loading}>
+    <button onClick={() => void read()} className="mb-4 rounded-lg border px-4 py-2 text-sm">Mark all as read</button>
+    {!loading && !notices.length && <p>No notifications yet.</p>}
+    <div className="space-y-3">{notices.map(notice => <article key={notice.id} className={`rounded-xl border p-4 ${notice.read ? '' : 'bg-orange-50'}`}>
+      <p className="font-bold">{notice.title}</p><p className="text-sm">{notice.message}</p>
+      <p className="mt-2 text-xs text-slate-500">{new Date(notice.createdAt).toLocaleString()}</p>
+      {!notice.read && <button className="mt-2 text-sm underline" onClick={() => void read(notice.id)}>Mark read</button>}
+      {notice.link?.startsWith('/') && !notice.link.startsWith('//') && <Link className="ml-4 text-sm underline" href={notice.link}>View update</Link>}
+    </article>)}</div>
+  </ProfileSubpageShell>;
 }

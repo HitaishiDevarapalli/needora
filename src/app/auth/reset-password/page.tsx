@@ -1,82 +1,15 @@
-'use client';
-
-import React, { useState } from 'react';
+"use client";
+import {useEffect,useState} from 'react';
 import Link from 'next/link';
-import { Lock, CheckCircle2 } from 'lucide-react';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
-
-export default function ResetPasswordPage() {
-  const [password, setPassword] = useState('');
-  const [confirm, setConfirm] = useState('');
-  const [done, setDone] = useState(false);
-  const [error, setError] = useState('');
-
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-    if (password.length < 8) {
-      setError('Password must be at least 8 characters.');
-      return;
-    }
-    if (password !== confirm) {
-      setError('Passwords do not match.');
-      return;
-    }
-    setDone(true);
-  };
-
-  return (
-    <div className="min-h-screen bg-[#F7F8FC] flex flex-col">
-      <Header />
-      <main className="flex-1 flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md rounded-3xl border border-[#E8EAF0] bg-white p-8 shadow-sm">
-          <h1 className="font-display text-2xl font-extrabold text-[#101A43]">Reset Password</h1>
-          <p className="mt-1 text-xs text-[#70778A]">Create a strong new password for your Needora account.</p>
-
-          {done ? (
-            <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-[#16865C] space-y-3">
-              <p className="flex items-center gap-2 font-bold">
-                <CheckCircle2 className="h-4 w-4" /> Password updated securely!
-              </p>
-              <Link href="/login" className="inline-block rounded-xl bg-[#101A43] px-4 py-2 font-bold text-white">
-                Return to Sign In
-              </Link>
-            </div>
-          ) : (
-            <form onSubmit={submit} className="mt-6 space-y-4">
-              <div className="flex items-center rounded-xl border border-[#E8EAF0] px-3.5 py-2.5">
-                <Lock className="mr-2.5 h-4 w-4 text-[#FF681E]" />
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="New password (min 8 chars)"
-                  className="w-full text-sm outline-none"
-                />
-              </div>
-              <div className="flex items-center rounded-xl border border-[#E8EAF0] px-3.5 py-2.5">
-                <Lock className="mr-2.5 h-4 w-4 text-[#70778A]" />
-                <input
-                  type="password"
-                  value={confirm}
-                  onChange={(e) => setConfirm(e.target.value)}
-                  placeholder="Confirm new password"
-                  className="w-full text-sm outline-none"
-                />
-              </div>
-              {error && <p className="text-xs font-bold text-red-600">{error}</p>}
-              <button
-                type="submit"
-                className="w-full rounded-xl bg-[#101A43] px-5 py-3 text-sm font-bold text-white hover:bg-[#18275B]"
-              >
-                Update Password
-              </button>
-            </form>
-          )}
-        </div>
-      </main>
-      <Footer />
-    </div>
-  );
+import {ArrowRight,CheckCircle2,Eye,EyeOff,Loader2} from 'lucide-react';
+import AuthShell from '@/components/auth/AuthShell';
+import {getSupabaseBrowserClient} from '@/lib/supabase/browser';
+export default function ResetPasswordPage(){
+ const[password,setPassword]=useState('');const[confirm,setConfirm]=useState('');const[show,setShow]=useState(false);const[ready,setReady]=useState(false);const[loading,setLoading]=useState(true);const[busy,setBusy]=useState(false);const[done,setDone]=useState(false);const[error,setError]=useState('');
+ useEffect(()=>{fetch('/api/auth/session',{cache:'no-store'}).then(async response=>{const data=await response.json();if(!response.ok||!data.authenticated)setError('Open the latest password setup or recovery link from your email. The link may have expired or already been used.');else setReady(true);}).catch(()=>setError('Unable to verify this recovery link. Please request a fresh one.')).finally(()=>setLoading(false));},[]);
+ const submit=async(event:React.FormEvent)=>{event.preventDefault();if(busy||!ready)return;setError('');if(password.length<8){setError('Use at least 8 characters for your password.');return;}if(password!==confirm){setError('Your passwords don’t match. Please check them.');return;}setBusy(true);
+  try{const response=await fetch('/api/auth/password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password})});const data=await response.json();if(!response.ok||!data.updated)throw new Error(data.error||'Unable to save your password.');await getSupabaseBrowserClient()?.auth.signOut();await fetch('/api/auth/session',{method:'DELETE'});setDone(true);}
+  catch(error){setError(error instanceof Error?error.message:'Unable to update your password.');}finally{setBusy(false);}
+ };
+ return <AuthShell><span className="eyebrow">A FRESH START</span><h1>{done?'You’re ready to go.':'Make it yours.'}</h1><p className="auth-description">{done?'Your password is saved securely. Sign in to continue to your Needora account.':'Choose a secure password to finish setting up or recovering your account.'}</p>{loading&&<p className="auth-loading"><Loader2 className="animate-spin" size={18}/> Checking your secure link…</p>}{error&&<p className="auth-alert error" role="alert">{error}</p>}{done?<><div className="auth-status-icon"><CheckCircle2 size={28}/></div><Link href="/login" className="premium-button">Continue to sign in <ArrowRight size={18}/></Link></>:ready?<form onSubmit={submit} className="auth-fields"><label htmlFor="new-password">New password<span className="auth-password-field"><input id="new-password" required minLength={8} type={show?'text':'password'} autoComplete="new-password" value={password} onChange={event=>setPassword(event.target.value)} placeholder="At least 8 characters"/><button type="button" aria-label={show?'Hide password':'Show password'} onClick={()=>setShow(value=>!value)}>{show?<EyeOff size={18}/>:<Eye size={18}/>}</button></span></label><label htmlFor="confirm-password">Confirm password<input id="confirm-password" required type="password" autoComplete="new-password" value={confirm} onChange={event=>setConfirm(event.target.value)} placeholder="Enter your password again"/></label><button disabled={busy} className="premium-button">{busy?<Loader2 className="animate-spin" size={18}/>:<>Save password <ArrowRight size={18}/></>}</button></form>:!loading&&<Link href="/auth/forgot-password" className="premium-button">Get a new recovery link <ArrowRight size={18}/></Link>}</AuthShell>;
 }

@@ -2,25 +2,30 @@
 
 import React, { useState } from 'react';
 import { Star, CheckCircle2 } from 'lucide-react';
+import { accountRequest } from '@/hooks/useAccountRecords';
 import ProfileSubpageShell from '@/components/tr/ProfileSubpageShell';
 
 export default function ProfileFeedbackPage() {
   const [rating, setRating] = useState(5);
   const [feedbackType, setFeedbackType] = useState<'general' | 'bug_report' | 'merchant_review' | 'feature_request'>('general');
   const [text, setText] = useState('');
+  const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!text.trim()) return;
-    setSubmitted(true);
-    setText('');
+    try {
+      await accountRequest('feedback', 'POST', { rating, feedbackType, text });
+      setSubmitted(true); setText(''); setError('');
+    } catch (error) { setError(error instanceof Error ? error.message : 'Unable to submit feedback.'); }
   };
 
   return (
     <ProfileSubpageShell
+      error={error}
       title="Platform Feedback & Review"
-      subtitle="Share ratings, bug reports, or feature requests stored in feedback."
+      subtitle="Share your experience, report a bug, or request a feature."
     >
       <form onSubmit={submit} className="max-w-lg space-y-4">
         <div>

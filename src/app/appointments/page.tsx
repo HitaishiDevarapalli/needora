@@ -3,12 +3,15 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { MessageCircle, Calendar, Clock, MapPin, ShieldCheck, XCircle } from 'lucide-react';
+import RescheduleAppointment from '@/components/RescheduleAppointment';
+import ReviewForm from '@/components/ReviewForm';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { MANDATORY_INSPECTION_DISCLOSURE } from '@/lib/trValidation';
 
 interface AppointmentItem {
   id: string;
+  providerId:string;
   serviceName: string;
   providerName: string;
   providerPhone: string;
@@ -16,43 +19,33 @@ interface AppointmentItem {
   slot: string;
   contactName: string;
   address: string;
-  status: 'requested' | 'confirmed' | 'en_route' | 'completed' | 'cancelled';
+  status: 'requested' | 'confirmed' | 'en_route' | 'in_progress' | 'completed' | 'cancelled';
   startingInspectionFeeInr: number;
+  review?:{id:string;is_approved:boolean}; history?:any[];finalAmount?:number;paymentStatus?:string;
 }
 
-const STEPS = ['requested', 'confirmed', 'en_route', 'completed'] as const;
-
-const DEFAULT_APPOINTMENTS: AppointmentItem[] = [
-  {
-    id: 'APT-94102',
-    serviceName: 'Split AC Gas Refill & Diagnosis',
-    providerName: 'Sai CoolTech AC & Appliance Services',
-    providerPhone: '919849055441',
-    date: 'Tomorrow',
-    slot: '10:00 AM - 12:00 PM',
-    contactName: 'Suresh Babu',
-    address: 'Flat 402, Sri Sai Towers, Benz Circle, Vijayawada',
-    status: 'confirmed',
-    startingInspectionFeeInr: 499,
-  },
-];
+const STEPS = ['requested', 'confirmed', 'en_route', 'in_progress', 'completed'] as const;
 
 export default function AppointmentsPage() {
-  const [list, setList] = useState<AppointmentItem[]>(DEFAULT_APPOINTMENTS);
-
-  useEffect(() => {
+  const [list, setList] = useState<AppointmentItem[]>([]);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const load = async () => {
     try {
-      const saved = JSON.parse(localStorage.getItem('needora_appointments_v35') || '[]');
-      if (Array.isArray(saved) && saved.length > 0) {
-        setList([...saved, ...DEFAULT_APPOINTMENTS]);
-      }
-    } catch {
-      // ignore
-    }
-  }, []);
-
-  const cancelApt = (id: string) => {
-    setList((prev) => prev.map((a) => (a.id === id ? { ...a, status: 'cancelled' } : a)));
+      const response = await fetch('/api/appointments', { cache: 'no-store' }); const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Unable to load appointments.');
+      setList(data.appointments); setError('');
+    } catch (error) { setError(error instanceof Error ? error.message : 'Unable to load appointments.'); }
+    finally { setLoading(false); }
+  };
+  useEffect(() => { void load(); }, []);
+  const cancelApt = async (id: string) => {
+    if(!window.confirm('Cancel this service appointment?'))return;
+    try {
+      const response = await fetch('/api/appointments', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+      const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Unable to cancel appointment.');
+      await load();
+    } catch (error) { setError(error instanceof Error ? error.message : 'Unable to cancel appointment.'); }
   };
 
   return (
@@ -65,17 +58,20 @@ export default function AppointmentsPage() {
               My Service Appointments
             </h1>
             <p className="text-sm text-slate-600">
-              Live 4-stage tracking with ₹0 booking fee and direct doorstep technician settlement.
+              Booking progress with ₹0 booking fee and direct doorstep technician settlement.
             </p>
           </div>
           <Link
-            href="/service/book/split-ac-gas-refill"
+            href="/services"
             className="rounded-xl bg-brand-500 px-5 py-2.5 text-xs font-bold text-white hover:bg-brand-600"
           >
             + Book New Service (₹0 Fee)
           </Link>
         </div>
 
+        {error && <p role="alert" className="mb-5 text-red-700">{error}</p>}
+        {loading && <p role="status">Loading appointments…</p>}
+        {!loading && !error && !list.length && <p>No appointments yet.</p>}
         <div className="space-y-4">
           {list.map((apt) => {
             const stepIndex = STEPS.indexOf(apt.status as (typeof STEPS)[number]);
@@ -107,9 +103,14 @@ export default function AppointmentsPage() {
                   </div>
                 </div>
 
+                {['requested','confirmed'].includes(apt.status)&&<RescheduleAppointment id={apt.id} providerId={apt.providerId} date={apt.date} onSaved={()=>void load()}/>}
+                {apt.status==='completed'&&<ReviewForm appointmentId={apt.id} onSaved={()=>void load()}/>}
+                {apt.review&&<p className="text-xs text-emerald-700">Your review is {apt.review.is_approved?'published':'awaiting moderation'}.</p>}
+                {apt.finalAmount!=null&&<p className="text-xs">Final amount: ₹{apt.finalAmount} · {apt.paymentStatus?.replaceAll('_',' ')}</p>}
+                {!!apt.history?.length&&<details className="text-xs text-slate-500"><summary className="cursor-pointer">Booking history</summary><ol className="mt-3 space-y-2">{[...apt.history].sort((a,b)=>a.created_at.localeCompare(b.created_at)).map(row=><li key={row.id}>{new Date(row.created_at).toLocaleString('en-IN')} · {row.new_status} · {row.change_reason}</li>)}</ol></details>}
                 {/* 4-step visual stepper */}
                 {apt.status !== 'cancelled' && (
-                  <div className="grid grid-cols-4 gap-2 pt-2">
+                  <div className="grid grid-cols-5 gap-2 pt-2">
                     {STEPS.map((st, idx) => {
                       const active = idx <= stepIndex;
                       return (
@@ -120,7 +121,7 @@ export default function AppointmentsPage() {
                               active ? 'text-navy-900' : 'text-slate-400'
                             }`}
                           >
-                            {st === 'en_route' ? 'En Route' : st}
+                            {st.replaceAll('_',' ')}
                           </p>
                         </div>
                       );
@@ -146,7 +147,7 @@ export default function AppointmentsPage() {
                     {MANDATORY_INSPECTION_DISCLOSURE}
                   </span>
                   <div className="flex items-center gap-2">
-                    <a
+                    {apt.providerPhone && <a
                       href={`https://wa.me/${apt.providerPhone}?text=${encodeURIComponent(
                         `Hi ${apt.providerName}, checking status of Needora Appointment ${apt.id}.`
                       )}`}
@@ -155,7 +156,7 @@ export default function AppointmentsPage() {
                       className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 font-bold text-white hover:bg-emerald-700"
                     >
                       <MessageCircle className="h-3.5 w-3.5" /> WhatsApp Technician
-                    </a>
+                    </a>}
                     {(apt.status === 'requested' || apt.status === 'confirmed') && (
                       <button
                         type="button"

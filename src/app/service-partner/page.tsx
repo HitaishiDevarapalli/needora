@@ -2,6 +2,12 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import OwnerReels from '@/components/OwnerReels';
+import OwnerCatalog from '@/components/OwnerCatalog';
+import OwnerAppointments from '@/components/OwnerAppointments';
+import ProviderAvailability from '@/components/ProviderAvailability';
+import OwnerEnquiries from '@/components/OwnerEnquiries';
+import OwnerProfile from '@/components/OwnerProfile';
 import NeedoraLogo from '@/components/NeedoraLogo';
 import GoogleMapsView from '@/components/maps/GoogleMapsView';
 import { KpiStatCard, StatusBadge } from '@/components/admin/AdminUiPrimitives';
@@ -27,7 +33,7 @@ type ServiceTab =
   | 'requests'
   | 'agreements'
   | 'reels'
-  | 'reviews';
+  | 'reviews' | 'services' | 'appointments' | 'availability' | 'enquiries';
 
 export default function ServicePartnerDashboard() {
   const [tab, setTab] = useState<ServiceTab>('overview');
@@ -138,6 +144,10 @@ export default function ServicePartnerDashboard() {
   const stats = data?.stats || {};
   const sidebarItems: { id: ServiceTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: 'overview', label: 'Dashboard', icon: LayoutDashboard },
+    {id:'services',label:'Your service catalog',icon:Wrench},
+    {id:'appointments',label:'Bookings & payments',icon:FileSignature},
+    {id:'availability',label:'Arrival windows',icon:Wrench},
+    {id:'enquiries',label:'Customer enquiries',icon:MessageSquare},
     { id: 'profile', label: 'Skills & Availability', icon: Wrench },
     { id: 'locations', label: 'Service Locations', icon: MapPin },
     { id: 'requests', label: 'Matched Requests', icon: GitMerge },
@@ -218,38 +228,7 @@ export default function ServicePartnerDashboard() {
           </div>
         )}
 
-        {tab === 'profile' && (
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 text-xs">
-            <h2 className="font-display text-base font-bold text-navy-900">
-              Service Profile, Skills &amp; Working Hours
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <input type="text" placeholder="Practice / Provider Name" value={profileForm.name} onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200" />
-              <input type="text" placeholder="Working Hours" value={profileForm.workingHours} onChange={(e) => setProfileForm({ ...profileForm, workingHours: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200" />
-              <input type="text" placeholder="Skills (comma-separated)" value={profileForm.skillsText} onChange={(e) => setProfileForm({ ...profileForm, skillsText: e.target.value })} className="sm:col-span-2 px-3 py-2 rounded-lg border border-slate-200" />
-              <select value={profileForm.serviceStatus} onChange={(e) => setProfileForm({ ...profileForm, serviceStatus: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200 bg-white">
-                <option value="active">Available for New Requests</option>
-                <option value="busy">Busy / Limited Availability</option>
-              </select>
-              <textarea rows={3} placeholder="Service Description" value={profileForm.description} onChange={(e) => setProfileForm({ ...profileForm, description: e.target.value })} className="sm:col-span-2 px-3 py-2 rounded-lg border border-slate-200" />
-            </div>
-            <button
-              type="button"
-              onClick={() =>
-                runAction('update_service_profile', undefined, {
-                  name: profileForm.name,
-                  description: profileForm.description,
-                  workingHours: profileForm.workingHours,
-                  serviceStatus: profileForm.serviceStatus,
-                  skills: profileForm.skillsText.split(',').map((s) => s.trim()).filter(Boolean),
-                })
-              }
-              className="px-5 py-2.5 rounded-xl bg-navy-900 text-white font-semibold cursor-pointer"
-            >
-              Save Service Profile
-            </button>
-          </div>
-        )}
+        {tab === 'profile' && <OwnerProfile kind="provider"/>}
 
         {tab === 'locations' && (
           <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 text-xs">
@@ -335,26 +314,7 @@ export default function ServicePartnerDashboard() {
           </div>
         )}
 
-        {tab === 'reels' && (
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 text-xs">
-            <h2 className="font-display text-base font-bold text-navy-900">Upload Service Reel</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <input type="text" placeholder="Caption *" value={reelForm.caption} onChange={(e) => setReelForm({ ...reelForm, caption: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200" />
-              <input type="url" placeholder="Video URL *" value={reelForm.videoUrl} onChange={(e) => setReelForm({ ...reelForm, videoUrl: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200" />
-              <button type="button" onClick={() => runAction('upload_service_reel', undefined, reelForm)} className="px-4 py-2 rounded-lg bg-navy-900 text-white font-semibold cursor-pointer">
-                Submit Service Reel
-              </button>
-            </div>
-            <div className="divide-y divide-slate-100">
-              {(data?.reels || []).map((r: any) => (
-                <div key={r.id} className="py-2 flex items-center justify-between">
-                  <span className="font-semibold">{r.caption}</span>
-                  <StatusBadge status={r.publicationStatus} />
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+        {tab === 'reels' && <OwnerReels kind="provider"/>}
 
         {tab === 'reviews' && (
           <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-3 text-xs">
@@ -375,6 +335,10 @@ export default function ServicePartnerDashboard() {
             )}
           </div>
         )}
+        {tab==='services'&&<OwnerCatalog kind="service"/>}
+        {tab==='appointments'&&<OwnerAppointments/>}
+        {tab==='availability'&&<ProviderAvailability/>}
+        {tab==='enquiries'&&data?.profile?.id&&<OwnerEnquiries merchantId={data.profile.id}/>}
       </main>
     </div>
   );

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import RoleBar from '@/components/RoleBar';
+import './premium.css';
+import AuthLinkHandler from '@/components/auth/AuthLinkHandler';
 import DoraAIWidget from '@/components/DoraAIWidget';
 import { CmsProvider } from '@/context/CmsContext';
 import { LanguageProvider } from '@/context/LanguageContext';
@@ -17,11 +18,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="scroll-smooth">
+    <html lang="en" className="scroll-smooth" data-scroll-behavior="smooth">
       <body className="min-h-screen bg-white text-[#151B35] font-sans antialiased selection:bg-[#FF681E] selection:text-white">
         <LanguageProvider>
           <CmsProvider>
-            <RoleBar />
+            <AuthLinkHandler />
             {children}
             <DoraAIWidget />
           </CmsProvider>

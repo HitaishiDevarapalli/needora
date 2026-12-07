@@ -2,8 +2,13 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import OwnerReels from '@/components/OwnerReels';
+import OwnerProfile from '@/components/OwnerProfile';
+import OwnerCatalog from '@/components/OwnerCatalog';
+import OwnerEnquiries from '@/components/OwnerEnquiries';
 import NeedoraLogo from '@/components/NeedoraLogo';
 import GoogleMapsView from '@/components/maps/GoogleMapsView';
+import MediaUpload from '@/components/MediaUpload';
 import {
   KpiStatCard,
   StatusBadge,
@@ -291,9 +296,27 @@ export default function RetailerPartnerDashboard() {
           <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 text-xs">
             <h2 className="font-display text-base font-bold text-navy-900">Shop Profile &amp; Business Images</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <input type="text" placeholder="Shop Name" value={shopForm.name} onChange={(e) => setShopForm({ ...shopForm, name: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200" />
-              <input type="text" placeholder="Logo URL" value={shopForm.logo} onChange={(e) => setShopForm({ ...shopForm, logo: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200" />
-              <input type="text" placeholder="Cover Image URL" value={shopForm.coverImage} onChange={(e) => setShopForm({ ...shopForm, coverImage: e.target.value })} className="sm:col-span-2 px-3 py-2 rounded-lg border border-slate-200" />
+              <input type="text" placeholder="Shop Name" value={shopForm.name} onChange={(e) => setShopForm({ ...shopForm, name: e.target.value })} className="sm:col-span-2 px-3 py-2 rounded-lg border border-slate-200" />
+              <div className="space-y-2 rounded-xl border border-slate-200 p-3">
+                <MediaUpload
+                  purpose="image"
+                  label="Upload Shop Logo"
+                  onUploaded={({ url }) => setShopForm((prev) => ({ ...prev, logo: url }))}
+                />
+                {shopForm.logo && (
+                  <img src={shopForm.logo} alt="Shop logo" className="h-14 w-14 rounded-lg object-cover border" />
+                )}
+              </div>
+              <div className="space-y-2 rounded-xl border border-slate-200 p-3">
+                <MediaUpload
+                  purpose="image"
+                  label="Upload Storefront Cover Image"
+                  onUploaded={({ url }) => setShopForm((prev) => ({ ...prev, coverImage: url }))}
+                />
+                {shopForm.coverImage && (
+                  <img src={shopForm.coverImage} alt="Shop cover" className="h-14 w-28 rounded-lg object-cover border" />
+                )}
+              </div>
               <textarea rows={3} placeholder="Shop Description" value={shopForm.description} onChange={(e) => setShopForm({ ...shopForm, description: e.target.value })} className="sm:col-span-2 px-3 py-2 rounded-lg border border-slate-200" />
             </div>
             <button type="button" onClick={() => runAction('update_shop_profile', data?.shop?.id, shopForm)} className="px-5 py-2.5 rounded-xl bg-navy-900 text-white font-semibold cursor-pointer">
@@ -321,139 +344,13 @@ export default function RetailerPartnerDashboard() {
           </div>
         )}
 
-        {tab === 'products' && (
-          <div className="space-y-6">
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 text-xs">
-              <h2 className="font-display text-base font-bold text-navy-900">Add Product to Store Catalog</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                <input type="text" placeholder="Product Name *" value={productForm.name} onChange={(e) => setProductForm({ ...productForm, name: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200" />
-                <input type="text" placeholder="Brand" value={productForm.brand} onChange={(e) => setProductForm({ ...productForm, brand: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200" />
-                <input type="text" placeholder="Model" value={productForm.modelName} onChange={(e) => setProductForm({ ...productForm, modelName: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200" />
-                <select value={productForm.categorySlug} onChange={(e) => setProductForm({ ...productForm, categorySlug: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200 bg-white">
-                  {PRODUCT_CATEGORIES.map((pc) => (
-                    <option key={pc.id}>{pc.name}</option>
-                  ))}
-                </select>
-                <input type="number" placeholder="Selling Price ₹ *" value={productForm.sellingPrice} onChange={(e) => setProductForm({ ...productForm, sellingPrice: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200" />
-                <input type="number" placeholder="Original Price ₹" value={productForm.originalPrice} onChange={(e) => setProductForm({ ...productForm, originalPrice: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200" />
-                <input type="number" placeholder="Stock Qty *" value={productForm.stockQuantity} onChange={(e) => setProductForm({ ...productForm, stockQuantity: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200" />
-                <button
-                  type="button"
-                  onClick={() => {
-                    runAction('create_product', undefined, productForm);
-                    setProductForm({ ...productForm, name: '', sellingPrice: '', originalPrice: '' });
-                  }}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-brand-500 hover:bg-brand-600 text-white font-semibold cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" /> Add Product
-                </button>
-              </div>
-            </div>
+        {tab === 'products' && <OwnerCatalog kind="product"/>}
 
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-3 text-xs">
-              <h3 className="font-display text-base font-bold text-navy-900">Your Products</h3>
-              {(data?.products || []).length === 0 ? (
-                <div className="py-8 text-center text-slate-500">No products added yet.</div>
-              ) : (
-                <div className="divide-y divide-slate-100">
-                  {data.products.map((p: any) => (
-                    <div key={p.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <div className="font-bold text-navy-900">{p.name}</div>
-                        <div className="text-slate-500">
-                          ₹{p.indicativePrice || 0} &bull; Stock: {p.stockQuantity} &bull; {p.categorySlug}
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <StatusBadge status={p.listingStatus} />
-                        <StatusBadge status={p.availabilityStatus} />
-                        <button
-                          type="button"
-                          onClick={() =>
-                            runAction('update_product', p.id, {
-                              availabilityStatus: p.availabilityStatus === 'available' ? 'out_of_stock' : 'available',
-                              stockQuantity: p.availabilityStatus === 'available' ? 0 : 15,
-                            })
-                          }
-                          className="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 font-semibold cursor-pointer"
-                        >
-                          Toggle Stock
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(p.id)}
-                          className="p-1.5 rounded bg-rose-50 text-rose-600 cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        )}
+        {tab === 'reels' && <OwnerReels kind="retailer"/>}
 
-        {tab === 'reels' && (
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 text-xs">
-            <h2 className="font-display text-base font-bold text-navy-900">Upload Shop or Product Reel</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-              <input type="text" placeholder="Reel Caption *" value={reelForm.caption} onChange={(e) => setReelForm({ ...reelForm, caption: e.target.value })} className="sm:col-span-2 px-3 py-2 rounded-lg border border-slate-200" />
-              <select value={reelForm.reelType} onChange={(e) => setReelForm({ ...reelForm, reelType: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200 bg-white">
-                <option value="shop">Shop Reel</option>
-                <option value="product">Product Reel</option>
-              </select>
-              <input type="url" placeholder="Video URL *" value={reelForm.videoUrl} onChange={(e) => setReelForm({ ...reelForm, videoUrl: e.target.value })} className="sm:col-span-3 px-3 py-2 rounded-lg border border-slate-200" />
-              <button type="button" onClick={() => runAction('upload_reel', undefined, reelForm)} className="px-4 py-2 rounded-lg bg-navy-900 text-white font-semibold cursor-pointer">
-                Upload Reel
-              </button>
-            </div>
-            <div className="divide-y divide-slate-100 pt-2">
-              {(data?.reels || []).map((r: any) => (
-                <div key={r.id} className="py-2.5 flex items-center justify-between">
-                  <span className="font-semibold text-navy-900">{r.caption} ({r.reelType})</span>
-                  <StatusBadge status={r.publicationStatus} />
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+        {tab === 'enquiries' && data?.shop?.id && <OwnerEnquiries merchantId={data.shop.id}/>}
 
-        {tab === 'enquiries' && (
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-3 text-xs">
-            <h2 className="font-display text-base font-bold text-navy-900">Customer Enquiries</h2>
-            {(data?.enquiries || []).length === 0 ? (
-              <div className="py-8 text-center text-slate-500">No enquiries received yet.</div>
-            ) : (
-              <div className="divide-y divide-slate-100">
-                {data.enquiries.map((e: any) => (
-                  <div key={e.id} className="py-3 flex items-center justify-between">
-                    <div>
-                      <div className="font-bold text-navy-900">{e.requirement}</div>
-                      <div className="text-slate-500">Ref: {e.enquiryRef}</div>
-                    </div>
-                    <StatusBadge status={e.status} />
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {tab === 'kyc' && (
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-3 text-xs">
-            <h2 className="font-display text-base font-bold text-navy-900">Verification &amp; Partner Agreement</h2>
-            <p className="text-slate-600">
-              Admin-controlled verification flags cannot be edited by partner accounts. Keep GSTIN and shop licenses updated.
-            </p>
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-              <div><strong>KYC Status:</strong> {data?.shop?.kycStatus}</div>
-              <div><strong>GSTIN:</strong> {data?.shop?.gstin || 'Not Provided'}</div>
-              <div><strong>Storefront URL:</strong> /businesses/{data?.shop?.id}</div>
-            </div>
-          </div>
-        )}
+        {tab === 'kyc' && <OwnerProfile kind="retailer"/>}
       </main>
 
       <ConfirmActionDialog

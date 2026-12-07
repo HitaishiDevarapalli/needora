@@ -1,0 +1,8 @@
+"use client";
+import {useEffect,useState} from 'react';
+import {Star} from 'lucide-react';
+export default function ListingReviews({kind,entityId}:{kind:'product'|'retailer'|'provider';entityId:string}){
+ const[data,setData]=useState<{reviews:any[];average:number|null}>({reviews:[],average:null});const[loading,setLoading]=useState(true);const[error,setError]=useState('');
+ useEffect(()=>{let active=true;fetch('/api/reviews?kind='+kind+'&entityId='+entityId,{cache:'no-store'}).then(async response=>{const body=await response.json();if(!response.ok)throw new Error(body.error);if(active)setData(body);}).catch(error=>{if(active)setError(error.message);}).finally(()=>{if(active)setLoading(false);});return()=>{active=false;};},[kind,entityId]);
+ return <section className="mt-7 rounded-2xl border bg-white p-6"><h2 className="text-xl font-semibold">From the neighbourhood</h2>{loading?<p className="mt-3 text-sm text-slate-500">Loading reviews…</p>:error?<p role="alert" className="mt-3 text-sm text-red-700">{error}</p>:data.reviews.length?<><p className="my-4 flex items-center gap-2 text-sm"><Star size={16}/>{data.average?.toFixed(1)} / 5 · {data.reviews.length} published reviews</p><div className="divide-y">{data.reviews.map(row=><article key={row.id} className="py-4"><p className="text-xs text-amber-700">{'★'.repeat(row.rating)}{'☆'.repeat(5-row.rating)}</p><p className="mt-2 text-sm leading-6 text-slate-600">{row.review_text}</p><time className="mt-2 block text-xs text-slate-400">{new Date(row.created_at).toLocaleDateString('en-IN')}</time></article>)}</div></>:<p className="mt-3 text-sm text-slate-500">No published reviews yet. Customers can review completed bookings and delivered purchases.</p>}</section>;
+}

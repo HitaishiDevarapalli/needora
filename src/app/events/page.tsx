@@ -8,21 +8,28 @@ import { Calendar, MapPin, Ticket, CheckCircle2 } from 'lucide-react';
 
 export default function EventsPage() {
   const [claimedIds, setClaimedIds] = useState<Record<string, boolean>>({});
-  const [events, setEvents] = useState<any[]>(LOCAL_EVENTS);
+  const [events, setEvents] = useState<any[]>([]);
 
   useEffect(() => {
     fetch('/api/discovery', { cache: 'no-store' })
       .then((r) => r.json())
       .then((json) => {
-        if (json.dbConnected && Array.isArray(json.events) && json.events.length > 0) {
-          setEvents(json.events);
+        if (json.dbConnected && Array.isArray(json.events)) {
+          setEvents(json.events.map((row: any) => ({ ...row, startDate: row.starts_at, bannerUrl: row.banner_url })));
         }
       })
       .catch(() => {});
   }, []);
 
-  const toggleClaim = (id: string) => {
-    setClaimedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  const [error, setError] = useState('');
+  const toggleClaim = async (id: string) => {
+    if (claimedIds[id]) return;
+    try {
+      const event = events.find(row => row.id === id);
+      const response = await fetch('/api/account/data?resource=tickets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subject: 'Event interest: ' + event.title, description: 'Please send me registration details for event ' + id + '.' }) });
+      const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Unable to register interest.');
+      setClaimedIds(previous => ({ ...previous, [id]: true }));
+    } catch (error) { setError(error instanceof Error ? error.message : 'Unable to register interest.'); }
   };
 
   return (
@@ -41,6 +48,8 @@ export default function EventsPage() {
           </p>
         </div>
 
+        {error && <p role="alert" className="mb-4 text-red-700">{error}</p>}
+        {!events.length && <p>No published events right now.</p>}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {events.map((evt) => {
             const claimed = !!claimedIds[evt.id];
@@ -105,7 +114,7 @@ export default function EventsPage() {
                       }`}
                     >
                       {claimed && <CheckCircle2 className="w-3.5 h-3.5" />}
-                      <span>{claimed ? 'Pass Saved' : 'Register Interest'}</span>
+                      <span>{claimed ? 'Interest sent' : 'Register Interest'}</span>
                     </button>
                   </div>
                 </div>

@@ -1,68 +1,44 @@
 import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/db';
+import { z } from 'zod';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
+import { getSupabaseServiceClient } from '@/lib/supabase/server';
+import { findPublicPost, publicComments } from '@/lib/supabase/social';
 
-export const dynamic = 'force-dynamic';
-
-export async function GET(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!z.string().uuid().safeParse(id).success) return NextResponse.json({ error: 'Post not found.' }, { status: 404 });
   try {
-    const { id: postId } = params;
-
-    try {
-      const comments = await prisma.comment.findMany({
-        where: { postId, moderationStatus: 'approved' },
-        include: {
-          author: { select: { name: true, profile: { select: { profileImage: true } } } },
-          replies: {
-            include: { author: { select: { name: true } } },
-            orderBy: { createdAt: 'asc' },
-          },
-        },
-        orderBy: { createdAt: 'desc' },
-      });
-
-      return NextResponse.json({ comments });
-    } catch {
-      return NextResponse.json({ comments: [] });
-    }
+    const post = await findPublicPost(id);
+    if (!post) return NextResponse.json({ error: 'Post not found.' }, { status: 404 });
+    return NextResponse.json({ comments: await publicComments(post.comments, post.foreignKey, id) });
   } catch {
-    return NextResponse.json({ error: 'Failed to retrieve comments' }, { status: 500 });
+    return NextResponse.json({ error: 'Unable to load comments.' }, { status: 503 });
   }
 }
 
-export async function POST(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
-  const session = getServerUnifiedSession();
-  if (!session) {
-    return NextResponse.json({ error: 'Please sign in first to add a comment.' }, { status: 401 });
-  }
-
+export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const session = await getServerUnifiedSession();
+  if (!session) return NextResponse.json({ error: 'Sign in to comment.' }, { status: 401 });
+  const { id } = await params;
+  const parsed = z.object({ text: z.string().trim().min(1).max(2000), parentId: z.string().uuid().optional() })
+    .safeParse(await request.json().catch(() => null));
+  if (!z.string().uuid().safeParse(id).success || !parsed.success) return NextResponse.json({ error: 'Invalid comment.' }, { status: 400 });
   try {
-    const { id: postId } = params;
-    const body = await request.json();
-    const { text, parentId } = body;
-
-    if (!text) {
-      return NextResponse.json({ error: 'Comment text is required.' }, { status: 400 });
+    const post = await findPublicPost(id);
+    if (!post) return NextResponse.json({ error: 'Post not found.' }, { status: 404 });
+    const database = getSupabaseServiceClient()!;
+    if (parsed.data.parentId) {
+      const parent = await database.from(post.comments).select('id').eq('id', parsed.data.parentId).eq(post.foreignKey, id).maybeSingle();
+      if (parent.error || !parent.data) return NextResponse.json({ error: 'Reply target not found in this post.' }, { status: 400 });
     }
-
-    const comment = await prisma.comment.create({
-      data: {
-        postId,
-        authorId: session.userId,
-        content: text,
-        parentId: parentId || null,
-        moderationStatus: 'approved',
-      },
-    });
-
-    return NextResponse.json({ success: true, comment }, { status: 201 });
+    const { data, error } = await database.from(post.comments).insert({
+      [post.foreignKey]: id, user_id: session.userId, comment_text: parsed.data.text, parent_id: parsed.data.parentId || null,
+    }).select().single();
+    if (error) return NextResponse.json({ error: 'Unable to save the comment.' }, { status: 400 });
+    return NextResponse.json({ success: true, comment: {
+      id: data.id, userName: session.name, text: data.comment_text, createdAt: data.created_at,
+    } }, { status: 201 });
   } catch {
-    return NextResponse.json({ error: 'Failed to add comment' }, { status: 500 });
+    return NextResponse.json({ error: 'Unable to save the comment.' }, { status: 503 });
   }
 }

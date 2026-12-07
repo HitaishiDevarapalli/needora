@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import { getSupabaseBrowserClient } from '@/lib/supabase/browser';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { 
@@ -37,6 +38,8 @@ export default function CreateHubPage() {
   // Post Form State
   const [postBusinessName, setPostBusinessName] = useState(currentUser?.name || '');
   const [postAuthorName, setPostAuthorName] = useState(currentUser?.name || '');
+  const [postFile, setPostFile] = useState<File | null>(null);
+  const [saving, setSaving] = useState(false);
   const [postContent, setPostContent] = useState('');
   const [postImagePreview, setPostImagePreview] = useState<string | null>(null);
   const [postError, setPostError] = useState('');
@@ -48,7 +51,7 @@ export default function CreateHubPage() {
     if (!file) return;
 
     if (!file.type.startsWith('video/')) {
-      setVideoError('Please choose a valid video file (MP4, WebM, MOV).');
+      setVideoError('Please choose a valid video file (MP4 or WebM).');
       return;
     }
 
@@ -69,6 +72,7 @@ export default function CreateHubPage() {
     }
 
     setPostError('');
+    setPostFile(file);
     const reader = new FileReader();
     reader.onload = () => {
       setPostImagePreview(reader.result as string);
@@ -76,96 +80,125 @@ export default function CreateHubPage() {
     reader.readAsDataURL(file);
   };
 
-  // Submit Video
-  const handleVideoSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!videoTitle.trim()) {
-      setVideoError('Please enter a title for your video.');
-      return;
-    }
-    if (!videoMerchantName.trim()) {
-      setVideoError('Please enter your merchant or shop name.');
-      return;
-    }
-    if (!videoPreview) {
-      setVideoError('Please select a video file to upload.');
-      return;
-    }
+  useEffect(() => {
+    fetch('/api/auth/session', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((json) => {
+        if (json?.authenticated && json?.session?.name) {
+          setVideoMerchantName((prev) => prev || json.session.name);
+          setPostBusinessName((prev) => prev || json.session.name);
+          setPostAuthorName((prev) => prev || json.session.name);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
-    saveVideo({
-      title: videoTitle.trim(),
-      caption: videoCaption.trim(),
-      videoUrl: videoPreview,
-      merchantId: currentUser?.businessId || 'BIZ-GUEST',
-      merchantName: videoMerchantName.trim(),
-      category: videoCategory,
-    });
+  useEffect(() => () => {
+    if (videoPreview) URL.revokeObjectURL(videoPreview);
+  }, [videoPreview]);
 
-    setVideoSuccess(true);
-    setTimeout(() => {
-      router.push('/videos');
-    }, 1200);
+  const upload = async (file: File) => {
+    const response = await fetch('/api/media/sign', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mimeType:file.type,size:file.size }) });
+    const authorization = await response.json();
+    if (!response.ok) throw new Error(authorization.error || 'Unable to authorize upload.');
+    const client = getSupabaseBrowserClient();
+    if (!client) throw new Error('Storage unavailable.');
+    const result = await client.storage.from(authorization.bucket).uploadToSignedUrl(authorization.storageKey,authorization.token,file,{contentType:file.type});
+    if (result.error) throw new Error('Unable to upload this file. Please try again.');
+    return {bucket:authorization.bucket,storageKey:authorization.storageKey,url:authorization.url};
   };
 
-  // Submit Post
-  const handlePostSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!postBusinessName.trim()) {
-      setPostError('Please enter your business name.');
+  const handleVideoSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (saving) return;
+    if (!videoFile || !videoPreview || !videoTitle.trim()) {
+      setVideoError('Choose a video file and enter a title.');
       return;
     }
-    if (!postContent.trim()) {
-      setPostError('Please write some content or an announcement.');
-      return;
+    setSaving(true);
+    setVideoError('');
+    let uploaded;
+    try {
+      const duration = await new Promise<number>((resolve, reject) => {
+        const probe = document.createElement('video');
+        const timer = window.setTimeout(() => reject(new Error('Unable to read video duration.')), 10000);
+        probe.onloadedmetadata = () => { window.clearTimeout(timer); resolve(Math.ceil(probe.duration)); };
+        probe.onerror = () => { window.clearTimeout(timer); reject(new Error('Unable to read this video file.')); };
+        probe.src = videoPreview;
+      });
+      if (duration < 3 || duration > 30) throw new Error('Choose a video between 3 and 30 seconds.');
+      uploaded = await upload(videoFile);
+      await saveVideo({
+        title: videoTitle.trim(), caption: videoCaption.trim(), videoUrl: uploaded.url,
+        merchantId: currentUser?.businessId || '', merchantName: videoMerchantName.trim(),
+        category: videoCategory, videoDurationSeconds: duration,
+      });
+      setVideoSuccess(true);
+      router.push('/videos');
+    } catch (error) {
+      if (uploaded) await fetch('/api/media/upload', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(uploaded) }).catch(() => undefined);
+      setVideoError(error instanceof Error ? error.message : 'Unable to publish the video.');
+    } finally {
+      setSaving(false);
     }
+  };
 
-    savePost({
-      businessId: currentUser?.businessId || 'BIZ-GUEST',
-      businessName: postBusinessName.trim(),
-      authorName: postAuthorName.trim() || 'Store Owner',
-      content: postContent.trim(),
-      imageUrl: postImagePreview || undefined,
-    });
-
-    setPostSuccess(true);
-    setTimeout(() => {
+  const handlePostSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (saving) return;
+    if (!postContent.trim()) { setPostError('Write your announcement.'); return; }
+    setSaving(true);
+    setPostError('');
+    let uploaded;
+    try {
+      if (postFile) uploaded = await upload(postFile);
+      await savePost({
+        businessId: currentUser?.businessId || '', businessName: postBusinessName,
+        authorName: currentUser?.name || '', content: postContent.trim(), imageUrl: uploaded?.url,
+      });
+      setPostSuccess(true);
       router.push('/explore');
-    }, 1200);
+    } catch (error) {
+      if (uploaded) await fetch('/api/media/upload', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(uploaded) }).catch(() => undefined);
+      setPostError(error instanceof Error ? error.message : 'Unable to publish the post.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
+    <div className="premium-site min-h-screen bg-[#faf9f5] text-[#182b2a] flex flex-col">
       <Header />
 
       <main className="flex-1 max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
         {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-xs text-slate-500 mb-4">
-          <Link href="/explore" className="hover:text-blue-600 flex items-center gap-1">
-            <ArrowLeft className="w-3.5 h-3.5" /> Back to Explore
+        <div className="flex items-center gap-2 text-xs text-[#687761] mb-4">
+          <Link href="/explore" className="hover:text-[#183f36] flex items-center gap-1">
+            <ArrowLeft className="w-3.5 h-3.5" /> Back to Discover
           </Link>
           <span>/</span>
-          <span className="text-slate-800 font-semibold">Publish & Upload</span>
+          <span className="text-[#182b2a] font-semibold">Publish &amp; Upload</span>
         </div>
 
         {/* Page Title */}
         <div className="mb-6">
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Needora Creator & Merchant Studio
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#182b2a] tracking-tight">
+            Needora Creator &amp; Merchant Studio
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
-            Publish real promotional videos or local business announcements for free. Zero transaction fees.
+          <p className="text-sm text-[#687761] mt-1">
+            Publish promotional videos or local business announcements directly to Customer Reels and Discover for free.
           </p>
         </div>
 
         {/* Tab Switcher */}
-        <div className="flex items-center gap-3 border-b border-slate-200 pb-4 mb-8">
+        <div className="flex items-center gap-3 border-b border-[#e5e7df] pb-4 mb-8">
           <button
             type="button"
             onClick={() => setActiveTab('video')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all ${
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
               activeTab === 'video'
-                ? 'bg-rose-600 text-white shadow-xs'
-                : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
+                ? 'bg-[#183f36] text-white shadow-xs'
+                : 'bg-white text-[#182b2a] hover:bg-[#f5f4ec] border border-[#e5e7df]'
             }`}
           >
             <Video className="w-4 h-4" />
@@ -175,10 +208,10 @@ export default function CreateHubPage() {
           <button
             type="button"
             onClick={() => setActiveTab('post')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all ${
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
               activeTab === 'post'
-                ? 'bg-indigo-600 text-white shadow-xs'
-                : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
+                ? 'bg-[#183f36] text-white shadow-xs'
+                : 'bg-white text-[#182b2a] hover:bg-[#f5f4ec] border border-[#e5e7df]'
             }`}
           >
             <Sparkles className="w-4 h-4" />
@@ -186,11 +219,11 @@ export default function CreateHubPage() {
           </button>
 
           <Link
-            href="/listing"
-            className="ml-auto hidden sm:flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-blue-600 hover:bg-blue-50 rounded-xl transition-colors"
+            href="/profile/become-merchant"
+            className="ml-auto hidden sm:flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-[#183f36] hover:bg-[#edf0e8] rounded-xl transition-colors"
           >
             <Store className="w-4 h-4" />
-            <span>List New Business →</span>
+            <span>Partner Onboarding &rarr;</span>
           </Link>
         </div>
 
@@ -235,7 +268,7 @@ export default function CreateHubPage() {
                     <span className="text-sm font-bold text-slate-800">
                       {videoFile ? videoFile.name : 'Click to select video file'}
                     </span>
-                    <span className="text-xs text-slate-400 mt-1">MP4, WebM, MOV up to 100MB</span>
+                    <span className="text-xs text-slate-400 mt-1">MP4 or WebM up to 100MB</span>
                   </label>
                 </div>
 
@@ -302,7 +335,7 @@ export default function CreateHubPage() {
                 </div>
 
                 <button
-                  type="submit"
+                  type="submit" disabled={saving}
                   className="w-full py-3 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl shadow-sm transition-all"
                 >
                   Publish Video to Needora Reels
@@ -401,7 +434,7 @@ export default function CreateHubPage() {
                 )}
 
                 <button
-                  type="submit"
+                  type="submit" disabled={saving}
                   className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-sm transition-all"
                 >
                   Publish Announcement

@@ -1,2 +1,2 @@
 import ProviderPortalView from '@/components/tr/ProviderPortalView';
-export default function Page() { return <ProviderPortalView initialTab="profile" />; }
+export default function Page() { return <ProviderPortalView initialTab='profile' />; }

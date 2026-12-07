@@ -1,46 +1,24 @@
 import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/db';
-import { CATEGORIES } from '@/data/mockData';
+import { getSupabaseServiceClient } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  try {
-    try {
-      const dbCategories = await prisma.category.findMany({
-        where: { parentId: null },
-        include: {
-          children: true,
-          _count: {
-            select: { businesses: true },
-          },
-        },
-      });
-
-      if (dbCategories && dbCategories.length > 0) {
-        return NextResponse.json({
-          categories: dbCategories.map(c => ({
-            id: c.id,
-            name: c.name,
-            slug: c.slug,
-            description: c.description,
-            subcategories: c.children.map(ch => ({
-              id: ch.id,
-              name: ch.name,
-              slug: ch.slug,
-            })),
-            count: `${c._count.businesses} Verified Stores`,
-          })),
-        });
-      }
-    } catch (e) {
-      // Use standard category definitions if database not yet seeded
-    }
-
-    return NextResponse.json({
-      categories: CATEGORIES,
-    });
-  } catch (err: any) {
-    return NextResponse.json({ error: 'Failed to retrieve categories' }, { status: 500 });
+  const database = getSupabaseServiceClient();
+  if (!database) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
+  const [categories, subcategories] = await Promise.all([
+    database.from('categories').select('*').eq('is_active', true).order('display_order'),
+    database.from('subcategories').select('id, category_id, name, slug').eq('is_active', true).order('display_order'),
+  ]);
+  if (categories.error || subcategories.error) {
+    return NextResponse.json({ error: 'Unable to load categories.' }, { status: 503 });
   }
+  return NextResponse.json({ categories: categories.data.map(category => ({
+    id: category.id,
+    name: category.name,
+    slug: category.slug,
+    icon: category.icon_name,
+    categoryType: category.category_type,
+    subcategories: subcategories.data.filter(subcategory => subcategory.category_id === category.id),
+  })) });
 }

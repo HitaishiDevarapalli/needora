@@ -17,9 +17,6 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import NeedoraLogo from '@/components/NeedoraLogo';
-import GoogleMapsView, { type PickedLocationPayload } from '@/components/maps/GoogleMapsView';
-import MerchantSubscriptionPanel from '@/components/payments/MerchantSubscriptionPanel';
-import RoleSwitcherMenu from '@/components/RoleSwitcherMenu';
 import { useSupabaseRealtimeSync, broadcastPortalSync } from '@/hooks/useSupabaseRealtimeSync';
 
 export type RetailerTab =
@@ -57,7 +54,6 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
   const [newProdMrp, setNewProdMrp] = useState('1999');
   const [newReelCaption, setNewReelCaption] = useState('');
   const [newReelUrl, setNewReelUrl] = useState('');
-  const [savingLocation, setSavingLocation] = useState(false);
 
   // Vijay Digitals Offline POS Ingestion & Consent State
   const [posRows, setPosRows] = useState([
@@ -257,24 +253,6 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
     setNewInvoice('');
   };
 
-  const handleSaveShopLocation = async (loc: PickedLocationPayload) => {
-    setSavingLocation(true);
-    try {
-      await postRetailerAction('update_location', {
-        address_line: loc.formattedAddress || loc.streetAddress,
-        locality: loc.locality,
-        city: loc.city || liveProfile?.city || 'Vijayawada',
-        state: loc.state || liveProfile?.state || 'Andhra Pradesh',
-        country: loc.country || 'India',
-        pincode: loc.postalCode || liveProfile?.pincode || '520010',
-        latitude: loc.latitude,
-        longitude: loc.longitude,
-      });
-    } finally {
-      setSavingLocation(false);
-    }
-  };
-
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col lg:flex-row">
       {/* Deep Indigo Retailer Sidebar */}
@@ -333,12 +311,9 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
               {NAV_TABS.find((t) => t.key === tab)?.label}
             </h1>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3.5 py-1.5 text-xs font-bold text-emerald-800">
-              0% Consumer Commission · B2B Subscription Active
-            </span>
-            <RoleSwitcherMenu compact />
-          </div>
+          <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3.5 py-1.5 text-xs font-bold text-emerald-800">
+            0% Consumer Commission · B2B Subscription Active
+          </span>
         </div>
 
         {syncState.banner && (
@@ -480,35 +455,37 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
         )}
 
         {tab === 'subscription' && (
-          <MerchantSubscriptionPanel merchantRole="retailer" />
-        )}
-
-        {(tab === 'branches' || tab === 'settings') && (
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
-            <div>
-              <h2 className="font-bold text-navy-900">
-                Primary Shop Google Maps Location &amp; Storefront Pin
-              </h2>
-              <p className="text-xs text-slate-600 mt-0.5">
-                Search your shop address using Google Places, use your GPS location, or drag the pin to match your physical storefront. Approved shop location updates appear immediately in Customer Discovery.
-              </p>
-            </div>
-            <GoogleMapsView
-              mode="picker"
-              selectedLocation={{
-                address: liveProfile?.address_line || '',
-                locality: liveProfile?.locality || '',
-                city: liveProfile?.city || 'Vijayawada',
-                state: liveProfile?.state || 'Andhra Pradesh',
-                country: liveProfile?.country || 'India',
-                postalCode: liveProfile?.pincode || '520010',
-                latitude: liveProfile?.latitude ?? 16.5062,
-                longitude: liveProfile?.longitude ?? 80.648,
-              }}
-              onConfirmSave={handleSaveShopLocation}
-              savingLocation={savingLocation}
-              heightClass="h-80"
-            />
+          <div className="grid gap-4 md:grid-cols-4">
+            {[
+              { code: 'basic', name: 'Basic Free', price: '₹0/mo', perks: '15 Products · 2 Reels · Standard Listing' },
+              { code: 'silver', name: 'Silver Partner', price: '₹999/mo', perks: '50 Products · 5 Vertical Reels' },
+              { code: 'gold', name: 'Gold Partner', price: '₹2,499/mo', perks: '250 Products · POS Ingestion · Multi-Branch' },
+              { code: 'platinum', name: 'Platinum Featured', price: '₹4,999/mo', perks: '1,000 Products · Priority TS/AP Ranking' },
+            ].map((p) => (
+              <div
+                key={p.code}
+                className={`rounded-2xl border p-5 flex flex-col justify-between ${
+                  activePlan === p.code ? 'border-emerald-500 bg-white ring-2 ring-emerald-500/20' : 'border-slate-200 bg-white'
+                }`}
+              >
+                <div>
+                  <h3 className="font-extrabold text-navy-900">{p.name}</h3>
+                  <p className="mt-2 text-2xl font-extrabold text-indigo-700">{p.price}</p>
+                  <p className="mt-2 text-xs text-slate-600">{p.perks}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActivePlan(p.code)}
+                  className={`mt-5 rounded-xl px-4 py-2 text-xs font-bold ${
+                    activePlan === p.code
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-navy-900 text-white hover:bg-navy-800'
+                  }`}
+                >
+                  {activePlan === p.code ? 'Active Plan' : 'Activate via Razorpay B2B'}
+                </button>
+              </div>
+            ))}
           </div>
         )}
 

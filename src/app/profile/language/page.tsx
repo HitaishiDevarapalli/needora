@@ -1,77 +1,79 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, AlertCircle } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import ProfileSubpageShell from '@/components/tr/ProfileSubpageShell';
-import { getTrSession, patchTrSession } from '@/lib/trClientStore';
+import { patchTrSession } from '@/lib/trClientStore';
 import { useLanguage, type SupportedLang } from '@/context/LanguageContext';
 
-const LANGS: Array<{ code: SupportedLang; label: string; native: string }> = [
-  { code: 'en', label: 'English', native: 'English (Default)' },
-  { code: 'te', label: 'Telugu', native: 'తెలుగు (Telangana & Andhra Pradesh)' },
-  { code: 'hi', label: 'Hindi', native: 'हिंदी' },
+const LANGS = [
+  { code: 'en' as const, label: 'English', native: 'English (Default)' },
+  { code: 'te' as const, label: 'Telugu', native: 'తెలుగు (Telangana & Andhra Pradesh)' },
+  { code: 'hi' as const, label: 'Hindi', native: 'हिंदी' },
 ];
 
 export default function ProfileLanguagePage() {
   const { lang, setLanguage, t } = useLanguage();
   const [selected, setSelected] = useState<SupportedLang>(lang);
+  const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
-  const [savingCode, setSavingCode] = useState<SupportedLang | null>(null);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
     setSelected(lang);
   }, [lang]);
 
   useEffect(() => {
-    const s = getTrSession();
-    if (s?.preferredLanguage) {
-      setSelected(s.preferredLanguage);
-    }
-  }, []);
+    fetch('/api/auth/profile', { cache: 'no-store' })
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Unable to load language preference.');
+        const dbLang = (data.profile?.preferred_language || 'en') as SupportedLang;
+        setSelected(dbLang);
+        setLanguage(dbLang);
+      })
+      .catch(() => {
+        // Keep current client language state if offline
+      });
+  }, [setLanguage]);
 
   const choose = async (code: SupportedLang) => {
+    // Apply immediately across entire website UI via LanguageContext
     setSelected(code);
     setLanguage(code);
     patchTrSession({ preferredLanguage: code });
-    setSavingCode(code);
-    setErrorMsg(null);
-    setSaved(false);
 
     try {
-      const res = await fetch('/api/auth/profile', {
+      const response = await fetch('/api/auth/profile', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ preferredLanguage: code }),
       });
-      if (!res.ok && res.status !== 401) {
-        const json = await res.json().catch(() => ({}));
-        setErrorMsg(json?.error || 'Could not save language preference.');
-      } else {
-        setSaved(true);
-        setTimeout(() => setSaved(false), 2500);
-      }
-    } catch {
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Unable to save language preference.');
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
-    } finally {
-      setSavingCode(null);
+      setError('');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to save language preference.');
     }
   };
 
   return (
-    <ProfileSubpageShell title={t('lang.title')} subtitle={t('lang.subtitle')}>
+    <ProfileSubpageShell
+      error={error}
+      title={t('lang.title', 'Choose Language')}
+      subtitle={t('lang.subtitle', 'Save your preferred language for Needora.')}
+    >
       <div className="space-y-3 max-w-md">
         {LANGS.map((l) => (
           <button
             key={l.code}
             type="button"
-            disabled={savingCode !== null}
             onClick={() => void choose(l.code)}
             className={`w-full flex items-center justify-between rounded-xl border p-4 text-left transition cursor-pointer ${
               selected === l.code
-                ? 'border-navy-900 bg-navy-900 text-white'
-                : 'border-slate-200 bg-white text-navy-900 hover:bg-slate-50'
+                ? 'border-[#183f36] bg-[#183f36] text-white'
+                : 'border-[#e5e7df] bg-white text-[#182b2a] hover:bg-[#f5f4ec]'
             }`}
           >
             <div>
@@ -83,15 +85,10 @@ export default function ProfileLanguagePage() {
             {selected === l.code && <CheckCircle2 className="h-5 w-5 text-brand-400" />}
           </button>
         ))}
-
-        {errorMsg && (
-          <p className="flex items-center gap-1 text-xs font-bold text-red-600 pt-1">
-            <AlertCircle className="h-4 w-4" /> {errorMsg}
-          </p>
-        )}
-
         {saved && (
-          <p className="text-xs font-bold text-emerald-700 pt-1">{t('lang.saved')}</p>
+          <p className="text-xs font-bold text-emerald-700 pt-1">
+            {t('lang.saved', 'Language preference saved cleanly.')}
+          </p>
         )}
       </div>
     </ProfileSubpageShell>

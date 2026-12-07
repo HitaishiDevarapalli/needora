@@ -140,13 +140,13 @@ export interface StoredSubscription {
 
 // STORAGE KEYS
 const STORAGE_KEYS = {
-  USER: 'needora_user_session',
+  USER: 'needora_supabase_user_cache',
   USERS_LIST: 'needora_users_list',
-  BUSINESSES: 'needora_businesses',
-  ENQUIRIES: 'needora_enquiries',
-  VIDEOS: 'needora_videos',
-  POSTS: 'needora_posts',
-  NOTIFICATIONS: 'needora_notifications',
+  BUSINESSES: 'needora_supabase_businesses',
+  ENQUIRIES: 'needora_supabase_enquiries',
+  VIDEOS: 'needora_supabase_videos',
+  POSTS: 'needora_supabase_posts',
+  NOTIFICATIONS: 'needora_supabase_notifications',
   ADVERTISEMENTS: 'needora_advertisements',
   SUBSCRIPTIONS: 'needora_subscriptions',
   CATEGORIES_CUSTOM: 'needora_categories_custom',
@@ -238,359 +238,115 @@ export function getStoredEnquiries(): StoredEnquiry[] {
   return getStorage<StoredEnquiry[]>(STORAGE_KEYS.ENQUIRIES, []);
 }
 
-export function saveEnquiry(enquiry: Omit<StoredEnquiry, 'id' | 'enquiryRef' | 'createdAt' | 'status'>): StoredEnquiry {
-  const current = getStoredEnquiries();
-  const newEnquiry: StoredEnquiry = {
-    ...enquiry,
-    id: 'ENQ-' + Date.now().toString().slice(-6),
-    enquiryRef: 'ENQ-' + Math.floor(100000 + Math.random() * 900000),
-    status: 'Submitted',
-    createdAt: new Date().toISOString(),
-  };
-  setStorage(STORAGE_KEYS.ENQUIRIES, [newEnquiry, ...current]);
-
-  // Add notification for merchant
-  addNotification({
-    userId: enquiry.businessId,
-    title: 'New Client Enquiry Received',
-    message: `${enquiry.customerName} submitted an enquiry for ${enquiry.category}.`,
-    link: '/merchant',
-  });
-
-  // Asynchronously dispatch to Backend PostgreSQL API
-  if (typeof window !== 'undefined') {
-    fetch('/api/enquiries', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        businessId: enquiry.businessId,
-        businessName: enquiry.businessName,
-        customerName: enquiry.customerName,
-        customerPhone: enquiry.customerPhone,
-        location: enquiry.location,
-        requirement: enquiry.requirement,
-        preferredTime: enquiry.preferredTime,
-        category: enquiry.category,
-      }),
-    }).catch(err => console.warn('Background enquiry sync:', err));
-  }
-
-  return newEnquiry;
+export async function saveEnquiry(enquiry: Omit<StoredEnquiry, 'id' | 'enquiryRef' | 'createdAt' | 'status'>): Promise<StoredEnquiry> {
+  const data = await requestServer('/api/enquiries', 'POST', enquiry);
+  const saved: StoredEnquiry = { ...enquiry, ...data.enquiry };
+  setStorage(STORAGE_KEYS.ENQUIRIES, [saved, ...getStoredEnquiries().filter(row => row.id !== saved.id)]);
+  return saved;
 }
 
-export function updateEnquiryStatus(id: string, status: StoredEnquiry['status'], responseNotes?: string, quoteDetails?: string): void {
-  const current = getStoredEnquiries();
-  const updated = current.map(e => {
-    if (e.id === id || e.enquiryRef === id) {
-      return {
-        ...e,
-        status,
-        ...(responseNotes ? { merchantResponse: responseNotes } : {}),
-        ...(quoteDetails ? { quotationDetails: quoteDetails } : {}),
-      };
-    }
-    return e;
-  });
-  setStorage(STORAGE_KEYS.ENQUIRIES, updated);
 
-  // Asynchronously dispatch to Backend PostgreSQL API
-  if (typeof window !== 'undefined') {
-    fetch(`/api/enquiries/${id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        status,
-        responseNotes,
-        quoteDetails,
-      }),
-    }).catch(err => console.warn('Background status sync:', err));
-  }
+export async function updateEnquiryStatus(id: string, status: StoredEnquiry['status'], responseNotes?: string, quoteDetails?: string): Promise<void> {
+  const data = await requestServer('/api/enquiries/' + id, 'PATCH', { status, responseNotes, quoteDetails });
+  setStorage(STORAGE_KEYS.ENQUIRIES, getStoredEnquiries().map(row => row.id === id ? {
+    ...row, status: data.enquiry.status, merchantResponse: data.enquiry.merchantResponse,
+    quotationDetails: data.enquiry.quotationDetails,
+  } : row));
 }
 
-// Default sample merchant reels for category discovery and verification
-const INITIAL_MERCHANT_REELS: StoredVideo[] = [
-  {
-    id: 'VID-PREM-101',
-    title: 'Modern Luxury Sofa & Handcrafted Living Room Decor',
-    caption: 'Discover our exclusive solid wood coffee tables, modular sofas, and lighting fixtures. Visit our showroom or send a direct enquiry for custom designs!',
-    videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-modern-apartment-living-room-with-furniture-41481-large.mp4',
-    merchantId: 'BIZ-DECOR-01',
-    merchantName: 'Royal Heritage Home Decor',
-    category: 'Home Decor',
-    isPremium: true,
-    likes: ['user-101', 'user-102', 'user-103', 'user-104'],
-    comments: [
-      { id: 'c1', userName: 'Anil Rao', userPhone: '9848011223', text: 'Do you deliver custom dimensions?', createdAt: '2026-04-10T10:00:00Z' },
-    ],
-    views: 1240,
-    createdAt: '2026-04-10T09:00:00Z',
-  },
-  {
-    id: 'VID-PREM-102',
-    title: 'Authentic Hyderabadi Dum Biryani & Kebabs',
-    caption: 'Freshly prepared daily with farm-fresh spices and saffron basmati. Special catering orders available for weddings and private parties. Send enquiry!',
-    videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-chef-garnishing-a-plate-in-a-restaurant-kitchen-42775-large.mp4',
-    merchantId: 'BIZ-FOOD-02',
-    merchantName: 'Spice Villa Family Restaurant',
-    category: 'Food & Dining',
-    isPremium: true,
-    likes: ['user-201', 'user-202'],
-    comments: [],
-    views: 980,
-    createdAt: '2026-04-12T12:00:00Z',
-  },
-  {
-    id: 'VID-PREM-103',
-    title: 'Deep Villa Cleaning & Eco-Friendly Sanitization',
-    caption: 'Full 5-stage deep cleaning: kitchen chimney degreasing, bathroom descaling, sofa shampooing. 100% verified staff. Request a free quote!',
-    videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-cleaning-a-kitchen-counter-with-a-cloth-42784-large.mp4',
-    merchantId: 'BIZ-CLEAN-03',
-    merchantName: 'GreenClean Professional Services',
-    category: 'Home Cleaning',
-    isPremium: false,
-    likes: ['user-301'],
-    comments: [],
-    views: 650,
-    createdAt: '2026-04-14T15:00:00Z',
-  },
-  {
-    id: 'VID-PREM-104',
-    title: 'Bridal Makeover, Hair Botox & Organic Spa Treatment',
-    caption: 'Get ready for your special occasion with our master certified stylists. Special seasonal bridal packages. Send an enquiry to book your slot!',
-    videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-hairstylist-brushing-and-styling-hair-in-a-salon-42790-large.mp4',
-    merchantId: 'BIZ-BEAUTY-04',
-    merchantName: 'Glamour Lounge Salon & Spa',
-    category: 'Beauty & Salon',
-    isPremium: true,
-    likes: ['user-401', 'user-402', 'user-403'],
-    comments: [],
-    views: 1420,
-    createdAt: '2026-04-15T11:30:00Z',
-  },
-];
 
-// REAL VIDEO UPLOADS API
 export function getStoredVideos(): StoredVideo[] {
   return getStorage<StoredVideo[]>(STORAGE_KEYS.VIDEOS, []);
 }
 
-export function saveVideo(video: Omit<StoredVideo, 'id' | 'createdAt' | 'likes' | 'comments' | 'views'> & { isPremium?: boolean }): StoredVideo {
-  const current = getStoredVideos();
-  const newVid: StoredVideo = {
-    ...video,
-    id: 'VID-' + Date.now().toString().slice(-6),
-    isPremium: video.isPremium ?? false,
-    likes: [],
-    comments: [],
-    views: 1,
-    createdAt: new Date().toISOString(),
-  };
-  setStorage(STORAGE_KEYS.VIDEOS, [newVid, ...current]);
-
-  // Asynchronously dispatch to Backend PostgreSQL API
-  if (typeof window !== 'undefined') {
-    fetch('/api/videos', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        title: video.title,
-        caption: video.caption,
-        videoUrl: video.videoUrl,
-        merchantName: video.merchantName,
-        category: video.category,
-      }),
-    }).catch(err => console.warn('Background video sync:', err));
-  }
-
-  return newVid;
-}
-
-export function toggleVideoLike(videoId: string, userId: string): boolean {
-  const current = getStoredVideos();
-  let isLiked = false;
-  const updated = current.map(v => {
-    if (v.id === videoId) {
-      const exists = v.likes.includes(userId);
-      isLiked = !exists;
-      return {
-        ...v,
-        likes: exists ? v.likes.filter(uid => uid !== userId) : [...v.likes, userId],
-      };
-    }
-    return v;
+export async function saveVideo(video: Omit<StoredVideo, 'id' | 'createdAt' | 'likes' | 'comments' | 'views'> & { videoDurationSeconds?: number }): Promise<StoredVideo> {
+  const data = await requestServer('/api/videos', 'POST', {
+    title: video.title, caption: video.caption, videoUrl: video.videoUrl,
+    thumbnailUrl: video.thumbnailUrl, videoDurationSeconds: video.videoDurationSeconds,
+    businessId: /^[0-9a-f-]{36}$/i.test(video.merchantId) ? video.merchantId : undefined,
   });
-  setStorage(STORAGE_KEYS.VIDEOS, updated);
-  return isLiked;
+  return { ...video, ...data.video };
 }
 
-export function addVideoComment(videoId: string, userName: string, text: string): void {
-  const current = getStoredVideos();
-  const updated = current.map(v => {
-    if (v.id === videoId) {
-      return {
-        ...v,
-        comments: [
-          ...v.comments,
-          {
-            id: 'CMT-' + Date.now().toString().slice(-6),
-            userName,
-            userPhone: '+91 Verified User',
-            text,
-            createdAt: new Date().toISOString(),
-          },
-        ],
-      };
-    }
-    return v;
-  });
-  setStorage(STORAGE_KEYS.VIDEOS, updated);
+
+export async function toggleVideoLike(videoId: string, userId: string): Promise<boolean> {
+  const data = await requestServer('/api/posts/' + videoId + '/like', 'POST', {});
+  setStorage(STORAGE_KEYS.VIDEOS, getStoredVideos().map(row => row.id === videoId ? {
+    ...row, likes: data.liked ? [...new Set([...row.likes, data.userId])] : row.likes.filter(id => id !== data.userId),
+  } : row));
+  return data.liked;
 }
 
-// REAL SOCIAL POSTS API
+
+export async function addVideoComment(videoId: string, userName: string, text: string): Promise<void> {
+  const data = await requestServer('/api/posts/' + videoId + '/comments', 'POST', { text });
+  setStorage(STORAGE_KEYS.VIDEOS, getStoredVideos().map(row => row.id === videoId ? {
+    ...row, comments: [...row.comments, data.comment],
+  } : row));
+}
+
+
 export function getStoredPosts(): StoredPost[] {
   return getStorage<StoredPost[]>(STORAGE_KEYS.POSTS, []);
 }
 
-export function savePost(post: Omit<StoredPost, 'id' | 'createdAt' | 'likes' | 'comments'>): StoredPost {
-  const current = getStoredPosts();
-  const newPost: StoredPost = {
-    ...post,
-    id: 'POST-' + Date.now().toString().slice(-6),
-    likes: [],
-    comments: [],
-    createdAt: new Date().toISOString(),
-  };
-  setStorage(STORAGE_KEYS.POSTS, [newPost, ...current]);
-
-  if (typeof window !== 'undefined') {
-    fetch('/api/posts', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        businessName: post.businessName,
-        authorName: post.authorName,
-        content: post.content,
-        imageUrl: post.imageUrl,
-      }),
-    }).catch(err => console.warn('Background post sync:', err));
-  }
-
-  return newPost;
+export async function savePost(post: Omit<StoredPost, 'id' | 'createdAt' | 'likes' | 'comments'>): Promise<StoredPost> {
+  const data = await requestServer('/api/posts', 'POST', { content: post.content, imageUrl: post.imageUrl });
+  setStorage(STORAGE_KEYS.POSTS, [data.post, ...getStoredPosts()]);
+  return data.post;
 }
 
-export function togglePostLike(postId: string, userId: string): boolean {
-  const current = getStoredPosts();
-  let isLiked = false;
-  const updated = current.map(p => {
-    if (p.id === postId) {
-      const exists = p.likes.includes(userId);
-      isLiked = !exists;
-      return {
-        ...p,
-        likes: exists ? p.likes.filter(uid => uid !== userId) : [...p.likes, userId],
-      };
-    }
-    return p;
-  });
-  setStorage(STORAGE_KEYS.POSTS, updated);
 
-  if (typeof window !== 'undefined') {
-    fetch(`/api/posts/${postId}/like`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ userId }),
-    }).catch(err => console.warn('Background like sync:', err));
-  }
-
-  return isLiked;
+export async function togglePostLike(postId: string, userId: string): Promise<boolean> {
+  const data = await requestServer('/api/posts/' + postId + '/like', 'POST', {});
+  setStorage(STORAGE_KEYS.POSTS, getStoredPosts().map(row => row.id === postId ? {
+    ...row, likes: data.liked ? [...new Set([...row.likes, data.userId])] : row.likes.filter(id => id !== data.userId),
+  } : row));
+  return data.liked;
 }
 
-export function addPostComment(postId: string, userName: string, text: string): void {
-  const current = getStoredPosts();
-  const updated = current.map(p => {
-    if (p.id === postId) {
-      return {
-        ...p,
-        comments: [
-          ...p.comments,
-          {
-            id: 'PCMT-' + Date.now().toString().slice(-6),
-            userName,
-            text,
-            createdAt: new Date().toISOString(),
-          },
-        ],
-      };
-    }
-    return p;
-  });
-  setStorage(STORAGE_KEYS.POSTS, updated);
 
-  if (typeof window !== 'undefined') {
-    fetch(`/api/posts/${postId}/comments`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ authorName: userName, text }),
-    }).catch(err => console.warn('Background comment sync:', err));
-  }
+export async function addPostComment(postId: string, userName: string, text: string): Promise<void> {
+  const data = await requestServer('/api/posts/' + postId + '/comments', 'POST', { text });
+  setStorage(STORAGE_KEYS.POSTS, getStoredPosts().map(row => row.id === postId ? {
+    ...row, comments: [...row.comments, data.comment],
+  } : row));
 }
 
-// FOLLOW SYSTEM API
-export function toggleFollowMerchant(merchantId: string, currentUserId: string): boolean {
+
+export async function toggleFollowMerchant(merchantId: string, currentUserId: string): Promise<boolean> {
   const user = getCurrentUser();
-  if (!user) return false;
-
-  const isFollowing = user.following.includes(merchantId);
-  const updatedFollowing = isFollowing
-    ? user.following.filter(id => id !== merchantId)
-    : [...user.following, merchantId];
-
-  setCurrentUser({ ...user, following: updatedFollowing });
-
-  // Update merchant follower count
-  const businesses = getStoredBusinesses();
-  const updatedBusinesses = businesses.map(b => {
-    if (b.id === merchantId) {
-      return {
-        ...b,
-        followersCount: Math.max(0, (b.followersCount || 0) + (isFollowing ? -1 : 1)),
-      };
-    }
-    return b;
+  if (!user) throw new Error('Sign in to follow a retailer.');
+  const data = await requestServer('/api/account/saved', 'POST', {
+    action: 'follow', entityType: 'retailer', entityId: merchantId, value: !user.following.includes(merchantId),
   });
-  setStorage(STORAGE_KEYS.BUSINESSES, updatedBusinesses);
-
-  return !isFollowing;
+  setCurrentUser({ ...user, following: data.value ? [...new Set([...user.following, merchantId])] : user.following.filter(id => id !== merchantId) });
+  return data.value;
 }
 
-// SAVED CONTENT API
-export function toggleSaveBusiness(businessId: string): boolean {
+
+export async function toggleSaveBusiness(businessId: string): Promise<boolean> {
   const user = getCurrentUser();
-  if (!user) return false;
-
-  const isSaved = user.savedBusinesses.includes(businessId);
-  const updated = isSaved
-    ? user.savedBusinesses.filter(id => id !== businessId)
-    : [...user.savedBusinesses, businessId];
-
-  setCurrentUser({ ...user, savedBusinesses: updated });
-  return !isSaved;
+  if (!user) throw new Error('Sign in to save a retailer.');
+  const data = await requestServer('/api/account/saved', 'POST', {
+    action: 'save', entityType: 'retailer', entityId: businessId, value: !user.savedBusinesses.includes(businessId),
+  });
+  setCurrentUser({ ...user, savedBusinesses: data.value ? [...new Set([...user.savedBusinesses, businessId])] : user.savedBusinesses.filter(id => id !== businessId) });
+  return data.value;
 }
 
-export function toggleSavePost(postId: string): boolean {
+
+export async function toggleSavePost(postId: string): Promise<boolean> {
   const user = getCurrentUser();
-  if (!user) return false;
-
-  const isSaved = user.savedPosts.includes(postId);
-  const updated = isSaved
-    ? user.savedPosts.filter(id => id !== postId)
-    : [...user.savedPosts, postId];
-
-  setCurrentUser({ ...user, savedPosts: updated });
-  return !isSaved;
+  if (!user) throw new Error('Sign in to save a post.');
+  const data = await requestServer('/api/account/saved', 'POST', {
+    action: 'save', entityType: 'post', entityId: postId, value: !user.savedPosts.includes(postId),
+  });
+  setCurrentUser({ ...user, savedPosts: data.value ? [...new Set([...user.savedPosts, postId])] : user.savedPosts.filter(id => id !== postId) });
+  return data.value;
 }
 
-// NOTIFICATIONS API
+
 export function getStoredNotifications(): StoredNotification[] {
   return getStorage<StoredNotification[]>(STORAGE_KEYS.NOTIFICATIONS, []);
 }
@@ -606,81 +362,16 @@ export function addNotification(notif: Omit<StoredNotification, 'id' | 'read' | 
   setStorage(STORAGE_KEYS.NOTIFICATIONS, [newNotif, ...current]);
 }
 
-export function markAllNotificationsRead(): void {
-  const current = getStoredNotifications();
-  const updated = current.map(n => ({ ...n, read: true }));
-  setStorage(STORAGE_KEYS.NOTIFICATIONS, updated);
+export async function markAllNotificationsRead(): Promise<void> {
+  await requestServer('/api/notifications', 'PATCH', {});
+  setStorage(STORAGE_KEYS.NOTIFICATIONS, getStoredNotifications().map(row => ({ ...row, read: true })));
 }
 
-// ADVERTISEMENTS ENGINE (Section 3 of requirements)
-const INITIAL_ADVERTISEMENTS: StoredAdvertisement[] = [
-  {
-    id: 'AD-2026-01',
-    title: 'Grand Festive Home Decor Sale - Up to 40% Off Handcrafted Sofas',
-    description: 'Exclusive artisanal living room sets, solid teak coffee tables, and contemporary lighting. Visit our Mumbai showroom or send a direct quote request.',
-    imageUrl: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=800&q=80',
-    destinationUrl: '/businesses/BIZ-DECOR-01',
-    businessId: 'BIZ-DECOR-01',
-    businessName: 'Royal Heritage Home Decor',
-    category: 'Home Decor',
-    targetCity: 'Mumbai',
-    startDate: '2026-04-01',
-    endDate: '2026-05-30',
-    budgetTier: 'Enterprise',
-    status: 'Active',
-    impressions: 4820,
-    clicks: 342,
-    createdAt: '2026-04-01T10:00:00Z',
-    updatedAt: '2026-04-01T10:00:00Z',
-  },
-  {
-    id: 'AD-2026-02',
-    title: 'Weekend Family Dining Special & Royal Biryani Buffets',
-    description: 'Authentic Hyderabadi dum biryani & sizzlers with farm-fresh spices. Book your table or event catering with 0 middlemen fees.',
-    imageUrl: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80',
-    destinationUrl: '/businesses/BIZ-FOOD-02',
-    businessId: 'BIZ-FOOD-02',
-    businessName: 'Spice Villa Family Restaurant',
-    category: 'Food & Dining',
-    targetCity: 'Mumbai',
-    startDate: '2026-04-10',
-    endDate: '2026-05-15',
-    budgetTier: 'Growth',
-    status: 'Active',
-    impressions: 2950,
-    clicks: 218,
-    createdAt: '2026-04-10T11:00:00Z',
-    updatedAt: '2026-04-10T11:00:00Z',
-  },
-  {
-    id: 'AD-2026-03',
-    title: 'Monsoon Deep Home Cleaning & Waterproofing Service',
-    description: 'Certified 5-stage sanitization, sofa shampooing, and bathroom restoration. Book a free consultation visit.',
-    imageUrl: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=800&q=80',
-    destinationUrl: '/services/home-cleaning',
-    businessId: 'BIZ-CLEAN-03',
-    businessName: 'GreenClean Professional Services',
-    category: 'Home Cleaning',
-    targetCity: 'Mumbai',
-    startDate: '2026-04-20',
-    endDate: '2026-06-20',
-    budgetTier: 'Starter',
-    status: 'Pending Approval',
-    impressions: 0,
-    clicks: 0,
-    createdAt: '2026-04-20T14:30:00Z',
-    updatedAt: '2026-04-20T14:30:00Z',
-  },
-];
 
 export function getStoredAdvertisements(): StoredAdvertisement[] {
-  const stored = getStorage<StoredAdvertisement[]>(STORAGE_KEYS.ADVERTISEMENTS, []);
-  if (stored.length === 0) {
-    setStorage(STORAGE_KEYS.ADVERTISEMENTS, INITIAL_ADVERTISEMENTS);
-    return INITIAL_ADVERTISEMENTS;
-  }
-  return stored;
+  return getStorage<StoredAdvertisement[]>(STORAGE_KEYS.ADVERTISEMENTS, []);
 }
+
 
 export function saveAdvertisement(ad: Omit<StoredAdvertisement, 'id' | 'impressions' | 'clicks' | 'createdAt' | 'updatedAt'>): StoredAdvertisement {
   const current = getStoredAdvertisements();
@@ -876,4 +567,65 @@ export function updateUserRole(userId: string, role: UserProfile['role']): void 
 export function deleteUser(userId: string): void {
   const current = getStoredUsers();
   setStorage(STORAGE_KEYS.USERS_LIST, current.filter(u => u.id !== userId));
+}
+
+async function requestServer(url: string, method = 'GET', body?: unknown) {
+  const response = await fetch(url, {
+    method, headers: { 'Content-Type': 'application/json' },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    cache: 'no-store',
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Unable to save changes.');
+  return data;
+}
+
+export function clearCachedAccount() {
+  if (typeof window === 'undefined') return;
+  localStorage.removeItem(STORAGE_KEYS.USER);
+  localStorage.removeItem(STORAGE_KEYS.ENQUIRIES);
+  localStorage.removeItem(STORAGE_KEYS.NOTIFICATIONS);
+  localStorage.removeItem('needora_tr_customer_session_v35');
+}
+
+export async function syncServerStorage() {
+  if (typeof window === 'undefined') return;
+  const [identity, discovery, posts, videos] = await Promise.all([
+    requestServer('/api/auth/session'), requestServer('/api/discovery'),
+    requestServer('/api/posts?limit=50'), requestServer('/api/videos'),
+  ]);
+  const cache = (key: string, data: unknown) => localStorage.setItem(key, JSON.stringify(data));
+  cache(STORAGE_KEYS.BUSINESSES, (discovery.shops || []).map((row: any) => ({
+    ...row, ownerName: '', pincode: row.pincode || '', status: 'active', hours: '',
+    followersCount: row.followersCount || 0, description: row.description || '',
+  })));
+  cache(STORAGE_KEYS.POSTS, posts.data || []);
+  cache(STORAGE_KEYS.VIDEOS, videos.data || []);
+  if (identity.authenticated && identity.session) {
+    const session = identity.session;
+    const [saved, enquiries, notifications] = await Promise.all([
+      requestServer('/api/account/saved'), requestServer('/api/enquiries'), requestServer('/api/notifications'),
+    ]);
+    const admin = session.roles.some((role: string) => ['admin', 'super_admin', 'moderator', 'content_manager', 'verification_manager'].includes(role));
+    const retailer = session.retailerStatus === 'approved';
+    const provider = session.serviceStatus === 'approved';
+    cache(STORAGE_KEYS.USER, {
+      id: session.userId, name: session.name, email: session.email, phone: session.phone,
+      role: admin ? 'admin' : retailer || provider ? 'merchant' : 'customer',
+      businessId: session.retailerId || session.providerId, following: saved.following,
+      savedBusinesses: saved.savedBusinesses, savedPosts: saved.savedPosts,
+    });
+    cache(STORAGE_KEYS.ENQUIRIES, enquiries.data || []);
+    cache(STORAGE_KEYS.NOTIFICATIONS, (notifications.notifications || []).map((row: any) => ({ ...row, userId: session.userId })));
+    cache('needora_tr_customer_session_v35', {
+      id: session.userId, mobile: (session.phone || '').replace(/\D/g, '').slice(-10),
+      fullName: session.name, state: session.state || 'Andhra Pradesh',
+      preferredLanguage: session.preferredLanguage || 'en',
+      isProfileCompleted: Boolean(session.isProfileCompleted), isActive: true, isDeleted: false,
+      merchantRole: retailer ? 'retailer' : provider ? 'service_provider' : 'none',
+      merchantStatus: retailer || provider ? 'approved' : 'none',
+      mfaEnabled: Boolean(session.mfaEnabled), mfaVerified: true,
+    });
+  } else clearCachedAccount();
+  window.dispatchEvent(new Event('needora_storage_update'));
 }

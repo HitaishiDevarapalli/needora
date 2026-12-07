@@ -16,10 +16,13 @@ import {
   AlertTriangle,
   CreditCard,
 } from 'lucide-react';
-import NeedoraLogo from '@/components/NeedoraLogo';
-import GoogleMapsView, { type PickedLocationPayload } from '@/components/maps/GoogleMapsView';
+import OwnerProfile from '@/components/OwnerProfile';
+import OwnerCatalog from '@/components/OwnerCatalog';
+import OwnerEnquiries from '@/components/OwnerEnquiries';
+import OwnerAppointments from '@/components/OwnerAppointments';
+import ProviderAvailability from '@/components/ProviderAvailability';
 import MerchantSubscriptionPanel from '@/components/payments/MerchantSubscriptionPanel';
-import RoleSwitcherMenu from '@/components/RoleSwitcherMenu';
+import NeedoraLogo from '@/components/NeedoraLogo';
 import { MANDATORY_INSPECTION_DISCLOSURE } from '@/lib/trValidation';
 import { useSupabaseRealtimeSync, broadcastPortalSync } from '@/hooks/useSupabaseRealtimeSync';
 
@@ -55,46 +58,10 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
   const [newServiceCategory, setNewServiceCategory] = useState('AC Repair');
   const [newServiceFee, setNewServiceFee] = useState('499');
   const [serviceCategories, setServiceCategories] = useState<{ id: string; name: string }[]>([]);
-  const [coverageRadiusKm, setCoverageRadiusKm] = useState<number>(10);
-  const [savingLocation, setSavingLocation] = useState(false);
 
-  const [leads, setLeads] = useState([
-    {
-      id: 'LD-901',
-      service: 'Split AC Gas Refill & Diagnosis',
-      locality: 'Madhapur, Hyderabad, Telangana',
-      distanceKm: '1.8 km',
-      slot: 'Tomorrow, 10:00 AM - 12:00 PM',
-      secondsRemaining: 174,
-      status: 'pending' as 'pending' | 'accepted' | 'declined' | 'expired',
-    },
-    {
-      id: 'LD-902',
-      service: 'Daikin 1.5T Installation (Vijay Digitals POS Referral)',
-      locality: 'Benz Circle, Vijayawada, AP',
-      distanceKm: '2.3 km',
-      slot: 'Tomorrow, 04:00 PM - 06:00 PM',
-      secondsRemaining: 120,
-      status: 'pending' as 'pending' | 'accepted' | 'declined' | 'expired',
-    },
-  ]);
-
-  const [appointments, setAppointments] = useState([
-    {
-      id: 'APT-94102',
-      customer: 'Suresh Babu',
-      service: 'Split AC Gas Refill',
-      window: '10:00 AM - 12:00 PM',
-      address: 'Flat 402, Benz Circle, Vijayawada',
-      status: 'confirmed' as 'requested' | 'confirmed' | 'en_route' | 'completed',
-    },
-  ]);
-
-  const [rateCard, setRateCard] = useState([
-    { id: 'RC-1', title: 'Split AC General Inspection & Jet Service', fee: 499 },
-    { id: 'RC-2', title: 'Refrigerant R32 Top-Up & Leak Test', fee: 1850 },
-    { id: 'RC-3', title: 'Inverter PCB Bench Repair', fee: 1200 },
-  ]);
+  const [leads, setLeads] = useState<Array<{ id: string; service: string; locality: string; distanceKm: string; slot: string; secondsRemaining: number; status: 'pending' | 'accepted' | 'declined' | 'expired' }>>([]);
+  const [appointments, setAppointments] = useState<Array<{ id: string; customer: string; service: string; window: string; address: string; status: 'requested' | 'confirmed' | 'en_route' | 'completed' }>>([]);
+  const [rateCard, setRateCard] = useState<Array<{ id: string; title: string; fee: number }>>([]);
 
   // Sync from Supabase centralized API + Realtime
   const loadProviderSync = useCallback(() => {
@@ -123,9 +90,6 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
           if (json.profile) {
             setLiveProvider(json.profile);
             setIsOnline(Boolean(json.profile.is_online));
-            if (typeof json.profile.operating_radius_km === 'number') {
-              setCoverageRadiusKm(json.profile.operating_radius_km);
-            }
           }
           if (Array.isArray(json.categories) && json.categories.length > 0) {
             setServiceCategories(
@@ -139,10 +103,10 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
               json.leads.map((l: any) => ({
                 id: l.id,
                 service: l.service_requested || 'Doorstep Inspection',
-                locality: l.customer_locality || 'Vijayawada',
+                locality: json.appointments?.find((a: any) => a.id === l.appointment_id)?.service_address || '',
                 distanceKm: l.distance_km ? `${l.distance_km} km` : 'Nearby',
-                slot: l.preferred_slot || 'Flexible',
-                secondsRemaining: 160,
+                slot: json.appointments?.find((a: any) => a.id === l.appointment_id)?.time_slot || '',
+                secondsRemaining: Math.max(0, Math.floor((Date.parse(l.expires_at) - Date.now()) / 1000)),
                 status: (l.status || 'pending') as any,
               }))
             );
@@ -152,7 +116,7 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
               json.appointments.map((a: any) => ({
                 id: a.id,
                 customer: a.customer_name || 'Customer',
-                service: a.service_name || 'Doorstep Service',
+                service: json.services?.find((service: any) => service.id === a.service_id)?.service_name || 'Service visit',
                 window: `${a.appointment_date || ''} · ${a.time_slot || ''}`,
                 address: a.service_address || '',
                 status: (a.status || 'requested') as any,
@@ -222,14 +186,12 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
           </Link>
 
           <div className="mt-4 rounded-xl bg-white/10 p-3 space-y-2">
-            <p className="text-xs font-bold">{liveProvider?.provider_name || 'Sai CoolTech AC Services'}</p>
+            <p className="text-xs font-bold">{liveProvider?.provider_name || 'Your service profile'}</p>
             <button
               type="button"
               onClick={() => {
                 if (syncState.dbConnected) {
                   void postProviderAction('toggle_online', { is_online: !isOnline });
-                } else {
-                  setIsOnline((v) => !v);
                 }
               }}
               className={`w-full rounded-lg px-3 py-1.5 text-xs font-extrabold transition ${
@@ -278,12 +240,9 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
               {PROVIDER_TABS.find((t) => t.key === tab)?.label}
             </h1>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3.5 py-1.5 text-xs font-bold text-emerald-800">
-              100% Direct Doorstep Settlement · Zero Needora Commission
-            </span>
-            <RoleSwitcherMenu compact />
-          </div>
+          <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3.5 py-1.5 text-xs font-bold text-emerald-800">
+            100% Direct Doorstep Settlement · Zero Needora Commission
+          </span>
         </div>
 
         {syncState.banner && (
@@ -376,227 +335,14 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
           </section>
         )}
 
-        {tab === 'appointments' && (
-          <div className="space-y-3">
-            {appointments.map((apt) => (
-              <div key={apt.id} className="rounded-2xl border border-slate-200 bg-white p-5 flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <p className="text-xs font-mono text-slate-500">{apt.id} · {apt.window}</p>
-                  <p className="font-bold text-navy-900">{apt.customer} — {apt.service}</p>
-                  <p className="text-xs text-slate-500">{apt.address}</p>
-                </div>
-                <div className="flex items-center gap-2">
-                  {(['requested', 'confirmed', 'en_route', 'completed'] as const).map((st) => (
-                    <button
-                      key={st}
-                      type="button"
-                      onClick={() => {
-                        if (syncState.dbConnected) {
-                          void postProviderAction('update_appointment_status', {
-                            appointment_id: apt.id,
-                            status: st,
-                          });
-                        } else {
-                          setAppointments((prev) =>
-                            prev.map((x) => (x.id === apt.id ? { ...x, status: st } : x))
-                          );
-                        }
-                      }}
-                      className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold uppercase ${
-                        apt.status === st ? 'bg-navy-900 text-white' : 'bg-slate-100 text-slate-600'
-                      }`}
-                    >
-                      {st.replace('_', ' ')}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+        {tab === 'appointments' && <><OwnerAppointments/><ProviderAvailability/></>}
 
-        {(tab === 'rate-card' || tab === 'services') && (
-          <div className="space-y-4">
-            <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs font-semibold text-amber-900">
-              <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
-              Mandatory Disclosure Shown on All Rate Cards: {MANDATORY_INSPECTION_DISCLOSURE}
-            </div>
+        {(tab === 'rate-card' || tab === 'services') && <OwnerCatalog kind="service"/>}
 
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault();
-                if (!newServiceName.trim()) return;
-                const fee = Math.max(100, Math.min(5000, Number(newServiceFee) || 499));
-                if (syncState.dbConnected) {
-                  const ok = await postProviderAction('upsert_rate_card', {
-                    service_name: newServiceName.trim(),
-                    category: newServiceCategory,
-                    price_inr: fee,
-                  });
-                  if (ok) setNewServiceName('');
-                } else {
-                  setRateCard((prev) => [
-                    { id: `RC-${Date.now()}`, title: newServiceName.trim(), fee },
-                    ...prev,
-                  ]);
-                  setNewServiceName('');
-                }
-              }}
-              className="rounded-2xl border border-slate-200 bg-white p-4 grid gap-3 sm:grid-cols-4"
-            >
-              <input
-                value={newServiceName}
-                onChange={(e) => setNewServiceName(e.target.value)}
-                placeholder="Service Title (e.g. Split AC Jet Wash)"
-                className="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:col-span-2"
-              />
-              <select
-                value={newServiceCategory}
-                onChange={(e) => setNewServiceCategory(e.target.value)}
-                className="rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white"
-              >
-                {(serviceCategories.length > 0
-                  ? serviceCategories
-                  : [{ id: '1', name: 'AC Repair' }, { id: '2', name: 'Plumbing' }, { id: '3', name: 'Electrical' }]
-                ).map((c) => (
-                  <option key={c.id} value={c.name}>{c.name}</option>
-                ))}
-              </select>
-              <div className="flex gap-2">
-                <input
-                  type="number"
-                  min={100}
-                  max={5000}
-                  value={newServiceFee}
-                  onChange={(e) => setNewServiceFee(e.target.value)}
-                  className="w-24 rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold"
-                />
-                <button
-                  type="submit"
-                  className="flex-1 rounded-xl bg-navy-900 px-3 py-2 text-xs font-bold text-white"
-                >
-                  Add Service
-                </button>
-              </div>
-            </form>
+        {tab === 'subscription' && <MerchantSubscriptionPanel merchantRole="service_provider" />}
 
-            {rateCard.map((r) => (
-              <div key={r.id} className="rounded-2xl border border-slate-200 bg-white p-4 flex items-center justify-between gap-3">
-                <span className="font-bold text-navy-900">{r.title}</span>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="number"
-                    min={100}
-                    max={5000}
-                    value={r.fee}
-                    onChange={(e) => {
-                      const val = Math.max(100, Math.min(5000, Number(e.target.value) || 100));
-                      setRateCard((prev) => prev.map((x) => (x.id === r.id ? { ...x, fee: val } : x)));
-                    }}
-                    className="w-28 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-bold text-right"
-                  />
-                  <span className="text-xs font-bold text-slate-500">INR</span>
-                  {syncState.dbConnected && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        void postProviderAction('upsert_rate_card', {
-                          id: r.id,
-                          service_name: r.title,
-                          price_inr: r.fee,
-                        })
-                      }
-                      className="rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[11px] font-bold text-white"
-                    >
-                      Save
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {tab === 'subscription' && (
-          <MerchantSubscriptionPanel merchantRole="service_provider" />
-        )}
-
-        {tab === 'profile' && (
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="font-bold text-navy-900">
-                  Service Workshop Google Maps Location &amp; Coverage Radius
-                </h2>
-                <p className="text-xs text-slate-600 mt-0.5">
-                  Customer service matching uses your exact PostGIS coordinates and operating radius. Duplicate workshops within 30 meters are flagged automatically.
-                </p>
-              </div>
-              <div className="flex items-center gap-2 text-xs font-bold text-navy-900 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-                <span>Radius: {coverageRadiusKm} km</span>
-                <input
-                  type="range"
-                  min={1}
-                  max={50}
-                  value={coverageRadiusKm}
-                  onChange={(e) => setCoverageRadiusKm(Number(e.target.value))}
-                  className="w-28 accent-navy-900"
-                />
-              </div>
-            </div>
-
-            <GoogleMapsView
-              mode="picker"
-              selectedLocation={{
-                address: liveProvider?.workshop_address || '',
-                locality: liveProvider?.locality || '',
-                city: liveProvider?.city || 'Hyderabad',
-                state: liveProvider?.state || 'Telangana',
-                country: liveProvider?.country || 'India',
-                postalCode: liveProvider?.pincode || '500081',
-                latitude: liveProvider?.latitude ?? 17.4486,
-                longitude: liveProvider?.longitude ?? 78.3908,
-              }}
-              onConfirmSave={async (loc: PickedLocationPayload) => {
-                setSavingLocation(true);
-                try {
-                  await postProviderAction('update_location', {
-                    workshop_address: loc.formattedAddress || loc.streetAddress,
-                    locality: loc.locality,
-                    city: loc.city || liveProvider?.city || 'Hyderabad',
-                    state: loc.state || liveProvider?.state || 'Telangana',
-                    country: loc.country || 'India',
-                    pincode: loc.postalCode || liveProvider?.pincode || '500081',
-                    latitude: loc.latitude,
-                    longitude: loc.longitude,
-                    operating_radius_km: coverageRadiusKm,
-                  });
-                } finally {
-                  setSavingLocation(false);
-                }
-              }}
-              savingLocation={savingLocation}
-              heightClass="h-80"
-            />
-          </div>
-        )}
-
-        {(tab === 'profile' || tab === 'settings') && (
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-3">
-            <h2 className="font-bold text-navy-900">Workshop &amp; Security Settings</h2>
-            <p className="text-xs text-slate-600">
-              Workshop pin validated with PostGIS 30m duplicate check across Telangana &amp; Andhra Pradesh. Toggle visibility anytime without deleting your account.
-            </p>
-            <div className="flex gap-3">
-              <Link href="/merchant/deactivate" className="rounded-xl bg-navy-900 px-4 py-2 text-xs font-bold text-white">
-                Manage Visibility Switch
-              </Link>
-              <Link href="/auth/mfa-setup" className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-bold text-navy-900">
-                Manage 2FA Authenticator
-              </Link>
-            </div>
-          </div>
-        )}
+        {(tab === 'profile'||tab==='settings')&&<OwnerProfile kind="provider"/>}
+        {tab==='leads'&&liveProvider?.id&&<OwnerEnquiries merchantId={liveProvider.id}/>}
       </main>
     </div>
   );

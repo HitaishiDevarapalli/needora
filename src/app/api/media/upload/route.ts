@@ -1,94 +1,52 @@
+import { randomUUID } from 'crypto';
 import { NextResponse } from 'next/server';
-import { prisma, checkDatabaseConnection } from '@/lib/db';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
-import { writeFile, mkdir } from 'fs/promises';
-import path from 'path';
-
-export const dynamic = 'force-dynamic';
+import { getSupabaseServiceClient } from '@/lib/supabase/server';
 
 export async function POST(request: Request) {
-  const session = getServerUnifiedSession();
-  if (!session) {
-    return NextResponse.json({ error: 'Authentication required to upload media assets.' }, { status: 401 });
-  }
-
+  const session = await getServerUnifiedSession();
+  if (!session) return NextResponse.json({ error: 'Sign in required.' }, { status: 401 });
+  const database = getSupabaseServiceClient();
+  if (!database) return NextResponse.json({ error: 'Storage unavailable.' }, { status: 503 });
   try {
-    const formData = await request.formData();
-    const file = formData.get('file') as File | null;
-
-    if (!file) {
-      return NextResponse.json({ error: 'No file uploaded.' }, { status: 400 });
-    }
-
-    const validMimes = [
-      'image/jpeg',
-      'image/png',
-      'image/webp',
-      'image/gif',
-      'video/mp4',
-      'video/webm',
-      'video/quicktime',
-    ];
-
-    if (!validMimes.includes(file.type)) {
-      return NextResponse.json(
-        { error: `Invalid file format (${file.type}). Supported formats: JPG, PNG, WEBP, MP4, WEBM.` },
-        { status: 400 }
-      );
-    }
-
-    // Strict quota guard: 15MB for storefront/reels videos (TR 11.2) or up to 50MB max, 5MB/10MB for images
-    const maxBytes = file.type.startsWith('video/') ? 50 * 1024 * 1024 : 10 * 1024 * 1024;
-    if (file.size > maxBytes) {
-      return NextResponse.json(
-        { error: `File exceeds maximum allowed size of ${maxBytes / (1024 * 1024)}MB.` },
-        { status: 400 }
-      );
-    }
-
-    const dbHealth = await checkDatabaseConnection();
-    if (!dbHealth.connected) {
-      return NextResponse.json(
-        { error: 'Database / Storage configuration required to persist uploaded media.' },
-        { status: 503 }
-      );
-    }
-
-    const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
-    const uploadDir = path.join(process.cwd(), 'public', 'uploads');
-    await mkdir(uploadDir, { recursive: true }).catch(() => {});
-
-    const safeFilename = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
-    const filePath = path.join(uploadDir, safeFilename);
-    const publicUrl = `/uploads/${safeFilename}`;
-    await writeFile(filePath, buffer);
-
-    const mediaAsset = await prisma.mediaAsset.create({
-      data: {
-        uploaderId: session.userId,
-        storageKey: safeFilename,
-        url: publicUrl,
-        mediaType: file.type.startsWith('video/') ? 'video' : 'image',
-        mimeType: file.type,
-        fileSize: file.size,
-        processingStatus: 'ready',
-      },
-    });
-
-    return NextResponse.json(
-      {
-        success: true,
-        mediaId: mediaAsset.id,
-        url: publicUrl,
-        storageKey: safeFilename,
-        mimeType: file.type,
-        size: file.size,
-      },
-      { status: 201 }
-    );
-  } catch (err) {
-    console.error('Upload Error:', err);
-    return NextResponse.json({ error: 'Failed to upload media asset.' }, { status: 500 });
+    const form = await request.formData();
+    const file = form.get('file');
+    if (!(file instanceof File)) return NextResponse.json({ error: 'Select a file.' }, { status: 400 });
+    const extensions: Record<string, string> = {
+      'application/pdf':'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'video/mp4': 'mp4', 'video/webm': 'webm',
+    };
+    const extension = extensions[file.type];
+    if (!extension) return NextResponse.json({ error: 'Supported formats are JPEG, PNG, WebP, MP4 and WebM.' }, { status: 400 });
+    const purpose=form.get('purpose');
+    if(file.type==='application/pdf'&&purpose!=='kyc')return NextResponse.json({error:'PDF files are accepted only for private verification documents.'},{status:400});
+    const video = file.type.startsWith('video/');
+    if(video&&purpose==='kyc')return NextResponse.json({error:'Upload a PDF or document image.'},{status:400});
+    const maximum = (video ? 50 : 10) * 1024 * 1024;
+    if (!file.size || file.size > maximum) return NextResponse.json({ error: 'File is empty or exceeds the upload limit.' }, { status: 400 });
+    const bucket=purpose==='kyc'?'verification-docs':purpose==='avatar'?'user-avatars':video?'reels-videos':'product-images';
+    const storageKey = `${session.userId}/${randomUUID()}.${extension}`;
+    const { data, error } = await database.storage.from(bucket).upload(storageKey, file, { contentType: file.type });
+    if (error) return NextResponse.json({ error: 'Unable to upload the file.' }, { status: 503 });
+    const { data: location } = database.storage.from(bucket).getPublicUrl(storageKey);
+    return NextResponse.json({
+      success: true, mediaId: data.id, storageKey, bucket, url: bucket==='verification-docs'?null:location.publicUrl, mimeType: file.type, size: file.size,
+    }, { status: 201 });
+  } catch {
+    return NextResponse.json({ error: 'Unable to process the upload.' }, { status: 400 });
   }
+}
+
+export async function DELETE(request: Request) {
+  const session = await getServerUnifiedSession();
+  if (!session) return NextResponse.json({ error: 'Sign in required.' }, { status: 401 });
+  const body = await request.json().catch(() => null);
+  if (!body || !['product-images','reels-videos','verification-docs','user-avatars'].includes(body.bucket) ||
+      typeof body.storageKey !== 'string' || !body.storageKey.startsWith(session.userId + '/') || body.storageKey.includes('..')) {
+    return NextResponse.json({ error: 'Invalid owned upload.' }, { status: 400 });
+  }
+  const database = getSupabaseServiceClient();
+  if (!database) return NextResponse.json({ error: 'Storage unavailable.' }, { status: 503 });
+  const { error } = await database.storage.from(body.bucket).remove([body.storageKey]);
+  if (error) return NextResponse.json({ error: 'Unable to remove upload.' }, { status: 503 });
+  return NextResponse.json({ success: true });
 }

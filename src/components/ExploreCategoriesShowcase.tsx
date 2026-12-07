@@ -66,7 +66,7 @@ export default function ExploreCategoriesShowcase({
       .catch(() => {});
   }, []);
 
-  const productsPool = liveProducts.length > 0 ? liveProducts : PRODUCT_SHOWCASE;
+  const productsPool = liveProducts;
   const filteredProducts = (
     activeProductCat === 'All'
       ? productsPool
@@ -78,23 +78,23 @@ export default function ExploreCategoriesShowcase({
   const servicesPool: ServiceExpertItem[] =
     liveServices.length > 0
       ? liveServices.map((s) => ({
-          id: s.id,
+          id: s.businessId,
           name: s.providerName || s.businessName,
           role: s.name,
           category: s.name,
           skills: Array.isArray(s.skills) && s.skills.length > 0 ? s.skills : ['Verified Pro'],
           location: `${s.locality || s.city}`,
           city: s.city || 'Vijayawada',
-          availability: 'Available Today',
-          rating: 4.8,
-          jobsCompleted: s.reviewsCount || 12,
+          availability: 'Published service',
+          rating: 0,
+          jobsCompleted: s.reviewsCount || 0,
           startingPrice: s.priceRange || 'On Enquiry',
           avatar:
             'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&auto=format&fit=crop&q=80',
           phone: s.phone || '',
           whatsapp: `91${(s.phone || '').replace(/\D/g, '').slice(-10)}`,
         }))
-      : SERVICE_EXPERTS;
+      : [];
 
   const filteredExperts = (
     activeServiceCat === 'All'
@@ -117,7 +117,7 @@ export default function ExploreCategoriesShowcase({
       });
       const json = await res.json();
       if (res.status === 401) {
-        window.location.href = '/login';
+        window.location.assign('/login');
         return;
       }
       if (!res.ok) {
@@ -128,7 +128,7 @@ export default function ExploreCategoriesShowcase({
       }
       setTimeout(() => setCartNotice(null), 3000);
     } catch {
-      window.location.href = '/products';
+      window.location.assign('/products');
     }
   };
 

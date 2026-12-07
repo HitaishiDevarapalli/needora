@@ -2,17 +2,30 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import MediaUpload from '@/components/MediaUpload';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import GoogleMapsView from '@/components/maps/GoogleMapsView';
-import { Wrench, CheckCircle2, AlertCircle, Loader2, ArrowLeft } from 'lucide-react';
+import {
+  Wrench,
+  CheckCircle2,
+  AlertCircle,
+  Loader2,
+  ArrowLeft,
+  Compass,
+  MapPin,
+} from 'lucide-react';
 import { SERVICE_CATEGORIES } from '@/data/futuristicCatalog';
 import type { UnifiedUserSession } from '@/lib/rbac';
+
+const DRAFT_KEY = 'needora_service_apply_draft';
 
 export default function BecomeServicePartnerPage() {
   const [session, setSession] = useState<UnifiedUserSession | null>(null);
   const [loadingSession, setLoadingSession] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [detectingLoc, setDetectingLoc] = useState(false);
+  const [locNotice, setLocNotice] = useState<string | null>(null);
+  const [existingStatus, setExistingStatus] = useState<string | null>(null);
   const [result, setResult] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const [form, setForm] = useState({
@@ -25,34 +38,127 @@ export default function BecomeServicePartnerPage() {
     description: '',
     locationsInput: 'Benz Circle, MG Road, Patamata',
     city: 'Vijayawada',
+    state: 'Andhra Pradesh' as 'Telangana' | 'Andhra Pradesh',
+    pincode: '520001',
     workingHours: '08:00 AM - 08:00 PM',
-    latitude: 16.5062,
-    longitude: 80.648,
+    latitude: null as number | null,
+    longitude: null as number | null,
     profileImage: '',
     serviceImage: '',
+    kycDocUrl: '',
   });
 
   useEffect(() => {
-    fetch('/api/auth/session', { cache: 'no-store' })
-      .then((r) => r.json())
-      .then((json) => {
-        if (json.authenticated && json.session) {
-          setSession(json.session);
+    try {
+      const savedDraft = sessionStorage.getItem(DRAFT_KEY);
+      if (savedDraft) {
+        const parsed = JSON.parse(savedDraft);
+        setForm((prev) => ({ ...prev, ...parsed }));
+      }
+    } catch {
+      // Ignore draft parse error
+    }
+
+    Promise.all([
+      fetch('/api/auth/session', { cache: 'no-store' }).then((r) => r.json()),
+      fetch('/api/partners/profile?kind=provider', { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+    ])
+      .then(([sJson, pJson]) => {
+        if (sJson?.authenticated && sJson?.session) {
+          setSession(sJson.session);
           setForm((prev) => ({
             ...prev,
-            contactPerson: prev.contactPerson || json.session.name || '',
-            email: prev.email || json.session.email || '',
-            phone: prev.phone || json.session.phone || '',
+            contactPerson: prev.contactPerson || sJson.session.name || '',
+            email: prev.email || sJson.session.email || '',
+            phone: prev.phone || sJson.session.phone || '',
+          }));
+        }
+        const row = pJson?.profile;
+        if (row) {
+          setExistingStatus(row.approval_status || 'pending');
+          setForm((prev) => ({
+            ...prev,
+            providerName: row.provider_name || prev.providerName,
+            phone: row.contact_phone || prev.phone,
+            email: row.contact_email || prev.email,
+            selectedCategory: row.primary_category || prev.selectedCategory,
+            skillsInput: Array.isArray(row.skills) ? row.skills.join(', ') : prev.skillsInput,
+            description: row.description || prev.description,
+            locationsInput: Array.isArray(row.service_localities)
+              ? row.service_localities.join(', ')
+              : prev.locationsInput,
+            city: row.city || prev.city,
+            state: row.state === 'Telangana' ? 'Telangana' : 'Andhra Pradesh',
+            pincode: row.pincode || prev.pincode,
+            workingHours: row.working_hours || prev.workingHours,
+            profileImage: row.profile_image_url || prev.profileImage,
+            kycDocUrl: row.kyc_document_path || prev.kycDocUrl,
           }));
         }
       })
       .finally(() => setLoadingSession(false));
   }, []);
 
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify(form));
+    } catch {
+      // Ignore storage error
+    }
+  }, [form]);
+
+  const handleAutoDetect = () => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setResult({ type: 'error', text: 'Automatic GPS detection is not supported in this browser.' });
+      return;
+    }
+    setDetectingLoc(true);
+    setLocNotice(null);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        setForm((prev) => ({ ...prev, latitude: lat, longitude: lng }));
+        try {
+          const res = await fetch(`/api/maps/geocode?lat=${lat}&lng=${lng}`, { cache: 'no-store' });
+          const json = await res.json();
+          const hit = json.results?.[0];
+          if (hit) {
+            setForm((prev) => ({
+              ...prev,
+              locationsInput: hit.locality || hit.formattedAddress || prev.locationsInput,
+              city: hit.city || prev.city,
+              state: String(hit.state || '').includes('Telangana') ? 'Telangana' : 'Andhra Pradesh',
+              pincode:
+                hit.postalCode && /^[1-9][0-9]{5}$/.test(hit.postalCode) ? hit.postalCode : prev.pincode,
+              latitude: lat,
+              longitude: lng,
+            }));
+            setLocNotice(`Location automatically detected: ${hit.city || 'GPS Pin'}`);
+          } else {
+            setLocNotice('Location automatically detected from your device.');
+          }
+        } catch {
+          setLocNotice('Location automatically detected from your device.');
+        } finally {
+          setDetectingLoc(false);
+        }
+      },
+      () => {
+        setDetectingLoc(false);
+        setLocNotice('Could not read device GPS. City & localities below remain ready to save.');
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
     setResult(null);
+
     const skills = form.skillsInput
       .split(',')
       .map((s) => s.trim())
@@ -61,6 +167,23 @@ export default function BecomeServicePartnerPage() {
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean);
+
+    let lat = form.latitude;
+    let lng = form.longitude;
+    if (lat == null || lng == null) {
+      try {
+        const q = encodeURIComponent(`${form.city}, ${form.state} ${form.pincode}`);
+        const gRes = await fetch(`/api/maps/geocode?q=${q}`, { cache: 'no-store' });
+        const gJson = await gRes.json();
+        const hit = gJson.results?.[0];
+        if (hit) {
+          lat = hit.lat;
+          lng = hit.lng;
+        }
+      } catch {
+        // Handled server-side via city lookup
+      }
+    }
 
     try {
       const res = await fetch('/api/partners/apply', {
@@ -77,17 +200,21 @@ export default function BecomeServicePartnerPage() {
           description: form.description,
           serviceLocations: serviceLocations.length > 0 ? serviceLocations : [form.city],
           city: form.city,
+          state: form.state,
+          pincode: form.pincode,
           workingHours: form.workingHours,
-          latitude: form.latitude,
-          longitude: form.longitude,
+          latitude: lat,
+          longitude: lng,
           profileImage: form.profileImage,
           serviceImage: form.serviceImage,
+          kycDocUrl: form.kycDocUrl,
         }),
       });
       const json = await res.json();
       if (!res.ok) {
         setResult({ type: 'error', text: json.error || 'Submission failed.' });
       } else {
+        setExistingStatus('pending');
         setResult({ type: 'success', text: json.message });
         window.dispatchEvent(new Event('needora_storage_update'));
       }
@@ -99,73 +226,58 @@ export default function BecomeServicePartnerPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50/40">
+    <div className="premium-site min-h-screen flex flex-col bg-[#faf9f5] text-[#182b2a]">
       <Header />
       <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
         <div className="flex items-center justify-between">
           <Link
             href="/profile"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-navy-900"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#687761] hover:text-[#183f36]"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Back to Profile
           </Link>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-navy-50 text-navy-900 text-xs font-bold">
-            <Wrench className="w-3.5 h-3.5 text-brand-500" /> Service Provider Registration
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#e9efe1] text-[#183f36] text-xs font-bold">
+            <Wrench className="w-3.5 h-3.5" /> Technician / Service Onboarding
           </span>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
-          <div className="flex items-start gap-3 pb-4 border-b border-slate-100">
-            <div className="w-10 h-10 rounded-xl bg-navy-50 text-navy-900 flex items-center justify-center shrink-0">
-              <Wrench className="w-5 h-5 text-brand-500" />
-            </div>
-            <div>
-              <h1 className="font-display text-xl sm:text-2xl font-bold text-navy-900">
-                Become a Service Partner
-              </h1>
-              <p className="text-xs text-slate-600 mt-1">
-                Separate from Retailer KYC &mdash; register your skills, service coverage localities, working hours, and base GPS location under your Customer account.
-              </p>
-            </div>
-          </div>
-
-          {loadingSession ? (
-            <div className="py-10 flex items-center justify-center gap-2 text-xs text-slate-500">
-              <Loader2 className="w-4 h-4 animate-spin" /> Loading customer profile...
-            </div>
-          ) : !session ? (
-            <div className="p-6 rounded-xl bg-slate-50 border border-slate-200 text-center space-y-3">
-              <div className="text-sm font-bold text-navy-900">Sign in as a Customer first</div>
-              <Link
-                href="/login"
-                className="inline-block px-5 py-2 rounded-lg bg-navy-900 text-white text-xs font-semibold"
-              >
-                Sign In / Create Account
-              </Link>
-            </div>
-          ) : session.serviceStatus === 'approved' ? (
-            <div className="p-6 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-white rounded-2xl border border-[#e5e7df] p-6 sm:p-8 shadow-xs space-y-6">
+          <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#e5e7df]">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#edf0e8] text-[#183f36] flex items-center justify-center shrink-0">
+                <Wrench className="w-5 h-5" />
+              </div>
               <div>
-                <div className="text-sm font-bold text-emerald-900">Service Partner Approved</div>
-                <p className="text-xs text-emerald-700 mt-0.5">
-                  Your service profile is active and receiving matched customer requests.
+                <h1 className="text-xl font-bold text-[#182b2a]">Become a Service Partner</h1>
+                <p className="text-xs text-[#687761] mt-0.5">
+                  Admin reviews your skills and KYC separately from Retailer Partner verification before unlocking your Service Partner Dashboard.
                 </p>
               </div>
-              <Link
-                href="/service-partner"
-                className="px-4 py-2 rounded-lg bg-emerald-700 text-white text-xs font-semibold text-center"
-              >
-                Open Service Partner Dashboard &rarr;
+            </div>
+            {existingStatus && (
+              <span className="rounded-full bg-[#f5f4ec] border border-[#dce1d2] px-3 py-1 text-[11px] font-bold uppercase text-[#183f36]">
+                Status: {existingStatus}
+              </span>
+            )}
+          </div>
+
+          {!loadingSession && !session ? (
+            <div className="p-6 rounded-xl bg-[#f5f4ec] border border-[#e5e7df] text-center space-y-3">
+              <p className="text-sm font-semibold text-[#182b2a]">
+                Please sign in with your Needora account first.
+              </p>
+              <Link href="/auth/login?next=/partner/service" className="premium-button">
+                Sign In to Continue
               </Link>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-5 text-xs">
               {result && (
                 <div
-                  className={`p-3.5 rounded-xl border flex items-center gap-2 font-medium ${
+                  className={`p-3.5 rounded-xl border flex items-center gap-2 font-semibold ${
                     result.type === 'success'
-                      ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                      : 'bg-rose-50 border-rose-200 text-rose-700'
+                      ? 'bg-[#e9efe1] border-[#d8e6c9] text-[#496d3b]'
+                      : 'bg-[#f8e8e2] border-[#efd6cc] text-[#a24a35]'
                   }`}
                 >
                   {result.type === 'success' ? (
@@ -179,62 +291,57 @@ export default function BecomeServicePartnerPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-semibold text-navy-900 mb-1">
-                    Provider / Practice Name *
+                  <label className="block font-semibold text-[#182b2a] mb-1">
+                    Practice / Technician Name *
                   </label>
                   <input
                     type="text"
                     required
                     value={form.providerName}
                     onChange={(e) => setForm({ ...form, providerName: e.target.value })}
-                    placeholder="e.g. Ramesh Electrical & Inverter Care"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                    placeholder="e.g. Ramesh Electricals & AC Care"
+                    className="w-full px-3 py-2.5 rounded-lg border border-[#dde1d4] bg-[#fffefb]"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-navy-900 mb-1">
-                    Contact Person Name *
-                  </label>
+                  <label className="block font-semibold text-[#182b2a] mb-1">Contact Person *</label>
                   <input
                     type="text"
                     required
                     value={form.contactPerson}
                     onChange={(e) => setForm({ ...form, contactPerson: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                    className="w-full px-3 py-2.5 rounded-lg border border-[#dde1d4] bg-[#fffefb]"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-navy-900 mb-1">
-                    Mobile Number *
-                  </label>
+                  <label className="block font-semibold text-[#182b2a] mb-1">Mobile Number *</label>
                   <input
                     type="tel"
                     required
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                    placeholder="9876543210"
+                    className="w-full px-3 py-2.5 rounded-lg border border-[#dde1d4] bg-[#fffefb]"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-navy-900 mb-1">
-                    Email Address *
-                  </label>
+                  <label className="block font-semibold text-[#182b2a] mb-1">Email Address *</label>
                   <input
                     type="email"
                     required
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                    className="w-full px-3 py-2.5 rounded-lg border border-[#dde1d4] bg-[#fffefb]"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-navy-900 mb-1">
+                  <label className="block font-semibold text-[#182b2a] mb-1">
                     Primary Service Category *
                   </label>
                   <select
                     value={form.selectedCategory}
                     onChange={(e) => setForm({ ...form, selectedCategory: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white"
+                    className="w-full px-3 py-2.5 rounded-lg border border-[#dde1d4] bg-white"
                   >
                     {SERVICE_CATEGORIES.map((sc) => (
                       <option key={sc.id} value={sc.name}>
@@ -244,19 +351,17 @@ export default function BecomeServicePartnerPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block font-semibold text-navy-900 mb-1">
-                    Working Hours *
-                  </label>
+                  <label className="block font-semibold text-[#182b2a] mb-1">Working Hours *</label>
                   <input
                     type="text"
                     required
                     value={form.workingHours}
                     onChange={(e) => setForm({ ...form, workingHours: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                    className="w-full px-3 py-2.5 rounded-lg border border-[#dde1d4] bg-[#fffefb]"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-navy-900 mb-1">
+                  <label className="block font-semibold text-[#182b2a] mb-1">
                     Skills &amp; Expertise (comma-separated) *
                   </label>
                   <input
@@ -265,11 +370,11 @@ export default function BecomeServicePartnerPage() {
                     value={form.skillsInput}
                     onChange={(e) => setForm({ ...form, skillsInput: e.target.value })}
                     placeholder="Inverter Setup, MCB Repair, EV Charger"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                    className="w-full px-3 py-2.5 rounded-lg border border-[#dde1d4] bg-[#fffefb]"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-navy-900 mb-1">
+                  <label className="block font-semibold text-[#182b2a] mb-1">
                     Service Localities (comma-separated) *
                   </label>
                   <input
@@ -277,13 +382,13 @@ export default function BecomeServicePartnerPage() {
                     required
                     value={form.locationsInput}
                     onChange={(e) => setForm({ ...form, locationsInput: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                    className="w-full px-3 py-2.5 rounded-lg border border-[#dde1d4] bg-[#fffefb]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-semibold text-navy-900 mb-1">
+                <label className="block font-semibold text-[#182b2a] mb-1">
                   Service Description *
                 </label>
                 <textarea
@@ -292,37 +397,126 @@ export default function BecomeServicePartnerPage() {
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                   placeholder="Describe your certifications, experience, and typical turnaround time..."
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                  className="w-full px-3 py-2.5 rounded-lg border border-[#dde1d4] bg-[#fffefb]"
                 />
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                <div className="font-bold text-navy-900">
-                  Base Service Location (Google Maps)
+              <div className="p-4 rounded-xl bg-[#f5f4ec] border border-[#e5e7df] space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="font-bold text-[#182b2a] flex items-center gap-1.5">
+                    <MapPin className="w-4 h-4 text-[#ed6c37]" /> Base Service Area &amp; Automatic Location
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleAutoDetect}
+                    disabled={detectingLoc}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#dce1d2] bg-white px-3 py-1.5 text-xs font-semibold text-[#183f36] hover:bg-[#edf0e8] cursor-pointer disabled:opacity-50"
+                  >
+                    {detectingLoc ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Compass className="w-3.5 h-3.5 text-[#ed6c37]" />
+                    )}
+                    <span>{detectingLoc ? 'Detecting location…' : 'Auto-Detect Location'}</span>
+                  </button>
                 </div>
-                <GoogleMapsView
-                  mode="picker"
-                  heightClass="h-52"
-                  selectedLocation={{
-                    address: form.locationsInput,
-                    city: form.city,
-                    latitude: form.latitude,
-                    longitude: form.longitude,
-                  }}
-                  onLocationChange={(loc) =>
-                    setForm((prev) => ({
-                      ...prev,
-                      latitude: loc.latitude,
-                      longitude: loc.longitude,
-                    }))
-                  }
-                />
+
+                {locNotice && (
+                  <p className="rounded-lg bg-[#e9efe1] border border-[#d8e6c9] px-3 py-2 text-[11px] font-semibold text-[#496d3b]">
+                    {locNotice}
+                  </p>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <input
+                    type="text"
+                    required
+                    placeholder="City *"
+                    value={form.city}
+                    onChange={(e) => setForm({ ...form, city: e.target.value })}
+                    className="px-3 py-2.5 rounded-lg border border-[#dde1d4] bg-white"
+                  />
+                  <select
+                    value={form.state}
+                    onChange={(e) =>
+                      setForm({ ...form, state: e.target.value as 'Telangana' | 'Andhra Pradesh' })
+                    }
+                    className="px-3 py-2.5 rounded-lg border border-[#dde1d4] bg-white"
+                  >
+                    <option value="Andhra Pradesh">Andhra Pradesh</option>
+                    <option value="Telangana">Telangana</option>
+                  </select>
+                  <input
+                    type="text"
+                    required
+                    inputMode="numeric"
+                    pattern="[1-9][0-9]{5}"
+                    maxLength={6}
+                    placeholder="6-Digit Pincode *"
+                    value={form.pincode}
+                    onChange={(e) =>
+                      setForm({ ...form, pincode: e.target.value.replace(/\D/g, '').slice(0, 6) })
+                    }
+                    className="px-3 py-2.5 rounded-lg border border-[#dde1d4] bg-white"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                <div>
+                  <label className="block font-semibold text-[#182b2a] mb-1">
+                    Technician / Practice Photo (Optional)
+                  </label>
+                  <MediaUpload
+                    purpose="image"
+                    label="Upload Technician / Work Photo"
+                    onUploaded={({ url }) => setForm((prev) => ({ ...prev, profileImage: url }))}
+                  />
+                  {form.profileImage && (
+                    <div className="mt-2 flex items-center gap-3 rounded-lg border border-[#e5e7df] bg-[#f5f4ec] p-2">
+                      <img
+                        src={form.profileImage}
+                        alt="Uploaded profile"
+                        className="h-11 w-11 rounded-md object-cover border border-[#e5e7df]"
+                      />
+                      <span className="text-[11px] font-medium text-[#496d3b] flex-1 truncate">
+                        Photo uploaded
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setForm((prev) => ({ ...prev, profileImage: '' }))}
+                        className="text-[11px] font-semibold text-[#a24a35] hover:underline cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <MediaUpload
+                    purpose="kyc"
+                    label="Private Identity / Business KYC Document *"
+                    onUploaded={({ storageKey }) =>
+                      setForm((prev) => ({ ...prev, kycDocUrl: storageKey }))
+                    }
+                  />
+                  {form.kycDocUrl ? (
+                    <p className="mt-1 text-xs font-semibold text-[#496d3b]">
+                      KYC document attached for admin review.
+                    </p>
+                  ) : (
+                    <p className="mt-1 text-[11px] text-[#a24a35]">
+                      Required: Upload Aadhaar, PAN, or trade certificate.
+                    </p>
+                  )}
+                </div>
               </div>
 
               <button
                 type="submit"
-                disabled={submitting}
-                className="w-full py-3 rounded-xl bg-navy-900 hover:bg-brand-600 text-white font-semibold flex items-center justify-center gap-2 cursor-pointer"
+                disabled={submitting || !form.kycDocUrl}
+                className="premium-button w-full cursor-pointer disabled:opacity-50"
               >
                 {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
                 <span>Submit Service Partner Application</span>

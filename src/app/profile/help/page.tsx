@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useAccountRecords } from '@/hooks/useAccountRecords';
 import ProfileSubpageShell from '@/components/tr/ProfileSubpageShell';
 
 interface Ticket {
@@ -12,36 +13,21 @@ interface Ticket {
 }
 
 export default function ProfileHelpPage() {
-  const [tickets, setTickets] = useState<Ticket[]>([
-    {
-      id: 'TKT-1042',
-      subject: 'Update doorstep appointment landmark in Hanamkonda',
-      description: 'Requested technician to call upon reaching Chowrasta signal.',
-      status: 'resolved',
-      resolution: 'Landmark updated in appointment_status_logs and shared with assigned technician.',
-    },
-  ]);
+  const { records: tickets, loading, error, mutate } = useAccountRecords<Ticket>('tickets');
   const [subject, setSubject] = useState('');
   const [description, setDescription] = useState('');
 
-  const createTicket = (e: React.FormEvent) => {
+  const createTicket = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!subject.trim() || !description.trim()) return;
-    setTickets((prev) => [
-      {
-        id: `TKT-${Math.floor(1100 + Math.random() * 8800)}`,
-        subject: subject.trim(),
-        description: description.trim(),
-        status: 'open',
-      },
-      ...prev,
-    ]);
+    if (!await mutate('POST', { subject, description })) return;
     setSubject('');
     setDescription('');
   };
 
   return (
     <ProfileSubpageShell
+      error={error} loading={loading}
       title="Help & Support Tickets"
       subtitle="Submit and track support tickets across open → in_review → resolved → closed lifecycle."
     >

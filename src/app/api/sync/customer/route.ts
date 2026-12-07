@@ -1,11 +1,14 @@
+import { z } from 'zod';
+import { SERVICE_TIME_SLOTS } from '@/lib/trValidation';
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
+import {accountTransaction} from '@/lib/supabase/transactions';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
-  const session = getServerUnifiedSession();
+  const session = await getServerUnifiedSession();
   if (!session) {
     return NextResponse.json({ error: 'Please sign in first to submit this action.' }, { status: 401 });
   }
@@ -27,53 +30,30 @@ export async function POST(req: NextRequest) {
   try {
     switch (action) {
       case 'book_appointment': {
-        const lat = Number(payload.service_latitude);
-        const lng = Number(payload.service_longitude);
-        const { data: apt, error } = await supabase
-          .from('service_appointments')
-          .insert({
-            customer_id: session.userId,
-            provider_id: payload.provider_id,
-            service_id: payload.service_id,
-            appointment_date: payload.appointment_date,
-            time_slot: payload.time_slot,
-            customer_name: payload.customer_name,
-            customer_phone: payload.customer_phone,
-            service_address: payload.service_address,
-            service_latitude: lat,
-            service_longitude: lng,
-            service_location: `SRID=4326;POINT(${lng} ${lat})`,
-            customer_notes: payload.customer_notes || null,
-            status: 'requested',
-          })
-          .select()
-          .single();
-        if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-
-        await supabase.from('provider_leads').insert({
-          provider_id: payload.provider_id,
-          appointment_id: apt.id,
-          status: 'pending',
-          expires_at: new Date(Date.now() + 180 * 1000).toISOString(),
-        });
-
-        return NextResponse.json({ ok: true, appointment: apt }, { status: 201 });
+        const parsed = z.object({
+          provider_id: z.string().uuid(), service_id: z.string().uuid(),
+          customer_name: z.string().trim().min(2).max(100), customer_phone: z.string().regex(/^\+?[0-9]{10,15}$/),
+          service_address: z.string().trim().min(5).max(2000), appointment_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+          time_slot: z.string(), service_latitude: z.number().min(12.6).max(19.95).nullable().optional(), service_longitude: z.number().min(76.7).max(84.85).nullable().optional(),
+          customer_notes: z.string().max(5000).optional(),
+        }).safeParse(payload);
+        if (!parsed.success) return NextResponse.json({ error: 'Complete the appointment contact, address and date. Coordinates are optional.' }, { status: 400 });
+        const slot = SERVICE_TIME_SLOTS.find(slot => slot.label === parsed.data.time_slot);
+        const startsAt = slot ? Date.parse(parsed.data.appointment_date + 'T' + String(slot.startHour).padStart(2, '0') + ':00:00+05:30') : NaN;
+        if (!Number.isFinite(startsAt) || startsAt <= Date.now() + 60 * 60 * 1000) return NextResponse.json({ error: 'Choose an arrival window at least one hour from now.' }, { status: 400 });
+        try{
+          const appointment=await accountTransaction(session.userId,async tx=>{
+            const created=await tx.$queryRaw<Array<{appointment:Record<string,unknown>}>>`SELECT to_jsonb(public.needora_book_appointment(${session.userId}::uuid,${JSON.stringify(parsed.data)}::jsonb)) AS appointment`;
+            await tx.$executeRaw`INSERT INTO public.notifications(user_id,title,message) VALUES(${session.userId}::uuid,'Booking requested','Your service booking is awaiting provider confirmation.')`;
+            await tx.$executeRaw`INSERT INTO public.notifications(user_id,title,message) SELECT customer_id,'New service booking','Open your partner dashboard to accept, decline or reschedule this request.' FROM public.service_provider_profiles WHERE id=${parsed.data.provider_id}::uuid AND customer_id<>${session.userId}::uuid`;
+            return created[0].appointment;
+          });
+          return NextResponse.json({ok:true,appointment},{status:201});
+        }catch{return NextResponse.json({error:'The selected arrival window is unavailable, or this booking could not be saved. Refresh availability and try again.'},{status:400});}
       }
 
       case 'submit_review': {
-        const { data, error } = await supabase
-          .from('provider_reviews')
-          .insert({
-            provider_id: payload.provider_id,
-            customer_id: session.userId,
-            rating: Number(payload.rating || 5),
-            review_text: String(payload.review_text || '').trim(),
-            is_approved: true,
-          })
-          .select()
-          .single();
-        if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-        return NextResponse.json({ ok: true, review: data }, { status: 201 });
+        return NextResponse.json({error:'Submit a review from your completed booking or delivered order.'},{status:400});
       }
 
       case 'report_item': {

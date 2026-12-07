@@ -15,7 +15,7 @@ import {
   BellRing
 } from 'lucide-react';
 import { ServiceItem } from '@/types';
-import { saveEnquiry } from '@/lib/storage';
+import { saveEnquiry, getCurrentUser } from '@/lib/storage';
 
 export interface BookingModalProps {
   service?: ServiceItem | null;
@@ -40,20 +40,25 @@ export default function BookingModal({
   onClose, 
   onOrderPlaced 
 }: BookingModalProps) {
-  if (!isOpen && !service && !serviceName && !businessName) return null;
-  if (!service && !serviceName && !businessName) return null;
 
   const title = service?.title || serviceName || 'General Enquiry';
   const provider = businessName || service?.providerName || providerName || 'Verified Merchant';
   const cat = service?.category || category || 'General';
 
-  const [fullName, setFullName] = useState('Priya Sharma');
-  const [phone, setPhone] = useState('+91 98765 43210');
-  const [location, setLocation] = useState('Indiranagar, Bengaluru');
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [location, setLocation] = useState('');
   const [preferredTime, setPreferredTime] = useState('Immediate Callback (Within 15 mins)');
-  const [clientIssue, setClientIssue] = useState(`Need urgent assistance and quote for ${title}. Looking for verified service with warranty.`);
+  const [clientIssue, setClientIssue] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
   const [enquiryRef, setEnquiryRef] = useState('');
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    const user = getCurrentUser();
+    if (user) { setFullName(user.name); setPhone(user.phone); }
+    setIsSuccess(false);
+  }, [isOpen, businessId, title]);
 
   // Close on Escape key
   useEffect(() => {
@@ -66,40 +71,50 @@ export default function BookingModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
 
-  const handleConfirm = (e: React.FormEvent) => {
+  const handleConfirm = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Save to real persistent storage engine
-    const saved = saveEnquiry({
-      businessId: businessId || ('BIZ-' + Math.floor(100 + Math.random() * 900)),
-      businessName: provider,
-      category: cat,
-      customerName: fullName,
-      customerPhone: phone,
-      location,
-      requirement: clientIssue,
-      preferredTime,
-      businessPhone: '+91 98765 43210',
-      businessWhatsapp: '+919876543210',
-      businessAddress: `${location}`,
-    });
-
-    setEnquiryRef(saved.enquiryRef);
-    setIsSuccess(true);
-    
-    if (onOrderPlaced) {
-      onOrderPlaced({
-        orderNumber: saved.enquiryRef,
-        serviceTitle: title,
+    if (saving) return;
+    setSaving(true);
+    setError('');
+    try {
+      const saved = await saveEnquiry({
+        businessId: businessId || '',
+        businessName: provider,
+        category: cat,
         customerName: fullName,
-        phone,
+        customerPhone: phone,
         location,
-        issue: clientIssue,
+        requirement: clientIssue,
         preferredTime,
-        merchantName: provider
+        businessPhone: '',
+        businessWhatsapp: '',
+        businessAddress: `${location}`,
       });
+
+      setEnquiryRef(saved.enquiryRef);
+      setIsSuccess(true);
+    
+      if (onOrderPlaced) {
+        onOrderPlaced({
+          orderNumber: saved.enquiryRef,
+          serviceTitle: title,
+          customerName: fullName,
+          phone,
+          location,
+          issue: clientIssue,
+          preferredTime,
+          merchantName: provider
+        });
+      }
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Unable to save your enquiry.');
+    } finally {
+      setSaving(false);
     }
   };
+
+  if (!isOpen || (!service && !serviceName && !businessName)) return null;
 
   return (
     <div 
@@ -285,9 +300,11 @@ export default function BookingModal({
               <span className="font-bold text-emerald-600 uppercase">100% Free Service Enquiry</span>
             </div>
 
+            {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
             {/* Submit button */}
             <button
               type="submit"
+              disabled={saving}
               className="w-full py-3 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold rounded-xl shadow-md transition-all text-xs flex items-center justify-center gap-2 cursor-pointer"
             >
               <Send className="w-4 h-4" />

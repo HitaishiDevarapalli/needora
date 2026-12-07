@@ -27,11 +27,18 @@ export function useSupabaseRealtimeSync({
     if (!enabled) return;
 
     const handleLocalCrossTabSync = () => onSyncRef.current();
+    const refreshWhenVisible = () => { if (document.visibilityState === 'visible') onSyncRef.current(); };
+    const poll = setInterval(refreshWhenVisible, 30000);
+    window.addEventListener('storage',refreshWhenVisible);
+    window.addEventListener('focus', refreshWhenVisible);
     window.addEventListener('needora_portal_sync', handleLocalCrossTabSync);
 
     const supabase = getSupabaseBrowserClient();
     if (!supabase) {
       return () => {
+        clearInterval(poll);
+        window.removeEventListener('storage',refreshWhenVisible);
+        window.removeEventListener('focus', refreshWhenVisible);
         window.removeEventListener('needora_portal_sync', handleLocalCrossTabSync);
       };
     }
@@ -55,6 +62,9 @@ export function useSupabaseRealtimeSync({
 
     return () => {
       if (timer) clearTimeout(timer);
+      clearInterval(poll);
+      window.removeEventListener('storage',refreshWhenVisible);
+      window.removeEventListener('focus', refreshWhenVisible);
       window.removeEventListener('needora_portal_sync', handleLocalCrossTabSync);
       supabase.removeChannel(channel);
     };
@@ -64,5 +74,6 @@ export function useSupabaseRealtimeSync({
 export function broadcastPortalSync() {
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new Event('needora_portal_sync'));
+    localStorage.setItem('needora_catalog_changed',String(Date.now()));
   }
 }
