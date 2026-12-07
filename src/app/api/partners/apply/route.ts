@@ -160,6 +160,7 @@ export async function POST(request: Request) {
           kyc_document_path: body.kycDocUrl,
           logo_url: body.imageUrl || null,
           kyc_status: 'pending',
+          is_active: true,
           kyc_rejection_reason: null,
         }
       : {
@@ -183,6 +184,7 @@ export async function POST(request: Request) {
           working_hours: body.workingHours,
           profile_image_url: body.profileImage || null,
           approval_status: 'pending',
+          is_active: true,
           review_notes: null,
         };
 
@@ -239,6 +241,13 @@ export async function POST(request: Request) {
       { status: 400 }
     );
   }
+
+  await database
+    .from('user_roles')
+    .upsert(
+      { user_id: session.userId, role: body.type === 'retailer' ? 'retailer_partner' : 'service_provider' },
+      { onConflict: 'user_id,role' }
+    );
 
   return NextResponse.json(
     {

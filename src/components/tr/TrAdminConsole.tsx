@@ -23,6 +23,7 @@ export default function TrAdminConsole({activeSlug='dashboard'}:{activeSlug?:Adm
  useEffect(()=>{void load();},[load]);
  const action=async(action:string,targetId:string|undefined,payload:Record<string,unknown>,confirmation?:{title:string;description:string;destructive?:boolean})=>{
    if(confirmation&&!window.confirm(confirmation.title+'\n'+confirmation.description))return;
+   setError('');setNotice('');
    try{const response=await fetch('/api/admin/actions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,targetId,payload})});const body=await response.json();if(!response.ok)throw new Error(body.error||'Unable to save change.');setNotice(body.message||'Saved.');await load();}catch(error){setError(error instanceof Error?error.message:'Unable to save change.');}
  };
  const logout=async()=>{const response=await fetch('/api/admin/auth',{method:'DELETE'});if(response.ok){setAdmin(null);setData(null);}else setError('Unable to sign out.');};
@@ -30,7 +31,7 @@ export default function TrAdminConsole({activeSlug='dashboard'}:{activeSlug?:Adm
  if(!admin)return <AuthForm adminOnly onAuthenticated={session=>{setAdmin(session);setError('');}}/>;
  return <AdminShell activeModule={module} onSelectModule={id=>{setCmsMode(null);setModule(id);}} globalSearch={search} onGlobalSearchChange={setSearch} adminSession={admin} pendingApprovals={data?.kpis?.pendingApprovals||0} openReports={data?.reports?.filter((row:any)=>row.status==='open').length||0} unreadNotifications={data?.notifications?.filter((row:any)=>!row.isRead).length||0} dbConnected={Boolean(data?.dbConnected)} onLogout={()=>void logout()}>
 
-  {error&&<p role="alert" className="mb-5 rounded-xl bg-red-50 p-4 text-red-700">{error}</p>}{notice&&<p role="status" className="mb-5 rounded-xl bg-emerald-50 p-4 text-emerald-800">{notice}</p>}
+  {error&&<p role="alert" className="sticky top-3 z-40 mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700 shadow-md">{error}</p>}{notice&&<p role="status" className="sticky top-3 z-40 mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-800 shadow-md">{notice}</p>}
   {cmsMode&&['super_admin','admin','content_manager'].includes(admin.role)?<>{cmsMode==='banners'&&<><AdminRecords resource="banners"/><CampaignReview/></>}<VisualCmsStudio mode={cmsMode as 'cms'|'homepage-builder'|'banners'|'logos'|'theme'|'seo'}/></>:canAccessModule(admin.role,module)?managed?<AdminRecords key={module} resource={module.endsWith('-categories')?'categories':module as 'offers'|'banners'|'services'|'reviews'|'bookings'|'payments'|'subscriptions'} type={module.split('-')[0]}/>:<>{module==='overview'?<PremiumAdminOverview data={data} loading={loading} name={admin.name} role={admin.role} onSelectModule={setModule}/>:<OverviewAndUsersModules activeModule={module} data={data} loading={loading} onSelectModule={id=>{setCmsMode(null);setModule(id);}} onRunAction={action}/>}<MarketplaceAndContentModules activeModule={module} data={data} loading={loading} onSelectModule={id=>{setCmsMode(null);setModule(id);}} onRunAction={action}/><OperationsAndSecurityModules activeModule={module} data={data} loading={loading} adminSession={admin} onRunAction={action}/></>:<p>Access to this module is restricted.</p>}
  </AdminShell>;
 }

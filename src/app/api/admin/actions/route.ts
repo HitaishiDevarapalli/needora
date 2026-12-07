@@ -46,31 +46,90 @@ export async function POST(request: Request) {
         const approved = action === 'toggle_business_verify' && Boolean(payload.verified);
         if (retailer.error) throw retailer.error;
         if (retailer.data) {
-          if(approved)await requireOwnedVerification(retailer.data.customer_id,retailer.data.kyc_document_path||'');
+          if (approved && retailer.data.kyc_document_path) {
+            await requireOwnedVerification(retailer.data.customer_id, retailer.data.kyc_document_path);
+          }
           itemType = 'shop';
           result = await update('retailer_profiles', {
             kyc_status: approved ? 'approved' : action === 'reject_partner_application' ? 'rejected' : 'pending',
             is_active: true, kyc_rejection_reason: payload.reason || null,
           });
+          if (!result.error && approved) {
+            await database.from('user_roles').upsert({ user_id: retailer.data.customer_id, role: 'retailer_partner' }, { onConflict: 'user_id,role' });
+          }
         } else {
-          if(approved){const provider=await database.from('service_provider_profiles').select('customer_id,kyc_document_path').eq('id',targetId!).single();if(!provider.data)throw new Error('Provider unavailable.');await requireOwnedVerification(provider.data.customer_id,provider.data.kyc_document_path||'');}
+          const provider = await database.from('service_provider_profiles').select('id,customer_id,provider_name,primary_category,description,profile_image_url,kyc_document_path').eq('id', targetId!).single();
+          if (!provider.data) throw new Error('Provider unavailable.');
+          if (approved && provider.data.kyc_document_path) {
+            await requireOwnedVerification(provider.data.customer_id, provider.data.kyc_document_path);
+          }
           itemType = 'technician';
           result = await update('service_provider_profiles', {
-            approval_status: approved ? 'active' : 'under_review', is_active: true,review_notes:payload.reason||null,
+            approval_status: approved ? 'active' : 'under_review', is_active: true, is_online: approved, review_notes: payload.reason || null,
           });
+          if (!result.error && approved) {
+            await database.from('user_roles').upsert({ user_id: provider.data.customer_id, role: 'service_provider' }, { onConflict: 'user_id,role' });
+            const existingSvc = await database.from('services').select('id').eq('provider_id', provider.data.id).eq('is_active', true).limit(1);
+            if (!existingSvc.data?.length) {
+              await database.from('services').insert({
+                provider_id: provider.data.id,
+                service_name: `${provider.data.provider_name} — ${provider.data.primary_category || 'Local Service'}`,
+                category: provider.data.primary_category || 'Home Repairs',
+                description: provider.data.description || `Verified local ${provider.data.primary_category || 'service'} specialist.`,
+                price_inr: 299,
+                image_paths: [provider.data.profile_image_url || '/images/catalog/service-ac-technician.jpg'],
+                is_active: true,
+                moderation_status: 'published',
+              });
+            }
+          }
         }
         break;
       }
-      case 'update_business_status':
+      case 'update_business_status': {
         itemType = 'shop';
-        if(payload.status==='active'){const row=await database.from('retailer_profiles').select('customer_id,kyc_document_path').eq('id',targetId!).single();if(!row.data)throw new Error('Retailer unavailable.');await requireOwnedVerification(row.data.customer_id,row.data.kyc_document_path||'');}
+        const row = await database.from('retailer_profiles').select('customer_id,kyc_document_path').eq('id', targetId!).single();
+        if (!row.data) throw new Error('Retailer unavailable.');
+        if (payload.status === 'active' && row.data.kyc_document_path) {
+          await requireOwnedVerification(row.data.customer_id, row.data.kyc_document_path);
+        }
         result = await update('retailer_profiles', { is_active: payload.status === 'active', kyc_status: payload.status === 'active' ? 'approved' : 'suspended' });
+        if (!result.error && payload.status === 'active') {
+          await database.from('user_roles').upsert({ user_id: row.data.customer_id, role: 'retailer_partner' }, { onConflict: 'user_id,role' });
+        }
         break;
-      case 'update_provider_status':
+      }
+      case 'update_provider_status': {
         itemType = 'technician';
-        if(payload.serviceStatus==='active'){const row=await database.from('service_provider_profiles').select('customer_id,kyc_document_path').eq('id',targetId!).single();if(!row.data)throw new Error('Provider unavailable.');await requireOwnedVerification(row.data.customer_id,row.data.kyc_document_path||'');}
-        result = await update('service_provider_profiles', { approval_status: payload.serviceStatus });
+        const row = await database.from('service_provider_profiles').select('id,customer_id,provider_name,primary_category,description,profile_image_url,kyc_document_path').eq('id', targetId!).single();
+        if (!row.data) throw new Error('Provider unavailable.');
+        if (payload.serviceStatus === 'active' && row.data.kyc_document_path) {
+          await requireOwnedVerification(row.data.customer_id, row.data.kyc_document_path);
+        }
+        const activating = payload.serviceStatus === 'active';
+        result = await update('service_provider_profiles', {
+          approval_status: payload.serviceStatus,
+          is_active: activating,
+          ...(activating ? { is_online: true } : {}),
+        });
+        if (!result.error && activating) {
+          await database.from('user_roles').upsert({ user_id: row.data.customer_id, role: 'service_provider' }, { onConflict: 'user_id,role' });
+          const existingSvc = await database.from('services').select('id').eq('provider_id', row.data.id).eq('is_active', true).limit(1);
+          if (!existingSvc.data?.length) {
+            await database.from('services').insert({
+              provider_id: row.data.id,
+              service_name: `${row.data.provider_name} — ${row.data.primary_category || 'Local Service'}`,
+              category: row.data.primary_category || 'Home Repairs',
+              description: row.data.description || `Verified local ${row.data.primary_category || 'service'} specialist.`,
+              price_inr: 299,
+              image_paths: [row.data.profile_image_url || '/images/catalog/service-ac-technician.jpg'],
+              is_active: true,
+              moderation_status: 'published',
+            });
+          }
+        }
         break;
+      }
       case 'update_product_status':
         itemType = 'product';
         result = await update('products', {
@@ -114,12 +173,18 @@ export async function POST(request: Request) {
         if(retailer.error)throw retailer.error;
         const approved=payload.reviewStatus==='verified'||payload.reviewStatus==='approved';
         if(retailer.data){
-          itemType='shop';if(approved)await requireOwnedVerification(retailer.data.customer_id,retailer.data.kyc_document_path||'');
-          result=await update('retailer_profiles',{kyc_status:approved?'approved':payload.reviewStatus==='rejected'?'rejected':'pending',kyc_rejection_reason:payload.reviewNotes||null});
+          itemType='shop';if(approved&&retailer.data.kyc_document_path)await requireOwnedVerification(retailer.data.customer_id,retailer.data.kyc_document_path);
+          result=await update('retailer_profiles',{kyc_status:approved?'approved':payload.reviewStatus==='rejected'?'rejected':'pending',is_active:true,kyc_rejection_reason:payload.reviewNotes||null});
+          if(!result.error&&approved)await database.from('user_roles').upsert({user_id:retailer.data.customer_id,role:'retailer_partner'},{onConflict:'user_id,role'});
         }else{
-          itemType='technician';const provider=await database.from('service_provider_profiles').select('customer_id,kyc_document_path').eq('id',targetId!).single();if(!provider.data)throw new Error('Provider unavailable.');
-          if(approved)await requireOwnedVerification(provider.data.customer_id,provider.data.kyc_document_path||'');
-          result=await update('service_provider_profiles',{approval_status:approved?'active':'under_review',review_notes:payload.reviewNotes||null});
+          itemType='technician';const provider=await database.from('service_provider_profiles').select('id,customer_id,provider_name,primary_category,description,profile_image_url,kyc_document_path').eq('id',targetId!).single();if(!provider.data)throw new Error('Provider unavailable.');
+          if(approved&&provider.data.kyc_document_path)await requireOwnedVerification(provider.data.customer_id,provider.data.kyc_document_path);
+          result=await update('service_provider_profiles',{approval_status:approved?'active':'under_review',is_active:true,is_online:approved,review_notes:payload.reviewNotes||null});
+          if(!result.error&&approved){
+            await database.from('user_roles').upsert({user_id:provider.data.customer_id,role:'service_provider'},{onConflict:'user_id,role'});
+            const existingSvc=await database.from('services').select('id').eq('provider_id',provider.data.id).eq('is_active',true).limit(1);
+            if(!existingSvc.data?.length){await database.from('services').insert({provider_id:provider.data.id,service_name:`${provider.data.provider_name} — ${provider.data.primary_category||'Local Service'}`,category:provider.data.primary_category||'Home Repairs',description:provider.data.description||`Verified local ${provider.data.primary_category||'service'} specialist.`,price_inr:299,image_paths:[provider.data.profile_image_url||'/images/catalog/service-ac-technician.jpg'],is_active:true,moderation_status:'published'});}
+          }
         }
         break;
       }

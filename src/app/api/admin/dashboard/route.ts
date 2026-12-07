@@ -23,11 +23,24 @@ export async function GET(request: Request) {
   if (results.some(result => result.error)) return NextResponse.json({ error: 'Unable to load admin records.' }, { status: 503 });
   const rows: Record<string, Record<string, any>[]> = {};
   const counts: Record<string, number> = {};
-  results.forEach((result, index) => { rows[tables[index]] = result.data || []; counts[tables[index]] = result.count || 0; });
+  results.forEach((result, index) => {
+    const sorted = [...(result.data || [])].sort((a, b) => {
+      const ta = a.created_at ? new Date(a.created_at).getTime() : 0;
+      const tb = b.created_at ? new Date(b.created_at).getTime() : 0;
+      return tb - ta;
+    });
+    rows[tables[index]] = sorted;
+    counts[tables[index]] = result.count || 0;
+  });
   const countFor = (table: string, field: string, id: string) => rows[table].filter(row => row[field] === id).length;
   const customers = rows.customers.map(row => ({
     id: row.id, name: row.full_name, email: row.email, phone: row.mobile_number,
-    language: row.preferred_language, status: row.is_deleted ? 'deleted' : row.is_active ? 'active' : 'suspended',
+    language: row.preferred_language,
+    role: rows.retailer_profiles.some(r => r.customer_id === row.id) ? 'Retailer Partner'
+      : rows.service_provider_profiles.some(p => p.customer_id === row.id) ? 'Service Partner'
+      : rows.admin_users.some(a => a.user_id === row.id) ? 'Admin'
+      : 'Customer',
+    status: row.is_deleted ? 'deleted' : row.is_active ? 'active' : 'suspended',
     enquiriesCount: countFor('customer_enquiries', 'customer_id', row.id), createdAt: row.created_at,
   }));
   const privateDocument = (path: string | null) =>
@@ -51,12 +64,15 @@ export async function GET(request: Request) {
   }));
   const providers = rows.service_provider_profiles.map(row => ({
     id: row.id, businessId: row.id, providerName: row.provider_name, businessName: row.provider_name,
+    serviceName: row.skills?.[0] || row.primary_category || 'Local Service',
     contactPerson: customers.find(customer => customer.id === row.customer_id)?.name || row.provider_name,
     address: row.workshop_address || row.locality || '',
+    locality: row.locality || row.city || '',
     category: row.primary_category, city: row.city, phone: row.contact_phone, email: row.contact_email,
     verified: row.approval_status === 'active', status: row.approval_status,
     kycStatus: row.approval_status, kycDocumentPath: row.kyc_document_path || null,
     documentUrl: privateDocument(row.kyc_document_path),
+    reviewsCount: 0, enquiriesCount: 0,
     latitude: row.latitude, longitude: row.longitude, createdAt: row.created_at,
   }));
   const kycQueue = [
@@ -70,8 +86,8 @@ export async function GET(request: Request) {
       providers.find(provider => provider.id === row.provider_id)?.providerName,
   }));
   const pending = [
-    ...retailers.filter(row => row.kycStatus === 'pending').map(row => ({ id: row.id, title: row.businessName, type: 'Retailer', module: 'retailer-applications', submittedAt: row.createdAt })),
-    ...providers.filter(row => row.status === 'pending').map(row => ({ id: row.id, title: row.providerName, type: 'Service Partner', module: 'service-applications', submittedAt: row.createdAt })),
+    ...retailers.filter(row => ['pending', 'requires_reupload'].includes(row.kycStatus)).map(row => ({ id: row.id, title: row.businessName, type: 'Retailer', module: 'retailer-applications', submittedAt: row.createdAt })),
+    ...providers.filter(row => ['pending', 'under_review'].includes(row.status)).map(row => ({ id: row.id, title: row.providerName, type: 'Service Partner', module: 'service-applications', submittedAt: row.createdAt })),
     ...reels.filter(row => row.publicationStatus === 'pending').map(row => ({ id: row.id, title: row.caption, type: 'Reel', module: 'reels-all', submittedAt: row.createdAt })),
   ];
   const orders = rows.orders.map(row => ({
