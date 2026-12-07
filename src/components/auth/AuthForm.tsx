@@ -9,7 +9,7 @@ import {clearCachedAccount} from '@/lib/storage';
 type Mode='login'|'signup'|'forgot';
 export default function AuthForm({mode='login',adminOnly=false,embedded=false,onAuthenticated}:{mode?:Mode;adminOnly?:boolean;embedded?:boolean;onAuthenticated?:(session:any)=>void}){
  const[email,setEmail]=useState('');const[password,setPassword]=useState('');const[name,setName]=useState('');const[show,setShow]=useState(false);const[remember,setRemember]=useState(true);const[busy,setBusy]=useState(false);const[error,setError]=useState('');const[waiting,setWaiting]=useState(false);const[notice,setNotice]=useState('');
- const finish=(session:any)=>{clearCachedAccount();window.dispatchEvent(new Event('needora_auth_update'));if(onAuthenticated){onAuthenticated(session);return;}const next=new URL(window.location.href).searchParams.get('next');window.location.assign(adminOnly?'/admin':safeReturnPath(next,accountDestination(session)));};
+ const finish=(session:any)=>{clearCachedAccount();window.dispatchEvent(new Event('needora_auth_update'));if(onAuthenticated){onAuthenticated(session);return;}const next=new URL(window.location.href).searchParams.get('next');const fallback=accountDestination(session);const ignorePartnerOnboarding=(session.retailerStatus==='approved'&&/^\/(partner\/retailer|profile\/become-merchant)/.test(next||''))||(session.serviceStatus==='approved'&&/^\/(partner\/service|profile\/become-merchant)/.test(next||''));window.location.assign(adminOnly?'/admin':ignorePartnerOnboarding?fallback:safeReturnPath(next,fallback));};
  useEffect(()=>{
   if(!waiting||mode==='forgot')return;
   let disposed=false;

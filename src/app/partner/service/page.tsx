@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import MediaUpload from '@/components/MediaUpload';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -20,6 +21,7 @@ import type { UnifiedUserSession } from '@/lib/rbac';
 const DRAFT_KEY = 'needora_service_apply_draft';
 
 export default function BecomeServicePartnerPage() {
+  const router = useRouter();
   const [session, setSession] = useState<UnifiedUserSession | null>(null);
   const [loadingSession, setLoadingSession] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -80,6 +82,10 @@ export default function BecomeServicePartnerPage() {
         }
         const row = pJson?.profile;
         if (row) {
+          if (row.approval_status === 'active' && row.is_active) {
+            router.replace('/service-partner');
+            return;
+          }
           setExistingStatus(row.approval_status || 'pending');
           setForm((prev) => ({
             ...prev,
