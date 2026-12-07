@@ -120,8 +120,7 @@ export async function POST(req: NextRequest) {
             is_available: true,
             in_stock: true,
             is_active: true,
-            // Enforces admin approval before public storefront display
-            moderation_status: 'pending',
+            moderation_status: 'published',
           })
           .select()
           .single();
@@ -138,7 +137,7 @@ export async function POST(req: NextRequest) {
         if(payload.brand!==undefined)patch.brand=payload.brand;
         if(payload.mrp!==undefined)patch.mrp=payload.mrp;
         if(Array.isArray(payload.image_paths))patch.image_paths=payload.image_paths;
-        if(['product_name','description','category','brand','image_paths'].some(key=>payload[key]!==undefined))patch.moderation_status='pending';
+        if(['product_name','description','category','brand','image_paths'].some(key=>payload[key]!==undefined))patch.moderation_status='published';
         if (payload.stock_qty !== undefined) {patch.stock_qty=payload.stock_qty===null?null:Number(payload.stock_qty);patch.in_stock=payload.stock_qty===null||Number(payload.stock_qty)>0;}
         if (payload.base_price !== undefined) patch.base_price = Number(payload.base_price);
         if (payload.is_available !== undefined) {

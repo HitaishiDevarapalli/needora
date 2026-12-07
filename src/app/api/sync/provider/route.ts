@@ -144,7 +144,7 @@ export async function POST(req: NextRequest) {
           ...(Array.isArray(payload.image_paths)?{image_paths:payload.image_paths}:{}),
           price_inr: fee,
           is_active: true,
-          moderation_status: 'pending',
+          moderation_status: 'published',
         };
         const query = payload.id
           ? supabase.from('services').update(record).eq('id', String(payload.id)).eq('provider_id', targetProviderId)

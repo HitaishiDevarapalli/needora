@@ -175,10 +175,6 @@ export default function ExplorePage() {
               </p>
             </div>
             <div className="hidden sm:flex items-center gap-3">
-              <Link href="/create" className="premium-button">
-                <PlusCircle className="w-4 h-4" />
-                <span>Create / Upload</span>
-              </Link>
               <span className="directory-stamp">
                 <Compass size={30} strokeWidth={1} />
                 <small>LOOK LOCAL.<br />FIND MORE.</small>

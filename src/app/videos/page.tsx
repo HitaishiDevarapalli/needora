@@ -127,12 +127,6 @@ export default function VideosPage() {
           </Link>
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold text-slate-300">Needora Reels</span>
-            <Link
-              href="/create"
-              className="px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-full transition-all inline-flex items-center gap-1"
-            >
-              <PlusCircle className="w-3.5 h-3.5" /> Upload Video
-            </Link>
           </div>
         </div>
 
@@ -165,27 +159,38 @@ export default function VideosPage() {
             </div>
             <h2 className="text-xl font-bold text-white mb-2">No {selectedCategory !== 'All' ? selectedCategory : ''} reels yet</h2>
             <p className="text-xs text-slate-400 mb-6 leading-relaxed">
-              Be the first local merchant or customer to share a video showcase! Upload short store walkthroughs, services demos, or seasonal announcements.
+              Verified local retailers and service partners publish product walkthroughs and seasonal showcases here.
             </p>
             <Link
-              href="/create"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-rose-900/30"
+              href="/shops"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#183f36] hover:bg-[#102c25] text-white text-sm font-bold rounded-xl transition-all"
             >
-              <PlusCircle className="w-4 h-4" /> Upload First Video
+              Browse Local Shops
             </Link>
           </div>
         ) : (
           <div className="relative w-full max-w-[420px] aspect-[9/16] max-h-[80vh] bg-black rounded-3xl overflow-hidden shadow-2xl border border-slate-800 flex flex-col justify-end">
-            {/* Real HTML5 Video Player */}
-            <video
-              key={currentVideo.id}
-              src={currentVideo.videoUrl}
-              className="absolute inset-0 w-full h-full object-cover"
-              controls
-              playsInline
-              autoPlay
-              loop
-            />
+            {/* Real HTML5 Video Player with thumbnail fallback */}
+            {currentVideo.videoUrl && !/\.(jpg|jpeg|png|webp)$/i.test(currentVideo.videoUrl) ? (
+              <video
+                key={currentVideo.id}
+                src={currentVideo.videoUrl}
+                poster={currentVideo.thumbnailUrl || undefined}
+                className="absolute inset-0 w-full h-full object-cover"
+                controls
+                playsInline
+                autoPlay
+                muted
+                loop
+              />
+            ) : (
+              <img
+                key={currentVideo.id}
+                src={currentVideo.thumbnailUrl || currentVideo.videoUrl}
+                alt={currentVideo.title}
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+            )}
 
             {/* Top Reel Counter */}
             <div className="absolute top-4 left-4 z-20 bg-black/60 backdrop-blur-md px-3 py-1 rounded-full text-[11px] font-semibold text-white/90">

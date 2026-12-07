@@ -91,8 +91,8 @@ export async function PATCH(request:Request){
  const session=await getServerUnifiedSession();if(!session)return NextResponse.json({error:'Sign in required.'},{status:401});
  const body=z.object({id:z.string().uuid(),caption:z.string().trim().min(1).max(300)}).safeParse(await request.json().catch(()=>null));if(!body.success)return NextResponse.json({error:'Add a caption of 1–300 characters.'},{status:400});
  const db=await ownedReel(session.userId,body.data.id);if(!db)return NextResponse.json({error:'Owned reel not found.'},{status:404});
- const result=await db.from('product_reels').update({caption:body.data.caption,moderation_status:'pending',is_active:true}).eq('id',body.data.id).select('id').single();
- if(result.error)return NextResponse.json({error:'Unable to update reel.'},{status:400});return NextResponse.json({success:true,message:'Caption saved for moderation.'});
+ const result=await db.from('product_reels').update({caption:body.data.caption,moderation_status:'published',is_active:true}).eq('id',body.data.id).select('id').single();
+ if(result.error)return NextResponse.json({error:'Unable to update reel.'},{status:400});return NextResponse.json({success:true,message:'Reel caption updated & published.'});
 }
 export async function DELETE(request:Request){
  const session=await getServerUnifiedSession();if(!session)return NextResponse.json({error:'Sign in required.'},{status:401});

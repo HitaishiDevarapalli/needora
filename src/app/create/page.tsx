@@ -44,6 +44,7 @@ export default function CreateHubPage() {
   const [postImagePreview, setPostImagePreview] = useState<string | null>(null);
   const [postError, setPostError] = useState('');
   const [postSuccess, setPostSuccess] = useState(false);
+  const [isPartner, setIsPartner] = useState<boolean | null>(null);
 
   // Handle Video File Selection
   const handleVideoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -84,13 +85,15 @@ export default function CreateHubPage() {
     fetch('/api/auth/session', { cache: 'no-store' })
       .then((r) => r.json())
       .then((json) => {
-        if (json?.authenticated && json?.session?.name) {
-          setVideoMerchantName((prev) => prev || json.session.name);
-          setPostBusinessName((prev) => prev || json.session.name);
-          setPostAuthorName((prev) => prev || json.session.name);
+        const sess = json?.authenticated ? json.session : null;
+        setIsPartner(Boolean(sess && (sess.retailerStatus !== 'none' || sess.serviceStatus !== 'none')));
+        if (sess?.name) {
+          setVideoMerchantName((prev) => prev || sess.name);
+          setPostBusinessName((prev) => prev || sess.name);
+          setPostAuthorName((prev) => prev || sess.name);
         }
       })
-      .catch(() => {});
+      .catch(() => setIsPartner(false));
   }, []);
 
   useEffect(() => () => {
@@ -191,6 +194,26 @@ export default function CreateHubPage() {
         </div>
 
         {/* Tab Switcher */}
+        {isPartner === false ? (
+          <div className="rounded-3xl border border-[#e5e7df] bg-white p-8 text-center space-y-4">
+            <div className="mx-auto w-12 h-12 rounded-2xl bg-[#eef3e8] text-[#183f36] flex items-center justify-center">
+              <Store className="w-6 h-6" />
+            </div>
+            <h2 className="text-xl font-bold text-[#182b2a]">Partner Workspace Only</h2>
+            <p className="text-sm text-[#687761] max-w-md mx-auto">
+              Only verified Retailer Partners and Service Partners can upload reels to Needora. Customer accounts can browse, save, and share reels directly on the Reels page.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <Link href="/videos" className="px-5 py-2.5 rounded-xl bg-[#183f36] text-white text-sm font-semibold">
+                Watch Local Reels
+              </Link>
+              <Link href="/profile/become-merchant" className="px-5 py-2.5 rounded-xl border border-[#dce1d2] text-sm font-semibold text-[#182b2a]">
+                Register as Partner
+              </Link>
+            </div>
+          </div>
+        ) : (
+        <>
         <div className="flex items-center gap-3 border-b border-[#e5e7df] pb-4 mb-8">
           <button
             type="button"
@@ -442,6 +465,8 @@ export default function CreateHubPage() {
               </form>
             )}
           </div>
+        )}
+        </>
         )}
       </main>
 
