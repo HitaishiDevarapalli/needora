@@ -2,6 +2,7 @@ import {z} from 'zod';
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
+import { isAdminRole } from '@/lib/rbac';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,7 +17,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ dbConnected: false, categories: [], products: [], reels: [], branches: [], referrals: [], enquiries: [] });
   }
 
-  const isAdmin = session.roles?.includes('admin');
+  const isAdmin = isAdminRole(session.roles || []);
   const requestedRetailerId = req.nextUrl.searchParams.get('retailerId');
 
   const profQuery =
@@ -79,7 +80,7 @@ export async function POST(req: NextRequest) {
   }
 
   const { action, payload = {} } = body;
-  const isAdmin = session.roles?.includes('admin');
+  const isAdmin = isAdminRole(session.roles || []);
   const { data: ownProfile } = await supabase
     .from('retailer_profiles')
     .select('id, is_active, kyc_status')

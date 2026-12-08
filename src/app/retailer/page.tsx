@@ -311,39 +311,39 @@ export default function RetailerPartnerDashboard() {
         )}
 
         {tab === 'orders' && (
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-            <h2 className="font-display text-base font-bold text-navy-900">
+          <div className="bg-white rounded-2xl border border-[#e5e7df] p-6 space-y-4">
+            <h2 className="font-display text-base font-bold text-[#182b2a]">
               Incoming Shop Orders
             </h2>
             {(data?.orders || []).length === 0 ? (
-              <div className="py-8 text-center text-xs text-slate-500">No orders placed for your shop yet.</div>
+              <div className="py-8 text-center text-xs text-[#687761]">No orders placed for your shop yet.</div>
             ) : (
               <div className="space-y-3">
                 {data.orders.map((o: any) => (
-                  <div key={o.id} className="rounded-xl border border-slate-200 p-4 space-y-3 text-xs">
+                  <div key={o.id} className="rounded-xl border border-[#e5e7df] bg-[#faf9f5] p-4 space-y-3 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <span className="font-bold text-navy-900">Order #{o.orderNumber}</span>
-                        <span className="text-slate-500 ml-2">
+                        <span className="font-bold text-[#182b2a]">Order #{o.orderNumber}</span>
+                        <span className="text-[#687761] ml-2">
                           {o.customerName} ({o.customerPhone}) &bull; {o.deliveryAddress}
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
                         <StatusBadge status={o.status} />
-                        <span className="font-bold text-navy-900">
+                        <span className="font-bold text-[#182b2a]">
                           ₹{Number(o.totalAmount).toLocaleString('en-IN')}
                         </span>
                       </div>
                     </div>
-                    <div className="text-slate-600">
+                    <div className="text-[#4f5d55]">
                       {(o.items || []).map((it: any) => `${it.productName} × ${it.quantity}`).join(', ')}
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      <button type="button" onClick={() => updateOrderStatus(o.id, 'accepted')} className="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 font-semibold cursor-pointer">Accept</button>
-                      <button type="button" onClick={() => updateOrderStatus(o.id, 'packed')} className="px-3 py-1.5 rounded-lg bg-navy-50 text-navy-900 font-semibold cursor-pointer">Packed</button>
-                      <button type="button" onClick={() => updateOrderStatus(o.id, 'out_for_delivery')} className="px-3 py-1.5 rounded-lg bg-brand-50 text-brand-700 font-semibold cursor-pointer">Out for Delivery</button>
-                      <button type="button" onClick={() => updateOrderStatus(o.id, 'delivered')} className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold cursor-pointer">Delivered</button>
-                      <button type="button" onClick={() => updateOrderStatus(o.id, 'rejected')} className="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-semibold cursor-pointer">Reject</button>
+                      <button type="button" onClick={() => updateOrderStatus(o.id, 'accepted')} className="px-3 py-1.5 rounded-lg bg-[#e6efe8] text-[#183f36] font-semibold cursor-pointer">Accept</button>
+                      <button type="button" onClick={() => updateOrderStatus(o.id, 'packed')} className="px-3 py-1.5 rounded-lg bg-[#f5f4ec] border border-[#dce1d2] text-[#182b2a] font-semibold cursor-pointer">Packed</button>
+                      <button type="button" onClick={() => updateOrderStatus(o.id, 'out_for_delivery')} className="px-3 py-1.5 rounded-lg bg-[#faf5e8] text-[#684f24] font-semibold cursor-pointer">Out for Delivery</button>
+                      <button type="button" onClick={() => updateOrderStatus(o.id, 'delivered')} className="px-3 py-1.5 rounded-lg bg-[#183f36] text-white font-semibold cursor-pointer">Delivered</button>
+                      <button type="button" onClick={() => updateOrderStatus(o.id, 'rejected')} className="px-3 py-1.5 rounded-lg bg-[#f8e8e2] text-[#a24a35] font-semibold cursor-pointer">Reject</button>
                     </div>
                   </div>
                 ))}
@@ -353,52 +353,57 @@ export default function RetailerPartnerDashboard() {
         )}
 
         {tab === 'shop-profile' && (
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 text-xs">
-            <h2 className="font-display text-base font-bold text-navy-900">Shop Profile &amp; Business Images</h2>
+          <div className="bg-white rounded-2xl border border-[#e5e7df] p-6 space-y-4 text-xs">
+            <h2 className="font-display text-base font-bold text-[#182b2a]">Shop Profile &amp; Business Images</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <input type="text" placeholder="Shop Name" value={shopForm.name} onChange={(e) => setShopForm({ ...shopForm, name: e.target.value })} className="sm:col-span-2 px-3 py-2 rounded-lg border border-slate-200" />
-              <div className="space-y-2 rounded-xl border border-slate-200 p-3">
+              <input type="text" placeholder="Shop Name" value={shopForm.name} onChange={(e) => setShopForm({ ...shopForm, name: e.target.value })} className="sm:col-span-2 px-3 py-2.5 rounded-xl border border-[#dce1d2]" />
+              <div className="space-y-2 rounded-xl border border-[#e5e7df] bg-[#faf9f5] p-3">
                 <MediaUpload
                   purpose="image"
                   label="Upload Shop Logo"
                   onUploaded={({ url }) => setShopForm((prev) => ({ ...prev, logo: url }))}
                 />
                 {shopForm.logo && (
-                  <img src={shopForm.logo} alt="Shop logo" className="h-14 w-14 rounded-lg object-cover border" />
+                  <img src={shopForm.logo} alt="Shop logo" className="h-14 w-14 rounded-lg object-cover border border-[#dce1d2]" />
                 )}
               </div>
-              <div className="space-y-2 rounded-xl border border-slate-200 p-3">
+              <div className="space-y-2 rounded-xl border border-[#e5e7df] bg-[#faf9f5] p-3">
                 <MediaUpload
                   purpose="image"
                   label="Upload Storefront Cover Image"
                   onUploaded={({ url }) => setShopForm((prev) => ({ ...prev, coverImage: url }))}
                 />
                 {shopForm.coverImage && (
-                  <img src={shopForm.coverImage} alt="Shop cover" className="h-14 w-28 rounded-lg object-cover border" />
+                  <img src={shopForm.coverImage} alt="Shop cover" className="h-14 w-28 rounded-lg object-cover border border-[#dce1d2]" />
                 )}
               </div>
-              <textarea rows={3} placeholder="Shop Description" value={shopForm.description} onChange={(e) => setShopForm({ ...shopForm, description: e.target.value })} className="sm:col-span-2 px-3 py-2 rounded-lg border border-slate-200" />
+              <textarea rows={3} placeholder="Shop Description" value={shopForm.description} onChange={(e) => setShopForm({ ...shopForm, description: e.target.value })} className="sm:col-span-2 px-3 py-2.5 rounded-xl border border-[#dce1d2]" />
             </div>
-            <button type="button" onClick={() => runAction('update_shop_profile', data?.shop?.id, shopForm)} className="px-5 py-2.5 rounded-xl bg-navy-900 text-white font-semibold cursor-pointer">
+            <button type="button" onClick={() => runAction('update_shop_profile', data?.shop?.id, shopForm)} className="px-5 py-2.5 rounded-xl bg-[#183f36] hover:bg-[#13322b] text-white font-semibold cursor-pointer">
               Save Shop Profile
             </button>
           </div>
         )}
 
         {tab === 'shop-location' && (
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 text-xs">
-            <h2 className="font-display text-base font-bold text-navy-900">Shop Google Maps Location</h2>
+          <div className="bg-white rounded-2xl border border-[#e5e7df] p-6 space-y-4 text-xs">
+            <h2 className="font-display text-base font-bold text-[#182b2a]">Shop Google Maps Location</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <input type="text" placeholder="Address" value={locForm.address} onChange={(e) => setLocForm({ ...locForm, address: e.target.value })} className="sm:col-span-2 px-3 py-2 rounded-lg border border-slate-200" />
-              <input type="text" placeholder="City" value={locForm.city} onChange={(e) => setLocForm({ ...locForm, city: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200" />
+              <input type="text" placeholder="Address" value={locForm.address} onChange={(e) => setLocForm({ ...locForm, address: e.target.value })} className="sm:col-span-2 px-3 py-2.5 rounded-xl border border-[#dce1d2]" />
+              <input type="text" placeholder="City" value={locForm.city} onChange={(e) => setLocForm({ ...locForm, city: e.target.value })} className="px-3 py-2.5 rounded-xl border border-[#dce1d2]" />
             </div>
             <GoogleMapsView
               mode="picker"
               heightClass="h-64"
               selectedLocation={locForm}
               onLocationChange={(loc) => setLocForm((prev) => ({ ...prev, ...loc }))}
+              onConfirmSave={(loc) => {
+                const updated = { ...locForm, ...loc };
+                setLocForm(updated);
+                return runAction('update_shop_location', data?.shop?.id, updated);
+              }}
             />
-            <button type="button" onClick={() => runAction('update_shop_location', data?.shop?.id, locForm)} className="px-5 py-2.5 rounded-xl bg-navy-900 text-white font-semibold cursor-pointer">
+            <button type="button" onClick={() => runAction('update_shop_location', data?.shop?.id, locForm)} className="px-5 py-2.5 rounded-xl bg-[#183f36] hover:bg-[#13322b] text-white font-semibold cursor-pointer">
               Save Coordinates to Storefront Map
             </button>
           </div>

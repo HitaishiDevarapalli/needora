@@ -96,8 +96,8 @@ export default function PlacesAutocompleteInput({
 
   return (
     <div ref={wrapRef} className={`relative ${className}`}>
-      <div className="flex items-center rounded-xl border border-slate-200 bg-white px-3 py-2 focus-within:border-navy-900">
-        <Search className="w-4 h-4 text-slate-400 mr-2 shrink-0" />
+      <div className="flex items-center rounded-xl border border-[#dce1d2] bg-white px-3 py-2 focus-within:border-[#183f36]">
+        <Search className="w-4 h-4 text-[#687761] mr-2 shrink-0" />
         <input
           type="text"
           value={value}
@@ -107,23 +107,23 @@ export default function PlacesAutocompleteInput({
             setOpen(true);
           }}
           placeholder={placeholder}
-          className="w-full text-xs sm:text-sm text-navy-900 outline-none bg-transparent"
+          className="w-full text-xs sm:text-sm text-[#182b2a] placeholder:text-[#8d9686] outline-none bg-transparent"
         />
-        {loading && <Loader2 className="w-4 h-4 animate-spin text-brand-500 ml-2 shrink-0" />}
+        {loading && <Loader2 className="w-4 h-4 animate-spin text-[#183f36] ml-2 shrink-0" />}
       </div>
       {open && suggestions.length > 0 && (
-        <ul className="absolute left-0 right-0 mt-1.5 z-50 max-h-64 overflow-auto rounded-xl border border-slate-200 bg-white shadow-xl divide-y divide-slate-100">
+        <ul className="absolute left-0 right-0 mt-1.5 z-50 max-h-64 overflow-auto rounded-xl border border-[#dce1d2] bg-white shadow-xl divide-y divide-[#eef1e8]">
           {suggestions.map((s) => (
             <li key={s.placeId}>
               <button
                 type="button"
                 onClick={() => void choose(s)}
-                className="w-full flex items-start gap-2.5 px-3.5 py-2.5 text-left hover:bg-slate-50 cursor-pointer"
+                className="w-full flex items-start gap-2.5 px-3.5 py-2.5 text-left hover:bg-[#f5f4ec] cursor-pointer"
               >
-                <MapPin className="w-4 h-4 text-brand-500 mt-0.5 shrink-0" />
+                <MapPin className="w-4 h-4 text-[#183f36] mt-0.5 shrink-0" />
                 <div className="min-w-0">
-                  <div className="text-xs font-bold text-navy-900 truncate">{s.mainText}</div>
-                  {s.secondaryText && <div className="text-[11px] text-slate-500 truncate">{s.secondaryText}</div>}
+                  <div className="text-xs font-bold text-[#182b2a] truncate">{s.mainText}</div>
+                  {s.secondaryText && <div className="text-[11px] text-[#687761] truncate">{s.secondaryText}</div>}
                 </div>
               </button>
             </li>

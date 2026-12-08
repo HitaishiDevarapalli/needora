@@ -8,14 +8,14 @@ import Footer from '@/components/Footer';
 import { setStoredCity } from '@/lib/preferences';
 
 const CITIES = [
-  { city: 'Hyderabad', state: 'Telangana', stores: '1,420+ Shops' },
-  { city: 'Nidamuru', state: 'Andhra Pradesh', stores: '940+ Shops' },
-  { city: 'Visakhapatnam', state: 'Andhra Pradesh', stores: '880+ Shops' },
-  { city: 'Warangal', state: 'Telangana', stores: '460+ Shops' },
-  { city: 'Guntur', state: 'Andhra Pradesh', stores: '510+ Shops' },
-  { city: 'Tirupati', state: 'Andhra Pradesh', stores: '390+ Shops' },
-  { city: 'Nizamabad', state: 'Telangana', stores: '260+ Shops' },
-  { city: 'Karimnagar', state: 'Telangana', stores: '310+ Shops' },
+  { city: 'Nidamuru', state: 'Andhra Pradesh', stores: 'Active Local Hub' },
+  { city: 'Vijayawada', state: 'Andhra Pradesh', stores: 'Nearby Metro Hub' },
+  { city: 'Hyderabad', state: 'Telangana', stores: 'Telangana Capital Hub' },
+  { city: 'Visakhapatnam', state: 'Andhra Pradesh', stores: 'Coastal Andhra Hub' },
+  { city: 'Guntur', state: 'Andhra Pradesh', stores: 'Central Andhra Hub' },
+  { city: 'Tirupati', state: 'Andhra Pradesh', stores: 'Rayalaseema Hub' },
+  { city: 'Warangal', state: 'Telangana', stores: 'North Telangana Hub' },
+  { city: 'Karimnagar', state: 'Telangana', stores: 'Telangana Hub' },
 ];
 
 export default function LocationsPage() {
@@ -31,12 +31,15 @@ export default function LocationsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F8FC] flex flex-col">
+    <div className="premium-site min-h-screen bg-[#faf9f5] text-[#182b2a] flex flex-col">
       <Header />
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 space-y-6">
         <div>
-          <h1 className="font-display text-3xl font-extrabold text-[#101A43]">Choose Your City</h1>
-          <p className="text-xs text-[#70778A]">Select your active discovery location to see nearby verified shops, reels &amp; pros.</p>
+          <span className="eyebrow">NEIGHBOURHOOD HUBS</span>
+          <h1 className="font-display text-3xl font-bold text-[#182b2a] mt-1">Choose Your Neighbourhood</h1>
+          <p className="text-xs text-[#687761] mt-1">
+            Select your active discovery location to see nearby verified shops, reels, and service experts.
+          </p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -45,19 +48,19 @@ export default function LocationsPage() {
               key={c.city}
               type="button"
               onClick={() => selectCity(c.city, c.state)}
-              className={`rounded-2xl border p-5 text-left transition ${
+              className={`rounded-2xl border p-5 text-left transition cursor-pointer ${
                 chosen === c.city
-                  ? 'border-[#FF681E] bg-white ring-2 ring-[#FF681E]/20'
-                  : 'border-[#E8EAF0] bg-white hover:border-[#101A43]'
+                  ? 'border-[#183f36] bg-[#f5f4ec] ring-2 ring-[#183f36]/15'
+                  : 'border-[#e5e7df] bg-white hover:border-[#183f36]'
               }`}
             >
               <div className="flex items-center justify-between">
-                <MapPin className="h-5 w-5 text-[#FF681E]" />
-                {chosen === c.city && <CheckCircle2 className="h-4 w-4 text-[#16865C]" />}
+                <MapPin className="h-5 w-5 text-[#183f36]" />
+                {chosen === c.city && <CheckCircle2 className="h-4 w-4 text-[#183f36]" />}
               </div>
-              <h2 className="mt-3 font-display font-extrabold text-[#101A43]">{c.city}</h2>
-              <p className="text-xs text-[#70778A]">{c.state}</p>
-              <p className="mt-2 text-[11px] font-bold text-[#16865C]">{c.stores}</p>
+              <h2 className="mt-3 font-display font-bold text-[#182b2a]">{c.city}</h2>
+              <p className="text-xs text-[#687761]">{c.state}</p>
+              <p className="mt-2 text-[11px] font-bold text-[#183f36]">{c.stores}</p>
             </button>
           ))}
         </div>

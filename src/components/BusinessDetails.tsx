@@ -49,6 +49,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 
 import BookingModal from '@/components/BookingModal';
+import GoogleMapsView from '@/components/maps/GoogleMapsView';
 
 import { 
 
@@ -117,15 +118,19 @@ export default function BusinessDetails({businessId}:{businessId:string}) {
       const branch = row.branches[0] || {};
 
       setBusiness({
-
-        ...row, category: row.category?.name || row.primary_category || '', city: branch.city || row.city || 'Nidamuru', pincode: branch.pincode || row.pincode || '',
-
-        address: branch.address || row.address_line || '', phone: branch.phone || row.contact_phone || '', ownerName: row.legal_name || row.ownerName || 'Verified Store Owner', status: 'active',
-
+        ...row,
+        category: row.category?.name || row.primary_category || '',
+        city: branch.city || row.city || 'Nidamuru',
+        pincode: branch.pincode || row.pincode || '',
+        address: branch.address || row.address_line || '',
+        phone: branch.phone || row.contact_phone || '',
+        ownerName: row.legal_name || row.ownerName || 'Verified Store Owner',
+        status: 'active',
+        latitude: branch.latitude ?? row.latitude ?? 16.4326,
+        longitude: branch.longitude ?? row.longitude ?? 80.6542,
         coverImage: row.coverImage || row.cover_image_url || row.logo_url || row.profile_image_url || undefined,
-
-        hours: row.hours || row.working_hours || '09:00 AM - 09:00 PM', followersCount: row.followersCount || 0,
-
+        hours: row.hours || row.working_hours || '09:00 AM - 09:00 PM',
+        followersCount: row.followersCount || 0,
       });
 
       setReels(videos.data || []);
@@ -372,10 +377,14 @@ export default function BusinessDetails({businessId}:{businessId:string}) {
 
               {/* Get Directions */}
               <a
-                href={`https://maps.google.com/?q=${encodeURIComponent(`${business.name} ${business.address} ${business.city}`)}`}
+                href={
+                  (business as any).latitude && (business as any).longitude
+                    ? `https://www.google.com/maps/dir/?api=1&destination=${(business as any).latitude},${(business as any).longitude}`
+                    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${business.name} ${business.address} ${business.city}`)}`
+                }
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hidden lg:inline-flex px-3 py-2.5 bg-white hover:bg-[#faf9f5] text-[#4f5d55] border border-[#dce1d2] font-semibold text-xs rounded-xl transition-all items-center gap-1"
+                className="inline-flex px-3 py-2.5 bg-white hover:bg-[#faf9f5] text-[#4f5d55] border border-[#dce1d2] font-semibold text-xs rounded-xl transition-all items-center gap-1"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 <span>Directions</span>
@@ -457,6 +466,24 @@ export default function BusinessDetails({businessId}:{businessId:string}) {
                   </div>
                 )}
               </div>
+
+              <GoogleMapsView
+                mode="directory"
+                heightClass="h-48"
+                markers={[
+                  {
+                    id: business.id,
+                    name: business.name,
+                    category: business.category || 'Local Business',
+                    address: business.address || '',
+                    city: business.city || 'Nidamuru',
+                    latitude: Number((business as any).latitude || 16.4326),
+                    longitude: Number((business as any).longitude || 80.6542),
+                    businessType: 'retailer',
+                    verified: business.verified,
+                  },
+                ]}
+              />
             </div>
           </div>
         </div>

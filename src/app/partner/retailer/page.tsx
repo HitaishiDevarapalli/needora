@@ -5,6 +5,7 @@ import Link from 'next/link';
 import MediaUpload from '@/components/MediaUpload';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import GoogleMapsView from '@/components/maps/GoogleMapsView';
 import {
   Store,
   ShieldCheck,
@@ -172,12 +173,12 @@ export default function BecomeRetailerPartnerPage() {
     if (lat == null || lng == null) {
       try {
         const q = encodeURIComponent(`${form.address}, ${form.city}, ${form.state} ${form.pincode}`);
-        const gRes = await fetch(`/api/maps/geocode?q=${q}`, { cache: 'no-store' });
+        const gRes = await fetch(`/api/maps/geocode?address=${q}`, { cache: 'no-store' });
         const gJson = await gRes.json();
         const hit = gJson.results?.[0];
         if (hit) {
-          lat = hit.lat;
-          lng = hit.lng;
+          lat = hit.latitude ?? null;
+          lng = hit.longitude ?? null;
         }
       } catch {
         // Server automatically resolves TS/AP city center when coords are null
@@ -251,7 +252,7 @@ export default function BecomeRetailerPartnerPage() {
               <p className="text-sm font-semibold text-[#182b2a]">
                 Sign in with your Customer account to apply as a Retailer Partner.
               </p>
-              <Link href="/auth/login?next=/partner/retailer" className="premium-button">
+              <Link href="/login?next=/partner/retailer" className="premium-button">
                 Sign In to Continue
               </Link>
             </div>
@@ -465,6 +466,30 @@ export default function BecomeRetailerPartnerPage() {
                     <option value="Telangana">Telangana</option>
                   </select>
                 </div>
+
+                <GoogleMapsView
+                  mode="picker"
+                  heightClass="h-56"
+                  selectedLocation={{
+                    address: form.address || form.locality,
+                    city: form.city,
+                    latitude: form.latitude,
+                    longitude: form.longitude,
+                  }}
+                  onLocationChange={(loc) => {
+                    setForm((prev) => ({
+                      ...prev,
+                      address: loc.address || prev.address,
+                      locality: loc.locality || prev.locality,
+                      city: loc.city || prev.city,
+                      state: String(loc.state || '').includes('Telangana') ? 'Telangana' : 'Andhra Pradesh',
+                      pincode: loc.postalCode && /^[1-9][0-9]{5}$/.test(loc.postalCode) ? loc.postalCode : prev.pincode,
+                      latitude: loc.latitude,
+                      longitude: loc.longitude,
+                    }));
+                    setLocNotice(`Map pin selected: ${loc.city || loc.locality || 'Coordinates attached'}`);
+                  }}
+                />
               </div>
 
               {/* Separate Retailer KYC Section */}
@@ -495,6 +520,7 @@ export default function BecomeRetailerPartnerPage() {
                       onUploaded={({ storageKey }) =>
                         setForm((prev) => ({ ...prev, kycDocUrl: storageKey }))
                       }
+                      onCleared={() => setForm((prev) => ({ ...prev, kycDocUrl: '' }))}
                     />
                     {form.kycDocUrl ? (
                       <p className="mt-1 text-xs font-semibold text-[#496d3b]">

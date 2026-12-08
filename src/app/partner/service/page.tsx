@@ -5,6 +5,7 @@ import Link from 'next/link';
 import MediaUpload from '@/components/MediaUpload';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import GoogleMapsView from '@/components/maps/GoogleMapsView';
 import {
   Wrench,
   CheckCircle2,
@@ -179,12 +180,12 @@ export default function BecomeServicePartnerPage() {
     if (lat == null || lng == null) {
       try {
         const q = encodeURIComponent(`${form.city}, ${form.state} ${form.pincode}`);
-        const gRes = await fetch(`/api/maps/geocode?q=${q}`, { cache: 'no-store' });
+        const gRes = await fetch(`/api/maps/geocode?address=${q}`, { cache: 'no-store' });
         const gJson = await gRes.json();
         const hit = gJson.results?.[0];
         if (hit) {
-          lat = hit.lat;
-          lng = hit.lng;
+          lat = hit.latitude ?? null;
+          lng = hit.longitude ?? null;
         }
       } catch {
         // Handled server-side via city lookup
@@ -272,7 +273,7 @@ export default function BecomeServicePartnerPage() {
               <p className="text-sm font-semibold text-[#182b2a]">
                 Please sign in with your Needora account first.
               </p>
-              <Link href="/auth/login?next=/partner/service" className="premium-button">
+              <Link href="/login?next=/partner/service" className="premium-button">
                 Sign In to Continue
               </Link>
             </div>
@@ -476,6 +477,29 @@ export default function BecomeServicePartnerPage() {
                     className="px-3 py-2.5 rounded-lg border border-[#dde1d4] bg-white"
                   />
                 </div>
+
+                <GoogleMapsView
+                  mode="picker"
+                  heightClass="h-56"
+                  selectedLocation={{
+                    address: form.locationsInput,
+                    city: form.city,
+                    latitude: form.latitude,
+                    longitude: form.longitude,
+                  }}
+                  onLocationChange={(loc) => {
+                    setForm((prev) => ({
+                      ...prev,
+                      locationsInput: loc.locality || loc.address || prev.locationsInput,
+                      city: loc.city || prev.city,
+                      state: String(loc.state || '').includes('Telangana') ? 'Telangana' : 'Andhra Pradesh',
+                      pincode: loc.postalCode && /^[1-9][0-9]{5}$/.test(loc.postalCode) ? loc.postalCode : prev.pincode,
+                      latitude: loc.latitude,
+                      longitude: loc.longitude,
+                    }));
+                    setLocNotice(`Service hub pinned: ${loc.city || loc.locality || 'Coordinates attached'}`);
+                  }}
+                />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
@@ -487,6 +511,7 @@ export default function BecomeServicePartnerPage() {
                     purpose="image"
                     label="Upload Technician / Work Photo"
                     onUploaded={({ url }) => setForm((prev) => ({ ...prev, profileImage: url }))}
+                    onCleared={() => setForm((prev) => ({ ...prev, profileImage: '' }))}
                   />
                   {form.profileImage && (
                     <div className="mt-2 flex items-center gap-3 rounded-lg border border-[#e5e7df] bg-[#f5f4ec] p-2">
@@ -516,6 +541,7 @@ export default function BecomeServicePartnerPage() {
                     onUploaded={({ storageKey }) =>
                       setForm((prev) => ({ ...prev, kycDocUrl: storageKey }))
                     }
+                    onCleared={() => setForm((prev) => ({ ...prev, kycDocUrl: '' }))}
                   />
                   {form.kycDocUrl ? (
                     <p className="mt-1 text-xs font-semibold text-[#496d3b]">

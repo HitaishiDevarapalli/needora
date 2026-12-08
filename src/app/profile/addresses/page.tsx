@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { MapPin, Plus, CheckCircle2, Trash2, AlertCircle, Compass, Loader2 } from 'lucide-react';
 import { useAccountRecords } from '@/hooks/useAccountRecords';
 import ProfileSubpageShell from '@/components/tr/ProfileSubpageShell';
+import GoogleMapsView from '@/components/maps/GoogleMapsView';
 import {
   ALLOWED_STATES,
   validatePincode,
@@ -335,6 +336,27 @@ export default function ProfileAddressesPage() {
             className="rounded-xl border border-[#dde1d4] bg-white px-3 py-2.5 text-sm text-[#182b2a]"
           />
         </div>
+
+        <GoogleMapsView
+          mode="picker"
+          heightClass="h-52"
+          selectedLocation={{
+            address: addressLine,
+            city: city || 'Nidamuru',
+            latitude: coords.latitude,
+            longitude: coords.longitude,
+          }}
+          onLocationChange={(loc) => {
+            if (loc.address) setAddressLine(loc.address);
+            if (loc.locality) setLocality(loc.locality);
+            if (loc.city) setCity(loc.city);
+            if (loc.state && String(loc.state).includes('Telangana')) setStateName('Telangana');
+            else if (loc.state) setStateName('Andhra Pradesh');
+            if (loc.postalCode && /^[1-9][0-9]{5}$/.test(loc.postalCode)) setPincode(loc.postalCode);
+            setCoords({ latitude: loc.latitude, longitude: loc.longitude });
+            setDetectMsg(`Map pin selected: ${loc.locality || loc.city || 'Coordinates saved'}`);
+          }}
+        />
 
         {error && (
           <p className="flex items-center gap-1.5 text-xs font-bold text-[#a24a35]">

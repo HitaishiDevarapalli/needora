@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Search, ArrowRight, ArrowUpRight, Compass, SlidersHorizontal, X, MapPin } from 'lucide-react';
+import { Search, ArrowRight, ArrowUpRight, Compass, SlidersHorizontal, X, MapPin, Map as MapIcon, LayoutGrid } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import GoogleMapsView, { type MapMarkerItem } from '@/components/maps/GoogleMapsView';
 import ListingCard, { ListingKind } from './ListingCard';
 import { useMarketplace } from './useMarketplace';
 
@@ -31,6 +32,58 @@ export default function MarketplaceDirectory({
   const [sort, setSort] = useState('recommended');
   const [filters, setFilters] = useState(false);
   const [active, setActive] = useState<Kind>(kind);
+  const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
+  const [mapMarkers, setMapMarkers] = useState<MapMarkerItem[]>([]);
+  const [mapLoading, setMapLoading] = useState(false);
+  const [userPos, setUserPos] = useState<{ latitude: number; longitude: number; label?: string } | null>(null);
+
+  useEffect(() => {
+    if (viewMode !== 'map') return;
+    let cancelled = false;
+    setMapLoading(true);
+    const loadNearby = async (lat: number, lng: number) => {
+      try {
+        const res = await fetch(`/api/maps/nearby?lat=${lat}&lng=${lng}&radiusKm=35`, { cache: 'no-store' });
+        const json = await res.json();
+        if (!cancelled && Array.isArray(json.items)) {
+          setMapMarkers(
+            json.items.map((it: any) => ({
+              id: it.id,
+              name: it.name,
+              category: it.category || 'Local Partner',
+              address: it.address || it.locality || '',
+              city: it.city || 'Nidamuru',
+              latitude: Number(it.latitude),
+              longitude: Number(it.longitude),
+              distanceKm: Number(it.distanceKm),
+              href: it.href,
+              businessType: it.merchantKind,
+              verified: Boolean(it.verified),
+            }))
+          );
+        }
+      } finally {
+        if (!cancelled) setMapLoading(false);
+      }
+    };
+
+    if (typeof navigator !== 'undefined' && navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const coords = { latitude: pos.coords.latitude, longitude: pos.coords.longitude, label: 'Your Current Location' };
+          if (!cancelled) setUserPos(coords);
+          void loadNearby(coords.latitude, coords.longitude);
+        },
+        () => void loadNearby(16.4326, 80.6542),
+        { timeout: 4000 }
+      );
+    } else {
+      void loadNearby(16.4326, 80.6542);
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [viewMode]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -200,6 +253,14 @@ export default function MarketplaceDirectory({
             </span>
             <div>
               <button
+                type="button"
+                onClick={() => setViewMode((m) => (m === 'list' ? 'map' : 'list'))}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#dce1d2] bg-white px-3.5 py-2 text-xs font-semibold text-[#183f36] hover:bg-[#f5f4ec] cursor-pointer"
+              >
+                {viewMode === 'list' ? <MapIcon size={14} /> : <LayoutGrid size={14} />}
+                <span>{viewMode === 'list' ? 'Map View' : 'Grid View'}</span>
+              </button>
+              <button
                 className="directory-filter-toggle"
                 aria-expanded={filters}
                 onClick={() => setFilters((value) => !value)}
@@ -280,6 +341,22 @@ export default function MarketplaceDirectory({
             </aside>
 
             <div className="directory-results">
+              {viewMode === 'map' && (
+                <div className="mb-6 space-y-2">
+                  {mapLoading ? (
+                    <div className="h-96 rounded-2xl border border-[#e5e7df] bg-[#f5f4ec] flex items-center justify-center text-xs font-semibold text-[#687761]">
+                      Loading nearby shops &amp; service partners on Google Maps…
+                    </div>
+                  ) : (
+                    <GoogleMapsView
+                      mode="directory"
+                      heightClass="h-96"
+                      markers={mapMarkers}
+                      customerPosition={userPos}
+                    />
+                  )}
+                </div>
+              )}
               {error ? (
                 <div className="premium-empty">
                   <Compass size={32} />

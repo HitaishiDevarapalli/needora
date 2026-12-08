@@ -120,6 +120,21 @@ export async function middleware(req: NextRequest) {
     }
 
     if (pathname === '/retailer' || pathname.startsWith('/retailer/')) {
+      const [retRes, admRes] = await Promise.all([
+        fetch(
+          `${supabaseUrl}/rest/v1/retailer_profiles?customer_id=eq.${encodeURIComponent(verifiedUser.id)}&select=id&limit=1`,
+          { headers: restHeaders, cache: 'no-store' }
+        ),
+        fetch(
+          `${supabaseUrl}/rest/v1/admin_users?user_id=eq.${encodeURIComponent(verifiedUser.id)}&is_active=eq.true&select=role_key&limit=1`,
+          { headers: restHeaders, cache: 'no-store' }
+        ),
+      ]);
+      const retRows = (await retRes.json().catch(() => [])) as Array<{ id?: string }>;
+      const admRows = (await admRes.json().catch(() => [])) as Array<{ role_key?: string }>;
+      if ((!Array.isArray(retRows) || retRows.length === 0) && (!Array.isArray(admRows) || admRows.length === 0)) {
+        return redirectTo(req, '/partner/retailer');
+      }
       return NextResponse.next();
     }
 
@@ -129,6 +144,21 @@ export async function middleware(req: NextRequest) {
       pathname === '/service-partner' ||
       pathname.startsWith('/service-partner/')
     ) {
+      const [srvRes, admRes] = await Promise.all([
+        fetch(
+          `${supabaseUrl}/rest/v1/service_provider_profiles?customer_id=eq.${encodeURIComponent(verifiedUser.id)}&select=id&limit=1`,
+          { headers: restHeaders, cache: 'no-store' }
+        ),
+        fetch(
+          `${supabaseUrl}/rest/v1/admin_users?user_id=eq.${encodeURIComponent(verifiedUser.id)}&is_active=eq.true&select=role_key&limit=1`,
+          { headers: restHeaders, cache: 'no-store' }
+        ),
+      ]);
+      const srvRows = (await srvRes.json().catch(() => [])) as Array<{ id?: string }>;
+      const admRows = (await admRes.json().catch(() => [])) as Array<{ role_key?: string }>;
+      if ((!Array.isArray(srvRows) || srvRows.length === 0) && (!Array.isArray(admRows) || admRows.length === 0)) {
+        return redirectTo(req, '/partner/service');
+      }
       return NextResponse.next();
     }
   } catch {
@@ -147,5 +177,11 @@ export const config = {
     '/partner/:path*',
     '/provider/:path*',
     '/service-partner/:path*',
+    '/merchant',
+    '/merchant/:path*',
+    '/orders/:path*',
+    '/appointments/:path*',
+    '/my-enquiries',
+    '/notifications',
   ],
 };

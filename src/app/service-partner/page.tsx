@@ -288,19 +288,27 @@ export default function ServicePartnerDashboard() {
         {tab === 'profile' && <OwnerProfile kind="provider"/>}
 
         {tab === 'locations' && (
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 text-xs">
-            <h2 className="font-display text-base font-bold text-navy-900">
+          <div className="bg-white rounded-2xl border border-[#e5e7df] p-6 space-y-4 text-xs">
+            <h2 className="font-display text-base font-bold text-[#182b2a]">
               Service Base &amp; Multi-Locality Coverage (Google Maps)
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input type="text" placeholder="Base Address" value={locForm.address} onChange={(e) => setLocForm({ ...locForm, address: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200" />
-              <input type="text" placeholder="Accepted Localities (comma-separated)" value={locForm.localitiesText} onChange={(e) => setLocForm({ ...locForm, localitiesText: e.target.value })} className="px-3 py-2 rounded-lg border border-slate-200" />
+              <input type="text" placeholder="Base Address" value={locForm.address} onChange={(e) => setLocForm({ ...locForm, address: e.target.value })} className="px-3 py-2.5 rounded-xl border border-[#dce1d2]" />
+              <input type="text" placeholder="Accepted Localities (comma-separated)" value={locForm.localitiesText} onChange={(e) => setLocForm({ ...locForm, localitiesText: e.target.value })} className="px-3 py-2.5 rounded-xl border border-[#dce1d2]" />
             </div>
             <GoogleMapsView
               mode="picker"
-              heightClass="h-56"
+              heightClass="h-60"
               selectedLocation={locForm}
               onLocationChange={(loc) => setLocForm((prev) => ({ ...prev, ...loc }))}
+              onConfirmSave={(loc) => {
+                const updated = { ...locForm, ...loc };
+                setLocForm(updated);
+                return runAction('update_service_location', undefined, {
+                  ...updated,
+                  localities: updated.localitiesText.split(',').map((l) => l.trim()).filter(Boolean),
+                });
+              }}
             />
             <button
               type="button"
@@ -310,7 +318,7 @@ export default function ServicePartnerDashboard() {
                   localities: locForm.localitiesText.split(',').map((l) => l.trim()).filter(Boolean),
                 })
               }
-              className="px-5 py-2.5 rounded-xl bg-navy-900 text-white font-semibold cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-[#183f36] hover:bg-[#13322b] text-white font-semibold cursor-pointer"
             >
               Update Coverage Locations
             </button>

@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
+import { isAdminRole } from '@/lib/rbac';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +19,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ dbConnected: false, categories: [], services: [], leads: [], appointments: [], reviews: [] });
   }
 
-  const isAdmin = session.roles?.includes('admin');
+  const isAdmin = isAdminRole(session.roles || []);
   const requestedProviderId = req.nextUrl.searchParams.get('providerId');
 
   const profRes =
@@ -76,7 +77,7 @@ export async function POST(req: NextRequest) {
   }
 
   const { action, payload = {} } = body;
-  const isAdmin = session.roles?.includes('admin');
+  const isAdmin = isAdminRole(session.roles || []);
   const { data: ownProfile } = await supabase
     .from('service_provider_profiles')
     .select('id, is_active, approval_status')
