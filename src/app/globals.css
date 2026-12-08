@@ -5,24 +5,33 @@
 @tailwind utilities;
 
 :root {
-  --needora-navy: #101A43;
-  --needora-navy-secondary: #18275B;
-  --needora-orange: #FF681E;
-  --needora-orange-hover: #F15A16;
-  --needora-white: #FFFFFF;
-  --needora-bg-light: #F7F8FC;
-  --needora-lavender: #F0EEFF;
-  --needora-text-primary: #151B35;
-  --needora-text-secondary: #70778A;
-  --needora-success: #16865C;
-  --needora-border: #E8EAF0;
+  --nd-forest: #244B38;
+  --nd-beige: #F3EBDD;
+  --nd-sage: #DDE8DC;
+  --nd-gold: #C49A55;
+  --nd-cream: #FFF9F0;
+  --nd-charcoal: #292D29;
+  --nd-olive: #87966A;
+  --nd-brown: #B99B7B;
+
+  --needora-navy: #244B38;
+  --needora-navy-secondary: #2F5E47;
+  --needora-orange: #C49A55;
+  --needora-orange-hover: #B18845;
+  --needora-white: #FFF9F0;
+  --needora-bg-light: #F3EBDD;
+  --needora-lavender: #DDE8DC;
+  --needora-text-primary: #292D29;
+  --needora-text-secondary: #87966A;
+  --needora-success: #244B38;
+  --needora-border: #D9CDBB;
   --font-jakarta: 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-inter: 'Inter', system-ui, sans-serif;
 }
 
 body {
-  color: var(--needora-text-primary);
-  background-color: var(--needora-white);
+  color: var(--nd-charcoal);
+  background-color: var(--nd-beige);
   font-family: var(--font-inter);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
@@ -31,21 +40,22 @@ body {
 
 h1, h2, h3, h4, h5, h6, .font-display {
   font-family: var(--font-jakarta);
+  color: var(--nd-charcoal);
 }
 
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #F7F8FC;
+  background: var(--nd-beige);
 }
 ::-webkit-scrollbar-thumb {
-  background: #CBD2E3;
+  background: var(--nd-brown);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #70778A;
+  background: var(--nd-forest);
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -56,12 +66,106 @@ h1, h2, h3, h4, h5, h6, .font-display {
   scrollbar-width: none;
 }
 
+/* Unified 3D Depth System across Needora Website & Portals */
+.nd-perspective {
+  perspective: 1200px;
+}
+
+.nd-3d-card {
+  background: var(--nd-cream);
+  border: 1px solid rgba(185, 155, 123, 0.48);
+  box-shadow:
+    0 18px 34px -18px rgba(41, 45, 41, 0.22),
+    0 5px 0 -1px #e2d5c1,
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  transform-style: preserve-3d;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease, border-color 0.25s ease;
+}
+
+.nd-3d-card:hover {
+  transform: translateY(-4px) rotateX(1.6deg) rotateY(-1.2deg);
+  border-color: var(--nd-gold);
+  box-shadow:
+    0 24px 44px -16px rgba(36, 75, 56, 0.24),
+    0 7px 0 -1px rgba(196, 154, 85, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.nd-3d-surface {
+  background: var(--nd-cream);
+  border: 1px solid rgba(185, 155, 123, 0.45);
+  box-shadow:
+    0 16px 32px -18px rgba(41, 45, 41, 0.2),
+    0 4px 0 -1px #e4d8c5,
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.nd-3d-btn {
+  background: linear-gradient(145deg, #2b5942 0%, #244B38 100%);
+  color: #FFF9F0;
+  border: 1px solid rgba(196, 154, 85, 0.35);
+  box-shadow:
+    0 4px 0 #173324,
+    0 10px 20px -6px rgba(36, 75, 56, 0.36),
+    inset 0 1px 0 rgba(255, 249, 240, 0.24);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.nd-3d-btn:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 6px 0 #173324,
+    0 14px 24px -6px rgba(36, 75, 56, 0.42),
+    inset 0 1px 0 rgba(255, 249, 240, 0.32);
+}
+
+.nd-3d-btn:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 1px 0 #173324,
+    0 4px 10px -4px rgba(36, 75, 56, 0.3);
+}
+
+.nd-3d-gold-btn {
+  background: linear-gradient(145deg, #cfa662 0%, #C49A55 100%);
+  color: #292D29;
+  border: 1px solid rgba(255, 249, 240, 0.55);
+  box-shadow:
+    0 4px 0 #947138,
+    0 10px 20px -6px rgba(196, 154, 85, 0.4),
+    inset 0 1px 0 rgba(255, 249, 240, 0.45);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.nd-3d-gold-btn:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 6px 0 #947138,
+    0 14px 24px -6px rgba(196, 154, 85, 0.48);
+}
+
+.nd-3d-icon-orb {
+  background: linear-gradient(145deg, #DDE8DC 0%, #c8d9c7 100%);
+  color: #244B38;
+  border: 1px solid rgba(36, 75, 56, 0.16);
+  box-shadow:
+    0 4px 0 rgba(36, 75, 56, 0.16),
+    inset 0 1px 0 rgba(255, 249, 240, 0.8);
+}
+
+.nd-3d-sidebar {
+  background: linear-gradient(180deg, #244B38 0%, #1d3d2d 100%);
+  color: #FFF9F0;
+  border-right: 1px solid rgba(196, 154, 85, 0.28);
+  box-shadow: 10px 0 30px -16px rgba(41, 45, 41, 0.38);
+}
+
 @keyframes floatSlow {
   0%, 100% {
-    transform: translateY(0px);
+    transform: translateY(0px) rotateX(0deg);
   }
   50% {
-    transform: translateY(-7px);
+    transform: translateY(-7px) rotateX(2deg);
   }
 }
 
@@ -70,11 +174,11 @@ h1, h2, h3, h4, h5, h6, .font-display {
 }
 
 .glass-badge {
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 249, 240, 0.92);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid #E8EAF0;
-  box-shadow: 0 12px 32px -8px rgba(16, 26, 67, 0.14);
+  border: 1px solid rgba(185, 155, 123, 0.5);
+  box-shadow: 0 14px 32px -8px rgba(41, 45, 41, 0.16), 0 4px 0 -1px #e2d5c1;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -83,5 +187,9 @@ h1, h2, h3, h4, h5, h6, .font-display {
   .animate-pulse,
   .animate-spin {
     animation: none !important;
+  }
+  .nd-3d-card:hover,
+  .nd-3d-btn:hover {
+    transform: none !important;
   }
 }

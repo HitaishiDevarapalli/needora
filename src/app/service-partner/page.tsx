@@ -10,6 +10,7 @@ import OwnerEnquiries from '@/components/OwnerEnquiries';
 import OwnerProfile from '@/components/OwnerProfile';
 import NeedoraLogo from '@/components/NeedoraLogo';
 import GoogleMapsView from '@/components/maps/GoogleMapsView';
+import Dashboard3DBanner from '@/components/ui/Dashboard3DBanner';
 import { KpiStatCard, StatusBadge } from '@/components/admin/AdminUiPrimitives';
 import {
   LayoutDashboard,
@@ -181,24 +182,25 @@ export default function ServicePartnerDashboard() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-[#F3EBDD] text-[#292D29] flex flex-col lg:flex-row">
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-navy-900 text-white text-xs font-semibold shadow-xl">
+        <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-[#244B38] border border-[#C49A55]/50 text-[#FFF9F0] text-xs font-semibold shadow-xl">
           {toast}
         </div>
       )}
 
-      <aside className="lg:w-64 bg-white border-r border-slate-200 flex flex-col justify-between shrink-0">
+      {/* Service Partner Sidebar — Unified 3D Forest Green Rail */}
+      <aside className="nd-3d-sidebar lg:w-64 flex flex-col justify-between shrink-0">
         <div>
-          <div className="h-16 px-4 border-b border-slate-100 flex items-center justify-between">
+          <div className="h-16 px-4 border-b border-[#FFF9F0]/10 flex items-center justify-between">
             <Link href="/">
-              <NeedoraLogo variant="light" size="sm" />
+              <NeedoraLogo variant="dark" size="sm" />
             </Link>
-            <span className="px-2 py-0.5 rounded bg-navy-900 text-white text-[10px] font-bold">
+            <span className="px-2 py-0.5 rounded-md bg-[#C49A55] text-[#292D29] text-[10px] font-bold tracking-wider">
               SERVICE PRO
             </span>
           </div>
-          <nav className="p-3 space-y-1">
+          <nav className="p-3 space-y-1.5">
             {sidebarItems.map((item) => {
               const Icon = item.icon;
               const active = tab === item.id;
@@ -207,16 +209,22 @@ export default function ServicePartnerDashboard() {
                   key={item.id}
                   type="button"
                   onClick={() => setTab(item.id)}
-                  className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
-                    active ? 'bg-navy-900 text-white' : 'text-navy-800 hover:bg-slate-100'
+                  className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold cursor-pointer transition-all ${
+                    active
+                      ? 'bg-[#DDE8DC] text-[#244B38] shadow-[0_4px_0_#b7cab6,inset_0_1px_0_#FFF9F0]'
+                      : 'text-[#DDE8DC] hover:bg-[#FFF9F0]/10 hover:text-[#FFF9F0] hover:translate-x-0.5'
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
-                    <Icon className={`w-4 h-4 ${active ? 'text-brand-400' : 'text-slate-500'}`} />
+                    <Icon className={`w-4 h-4 ${active ? 'text-[#244B38]' : 'text-[#C49A55]'}`} />
                     <span>{item.label}</span>
                   </span>
                   {Number(countsMap[item.id] || 0) > 0 && (
-                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${active ? 'bg-white/20 text-white' : 'bg-[#e9efe1] text-[#183f36]'}`}>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        active ? 'bg-[#244B38] text-[#FFF9F0]' : 'bg-[#C49A55] text-[#292D29]'
+                      }`}
+                    >
                       {countsMap[item.id]}
                     </span>
                   )}
@@ -226,38 +234,35 @@ export default function ServicePartnerDashboard() {
           </nav>
         </div>
 
-        <div className="p-3 border-t border-[#e5e7df] space-y-2">
+        <div className="p-3 border-t border-[#FFF9F0]/10 space-y-2">
           <Link
             href="/profile"
-            className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-[#dce1d2] text-xs font-semibold text-[#182b2a] hover:bg-[#f5f4ec]"
+            className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-[#DDE8DC]/30 bg-[#FFF9F0]/10 text-xs font-semibold text-[#FFF9F0] hover:bg-[#FFF9F0]/20 transition"
           >
-            <ArrowRightLeft className="w-3.5 h-3.5 text-[#183f36]" />
+            <ArrowRightLeft className="w-3.5 h-3.5 text-[#C49A55]" />
             <span>Switch to Customer</span>
           </Link>
           <button
             type="button"
             onClick={() => void handleSignOut()}
             disabled={signingOut}
-            className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-[#efd6cc] bg-[#f8e8e2]/60 text-xs font-semibold text-[#a24a35] hover:bg-[#f8e8e2] disabled:opacity-60"
+            className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-[#C49A55]/45 bg-[#292D29]/35 text-xs font-semibold text-[#FFF9F0] hover:bg-[#292D29]/60 disabled:opacity-60 cursor-pointer transition"
           >
-            <LogOut className="w-3.5 h-3.5" />
+            <LogOut className="w-3.5 h-3.5 text-[#C49A55]" />
             <span>{signingOut ? 'Signing out...' : 'Sign out'}</span>
           </button>
         </div>
       </aside>
 
-      <main className="flex-1 p-5 sm:p-8 max-w-6xl w-full mx-auto space-y-6">
-        <div className="flex items-center justify-between bg-white rounded-2xl border border-[#e5e7df] p-5">
-          <div>
-            <div className="text-xs text-[#687761]">
-              {data?.profile?.verified ? 'Approved Service Partner Workspace' : 'Registered Service Workspace (KYC Review)'}
-            </div>
-            <h1 className="font-display text-xl font-bold text-[#182b2a]">
-              {data?.profile?.name || 'Service Partner'}
-            </h1>
-          </div>
-          <StatusBadge status={data?.profile?.status || 'pending'} />
-        </div>
+      <main className="nd-perspective flex-1 p-5 sm:p-8 max-w-6xl w-full mx-auto space-y-6">
+        <Dashboard3DBanner
+          eyebrow={data?.profile?.verified ? 'APPROVED SERVICE PARTNER WORKSPACE' : 'REGISTERED SERVICE WORKSPACE'}
+          title={data?.profile?.name || 'Service Partner'}
+          subtitle="Manage your service catalog, doorstep bookings, incoming leads, availability slots, and coverage maps."
+          badgeText={data?.profile?.status || 'pending'}
+          icon={<Wrench className="w-6 h-6" />}
+          rightSlot={<StatusBadge status={data?.profile?.status || 'pending'} />}
+        />
 
         {!data?.profile?.verified && (
           <div className="rounded-2xl border border-[#dce1d2] bg-[#f5f4ec] p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
