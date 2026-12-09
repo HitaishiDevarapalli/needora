@@ -37,9 +37,9 @@ export default function BecomeServicePartnerPage() {
     selectedCategory: SERVICE_CATEGORIES[0].name,
     skillsInput: '',
     description: '',
-    locationsInput: 'Nidamuru Main Road, Benz Circle, Patamata',
-    city: 'Nidamuru',
-    state: 'Andhra Pradesh' as 'Telangana' | 'Andhra Pradesh',
+    locationsInput: 'Nidamanuru, Vijayawada, Ramavarapadu',
+    city: 'Nidamanuru',
+    state: 'Andhra Pradesh' as 'Andhra Pradesh',
     pincode: '521104',
     workingHours: '08:00 AM - 08:00 PM',
     latitude: null as number | null,
@@ -94,7 +94,7 @@ export default function BecomeServicePartnerPage() {
               ? row.service_localities.join(', ')
               : prev.locationsInput,
             city: row.city || prev.city,
-            state: row.state === 'Telangana' ? 'Telangana' : 'Andhra Pradesh',
+            state: row.state === 'Andhra Pradesh' ? 'Andhra Pradesh' : 'Andhra Pradesh',
             pincode: row.pincode || prev.pincode,
             workingHours: row.working_hours || prev.workingHours,
             profileImage: row.profile_image_url || prev.profileImage,
@@ -137,7 +137,7 @@ export default function BecomeServicePartnerPage() {
               ...prev,
               locationsInput: hit.locality || hit.formattedAddress || prev.locationsInput,
               city: hit.city || prev.city,
-              state: String(hit.state || '').includes('Telangana') ? 'Telangana' : 'Andhra Pradesh',
+              state: String(hit.state || '').includes('Telangana') ? 'Andhra Pradesh' : 'Andhra Pradesh',
               pincode:
                 hit.postalCode && /^[1-9][0-9]{5}$/.test(hit.postalCode) ? hit.postalCode : prev.pincode,
               latitude: lat,
@@ -456,12 +456,11 @@ export default function BecomeServicePartnerPage() {
                   <select
                     value={form.state}
                     onChange={(e) =>
-                      setForm({ ...form, state: e.target.value as 'Telangana' | 'Andhra Pradesh' })
+                      setForm({ ...form, state: e.target.value as 'Andhra Pradesh' })
                     }
                     className="px-3 py-2.5 rounded-lg border border-[#dde1d4] bg-white"
                   >
-                    <option value="Andhra Pradesh">Andhra Pradesh</option>
-                    <option value="Telangana">Telangana</option>
+                    <option value="Andhra Pradesh">Andhra Pradesh (Nidamanuru · Vijayawada · Ramavarapadu)</option>
                   </select>
                   <input
                     type="text"
@@ -492,7 +491,7 @@ export default function BecomeServicePartnerPage() {
                       ...prev,
                       locationsInput: loc.locality || loc.address || prev.locationsInput,
                       city: loc.city || prev.city,
-                      state: String(loc.state || '').includes('Telangana') ? 'Telangana' : 'Andhra Pradesh',
+                      state: String(loc.state || '').includes('Telangana') ? 'Andhra Pradesh' : 'Andhra Pradesh',
                       pincode: loc.postalCode && /^[1-9][0-9]{5}$/.test(loc.postalCode) ? loc.postalCode : prev.pincode,
                       latitude: loc.latitude,
                       longitude: loc.longitude,

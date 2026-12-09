@@ -14,7 +14,7 @@ export default function ProfileFavouritesPage() {
     <ProfileSubpageShell
       error={error} loading={loading}
       title="Favourite Businesses & Technicians"
-      subtitle="Preferred verified merchants saved in customer_favourites across Telangana & Andhra Pradesh."
+      subtitle="Preferred verified merchants saved across Nidamanuru, Vijayawada & Ramavarapadu."
     >
       <div className="space-y-3">
         {favs.map((f) => (

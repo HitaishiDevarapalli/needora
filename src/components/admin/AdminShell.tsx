@@ -114,10 +114,12 @@ export function buildAdminSidebar(pendingApprovals: number, openReports: number)
       group: 'Platform Operations',
       items: [
         { id: 'orders', label: 'All Orders', icon: ShoppingBag },
+        { id: 'offline-sales', label: 'Offline Walk-in Sales', icon: ShoppingBag },
         { id: 'bookings', label: 'Service bookings', icon: Calendar },
         { id: 'payments', label: 'Payments', icon: ShoppingBag },
         { id: 'subscriptions', label: 'Subscriptions', icon: History },
         { id: 'enquiries', label: 'Customer Enquiries', icon: MessageSquare },
+        { id: 'support-tickets', label: 'Support Tickets', icon: MessageSquare },
         { id: 'matching', label: 'Provider Matching', icon: GitMerge },
         { id: 'locations', label: 'Locations & Google Maps', icon: MapPin },
         { id: 'notifications', label: 'Notifications', icon: Bell },

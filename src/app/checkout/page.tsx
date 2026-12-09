@@ -84,10 +84,14 @@ export default function CheckoutPage() {
 
   if(pendingOrders.length)return <div className="premium-site"><Header/><main className="premium-container py-16"><h1 className="text-3xl font-semibold">Complete your payment</h1><p className="my-6 text-sm text-slate-600">Your order is reserved. Payment is confirmed only after secure server verification.{paymentReady?.mode==='test'?' This is a Razorpay test payment.':''}</p><PayOrdersButton orderIds={pendingOrders.map(row=>row.id)} requestKey={checkoutKey.current||undefined} name={name} phone={phone} onPaid={()=>router.push('/orders')}/><Link href="/orders" className="mt-8 inline-block text-sm underline">View pending orders</Link></main><Footer/></div>;
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="premium-site min-h-screen bg-[#F3EBDD] text-[#292D29] flex flex-col">
       <Header />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10">
-        <h1 className="mb-6 text-2xl font-extrabold text-navy-900">Reserve for delivery or pickup</h1>
+      <main className="nd-perspective mx-auto w-full max-w-5xl flex-1 px-4 py-10">
+        <div className="mb-4 flex items-center gap-4 text-xs font-semibold">
+          <Link href="/cart" className="text-[#87966A] hover:text-[#244B38]">← Back to Shopping Bag</Link>
+          <Link href="/shops" className="text-[#244B38] hover:underline">Browse Stores</Link>
+        </div>
+        <h1 className="mb-6 text-2xl font-extrabold text-[#292D29]">Reserve for delivery or pickup</h1>
         {error && <p role="alert" className="mb-5 rounded-xl bg-red-50 p-4 text-sm text-red-700">{error}</p>}
         {loading ? <p>Loading your basket…</p> : items.length === 0 ? (
           <div className="rounded-2xl bg-white p-8">

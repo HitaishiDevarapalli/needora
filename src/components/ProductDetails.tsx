@@ -23,7 +23,7 @@ export default function ProductDetails({initialProduct}:{initialProduct:Record<s
   const gallery: string[] = Array.isArray(product.images) && product.images.length
     ? product.images.filter(Boolean)
     : product.image ? [product.image] : [];
-  return <div className="premium-site min-h-screen bg-[#faf9f5] text-[#182b2a] flex flex-col"><Header /><main className="mx-auto max-w-5xl w-full flex-1 px-4 py-10"><Link href="/products" className="text-xs font-semibold text-[#687761] hover:text-[#183f36] underline">← Back to All Products</Link>
+  return <div className="premium-site min-h-screen bg-[#F3EBDD] text-[#292D29] flex flex-col"><Header /><main className="nd-perspective mx-auto max-w-5xl w-full flex-1 px-4 py-10"><div className="flex flex-wrap items-center gap-4 text-xs font-semibold"><Link href="/products" className="text-[#87966A] hover:text-[#244B38] underline">← Back to All Products</Link>{(product.shopSlug||product.shopId)&&<Link href={'/businesses/'+(product.shopSlug||product.shopId)} className="text-[#244B38] hover:underline">← Back to {product.shopName || 'Store'}</Link>}</div>
     {error && <p role="alert" className="my-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}{notice && <p role="status" className="my-4 rounded-xl bg-[#eef5ea] p-3 text-sm text-[#183f36]">{notice} <Link href="/cart" className="font-semibold underline">Open your bag</Link></p>}
     {product && <article className="mt-6 grid gap-8 rounded-3xl border border-[#e5e7df] bg-white p-6 sm:p-8 md:grid-cols-2 shadow-xs">
       <div className="space-y-3">

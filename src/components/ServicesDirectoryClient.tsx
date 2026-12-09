@@ -79,7 +79,7 @@ export default function ServicesDirectoryClient() {
           skills: Array.isArray(p.skills) && p.skills.length > 0 ? p.skills : [p.primary_category || 'Inspection'],
           availability: p.is_online ? 'Online Now' : 'Scheduled Visits',
           startingPrice: minPrice === null ? 'Rate card pending' : `₹${minPrice} visit`,
-          location: `${p.workshop_address || ''}, ${p.city || 'Nidamuru'}`,
+          location: `${p.workshop_address || ''}, ${p.city || 'Nidamanuru'}`,
           avatar:
             'https://images.unsplash.com/photo-1581578731548-c64645cc6952?w=300&auto=format&fit=crop&q=80',
           phone: p.contact_phone || '',
@@ -133,8 +133,8 @@ export default function ServicesDirectoryClient() {
         <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
           Explore All Local Services
         </h1>
-        <p className="text-sm sm:text-base text-slate-500 mt-2 max-w-2xl">
-          Verified service specialists across Hyderabad, Nidamuru, Guntur, Visakhapatnam &amp; Telangana/AP hubs. Direct doorstep payment after inspection.
+        <p className="text-sm sm:text-base text-[#87966A] mt-2 max-w-2xl">
+          Verified service specialists across Nidamanuru, Vijayawada &amp; Ramavarapadu. Direct doorstep payment after inspection.
         </p>
       </div>
 

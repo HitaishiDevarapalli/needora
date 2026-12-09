@@ -18,6 +18,7 @@ export async function GET(request: Request) {
     'product_reels', 'events', 'coupons_offers', 'platform_reports_complaints', 'provider_leads',
     'service_matching_agreements', 'notifications', 'admin_audit_logs', 'conversations',
     'customer_searches', 'flagged_content', 'platform_settings', 'orders', 'customer_enquiries', 'admin_users',
+    'support_tickets', 'pos_sales_imports',
   ];
   const results = await Promise.all(tables.map(table => database.from(table).select('*', { count: 'exact' }).limit(1000)));
   if (results.some(result => result.error)) return NextResponse.json({ error: 'Unable to load admin records.' }, { status: 503 });
@@ -132,13 +133,41 @@ export async function GET(request: Request) {
     aiConversations: rows.conversations.map(row => ({ ...row, updatedAt: row.updated_at })),
     searchQueries: rows.customer_searches, settings: rows.platform_settings.map(row => ({ id: row.id, key: row.setting_name, value: row.setting_value })),
     orders, enquiries,
+    supportTickets: (rows.support_tickets || []).map((row: any) => {
+      const cust = customers.find((c) => c.id === row.customer_id);
+      return {
+        id: row.id,
+        customerId: row.customer_id,
+        customerName: cust?.name || 'Customer',
+        customerEmail: cust?.email || '',
+        customerPhone: cust?.phone || '',
+        subject: row.subject,
+        description: row.description,
+        status: row.status || 'open',
+        adminResolutionNotes: row.admin_resolution_notes || '',
+        createdAt: row.created_at,
+      };
+    }),
+    offlineSales: (rows.pos_sales_imports || []).map((row: any) => ({
+      id: row.id,
+      retailerId: row.retailer_id,
+      shopName: retailers.find((r) => r.id === row.retailer_id)?.businessName || 'Local Store',
+      customerName: row.customer_name,
+      customerMobileHash: row.customer_mobile_hash,
+      productCategory: row.product_category,
+      brandModel: row.brand_model,
+      invoiceNumber: row.invoice_number,
+      purchaseDate: row.purchase_date,
+      warrantyMonths: row.warranty_months,
+      createdAt: row.created_at,
+    })),
     mapPins: [...retailers, ...providers].map(row => ({ ...row, name: row.businessName })),
     // View tracking is not present in the canonical schema.
     growthSeries: [], popularServiceCategories: [], recentActivities: [], topViewedShops: [], topViewedProducts: [], locations: [],
     truncated: results.some(result => (result.count || 0) > 1000),
   };
   const fieldModules: Record<string, AdminModuleId> = {
-    customers:'customers',retailers:'retailers',providers:'providers',shops:'shops',retailerApplications:'retailer-applications',serviceApplications:'service-applications',products:'products',categories:'product-categories',reels:'reels-all',kycQueue:'kyc',events:'events',offers:'offers',reports:'reports',matches:'matching',agreements:'agreements',notifications:'notifications',auditLogs:'logs',adminUsers:'roles',aiConversations:'ai-monitoring',searchQueries:'ai-monitoring',settings:'settings',orders:'orders',enquiries:'enquiries',recentRegistrations:'customers',mapPins:'locations',
+    customers:'customers',retailers:'retailers',providers:'providers',shops:'shops',retailerApplications:'retailer-applications',serviceApplications:'service-applications',products:'products',categories:'product-categories',reels:'reels-all',kycQueue:'kyc',events:'events',offers:'offers',reports:'reports',matches:'matching',agreements:'agreements',notifications:'notifications',auditLogs:'logs',adminUsers:'roles',aiConversations:'ai-monitoring',searchQueries:'ai-monitoring',settings:'settings',orders:'orders',enquiries:'enquiries',supportTickets:'support-tickets',offlineSales:'offline-sales',recentRegistrations:'customers',mapPins:'locations',
   };
   for (const [field,module] of Object.entries(fieldModules)) if (!canAccessModule(session.role,module)) payload[field] = [];
   return NextResponse.json(payload);

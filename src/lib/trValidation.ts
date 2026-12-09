@@ -8,12 +8,11 @@ export const TR_REGEX = {
   PINCODE: /^[1-9][0-9]{5}$/,
 } as const;
 
-export const ALLOWED_STATES = ['Telangana', 'Andhra Pradesh'] as const;
+export const ALLOWED_STATES = ['Andhra Pradesh'] as const;
 export type AllowedState = (typeof ALLOWED_STATES)[number];
 
 export const TS_AP_CITIES: Record<AllowedState, string[]> = {
-  Telangana: ['Hyderabad', 'Warangal', 'Nizamabad', 'Karimnagar', 'Khammam', 'Secunderabad'],
-  'Andhra Pradesh': ['Nidamuru', 'Visakhapatnam', 'Guntur', 'Tirupati', 'Nellore', 'Kurnool', 'Rajahmundry'],
+  'Andhra Pradesh': ['Nidamanuru', 'Vijayawada', 'Ramavarapadu', 'Benz Circle', 'Patamata', 'Labbipet', 'Poranki'],
 };
 
 export const TS_AP_BOUNDS = {

@@ -19,7 +19,7 @@ const retailerApplySchema = z.object({
   address: z.string().trim().min(4, 'Enter the shop street address.'),
   locality: z.string().trim().optional().default(''),
   city: z.string().trim().min(2, 'Enter the shop city.'),
-  state: z.enum(['Telangana', 'Andhra Pradesh']).default('Andhra Pradesh'),
+  state: z.enum(['Andhra Pradesh']).default('Andhra Pradesh'),
   pincode: z.string().trim().regex(/^[1-9][0-9]{5}$/, 'Enter a valid 6-digit Indian pincode (e.g. 520001).'),
   latitude: z.number().nullable().optional(),
   longitude: z.number().nullable().optional(),
@@ -47,7 +47,7 @@ const serviceApplySchema = z.object({
   description: z.string().trim().min(5, 'Enter at least 5 characters describing your services.'),
   serviceLocations: z.array(z.string()).min(1, 'Enter service localities.'),
   city: z.string().trim().min(2, 'Enter your base city.'),
-  state: z.enum(['Telangana', 'Andhra Pradesh']).default('Andhra Pradesh'),
+  state: z.enum(['Andhra Pradesh']).default('Andhra Pradesh'),
   kycDocUrl: z.string().trim().min(2, 'Upload a KYC verification document before submitting.').max(500),
   workingHours: z.string().trim().min(2, 'Enter your working hours.'),
   latitude: z.number().nullable().optional(),
@@ -72,26 +72,14 @@ export async function POST(request: Request) {
 
   const body = parsed.data;
   const CITY_COORDS: Record<string, { lat: number; lng: number }> = {
-    nidamuru: { lat: 16.4326, lng: 80.6542 },
+    nidamanuru: { lat: 16.4326, lng: 80.6542 },
     nidamarru: { lat: 16.4326, lng: 80.6542 },
+    ramavarapadu: { lat: 16.5269, lng: 80.6822 },
+    ramavarappadu: { lat: 16.5269, lng: 80.6822 },
     vijayawada: { lat: 16.5062, lng: 80.648 },
-    hyderabad: { lat: 17.385, lng: 78.4867 },
-    visakhapatnam: { lat: 17.6868, lng: 83.2185 },
-    vizag: { lat: 17.6868, lng: 83.2185 },
     guntur: { lat: 16.3067, lng: 80.4365 },
-    tirupati: { lat: 13.6288, lng: 79.4192 },
-    warangal: { lat: 17.9689, lng: 79.5941 },
-    secunderabad: { lat: 17.4399, lng: 78.4983 },
-    karimnagar: { lat: 18.4386, lng: 79.1288 },
-    khammam: { lat: 17.2473, lng: 80.1514 },
-    nellore: { lat: 14.4426, lng: 79.9865 },
-    kurnool: { lat: 15.8281, lng: 78.0373 },
-    rajahmundry: { lat: 17.0005, lng: 81.804 },
-    nizamabad: { lat: 18.6725, lng: 78.0941 },
   };
-  const fallbackCity =
-    CITY_COORDS[body.city.trim().toLowerCase()] ||
-    (body.state === 'Telangana' ? CITY_COORDS.hyderabad : CITY_COORDS.nidamuru);
+  const fallbackCity = CITY_COORDS[body.city.trim().toLowerCase()] || CITY_COORDS.nidamanuru;
   const rawLat = body.latitude;
   const rawLng = body.longitude;
   const inBounds =

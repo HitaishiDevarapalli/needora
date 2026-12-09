@@ -18,7 +18,7 @@ export interface UnifiedUserSession {
   serviceStatus: 'none' | 'pending' | 'approved' | 'rejected' | 'suspended';
   retailerId?: string;
   providerId?: string;
-  state?: 'Telangana' | 'Andhra Pradesh';
+  state?: 'Andhra Pradesh';
   preferredLanguage?: 'en' | 'te' | 'hi';
   isProfileCompleted?: boolean;
   mfaEnabled?: boolean;

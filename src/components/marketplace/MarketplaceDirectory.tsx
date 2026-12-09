@@ -52,7 +52,7 @@ export default function MarketplaceDirectory({
               name: it.name,
               category: it.category || 'Local Partner',
               address: it.address || it.locality || '',
-              city: it.city || 'Nidamuru',
+              city: it.city || 'Nidamanuru',
               latitude: Number(it.latitude),
               longitude: Number(it.longitude),
               distanceKm: Number(it.distanceKm),
@@ -180,7 +180,7 @@ export default function MarketplaceDirectory({
       <main className="directory-page">
         <div className="premium-container">
           <nav className="directory-breadcrumb">
-            <Link href="/">The neighbourhood</Link>
+            <Link href="/" className="font-semibold text-[#244B38] hover:underline">← Back to Storefront</Link>
             <ArrowRight size={11} />
             <span>{kind === 'all' ? 'Discover' : kind}</span>
           </nav>

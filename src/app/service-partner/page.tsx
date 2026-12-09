@@ -60,7 +60,7 @@ export default function ServicePartnerDashboard() {
   });
   const [locForm, setLocForm] = useState({
     address: '',
-    city: 'Nidamuru',
+    city: 'Nidamanuru',
     localitiesText: '',
     latitude: 16.4326,
     longitude: 80.6542,
@@ -88,7 +88,7 @@ export default function ServicePartnerDashboard() {
           });
           setLocForm({
             address: json.profile.branch?.address || '',
-            city: json.profile.branch?.city || 'Nidamuru',
+            city: json.profile.branch?.city || 'Nidamanuru',
             localitiesText: (firstService?.serviceAreas || [])
               .map((a: any) => a.locality || a.city)
               .join(', '),

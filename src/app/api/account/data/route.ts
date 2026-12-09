@@ -12,7 +12,7 @@ const tables: Record<string, string> = {
 const addressSchema = z.object({
   id: z.string().uuid().optional(), label: z.enum(['Home', 'Work', 'Other']),
   addressLine: z.string().trim().min(4), locality: z.string().trim().min(2), city: z.string().trim().min(2),
-  state: z.enum(['Telangana', 'Andhra Pradesh']), pincode: z.string().regex(/^[1-9][0-9]{5}$/),
+  state: z.enum(['Andhra Pradesh']), pincode: z.string().regex(/^[1-9][0-9]{5}$/),
   latitude: z.number().min(12.6).max(19.95).nullable().default(null), longitude: z.number().min(76.7).max(84.85).nullable().default(null),
   isDefault: z.boolean().default(false),
 });

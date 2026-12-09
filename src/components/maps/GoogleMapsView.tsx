@@ -156,7 +156,7 @@ export default function GoogleMapsView({
   const [activeMarker, setActiveMarker] = useState<MapMarkerItem | null>(markers[0] || null);
   const [picked, setPicked] = useState<PickedLocationPayload>({
     address: selectedLocation?.address || '',
-    city: selectedLocation?.city || 'Nidamuru',
+    city: selectedLocation?.city || 'Nidamanuru',
     state: 'Andhra Pradesh',
     country: 'India',
     postalCode: '521104',
@@ -228,7 +228,7 @@ export default function GoogleMapsView({
   const reverseGeocodeCoords = async (lat: number, lng: number) => {
     let address = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
     let locality = '';
-    let city = picked.city || 'Nidamuru';
+    let city = picked.city || 'Nidamanuru';
     let state = picked.state || 'Andhra Pradesh';
     let country = 'India';
     let postalCode = picked.postalCode || '';
@@ -388,7 +388,7 @@ export default function GoogleMapsView({
     const next: PickedLocationPayload = {
       address: place.formattedAddress,
       locality: place.locality,
-      city: place.city || 'Nidamuru',
+      city: place.city || 'Nidamanuru',
       state: place.state || 'Andhra Pradesh',
       country: place.country || 'India',
       postalCode: place.postalCode || '521104',

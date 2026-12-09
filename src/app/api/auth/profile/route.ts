@@ -20,7 +20,7 @@ const profileSchema = z.object({
   city: z.string().trim().max(150).optional(),
   locationLabel: z.string().trim().max(500).optional(),
   fullName: z.string().trim().min(2).max(100).optional(),
-  state: z.enum(['Telangana', 'Andhra Pradesh']).optional(),
+  state: z.enum(['Andhra Pradesh']).optional(),
   preferredLanguage: z.enum(['en', 'te', 'hi']).optional(),
 }).refine((value) => Object.values(value).some((item) => item !== undefined));
 

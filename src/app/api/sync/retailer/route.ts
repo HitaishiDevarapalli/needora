@@ -200,7 +200,7 @@ export async function POST(req: NextRequest) {
           return NextResponse.json({ error: 'Shop address and city are required.' }, { status: 400 });
         }
         const rawState = String(payload.state || '');
-        const state = rawState.includes('Telangana') ? 'Telangana' : 'Andhra Pradesh';
+        const state = rawState.includes('Telangana') ? 'Andhra Pradesh' : 'Andhra Pradesh';
         const rawPin = String(payload.pincode || payload.postalCode || '').replace(/\D/g, '');
         const pincode = /^[1-9][0-9]{5}$/.test(rawPin) ? rawPin : '520010';
         const { data, error } = await supabase

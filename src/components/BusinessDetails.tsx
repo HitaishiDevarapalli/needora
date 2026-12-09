@@ -120,7 +120,7 @@ export default function BusinessDetails({businessId}:{businessId:string}) {
       setBusiness({
         ...row,
         category: row.category?.name || row.primary_category || '',
-        city: branch.city || row.city || 'Nidamuru',
+        city: branch.city || row.city || 'Nidamanuru',
         pincode: branch.pincode || row.pincode || '',
         address: branch.address || row.address_line || '',
         phone: branch.phone || row.contact_phone || '',
@@ -476,7 +476,7 @@ export default function BusinessDetails({businessId}:{businessId:string}) {
                     name: business.name,
                     category: business.category || 'Local Business',
                     address: business.address || '',
-                    city: business.city || 'Nidamuru',
+                    city: business.city || 'Nidamanuru',
                     latitude: Number((business as any).latitude || 16.4326),
                     longitude: Number((business as any).longitude || 80.6542),
                     businessType: 'retailer',

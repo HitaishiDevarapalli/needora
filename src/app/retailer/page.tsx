@@ -66,7 +66,7 @@ export default function RetailerPartnerDashboard() {
   };
 
   const [shopForm, setShopForm] = useState({ name: '', description: '', logo: '', coverImage: '' });
-  const [locForm, setLocForm] = useState({ address: '', locality: '', city: 'Nidamuru', latitude: 16.4326, longitude: 80.6542 });
+  const [locForm, setLocForm] = useState({ address: '', locality: '', city: 'Nidamanuru', latitude: 16.4326, longitude: 80.6542 });
   const [productForm, setProductForm] = useState({
     name: '',
     brand: '',
@@ -100,7 +100,7 @@ export default function RetailerPartnerDashboard() {
             setLocForm({
               address: json.shop.branch.address || '',
               locality: json.shop.branch.locality || '',
-              city: json.shop.branch.city || 'Nidamuru',
+              city: json.shop.branch.city || 'Nidamanuru',
               latitude: json.shop.branch.latitude ?? 16.4326,
               longitude: json.shop.branch.longitude ?? 80.6542,
             });

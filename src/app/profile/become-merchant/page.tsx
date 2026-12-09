@@ -28,7 +28,7 @@ export default function BecomeMerchantPage() {
             </div>
             <h2 className="mt-4 text-lg font-bold text-[#182b2a]">Retailer Partner</h2>
             <p className="mt-1.5 text-xs text-[#687761] leading-relaxed">
-              For physical stores, electronics showrooms, pharmacies, and supermarkets in Telangana &amp; Andhra Pradesh. Publish catalogs, 9:16 reels, and local inventory.
+              For physical stores, electronics showrooms, pharmacies, and supermarkets in Nidamanuru, Vijayawada &amp; Ramavarapadu. Publish catalogs, 9:16 reels, and local inventory.
             </p>
           </div>
           <Link href="/partner/retailer" className="premium-button mt-6 w-full">

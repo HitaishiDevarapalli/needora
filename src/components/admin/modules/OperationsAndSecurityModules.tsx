@@ -925,6 +925,134 @@ export default function OperationsAndSecurityModules({
     );
   }
 
+  // F3B. CUSTOMER SUPPORT TICKETS
+  if (activeModule === 'support-tickets') {
+    const cols: DataColumn<any>[] = [
+      {
+        key: 'subject',
+        label: 'Support Request',
+        render: (r) => (
+          <div>
+            <div className="font-bold text-[#292D29]">{r.subject}</div>
+            <div className="text-xs text-[#292D29]/75 mt-0.5 line-clamp-2">{r.description}</div>
+            {r.adminResolutionNotes && (
+              <div className="text-[11px] text-[#244B38] mt-1 font-medium">
+                Admin Note: {r.adminResolutionNotes}
+              </div>
+            )}
+          </div>
+        ),
+      },
+      {
+        key: 'customer',
+        label: 'Customer',
+        render: (r) => (
+          <div>
+            <div className="font-semibold text-[#292D29]">{r.customerName}</div>
+            <div className="text-[11px] text-[#292D29]/70">{r.customerEmail || r.customerPhone || r.customerId}</div>
+          </div>
+        ),
+      },
+      {
+        key: 'status',
+        label: 'Status',
+        render: (r) => <StatusBadge status={r.status} />,
+      },
+      {
+        key: 'actions',
+        label: 'Actions',
+        render: (r) => (
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() =>
+                onRunAction('resolve_support_ticket', r.id, {
+                  status: 'in_review',
+                  adminResolutionNotes: 'Assigned to Needora Support Desk for verification.',
+                })
+              }
+              className="px-2.5 py-1 rounded-lg bg-[#FFF9F0] border border-[#C49A55]/60 text-[#292D29] text-xs font-semibold cursor-pointer hover:bg-[#F3EBDD]"
+            >
+              In Review
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                onRunAction('resolve_support_ticket', r.id, {
+                  status: 'resolved',
+                  adminResolutionNotes: 'Resolved by Needora Admin.',
+                })
+              }
+              className="px-2.5 py-1 rounded-lg bg-[#DDE8DC] border border-[#244B38]/25 text-[#244B38] text-xs font-semibold cursor-pointer hover:bg-[#244B38] hover:text-[#FFF9F0]"
+            >
+              Resolve
+            </button>
+          </div>
+        ),
+      },
+    ];
+
+    return (
+      <ReusableDataTable
+        title="Customer Support Tickets"
+        subtitle="Track and resolve every customer help & support ticket submitted across Needora."
+        rows={data?.supportTickets || []}
+        columns={cols}
+        loading={loading}
+        getSearchText={(r) => `${r.subject} ${r.description} ${r.customerName} ${r.customerEmail} ${r.status}`}
+      />
+    );
+  }
+
+  // F3C. OFFLINE WALK-IN & POS SALES
+  if (activeModule === 'offline-sales') {
+    const cols: DataColumn<any>[] = [
+      {
+        key: 'customerName',
+        label: 'Walk-in Customer',
+        render: (r) => (
+          <div>
+            <div className="font-bold text-[#292D29]">{r.customerName}</div>
+            <div className="text-[11px] text-[#292D29]/70">{r.shopName}</div>
+          </div>
+        ),
+      },
+      {
+        key: 'product',
+        label: 'Product & Brand',
+        render: (r) => (
+          <div>
+            <div className="font-semibold text-[#292D29]">{r.brandModel}</div>
+            <div className="text-[11px] text-[#292D29]/70">{r.productCategory}</div>
+          </div>
+        ),
+      },
+      {
+        key: 'invoice',
+        label: 'Invoice & Warranty',
+        render: (r) => (
+          <div>
+            <div className="font-mono text-xs text-[#244B38] font-semibold">{r.invoiceNumber}</div>
+            <div className="text-[11px] text-[#292D29]/70">
+              {r.purchaseDate} &bull; {r.warrantyMonths} mo warranty
+            </div>
+          </div>
+        ),
+      },
+    ];
+
+    return (
+      <ReusableDataTable
+        title="Offline Walk-in & POS Sales Records"
+        subtitle="Audit in-store walk-in customer purchases recorded by neighbourhood retailers."
+        rows={data?.offlineSales || []}
+        columns={cols}
+        loading={loading}
+        getSearchText={(r) => `${r.customerName} ${r.shopName} ${r.brandModel} ${r.invoiceNumber} ${r.productCategory}`}
+      />
+    );
+  }
+
   // F4. VERIFICATION & KYC
   if (activeModule === 'kyc') {
     const cols: DataColumn<any>[] = [

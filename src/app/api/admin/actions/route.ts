@@ -202,6 +202,22 @@ export async function POST(request: Request) {
         }
         break;
       }
+      case 'resolve_support_ticket': {
+        itemType = 'support_ticket';
+        const nextStatus = String(payload.status || '');
+        if (!['open', 'in_review', 'resolved', 'closed'].includes(nextStatus)) {
+          return NextResponse.json({ error: 'Choose a valid ticket status.' }, { status: 400 });
+        }
+        const reviewer = await database.from('admin_users').select('id').eq('user_id', session.userId).maybeSingle();
+        result = await update('support_tickets', {
+          status: nextStatus,
+          admin_resolution_notes: payload.adminResolutionNotes ? String(payload.adminResolutionNotes).slice(0, 2000) : null,
+          resolved_by_admin_id: reviewer.data?.id || null,
+          resolved_at: ['resolved', 'closed'].includes(nextStatus) ? new Date().toISOString() : null,
+          updated_at: new Date().toISOString(),
+        });
+        break;
+      }
       case 'update_match':
         result = await update('provider_leads', { status: payload.matchStatus });
         break;

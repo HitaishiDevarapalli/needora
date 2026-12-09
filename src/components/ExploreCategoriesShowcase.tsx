@@ -84,7 +84,7 @@ export default function ExploreCategoriesShowcase({
           category: s.name,
           skills: Array.isArray(s.skills) && s.skills.length > 0 ? s.skills : ['Verified Pro'],
           location: `${s.locality || s.city}`,
-          city: s.city || 'Nidamuru',
+          city: s.city || 'Nidamanuru',
           availability: 'Published service',
           rating: 0,
           jobsCompleted: s.reviewsCount || 0,

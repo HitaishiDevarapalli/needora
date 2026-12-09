@@ -39,6 +39,8 @@ export type AdminModuleId =
   | 'retailer-applications'
   | 'service-applications'
   | 'enquiries'
+  | 'support-tickets'
+  | 'offline-sales'
   | 'roles'
   | 'logs'
   | 'settings'
@@ -94,6 +96,8 @@ const ALL_MODULES: AdminModuleId[] = [
   'retailer-applications',
   'service-applications',
   'enquiries',
+  'support-tickets',
+  'offline-sales',
   'roles',
   'logs',
   'settings',
@@ -117,6 +121,7 @@ export const ROLE_ALLOWED_MODULES: Record<AdminRoleKey, AdminModuleId[]> = {
     'matching',
     'agreements',
     'reports',
+    'support-tickets',
     'ai-monitoring',
     'logs',
     'profile',
@@ -174,6 +179,7 @@ export function canPerformAdminAction(role: AdminRoleKey, action: string): boole
       'delete_user',
       'moderate_reel',
       'resolve_report',
+      'resolve_support_ticket',
       'update_match',
       'update_agreement',
     ].includes(action);

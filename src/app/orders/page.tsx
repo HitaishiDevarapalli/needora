@@ -30,13 +30,17 @@ export default function OrdersHistoryPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="premium-site min-h-screen bg-[#F3EBDD] text-[#292D29] flex flex-col">
       <Header />
-      <main className="mx-auto w-full max-w-5xl flex-1 space-y-5 px-4 py-10">
-        <div className="flex items-center justify-between gap-4">
-          <h1 className="text-2xl font-extrabold text-navy-900">My orders</h1>
-          <Link href="/products" className="font-semibold text-brand-600">Browse products</Link>
+      <main className="nd-perspective mx-auto w-full max-w-5xl flex-1 space-y-5 px-4 py-10">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-4 text-xs font-semibold">
+            <Link href="/profile" className="text-[#87966A] hover:text-[#244B38]">← Back to Account</Link>
+            <Link href="/shops" className="text-[#244B38] hover:underline">Browse Stores</Link>
+          </div>
+          <Link href="/products" className="text-xs font-semibold text-[#244B38] underline">Browse products</Link>
         </div>
+        <h1 className="text-2xl font-extrabold text-[#292D29]">My orders</h1>
         {error && <p role="alert" className="text-red-700">{error}</p>}
         {loading ? <p>Loading orders…</p> : !error && orders.length === 0 && <p>You have no saved orders.</p>}
         {orders.map(order => (

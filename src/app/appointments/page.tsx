@@ -49,9 +49,13 @@ export default function AppointmentsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="premium-site min-h-screen bg-[#F3EBDD] text-[#292D29] flex flex-col">
       <Header />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
+      <main className="nd-perspective mx-auto w-full max-w-5xl flex-1 px-4 py-8">
+        <div className="mb-4 flex flex-wrap items-center gap-4 text-xs font-semibold">
+          <Link href="/services" className="text-[#87966A] hover:text-[#244B38]">← Back to Services</Link>
+          <Link href="/profile" className="text-[#244B38] hover:underline">Customer Profile</Link>
+        </div>
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div>
             <h1 className="text-2xl md:text-3xl font-extrabold text-navy-900">

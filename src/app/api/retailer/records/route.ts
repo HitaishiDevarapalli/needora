@@ -54,7 +54,7 @@ const branchSchema = z.object({
   address_line: z.string().trim().min(4).max(1000),
   locality: z.string().trim().min(2).max(100),
   city: z.string().trim().min(2).max(100),
-  state: z.enum(['Telangana', 'Andhra Pradesh']),
+  state: z.enum(['Andhra Pradesh']),
   pincode: z.string().regex(/^[1-9][0-9]{5}$/),
   latitude: z.number().min(12.6).max(19.95),
   longitude: z.number().min(76.7).max(84.85),

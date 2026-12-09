@@ -27,7 +27,7 @@ import { getTrSession, type TrCustomerSession } from '@/lib/trClientStore';
 
 const PROFILE_MENU_ITEMS = [
   { href: '/profile/saved', label: '1. Saved Items', desc: 'Saved products, services & short reels', icon: Bookmark },
-  { href: '/profile/favourites', label: '2. Favourite Merchants', desc: 'Preferred Telangana & AP shops and technicians', icon: Heart },
+  { href: '/profile/favourites', label: '2. Favourite Merchants', desc: 'Preferred Nidamanuru, Vijayawada & Ramavarapadu shops', icon: Heart },
   { href: '/profile/edit', label: '3. Edit Profile', desc: 'Update display name, avatar & operating state', icon: UserCog },
   { href: '/profile/transactions', label: '4. My Transactions (₹0 Fee)', desc: 'Product enquiries, service visits & POS receipts', icon: ReceiptIndianRupee },
   { href: '/profile/language', label: '5. Choose Language', desc: 'Switch English, తెలుగు or हिंदी', icon: Languages },
@@ -42,6 +42,8 @@ const PROFILE_MENU_ITEMS = [
 
 export default function CustomerProfilePage() {
   const [session, setSession] = useState<TrCustomerSession | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [authenticated, setAuthenticated] = useState(false);
   const [dbProfile, setDbProfile] = useState<{
     full_name?: string | null;
     mobile_number?: string | null;
@@ -52,12 +54,16 @@ export default function CustomerProfilePage() {
   useEffect(() => {
     const update = () => setSession(getTrSession());
     update();
-    fetch('/api/auth/profile', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (data?.profile) setDbProfile(data.profile);
+    Promise.all([
+      fetch('/api/auth/session', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
+      fetch('/api/auth/profile', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
+    ])
+      .then(([sessData, profData]) => {
+        if (sessData?.authenticated) setAuthenticated(true);
+        if (profData?.profile) setDbProfile(profData.profile);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setAuthLoading(false));
     window.addEventListener('needora_storage_update', update);
     return () => window.removeEventListener('needora_storage_update', update);
   }, []);
@@ -83,9 +89,9 @@ export default function CustomerProfilePage() {
                 className="nd-3d-gold-btn inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold"
               >
                 <MapPin className="h-4 w-4" />
-                Saved TS/AP Addresses
+                Saved Neighbourhood Addresses
               </Link>
-              {!session && !dbProfile && (
+              {!authLoading && !authenticated && !session && !dbProfile && (
                 <Link
                   href="/login"
                   className="inline-flex items-center gap-1.5 rounded-xl border border-[#FFF9F0]/40 bg-[#FFF9F0]/15 px-4 py-2 text-xs font-bold text-[#FFF9F0] hover:bg-[#FFF9F0]/25"

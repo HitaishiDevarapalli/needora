@@ -33,6 +33,8 @@ export const ADMIN_MODULE_SLUGS = [
   'business-listings',
   'service-moderation',
   'enquiries',
+  'support-tickets',
+  'offline-sales',
   'audit-logs',
   'profile',
 ] as const;

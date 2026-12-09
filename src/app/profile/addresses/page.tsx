@@ -96,8 +96,7 @@ export default function ProfileAddressesPage() {
             if (hit.formattedAddress) setAddressLine(hit.formattedAddress);
             if (hit.locality) setLocality(hit.locality);
             if (hit.city) setCity(hit.city);
-            if (hit.state && String(hit.state).includes('Telangana')) setStateName('Telangana');
-            else if (hit.state) setStateName('Andhra Pradesh');
+            if (hit.state) setStateName('Andhra Pradesh');
             if (hit.postalCode && /^[1-9][0-9]{5}$/.test(hit.postalCode)) setPincode(hit.postalCode);
             setDetectMsg(`Location auto-detected: ${hit.locality || hit.city || 'GPS Pin'}`);
           } else {
@@ -192,7 +191,7 @@ export default function ProfileAddressesPage() {
       error={error || loadError}
       loading={loading}
       title="Saved Service & Pickup Addresses"
-      subtitle="Manage your delivery and service addresses across Telangana and Andhra Pradesh."
+      subtitle="Manage your delivery and service addresses across Nidamanuru, Vijayawada & Ramavarapadu."
     >
       <div className="space-y-3 mb-8">
         {addresses.map((a) => (
@@ -262,7 +261,7 @@ export default function ProfileAddressesPage() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-sm font-bold text-[#182b2a]">
             <Plus className="h-4 w-4 text-[#ed6c37]" />{' '}
-            {editingId ? 'Edit saved address' : 'Add New TS / AP Address'}
+            {editingId ? 'Edit saved address' : 'Add New Neighbourhood Address'}
           </h3>
           <button
             type="button"
@@ -332,7 +331,7 @@ export default function ProfileAddressesPage() {
             type="text"
             value={city}
             onChange={(e) => setCity(e.target.value)}
-            placeholder="City (e.g. Nidamuru) *"
+            placeholder="City (e.g. Nidamanuru, Vijayawada, Ramavarapadu) *"
             className="rounded-xl border border-[#dde1d4] bg-white px-3 py-2.5 text-sm text-[#182b2a]"
           />
         </div>
@@ -342,7 +341,7 @@ export default function ProfileAddressesPage() {
           heightClass="h-52"
           selectedLocation={{
             address: addressLine,
-            city: city || 'Nidamuru',
+            city: city || 'Nidamanuru',
             latitude: coords.latitude,
             longitude: coords.longitude,
           }}
@@ -350,8 +349,7 @@ export default function ProfileAddressesPage() {
             if (loc.address) setAddressLine(loc.address);
             if (loc.locality) setLocality(loc.locality);
             if (loc.city) setCity(loc.city);
-            if (loc.state && String(loc.state).includes('Telangana')) setStateName('Telangana');
-            else if (loc.state) setStateName('Andhra Pradesh');
+            setStateName('Andhra Pradesh');
             if (loc.postalCode && /^[1-9][0-9]{5}$/.test(loc.postalCode)) setPincode(loc.postalCode);
             setCoords({ latitude: loc.latitude, longitude: loc.longitude });
             setDetectMsg(`Map pin selected: ${loc.locality || loc.city || 'Coordinates saved'}`);

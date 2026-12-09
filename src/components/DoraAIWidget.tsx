@@ -18,17 +18,17 @@ import {
 } from 'lucide-react';
 import { getStoredCity } from '@/lib/preferences';
 
-interface DoraRecommendation {
+type DoraRecommendation = {
   id: string;
   type: 'shop' | 'product' | 'service';
   title: string;
   subtitle: string;
   city: string;
-  state: 'Telangana' | 'Andhra Pradesh';
+  state: string;
   priceLabel: string;
   whatsappPhone: string;
   href: string;
-}
+};
 
 interface DoraMessage {
   id: string;
@@ -49,13 +49,30 @@ interface DoraConversation {
 
 const HISTORY_STORAGE_KEY = 'needora_dora_conversations_v35';
 
+function isNonCustomerRoute(path: string | null): boolean {
+  if (!path) return true;
+  const blocked = [
+    '/dora',
+    '/auth/',
+    '/login',
+    '/signup',
+    '/admin',
+    '/retailer',
+    '/service-partner',
+    '/provider',
+    '/partner',
+    '/merchant',
+  ];
+  return blocked.some((prefix) => path === prefix || path.startsWith(prefix));
+}
+
 function makeWelcomeMessage(lang: 'en' | 'te' | 'hi'): DoraMessage {
   const text =
     lang === 'te'
-      ? 'నమస్కారం! నేను Dora AI. తెలంగాణ మరియు ఆంధ్రప్రదేశ్‌లో సమీపంలోని దుకాణాలు, ఉత్పత్తులు లేదా సర్వీస్ టెక్నీషియన్లను కనుగొనడంలో సహాయపడతాను.'
+      ? 'నమస్కారం! నేను Dora AI. నిడమానూరు, విజయవాడ మరియు రామవరప్పాడు పరిసరాల్లోని దుకాణాలు, ఉత్పత్తులు లేదా సర్వీస్ టెక్నీషియన్లను కనుగొనడంలో సహాయపడతాను.'
       : lang === 'hi'
-        ? 'नमस्ते! मैं Dora AI हूँ। मैं आपको तेलंगाना और आंध्र प्रदेश में नजदीकी दुकानें, उत्पाद या सर्विस पार्टनर खोजने में मदद कर सकती हूँ।'
-        : 'Hi! I am Dora AI. Ask me to find verified shops, products, or technicians across Telangana & Andhra Pradesh (₹0 platform fee).';
+        ? 'नमस्ते! मैं Dora AI हूँ। मैं आपको निदमानूरु, विजयवाड़ा और रामावरप्पाडु क्षेत्रों में नजदीकी दुकानें, उत्पाद या सर्विस पार्टनर खोजने में मदद कर सकती हूँ।'
+        : 'Hi! I am Dora AI. Ask me to find verified shops, products, or technicians in Nidamanuru, Vijayawada & Ramavarapadu (₹0 platform fee).';
   return { id: `welcome-${Date.now()}`, sender: 'dora_ai', text };
 }
 
@@ -74,7 +91,10 @@ export default function DoraAIWidget() {
   const [activeId, setActiveId] = useState<string>('');
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
+  const hiddenWidget = isNonCustomerRoute(pathname);
+
   useEffect(() => {
+    if (hiddenWidget) return;
     let active=true;
     const fresh=()=>{const conversation:DoraConversation={id:'conv-'+Date.now(),title:'New Conversation',is_deleted:false,deleted_at:null,updated_at:new Date().toISOString(),messages:[makeWelcomeMessage('en')]};setConversations([conversation]);setActiveId(conversation.id);};
     const load=async()=>{
@@ -84,7 +104,7 @@ export default function DoraAIWidget() {
       }catch{if(active){fresh();setHistoryError('Saved history could not be loaded. You can still search.');}}
     };void load();window.addEventListener('needora_auth_update',load);
     return()=>{active=false;window.removeEventListener('needora_auth_update',load);};
-  },[]);
+  },[hiddenWidget]);
   useEffect(()=>{if(accountId===null&&conversations.length){try{localStorage.setItem(HISTORY_STORAGE_KEY,JSON.stringify(conversations.slice(0,20)));}catch{}}},[conversations,accountId]);
 
   useEffect(() => {
@@ -93,6 +113,7 @@ export default function DoraAIWidget() {
 
   useEffect(() => {
     const handleOpenDora = (e: Event) => {
+      if (hiddenWidget) return;
       const detail = (e as CustomEvent<{ query?: string }>).detail;
       setIsOpen(true);
       if (detail?.query) {
@@ -100,13 +121,13 @@ export default function DoraAIWidget() {
       }
     };
     window.addEventListener('needora_open_dora', handleOpenDora);
-    if (typeof window !== 'undefined' && window.location.search.includes('openDora=1')) {
+    if (!hiddenWidget && typeof window !== 'undefined' && window.location.search.includes('openDora=1')) {
       setIsOpen(true);
     }
     return () => window.removeEventListener('needora_open_dora', handleOpenDora);
-  }, []);
+  }, [hiddenWidget]);
 
-  if (pathname === '/dora' || pathname?.startsWith('/auth/') || pathname === '/login' || pathname === '/signup' || pathname?.startsWith('/admin')) return null;
+  if (hiddenWidget) return null;
 
   const activeConv =
     conversations.find((c) => c.id === activeId && !c.is_deleted) ||
@@ -332,7 +353,7 @@ export default function DoraAIWidget() {
                 </div>
                 <div>
                   <p className="text-sm font-bold leading-tight">Dora AI Assistant</p>
-                  <p className="text-[11px] text-[#d5e2d6]">Telangana &amp; Andhra Pradesh · Zero Fee</p>
+                  <p className="text-[11px] text-[#DDE8DC]">Nidamanuru, Vijayawada &amp; Ramavarapadu · Zero Fee</p>
                 </div>
               </div>
 
@@ -524,7 +545,7 @@ export default function DoraAIWidget() {
             {/* Quick Prompts + Composer */}
             <div className="border-t border-slate-200 bg-white p-3 space-y-2">
               <div className="flex gap-1.5 overflow-x-auto pb-1">
-                {['Split AC gas refill', 'Daikin AC Nidamuru', 'Emergency plumber'].map((chip) => (
+                {['Split AC gas refill', 'Daikin AC Nidamanuru', 'Emergency plumber'].map((chip) => (
                   <button
                     key={chip}
                     type="button"

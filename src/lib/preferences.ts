@@ -3,62 +3,39 @@
 export type SupportedLanguage = 'English' | 'తెలుగు' | 'हिंदी';
 
 export const CITIES_LIST = [
-  'Nidamuru, Andhra Pradesh',
-  'Tank Bazar, Mumbai',
-  'Andheri West, Mumbai',
-  'Banjara Hills, Hyderabad',
-  'Hitec City, Hyderabad',
-  'Indiranagar, Bengaluru',
-  'Koramangala, Bengaluru',
-  'Connaught Place, New Delhi',
-  'Kothrud, Pune',
+  'Nidamanuru, Andhra Pradesh',
+  'Vijayawada, Andhra Pradesh',
+  'Ramavarapadu, Andhra Pradesh',
+  'Benz Circle, Vijayawada',
+  'Patamata, Vijayawada',
+  'Labbipet, Vijayawada',
 ];
 
 export const POPULAR_CHIPS_BY_CITY: Record<string, string[]> = {
-  Mumbai: [
-    'AC repair in Andheri',
-    'Plumbers in Tank Bazar',
-    'Home deep cleaning',
-    'Interior designers',
-    'Pure veg caterers',
-  ],
-  Hyderabad: [
-    'AC repair in Banjara Hills',
-    'Home cleaning Hitec City',
-    'Interior designers',
-    'Packers & movers',
-    'Dentists near me',
-  ],
-  Bengaluru: [
-    'Plumbers in Indiranagar',
-    'Salon at home Koramangala',
-    '2BHK deep cleaning',
-    'Electricians near me',
-    'Home tutors',
-  ],
-  Nidamuru: [
-    'Daikin AC Nidamuru',
-    'Pharmacy',
-    'Restaurants',
+  Nidamanuru: [
+    'Daikin AC Nidamanuru',
+    'AC service near me',
     'Home Services',
     'Electronics',
+    'Pharmacy',
     'Grocery Stores',
   ],
-  Delhi: [
-    'AC service Connaught Place',
-    'Home deep cleaning',
-    'Estate agents near me',
-    'Packers & movers',
-    'Dental clinics',
+  Vijayawada: [
+    'Daikin AC Vijayawada',
+    'Home cleaning',
+    'Electronics & Appliances',
+    'Verified plumbers',
+    'Restaurants & Dining',
   ],
-  Pune: [
-    'Plumbers in Kothrud',
-    'Packers & movers Pune',
-    'AC repair & service',
-    'Furniture showrooms',
-    'Salon & spa',
+  Ramavarapadu: [
+    'AC repair Ramavarapadu',
+    'Electricians nearby',
+    'Pharmacy & Wellness',
+    'Grocery stores open now',
+    'Home Repairs',
   ],
   default: [
+    'Daikin AC Nidamanuru',
     'AC repair near me',
     'Verified plumbers',
     'Home deep cleaning',
@@ -69,12 +46,13 @@ export const POPULAR_CHIPS_BY_CITY: Record<string, string[]> = {
 
 export function getCityKey(locationLabel: string): string {
   const lower = locationLabel.toLowerCase();
-  if (lower.includes('mumbai')) return 'Mumbai';
-  if (lower.includes('hyderabad')) return 'Hyderabad';
-  if (lower.includes('bengaluru') || lower.includes('bangalore')) return 'Bengaluru';
-  if (lower.includes('nidamuru') || lower.includes('nidamarru') || lower.includes('vijayawada')) return 'Nidamuru';
-  if (lower.includes('delhi')) return 'Delhi';
-  if (lower.includes('pune')) return 'Pune';
+  if (lower.includes('ramavarapadu')) return 'Ramavarapadu';
+  if (lower.includes('vijayawada') || lower.includes('benz') || lower.includes('patamata') || lower.includes('labbipet')) {
+    return 'Vijayawada';
+  }
+  if (lower.includes('nidamanuru') || lower.includes('nidamuru') || lower.includes('nidamarru')) {
+    return 'Nidamanuru';
+  }
   return 'default';
 }
 
@@ -85,13 +63,20 @@ export function getPopularChipsForCity(locationLabel: string): string[] {
 
 const CITY_KEY = 'needora_selected_city';
 const LANG_KEY = 'needora_selected_language';
-export const DEFAULT_CITY = 'Nidamuru, Andhra Pradesh';
+export const DEFAULT_CITY = 'Nidamanuru, Andhra Pradesh';
 export const DEFAULT_LANGUAGE: SupportedLanguage = 'English';
 
 export function getStoredCity(): string {
   if (typeof window === 'undefined') return DEFAULT_CITY;
   const saved = localStorage.getItem(CITY_KEY);
-  if (!saved || saved.toLowerCase().includes('vijayawada')) return DEFAULT_CITY;
+  if (!saved) return DEFAULT_CITY;
+  const lower = saved.toLowerCase();
+  if (lower.includes('telangana') || lower.includes('hyderabad') || lower.includes('mumbai') || lower.includes('bengaluru')) {
+    return DEFAULT_CITY;
+  }
+  if (lower.includes('nidamuru') && !lower.includes('nidamanuru')) {
+    return DEFAULT_CITY;
+  }
   return saved;
 }
 

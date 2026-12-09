@@ -43,7 +43,7 @@ export async function GET() {
     location: {
       formattedAddress: addr?.address_line || cust?.location_label || cust?.city || 'Saved Location',
       locality: addr?.locality || cust?.city || '',
-      city: addr?.city || cust?.city || 'Nidamuru',
+      city: addr?.city || cust?.city || 'Nidamanuru',
       state: addr?.state || cust?.state || 'Andhra Pradesh',
       country: addr?.country || 'India',
       postalCode: addr?.pincode || '520010',
@@ -77,10 +77,10 @@ export async function POST(req: NextRequest) {
   }
 
   const addressLine = String(body.formattedAddress || body.addressLine || `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`).trim();
-  const city = String(body.city || 'Nidamuru').trim();
+  const city = String(body.city || 'Nidamanuru').trim();
   const locality = String(body.locality || city).trim();
   const rawState = String(body.state || '');
-  const state = rawState.includes('Telangana') ? 'Telangana' : 'Andhra Pradesh';
+  const state = rawState.includes('Telangana') ? 'Andhra Pradesh' : 'Andhra Pradesh';
   const country = String(body.country || 'India').trim();
   const rawPin = String(body.postalCode || '').replace(/\D/g, '');
   const pincode = /^[1-9][0-9]{5}$/.test(rawPin) ? rawPin : '520010';

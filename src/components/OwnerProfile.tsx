@@ -10,7 +10,7 @@ const initial = {
   phone: '',
   email: '',
   category: '',
-  city: 'Nidamuru',
+  city: 'Nidamanuru',
   state: 'Andhra Pradesh',
   address: '',
   locality: '',
@@ -51,7 +51,7 @@ export default function OwnerProfile({ kind }: { kind: 'retailer' | 'provider' }
           phone: row.contact_phone || '',
           email: row.contact_email || '',
           category: row.primary_category || '',
-          city: row.city || 'Nidamuru',
+          city: row.city || 'Nidamanuru',
           state: row.state || 'Andhra Pradesh',
           address: row.address_line || row.workshop_address || '',
           locality: row.locality || '',
@@ -79,7 +79,7 @@ export default function OwnerProfile({ kind }: { kind: 'retailer' | 'provider' }
       address: loc.address || prev.address,
       locality: loc.locality || prev.locality,
       city: loc.city || prev.city,
-      state: loc.state?.includes('Telangana') ? 'Telangana' : 'Andhra Pradesh',
+      state: loc.state?.includes('Telangana') ? 'Andhra Pradesh' : 'Andhra Pradesh',
       pincode: loc.postalCode && /^[1-9][0-9]{5}$/.test(loc.postalCode) ? loc.postalCode : prev.pincode,
       latitude: loc.latitude,
       longitude: loc.longitude,
@@ -157,7 +157,6 @@ export default function OwnerProfile({ kind }: { kind: 'retailer' | 'provider' }
                   className="mt-2 block w-full rounded-lg border p-3"
                 >
                   <option>Andhra Pradesh</option>
-                  <option>Telangana</option>
                 </select>
               ) : (
                 <input

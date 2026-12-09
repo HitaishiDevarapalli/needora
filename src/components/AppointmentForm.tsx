@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Compass, Loader2, MapPin } from 'lucide-react';
+import { ArrowLeft, Compass, Loader2, MapPin } from 'lucide-react';
 import BookingModal from '@/components/BookingModal';
 import ListingReviews from '@/components/ListingReviews';
 import PlacesAutocompleteInput from '@/components/maps/PlacesAutocompleteInput';
@@ -170,12 +170,22 @@ export default function AppointmentForm({
   };
 
   return (
-    <section className="mx-auto max-w-3xl rounded-2xl border border-[#e5e7df] bg-white p-6 sm:p-8 shadow-xs text-[#182b2a]">
-      <h1 className="font-display text-2xl font-bold text-[#182b2a]">{service?.service_name || 'Book a service visit'}</h1>
+    <section className="nd-3d-surface mx-auto max-w-3xl rounded-3xl p-6 sm:p-8 text-[#292D29]">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <Link href="/services" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#87966A] hover:text-[#244B38]">
+          <ArrowLeft className="w-3.5 h-3.5" /> Back to All Services
+        </Link>
+        {provider?.id && (
+          <Link href="/shops" className="text-xs font-semibold text-[#244B38] hover:underline">
+            Explore Stores
+          </Link>
+        )}
+      </div>
+      <h1 className="font-display text-2xl font-bold text-[#292D29]">{service?.service_name || 'Book a service visit'}</h1>
       {loading && <p role="status" className="mt-4 text-xs text-[#687761]">Loading service…</p>}
       {provider && (
         <p className="mt-2 text-sm font-medium text-[#4f5d55]">
-          {provider.provider_name} · {provider.city || 'Nidamuru'}
+          {provider.provider_name} · {provider.city || 'Nidamanuru'}
         </p>
       )}
       {service && (

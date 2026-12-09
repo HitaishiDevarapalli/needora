@@ -38,9 +38,9 @@ export default function BecomeRetailerPartnerPage() {
     categoryName: SHOP_CATEGORIES[0].name,
     description: '',
     address: '',
-    locality: 'Nidamuru',
-    city: 'Nidamuru',
-    state: 'Andhra Pradesh' as 'Telangana' | 'Andhra Pradesh',
+    locality: 'Nidamanuru',
+    city: 'Nidamanuru',
+    state: 'Andhra Pradesh' as 'Andhra Pradesh',
     pincode: '521104',
     latitude: null as number | null,
     longitude: null as number | null,
@@ -94,7 +94,7 @@ export default function BecomeRetailerPartnerPage() {
             address: row.address_line || prev.address,
             locality: row.locality || prev.locality,
             city: row.city || prev.city,
-            state: row.state === 'Telangana' ? 'Telangana' : 'Andhra Pradesh',
+            state: row.state === 'Andhra Pradesh' ? 'Andhra Pradesh' : 'Andhra Pradesh',
             pincode: row.pincode || prev.pincode,
             imageUrl: row.logo_url || prev.imageUrl,
             kycDocType: row.trade_license_number || prev.kycDocType,
@@ -139,7 +139,7 @@ export default function BecomeRetailerPartnerPage() {
               address: hit.formattedAddress || prev.address,
               locality: hit.locality || prev.locality,
               city: hit.city || prev.city,
-              state: String(hit.state || '').includes('Telangana') ? 'Telangana' : 'Andhra Pradesh',
+              state: String(hit.state || '').includes('Telangana') ? 'Andhra Pradesh' : 'Andhra Pradesh',
               pincode:
                 hit.postalCode && /^[1-9][0-9]{5}$/.test(hit.postalCode) ? hit.postalCode : prev.pincode,
               latitude: lat,
@@ -458,12 +458,11 @@ export default function BecomeRetailerPartnerPage() {
                   <select
                     value={form.state}
                     onChange={(e) =>
-                      setForm({ ...form, state: e.target.value as 'Telangana' | 'Andhra Pradesh' })
+                      setForm({ ...form, state: e.target.value as 'Andhra Pradesh' })
                     }
                     className="px-3 py-2.5 rounded-lg border border-[#dde1d4] bg-white"
                   >
-                    <option value="Andhra Pradesh">Andhra Pradesh</option>
-                    <option value="Telangana">Telangana</option>
+                    <option value="Andhra Pradesh">Andhra Pradesh (Nidamanuru · Vijayawada · Ramavarapadu)</option>
                   </select>
                 </div>
 
@@ -482,7 +481,7 @@ export default function BecomeRetailerPartnerPage() {
                       address: loc.address || prev.address,
                       locality: loc.locality || prev.locality,
                       city: loc.city || prev.city,
-                      state: String(loc.state || '').includes('Telangana') ? 'Telangana' : 'Andhra Pradesh',
+                      state: String(loc.state || '').includes('Telangana') ? 'Andhra Pradesh' : 'Andhra Pradesh',
                       pincode: loc.postalCode && /^[1-9][0-9]{5}$/.test(loc.postalCode) ? loc.postalCode : prev.pincode,
                       latitude: loc.latitude,
                       longitude: loc.longitude,

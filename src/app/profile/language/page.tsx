@@ -8,7 +8,7 @@ import { useLanguage, type SupportedLang } from '@/context/LanguageContext';
 
 const LANGS = [
   { code: 'en' as const, label: 'English', native: 'English (Default)' },
-  { code: 'te' as const, label: 'Telugu', native: 'తెలుగు (Telangana & Andhra Pradesh)' },
+  { code: 'te' as const, label: 'Telugu', native: 'తెలుగు (Andhra Pradesh Neighbourhoods)' },
   { code: 'hi' as const, label: 'Hindi', native: 'हिंदी' },
 ];
 

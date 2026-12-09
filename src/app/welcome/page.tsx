@@ -7,19 +7,19 @@ import NeedoraLogo from '@/components/NeedoraLogo';
 
 const COPY = {
   en: {
-    headline: 'Discover Everything Around You Across Telangana & Andhra Pradesh.',
+    headline: 'Discover Everything Around You Across Nidamanuru, Vijayawada & Ramavarapadu.',
     sub: 'Connect directly with verified local retailers and skilled service professionals — zero commissions, zero consumer checkout fees.',
     cta: 'Continue with Mobile Number',
     browse: 'Browse Marketplace',
   },
   te: {
-    headline: 'తెలంగాణ & ఆంధ్రప్రదేశ్ అంతటా మీ సమీపంలోని ప్రతిదీ కనుగొనండి.',
+    headline: 'నిడమానూరు, విజయవాడ & రామవరపాడు సమీపంలోని ప్రతిదీ కనుగొనండి.',
     sub: 'ధృవీకరించబడిన స్థానిక దుకాణాలు మరియు సేవా నిపుణులతో నేరుగా కనెక్ట్ అవ్వండి — 0% ప్లాట్‌ఫారమ్ కమీషన్.',
     cta: 'మొబైల్ నంబర్‌తో కొనసాగండి',
     browse: 'మార్కెట్‌ప్లేస్ చూడండి',
   },
   hi: {
-    headline: 'तेलंगाना और आंध्र प्रदेश में अपने आस-पास सब कुछ खोजें।',
+    headline: 'निडमानुरु, विजयवाड़ा और रामावरपाडु में अपने आस-पास सब कुछ खोजें।',
     sub: 'सत्यापित स्थानीय दुकानों और सेवा विशेषज्ञों से सीधे जुड़ें — शून्य कमीशन, शून्य प्लेटफ़ॉर्म शुल्क।',
     cta: 'मोबाइल नंबर के साथ जारी रखें',
     browse: 'मार्केटप्लेस देखें',
@@ -58,7 +58,7 @@ export default function WelcomePage() {
         <div className="rounded-3xl border border-slate-200 bg-white p-8 md:p-12 shadow-sm">
           <div className="inline-flex items-center gap-2 rounded-full bg-orange-50 px-3.5 py-1.5 text-xs font-semibold text-brand-700 border border-orange-200">
             <MapPin className="h-3.5 w-3.5" />
-            Telangana &amp; Andhra Pradesh Exclusive Hyperlocal Network
+            Nidamanuru, Vijayawada &amp; Ramavarapadu Hyperlocal Network
           </div>
 
           <h1 className="mt-5 text-3xl md:text-5xl font-extrabold tracking-tight text-navy-900 leading-tight">
@@ -71,7 +71,7 @@ export default function WelcomePage() {
               <Store className="h-6 w-6 text-brand-500" />
               <h3 className="mt-3 font-bold text-navy-900">Hyperlocal Retail Enquiry</h3>
               <p className="mt-1 text-xs text-slate-600">
-                Inspect inventory from local Nidamuru, Hyderabad &amp; Warangal shops via WhatsApp enquiry and pay directly in-store.
+                Inspect inventory from local Nidamanuru, Vijayawada &amp; Ramavarapadu shops via WhatsApp enquiry and pay directly in-store.
               </p>
             </div>
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">

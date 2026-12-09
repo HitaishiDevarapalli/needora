@@ -4,7 +4,7 @@ export interface TrCustomerSession {
   id: string;
   mobile: string;
   fullName: string;
-  state: 'Telangana' | 'Andhra Pradesh';
+  state: 'Andhra Pradesh';
   preferredLanguage: 'en' | 'te' | 'hi';
   isProfileCompleted: boolean;
   isActive: boolean;

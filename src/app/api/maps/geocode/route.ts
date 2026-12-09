@@ -31,7 +31,7 @@ async function nominatimFallback(params: { lat: string | null; lng: string | nul
     const url =
       params.lat && params.lng
         ? `https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&lat=${encodeURIComponent(params.lat)}&lon=${encodeURIComponent(params.lng)}`
-        : `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=in&limit=5&q=${encodeURIComponent(params.address || 'Nidamuru, Andhra Pradesh, India')}`;
+        : `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=in&limit=5&q=${encodeURIComponent(params.address || 'Nidamanuru, Andhra Pradesh, India')}`;
 
     const res = await fetch(url, {
       headers: { 'User-Agent': 'NeedoraMarketplace/1.0 (https://needora-theta.vercel.app)' },
@@ -51,10 +51,10 @@ async function nominatimFallback(params: { lat: string | null; lng: string | nul
           addr.village ||
           addr.municipality ||
           addr.county ||
-          'Nidamuru';
+          'Nidamanuru';
         const locality = addr.suburb || addr.neighbourhood || addr.road || city;
         const rawState = String(addr.state || '');
-        const state = rawState.toLowerCase().includes('telangana') ? 'Telangana' : rawState || 'Andhra Pradesh';
+        const state = rawState.toLowerCase().includes('telangana') ? 'Andhra Pradesh' : rawState || 'Andhra Pradesh';
         return {
           formattedAddress: r.display_name || `${locality}, ${city}, ${state}`,
           placeId: r.place_id ? String(r.place_id) : '',
@@ -89,7 +89,7 @@ export async function GET(request: Request) {
       const queryParam =
         lat && lng
           ? `latlng=${encodeURIComponent(`${lat},${lng}`)}`
-          : `address=${encodeURIComponent(address || 'Nidamuru, Andhra Pradesh, India')}`;
+          : `address=${encodeURIComponent(address || 'Nidamanuru, Andhra Pradesh, India')}`;
 
       const res = await fetch(
         `https://maps.googleapis.com/maps/api/geocode/json?${queryParam}&key=${encodeURIComponent(key)}`,
@@ -163,10 +163,66 @@ export async function GET(request: Request) {
   }
 
   const fallbackResults = await nominatimFallback({ lat, lng, address });
+  if (fallbackResults.length > 0) {
+    return NextResponse.json({
+      configured: Boolean(key),
+      provider: 'nominatim-fallback',
+      status: 'OK',
+      results: fallbackResults,
+    });
+  }
+
+  const lower = address.toLowerCase();
+  const localPresets: Array<{ match: string[]; result: GeoResult }> = [
+    {
+      match: ['ramavarapadu', 'ramavarappadu'],
+      result: {
+        formattedAddress: 'Ramavarapadu, Vijayawada, Andhra Pradesh 521108, India',
+        placeId: 'preset-ramavarapadu',
+        locality: 'Ramavarapadu',
+        city: 'Ramavarapadu',
+        state: 'Andhra Pradesh',
+        country: 'India',
+        postalCode: '521108',
+        latitude: 16.5269,
+        longitude: 80.6822,
+      },
+    },
+    {
+      match: ['vijayawada', 'benz', 'patamata', 'labbipet'],
+      result: {
+        formattedAddress: 'Vijayawada, Andhra Pradesh 520010, India',
+        placeId: 'preset-vijayawada',
+        locality: 'Vijayawada',
+        city: 'Vijayawada',
+        state: 'Andhra Pradesh',
+        country: 'India',
+        postalCode: '520010',
+        latitude: 16.5062,
+        longitude: 80.648,
+      },
+    },
+    {
+      match: ['nidamanuru', 'nidamuru', 'nidamarru'],
+      result: {
+        formattedAddress: 'Nidamanuru, Vijayawada, Andhra Pradesh 521104, India',
+        placeId: 'preset-nidamanuru',
+        locality: 'Nidamanuru',
+        city: 'Nidamanuru',
+        state: 'Andhra Pradesh',
+        country: 'India',
+        postalCode: '521104',
+        latitude: 16.4326,
+        longitude: 80.6542,
+      },
+    },
+  ];
+  const matched = localPresets.find((entry) => entry.match.some((m) => lower.includes(m)));
+  const finalResults = matched ? [matched.result] : [];
   return NextResponse.json({
     configured: Boolean(key),
-    provider: 'nominatim-fallback',
-    status: fallbackResults.length ? 'OK' : 'ZERO_RESULTS',
-    results: fallbackResults,
+    provider: matched ? 'neighbourhood-preset' : 'nominatim-fallback',
+    status: finalResults.length ? 'OK' : 'ZERO_RESULTS',
+    results: finalResults,
   });
 }
