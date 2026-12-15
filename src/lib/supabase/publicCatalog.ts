@@ -2,6 +2,7 @@ import 'server-only';
 import {z} from 'zod';
 import {getSupabaseServiceClient} from './server';
 import {publicAssetUrl} from './catalog';
+import {LOCAL_PRODUCTS,LOCAL_PROVIDERS,LOCAL_RETAILERS,LOCAL_SERVICES} from '@/lib/catalog/localCatalog';
 
 export type PublicListingKind='product'|'service'|'business'|'provider';
 export function identifierColumn(value:string){
@@ -10,7 +11,21 @@ export function identifierColumn(value:string){
 }
 export async function loadPublicListing(kind:PublicListingKind,identifier:string){
  const column=identifierColumn(identifier);if(!column)return null;
- const database=getSupabaseServiceClient();if(!database)throw new Error('Catalog temporarily unavailable.');
+ const database=getSupabaseServiceClient();
+ if(!database){
+  if(kind==='product'){
+   const row=LOCAL_PRODUCTS.find(item=>item[column]===identifier);if(!row)return null;
+   const shop=LOCAL_RETAILERS.find(item=>item.id===row.retailer_id)||LOCAL_RETAILERS[0];
+   return {id:row.id,slug:row.slug,name:row.product_name,description:row.description,category:row.category,price:Number(row.base_price),originalPrice:row.mrp,image:row.image_paths[0]||null,images:row.image_paths,availabilityStatus:'available',shopId:shop.id,shopSlug:shop.slug,shopName:shop.business_name,shopCity:shop.city,shopAddress:shop.address_line};
+  }
+  if(kind==='service'){
+   const row=LOCAL_SERVICES.find(item=>item[column]===identifier);if(!row)return null;
+   const provider=LOCAL_PROVIDERS.find(item=>item.id===row.provider_id)||LOCAL_PROVIDERS[0];
+   return {...row,provider};
+  }
+  if(kind==='provider')return LOCAL_PROVIDERS.find(item=>item[column]===identifier)||null;
+  return LOCAL_RETAILERS.find(item=>item[column]===identifier)||null;
+ }
  if(kind==='product'){
   const result=await database.from('products').select('*, shop:retailer_profiles!inner(id,slug,business_name,city,address_line,latitude,longitude,is_active,kyc_status)').eq(column,identifier).eq('is_active',true).in('moderation_status',['approved','published']).eq('shop.is_active',true).eq('shop.kyc_status','approved').maybeSingle();
   if(result.error)throw new Error('Unable to load product.');if(!result.data)return null;const row=result.data;

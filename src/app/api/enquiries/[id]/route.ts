@@ -3,17 +3,23 @@ import { z } from 'zod';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { canReadEnquiry, mapEnquiry, ownedMerchantIds, canManageEnquiries } from '@/lib/supabase/enquiries';
-import { isAdminRole } from '@/lib/rbac';
+import { getPreviewEnquiries, updatePreviewEnquiry } from '@/lib/catalog/previewStore';
 
 async function loadEnquiry(id: string) {
   return getSupabaseServiceClient()?.from('customer_enquiries').select('*, customer:customers(full_name,mobile_number)').eq('id', id).maybeSingle();
 }
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await getServerUnifiedSession();
-  if (!session) return NextResponse.json({ error: 'Sign in required.' }, { status: 401 });
   const { id } = await params;
   if (!z.string().uuid().safeParse(id).success) return NextResponse.json({ error: 'Enquiry not found.' }, { status: 404 });
+  const database = getSupabaseServiceClient();
+  if (!database) {
+    const found = getPreviewEnquiries().find((e) => e.id === id);
+    if (!found) return NextResponse.json({ error: 'Enquiry not found.' }, { status: 404 });
+    return NextResponse.json({ enquiry: found });
+  }
+  const session = await getServerUnifiedSession();
+  if (!session) return NextResponse.json({ error: 'Sign in required.' }, { status: 401 });
   const result = await loadEnquiry(id);
   if (result?.error) return NextResponse.json({ error: 'Unable to load enquiry.' }, { status: 503 });
   if (!result?.data || !await canReadEnquiry(session, result.data)) return NextResponse.json({ error: 'Enquiry not found.' }, { status: 404 });
@@ -21,8 +27,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 }
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await getServerUnifiedSession();
-  if (!session) return NextResponse.json({ error: 'Sign in required.' }, { status: 401 });
   const { id } = await params;
   if (!z.string().uuid().safeParse(id).success) return NextResponse.json({ error: 'Invalid enquiry ID.' }, { status: 400 });
   const parsed = z.object({
@@ -31,8 +35,15 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   }).safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: 'Invalid enquiry update.' }, { status: 400 });
   const database = getSupabaseServiceClient();
+  if (!database) {
+    const updated = updatePreviewEnquiry(id, parsed.data.status, parsed.data.responseNotes || parsed.data.quoteDetails);
+    if (!updated) return NextResponse.json({ error: 'Enquiry not found.' }, { status: 404 });
+    return NextResponse.json({ success: true, enquiry: updated });
+  }
+  const session = await getServerUnifiedSession();
+  if (!session) return NextResponse.json({ error: 'Sign in required.' }, { status: 401 });
   const result = await loadEnquiry(id);
-  if (!database || result?.error) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
+  if (result?.error) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
   if (!result?.data || !await canReadEnquiry(session, result.data)) return NextResponse.json({ error: 'Enquiry not found.' }, { status: 404 });
   const body = parsed.data;
   const statuses: Record<string, string> = {

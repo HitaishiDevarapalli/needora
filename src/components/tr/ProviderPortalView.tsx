@@ -23,6 +23,7 @@ import OwnerAppointments from '@/components/OwnerAppointments';
 import ProviderAvailability from '@/components/ProviderAvailability';
 import MerchantSubscriptionPanel from '@/components/payments/MerchantSubscriptionPanel';
 import NeedoraLogo from '@/components/NeedoraLogo';
+import Dashboard3DBanner from '@/components/ui/Dashboard3DBanner';
 import { MANDATORY_INSPECTION_DISCLOSURE } from '@/lib/trValidation';
 import { useSupabaseRealtimeSync, broadcastPortalSync } from '@/hooks/useSupabaseRealtimeSync';
 
@@ -178,15 +179,15 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
   }, []);
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col lg:flex-row">
-      <aside className="w-full lg:w-64 shrink-0 bg-slate-900 text-white p-5 flex flex-col justify-between">
+    <div className="premium-site min-h-screen bg-[#041a12] text-[#ecfff4] flex flex-col lg:flex-row">
+      <aside className="nd-3d-sidebar w-full lg:w-64 shrink-0 border-b lg:border-b-0 lg:border-r border-[#c8f9dc]/15 p-5 flex flex-col justify-between">
         <div>
-          <Link href="/" className="font-extrabold text-lg tracking-tight">
-            Needora <span className="text-brand-400">Partner</span>
+          <Link href="/" className="font-extrabold text-lg tracking-tight text-white">
+            Needora <span className="text-[#78edb0]">Partner</span>
           </Link>
 
-          <div className="mt-4 rounded-xl bg-white/10 p-3 space-y-2">
-            <p className="text-xs font-bold">{liveProvider?.provider_name || 'Your service profile'}</p>
+          <div className="mt-4 rounded-xl border border-[#c8f9dc]/15 bg-[#0b291e]/80 p-3 space-y-2">
+            <p className="text-xs font-bold text-white">{liveProvider?.provider_name || 'Your service profile'}</p>
             <button
               type="button"
               onClick={() => {
@@ -194,8 +195,8 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
                   void postProviderAction('toggle_online', { is_online: !isOnline });
                 }
               }}
-              className={`w-full rounded-lg px-3 py-1.5 text-xs font-extrabold transition ${
-                isOnline ? 'bg-emerald-500 text-slate-950' : 'bg-red-500 text-white'
+              className={`w-full rounded-lg px-3 py-1.5 text-xs font-extrabold transition cursor-pointer ${
+                isOnline ? 'bg-[#78edb0] text-[#041a12]' : 'bg-rose-500/90 text-white'
               }`}
             >
               {isOnline ? '● ONLINE (Receiving Leads)' : '○ OFFLINE (Paused)'}
@@ -210,8 +211,10 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
                   key={t.key}
                   type="button"
                   onClick={() => setTab(t.key)}
-                  className={`w-full flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-xs font-bold transition ${
-                    tab === t.key ? 'bg-brand-500 text-white' : 'text-slate-300 hover:bg-white/10'
+                  className={`w-full flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-xs font-bold transition cursor-pointer ${
+                    tab === t.key
+                      ? 'bg-[#78edb0] text-[#041a12] shadow-md'
+                      : 'text-[#b9f3ce] hover:bg-[#103729]'
                   }`}
                 >
                   <Icon className="h-4 w-4" />
@@ -222,11 +225,14 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
           </nav>
         </div>
 
-        <div className="mt-6 pt-4 border-t border-white/10 text-xs space-y-2">
-          <Link href="/auth/mfa-verify" className="flex items-center gap-1.5 text-emerald-300">
+        <div className="mt-6 pt-4 border-t border-[#c8f9dc]/15 text-xs space-y-2">
+          <Link href="/auth/mfa-verify" className="flex items-center gap-1.5 text-[#78edb0] hover:underline">
             <ShieldCheck className="h-4 w-4" /> TOTP AAL2 Active
           </Link>
-          <Link href="/" className="block text-slate-300 hover:text-white">
+          <Link href="/locations" className="block text-[#a6d4bc] hover:text-white">
+            Service Zone Map →
+          </Link>
+          <Link href="/" className="block text-[#a6d4bc] hover:text-white">
             ← Back to Public Marketplace
           </Link>
         </div>
@@ -234,22 +240,25 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
 
       <main className="flex-1 p-6 md:p-8 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <NeedoraLogo />
-            <h1 className="mt-2 text-2xl font-extrabold text-navy-900">
-              {PROVIDER_TABS.find((t) => t.key === tab)?.label}
-            </h1>
-          </div>
-          <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3.5 py-1.5 text-xs font-bold text-emerald-800">
+          <NeedoraLogo dark />
+          <span className="rounded-full bg-[#103729] border border-[#78edb0]/35 px-3.5 py-1.5 text-xs font-bold text-[#97f9c3]">
             100% Direct Doorstep Settlement · Zero Needora Commission
           </span>
         </div>
 
+        <Dashboard3DBanner
+          eyebrow="SERVICE PROVIDER PORTAL"
+          title={PROVIDER_TABS.find((t) => t.key === tab)?.label || 'Service Partner Workspace'}
+          subtitle="Manage live 180-second neighbourhood leads, scheduled doorstep visits, rate cards, and direct settlement."
+          badgeText={isOnline ? 'Online · Receiving Leads' : 'Offline · Paused'}
+          icon={<Wrench className="h-5 w-5" />}
+        />
+
         {syncState.banner && (
-          <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-semibold text-amber-950 flex items-center justify-between gap-3">
+          <div className="rounded-xl border border-amber-400/30 bg-amber-950/60 px-4 py-2.5 text-xs font-semibold text-amber-100 flex items-center justify-between gap-3">
             <span>{syncState.banner}</span>
             {syncState.authRequired && (
-              <Link href="/login" className="shrink-0 rounded-lg bg-navy-900 px-3 py-1 text-white font-bold">
+              <Link href="/login" className="shrink-0 rounded-lg bg-[#78edb0] px-3 py-1 text-[#041a12] font-bold">
                 Sign In &rarr;
               </Link>
             )}
@@ -258,40 +267,40 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
 
         {tab === 'dashboard' && (
           <div className="grid gap-4 sm:grid-cols-3">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5">
-              <p className="text-xs font-bold uppercase text-slate-500">Live 180s Leads Waiting</p>
-              <p className="mt-2 text-3xl font-extrabold text-brand-600">
+            <div className="nd-3d-card rounded-2xl p-5">
+              <p className="text-xs font-bold uppercase text-[#9cc9b1]">Live 180s Leads Waiting</p>
+              <p className="mt-2 text-3xl font-extrabold text-[#78edb0]">
                 {leads.filter((l) => l.status === 'pending').length}
               </p>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-5">
-              <p className="text-xs font-bold uppercase text-slate-500">Scheduled Visits</p>
-              <p className="mt-2 text-3xl font-extrabold text-navy-900">{appointments.length}</p>
+            <div className="nd-3d-card rounded-2xl p-5">
+              <p className="text-xs font-bold uppercase text-[#9cc9b1]">Scheduled Visits</p>
+              <p className="mt-2 text-3xl font-extrabold text-white">{appointments.length}</p>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-5">
-              <p className="text-xs font-bold uppercase text-slate-500">Operating Radius</p>
-              <p className="mt-2 text-3xl font-extrabold text-emerald-600">10 km</p>
+            <div className="nd-3d-card rounded-2xl p-5">
+              <p className="text-xs font-bold uppercase text-[#9cc9b1]">Operating Radius</p>
+              <p className="mt-2 text-3xl font-extrabold text-[#97f9c3]">10 km</p>
             </div>
           </div>
         )}
 
         {(tab === 'leads' || tab === 'dashboard') && (
           <section className="space-y-3">
-            <h2 className="text-sm font-extrabold uppercase tracking-wider text-navy-900">
+            <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#97f9c3]">
               Real-Time Dispatched Leads Queue (180s Countdown)
             </h2>
             {leads.map((lead) => (
-              <div key={lead.id} className="rounded-2xl border border-slate-200 bg-white p-5 flex flex-wrap items-center justify-between gap-4">
+              <div key={lead.id} className="nd-3d-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-slate-500">{lead.id}</span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-800">
+                    <span className="font-mono text-xs font-bold text-[#9cc9b1]">{lead.id}</span>
+                    <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/35 bg-amber-950/60 px-2.5 py-0.5 text-xs font-bold text-amber-200">
                       <Clock className="h-3.5 w-3.5" />
                       {lead.status === 'pending' ? `${lead.secondsRemaining}s left` : lead.status.toUpperCase()}
                     </span>
                   </div>
-                  <p className="mt-1 font-bold text-navy-900">{lead.service}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="mt-1 font-bold text-white">{lead.service}</p>
+                  <p className="text-xs text-[#a6d4bc]">
                     {lead.locality} · {lead.distanceKm} · {lead.slot}
                   </p>
                 </div>
@@ -309,7 +318,7 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
                           );
                         }
                       }}
-                      className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white"
+                      className="inline-flex items-center gap-1 rounded-xl bg-[#78edb0] px-4 py-2 text-xs font-bold text-[#041a12] hover:bg-[#97f9c3] cursor-pointer"
                     >
                       <CheckCircle2 className="h-4 w-4" /> Accept Lead
                     </button>
@@ -324,7 +333,7 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
                           );
                         }
                       }}
-                      className="inline-flex items-center gap-1 rounded-xl border border-red-200 px-3.5 py-2 text-xs font-bold text-red-600"
+                      className="inline-flex items-center gap-1 rounded-xl border border-rose-400/40 bg-rose-950/50 px-3.5 py-2 text-xs font-bold text-rose-200 hover:bg-rose-900/60 cursor-pointer"
                     >
                       <XCircle className="h-4 w-4" /> Decline
                     </button>

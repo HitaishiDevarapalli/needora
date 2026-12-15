@@ -2,24 +2,71 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
-import { isAdminRole } from '@/lib/rbac';
 import { mapProduct } from '@/lib/supabase/catalog';
+import { LOCAL_CATEGORIES, LOCAL_POSTS, LOCAL_PRODUCTS, LOCAL_RETAILERS } from '@/lib/catalog/localCatalog';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (!z.string().uuid().safeParse(id).success) return NextResponse.json({ error: 'Business not found.' }, { status: 404 });
+  const isUuid = z.string().uuid().safeParse(id).success;
+  const isSlug = !isUuid && id.length <= 180 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id);
+  if (!isUuid && !isSlug) return NextResponse.json({ error: 'Business not found.' }, { status: 404 });
+
   const database = getSupabaseServiceClient();
-  if (!database) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
-  const profile = await database.from('retailer_profiles').select('*').eq('id', id).eq('is_active', true).eq('kyc_status', 'approved').maybeSingle();
+  if (!database) {
+    const row = LOCAL_RETAILERS.find((r) => (isUuid ? r.id === id : r.slug === id));
+    if (!row) return NextResponse.json({ error: 'Business not found.' }, { status: 404 });
+    const cat = LOCAL_CATEGORIES.find((c) => c.name.toLowerCase() === row.primary_category.toLowerCase()) || null;
+    const products = LOCAL_PRODUCTS.filter((p) => p.retailer_id === row.id).map(mapProduct);
+    const posts = LOCAL_POSTS.filter((p) => p.businessId === row.id);
+    return NextResponse.json({
+      business: {
+        id: row.id,
+        slug: row.slug,
+        name: row.business_name,
+        followersCount: 148,
+        description: row.description,
+        verified: true,
+        logo: row.logo_url,
+        coverImage: row.cover_image_url,
+        category: cat ? { id: cat.id, name: cat.name, slug: cat.slug } : null,
+        branches: [
+          {
+            id: row.id,
+            address: row.address_line,
+            city: row.city,
+            phone: row.contact_phone,
+            pincode: row.pincode,
+            latitude: row.latitude,
+            longitude: row.longitude,
+            hours: [],
+          },
+        ],
+        products,
+        services: [],
+        offers: [],
+        reviews: [],
+        posts,
+      },
+    });
+  }
+
+  const profile = await database
+    .from('retailer_profiles')
+    .select('*')
+    .eq(isUuid ? 'id' : 'slug', id)
+    .eq('is_active', true)
+    .eq('kyc_status', 'approved')
+    .maybeSingle();
   if (profile.error) return NextResponse.json({ error: 'Unable to load business.' }, { status: 503 });
   if (!profile.data) return NextResponse.json({ error: 'Business not found.' }, { status: 404 });
+  const businessId = profile.data.id;
   const [products, branches, categories, followers] = await Promise.all([
-    database.from('products').select('*').eq('retailer_id', id).eq('is_active', true).in('moderation_status', ['approved', 'published']),
-    database.from('retailer_branches').select('*').eq('retailer_id', id).eq('is_active', true),
+    database.from('products').select('*').eq('retailer_id', businessId).eq('is_active', true).in('moderation_status', ['approved', 'published']),
+    database.from('retailer_branches').select('*').eq('retailer_id', businessId).eq('is_active', true),
     database.from('categories').select('id, name, slug').eq('name', profile.data.primary_category).maybeSingle(),
-    database.from('shop_follows').select('retailer_id', { count: 'exact', head: true }).eq('retailer_id', id),
+    database.from('shop_follows').select('retailer_id', { count: 'exact', head: true }).eq('retailer_id', businessId),
   ]);
   if (products.error || branches.error || categories.error || followers.error) return NextResponse.json({ error: 'Unable to load business records.' }, { status: 503 });
   const row = profile.data;

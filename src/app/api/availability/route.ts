@@ -5,10 +5,18 @@ import {getServerUnifiedSession} from '@/lib/auth/unifiedSession';
 import {accountTransaction} from '@/lib/supabase/transactions';
 import {SERVICE_TIME_SLOTS} from '@/lib/trValidation';
 import {validAppointmentWindow} from '@/lib/supabase/appointments';
+import {LOCAL_PROVIDERS} from '@/lib/catalog/localCatalog';
+import {getPreviewAppointments} from '@/lib/catalog/previewStore';
 export async function GET(request:Request){
  const params=new URL(request.url).searchParams;const providerId=params.get('providerId');const date=params.get('date');
  if(!z.string().uuid().safeParse(providerId).success||!date||!/^\d{4}-\d{2}-\d{2}$/.test(date))return NextResponse.json({error:'Choose a provider and date.'},{status:400});
- const db=getSupabaseServiceClient();if(!db)return NextResponse.json({error:'Unavailable.'},{status:503});
+ const db=getSupabaseServiceClient();
+ if(!db){
+  const exists=LOCAL_PROVIDERS.some(p=>p.id===providerId);
+  if(!exists)return NextResponse.json({error:'Provider unavailable.'},{status:404});
+  const bookedSlots=getPreviewAppointments().filter(a=>a.providerId===providerId&&a.date===date&&a.status!=='cancelled').map(a=>a.slot);
+  return NextResponse.json({slots:SERVICE_TIME_SLOTS.map(slot=>{const booked=bookedSlots.includes(slot.label);const past=!validAppointmentWindow(date,slot.label);return {label:slot.label,booked,past,available:!booked&&!past};})});
+ }
  const provider=await db.from('service_provider_profiles').select('id').eq('id',providerId!).eq('is_active',true).eq('approval_status','active').maybeSingle();
  if(provider.error)return NextResponse.json({error:'Unable to load availability.'},{status:503});if(!provider.data)return NextResponse.json({error:'Provider unavailable.'},{status:404});
  const [closed,booked]=await Promise.all([db.from('provider_availability').select('time_slot,is_available').eq('provider_id',providerId!).eq('appointment_date',date),db.from('service_appointments').select('time_slot').eq('provider_id',providerId!).eq('appointment_date',date).in('status',['requested','confirmed','en_route','in_progress'])]);

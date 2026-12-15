@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { MapPin, ChevronDown, ArrowUpRight, ArrowRight, Search, ShoppingBag, Menu, X, User, LogOut, Store, Wrench, ShieldCheck, LocateFixed, Check, Heart } from 'lucide-react';
 import NeedoraLogo from '@/components/NeedoraLogo';
 import PlacesAutocompleteInput, { type PlaceSelection } from '@/components/maps/PlacesAutocompleteInput';
+import { checkResponseForMapsQuota } from '@/components/maps/MapsQuotaBanner';
 import { DEFAULT_CITY, getStoredCity, setStoredCity } from '@/lib/preferences';
 import { clearCachedAccount, syncServerStorage } from '@/lib/storage';
 import { getSupabaseBrowserClient } from '@/lib/supabase/browser';
@@ -19,6 +20,7 @@ const links = [
   { key: 'nav.products', label: 'Products', href: '/products' },
   { key: 'nav.services', label: 'Services', href: '/services' },
   { key: 'nav.reels', label: 'Reels', href: '/videos' },
+  { key: 'nav.maps', label: 'Map', href: '/locations' },
 ];
 
 const cities = [
@@ -28,6 +30,13 @@ const cities = [
   'Benz Circle, Vijayawada',
   'Patamata, Vijayawada',
   'Labbipet, Vijayawada',
+];
+
+const UTILITY_TAGLINES = [
+  'Discover the Good Nearby · Nidamanuru, Vijayawada & Ramavarapadu',
+  'Trusted Local Shops · Zero Commission Direct Orders',
+  'Verified Home Experts · Instant Live Slot Booking',
+  'Meet Dora AI · English, తెలుగు & हिंदी City Guide',
 ];
 
 export default function Header({
@@ -48,7 +57,16 @@ export default function Header({
   const [cityQuery, setCityQuery] = useState('');
   const [locationError, setLocationError] = useState('');
   const [detecting, setDetecting] = useState(false);
+  const [utilityIndex, setUtilityIndex] = useState(0);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const timer = window.setInterval(() => {
+      setUtilityIndex((prev) => (prev + 1) % UTILITY_TAGLINES.length);
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     try {
@@ -184,7 +202,8 @@ export default function Header({
       async (position) => {
         try {
           const response = await fetch(`/api/maps/geocode?lat=${position.coords.latitude}&lng=${position.coords.longitude}`);
-          const data = await response.json();
+          const data = await response.json().catch(() => ({}));
+          checkResponseForMapsQuota(response, data);
           const hit = data.results?.[0];
           if (!response.ok || !hit) {
             throw new Error('Choose your neighbourhood below.');
@@ -242,13 +261,14 @@ export default function Header({
     <>
       <div className="site-utility">
         <div className="premium-container">
-          <span>
-            <span className="live-dot" /> A little more local · Nidamanuru, Vijayawada &amp; Ramavarapadu
+          <span key={utilityIndex} className="transition-opacity duration-300">
+            <span className="live-dot" /> {UTILITY_TAGLINES[utilityIndex]}
           </span>
           <div>
-            <Link href="/profile/become-merchant">
-              {t('nav.forBusinesses', 'For businesses')} <ArrowUpRight size={12} />
-            </Link>
+            <Link href="/profile">Customer</Link>
+            <Link href="/retailer">Retailer</Link>
+            <Link href="/service-partner">Service Partner</Link>
+            <Link href="/admin">Admin</Link>
             <Link href="/profile/help">{t('nav.help', 'Help & support')}</Link>
           </div>
         </div>
@@ -340,7 +360,9 @@ export default function Header({
                 )}
               </div>
             ) : !authLoaded ? (
-              <span aria-hidden="true" className="h-8 w-8 rounded-full bg-[#DDE8DC] animate-pulse" />
+              <Link className="header-sign-in opacity-80" href={`/login?next=${encodeURIComponent(pathname || '/')}`}>
+                {t('nav.signIn', 'Sign in')} <ArrowUpRight size={14} />
+              </Link>
             ) : (
               <Link className="header-sign-in" href={`/login?next=${encodeURIComponent(pathname || '/')}`}>
                 {t('nav.signIn', 'Sign in')} <ArrowUpRight size={14} />
@@ -371,8 +393,20 @@ export default function Header({
             <Link href="/events">
               Local events <ArrowUpRight size={18} />
             </Link>
-            <Link href="/profile/become-merchant">
-              Become a partner <ArrowUpRight size={18} />
+            <Link href="/dora">
+              Dora AI Assistant <ArrowUpRight size={18} />
+            </Link>
+            <Link href="/profile">
+              Customer Dashboard <ArrowUpRight size={18} />
+            </Link>
+            <Link href="/retailer">
+              Retailer Dashboard <ArrowUpRight size={18} />
+            </Link>
+            <Link href="/service-partner">
+              Service Partner Dashboard <ArrowUpRight size={18} />
+            </Link>
+            <Link href="/admin">
+              Admin Dashboard <ArrowUpRight size={18} />
             </Link>
           </nav>
           <p>Good things. Great people. Closer to you.</p>

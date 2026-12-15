@@ -1,10 +1,126 @@
-"use client";
-import {useState} from 'react';
+'use client';
+
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import {ArrowRight,Check,Loader2} from 'lucide-react';
+import { ArrowRight, Check, Loader2 } from 'lucide-react';
 import NeedoraLogo from './NeedoraLogo';
-export default function Footer(){
- const[email,setEmail]=useState('');const[busy,setBusy]=useState(false);const[saved,setSaved]=useState(false);const[error,setError]=useState('');
- const subscribe=async(event:React.FormEvent)=>{event.preventDefault();setBusy(true);setError('');try{const response=await fetch('/api/newsletter',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.trim()})});const data=await response.json();if(!response.ok)throw new Error(data.error||'Unable to subscribe.');setSaved(true);setEmail('');}catch(error){setError(error instanceof Error?error.message:'Please try again.');}finally{setBusy(false);}};
- return <footer className="premium-footer"><div className="premium-container"><div className="footer-grid"><div><Link href="/" aria-label="Needora home"><NeedoraLogo/></Link><p>Good things. Great people.<br/>Closer to you.</p></div><div><h3>Around the neighbourhood</h3><nav aria-label="Explore Needora"><Link href="/shops">Local shops</Link><Link href="/products">Everyday finds</Link><Link href="/services">Local experts</Link><Link href="/events">What’s happening</Link></nav></div><div><h3>A little about us</h3><nav aria-label="About Needora"><Link href="/about">Our story</Link><Link href="/how-it-works">How it works</Link><Link href="/profile/become-merchant">Become a partner</Link><Link href="/profile/help">Help & support</Link></nav></div><div className="footer-newsletter"><h3>The good things, in your inbox.</h3><p>A little inspiration from your local world.</p>{saved?<p role="status"><Check size={16}/> You’re on the list. Thank you.</p>:<form onSubmit={subscribe}><input type="email" required aria-label="Newsletter email address" placeholder="Your email address" value={email} onChange={event=>setEmail(event.target.value)}/><button disabled={busy} aria-label="Subscribe to the newsletter">{busy?<Loader2 size={17} className="animate-spin"/>:<ArrowRight size={19}/>}</button></form>}{error&&<p role="alert">{error}</p>}</div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Needora. Made for the neighbourhood.</span><div><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><a href="https://www.instagram.com/needora.in" target="_blank" rel="noreferrer">Instagram ↗</a></div></div></div></footer>;
+
+const FOOTER_TAGLINES = [
+  ['Discover the Good Nearby.', 'Your local world — smarter, easier, closer.'],
+  ['Trusted Shops, Zero Commission.', 'Verified stores across Nidamanuru & Vijayawada.'],
+  ['Local Experts, Booked in Seconds.', 'Trusted technicians with live arrival slots.'],
+  ['Meet Dora, Your City Guide.', 'Instant local answers in EN, తెలుగు & हिंदी.'],
+];
+
+export default function Footer() {
+  const [email, setEmail] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState('');
+  const [taglineIndex, setTaglineIndex] = useState(0);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const timer = window.setInterval(() => {
+      setTaglineIndex((prev) => (prev + 1) % FOOTER_TAGLINES.length);
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const subscribe = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      const response = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim() }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Unable to subscribe.');
+      setSaved(true);
+      setEmail('');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const [taglineLead, taglineSub] = FOOTER_TAGLINES[taglineIndex];
+
+  return (
+    <footer className="premium-footer">
+      <div className="premium-container">
+        <div className="footer-grid">
+          <div>
+            <Link href="/" aria-label="Needora home">
+              <NeedoraLogo variant="dark" />
+            </Link>
+            <p key={taglineIndex} className="min-h-[3.5rem]">
+              <span className="font-semibold text-[#f5d887]">{taglineLead}</span>
+              <br />
+              {taglineSub}
+            </p>
+          </div>
+          <div>
+            <h3>Around the neighbourhood</h3>
+            <nav aria-label="Explore Needora">
+              <Link href="/shops">Local shops</Link>
+              <Link href="/products">Everyday finds</Link>
+              <Link href="/services">Local experts</Link>
+              <Link href="/locations">Google Maps hub</Link>
+              <Link href="/events">What’s happening</Link>
+            </nav>
+          </div>
+          <div>
+            <h3>Portals &amp; company</h3>
+            <nav aria-label="Needora portals">
+              <Link href="/profile">Customer portal</Link>
+              <Link href="/retailer">Retailer portal</Link>
+              <Link href="/service-partner">Service partner portal</Link>
+              <Link href="/admin">Admin console</Link>
+              <Link href="/profile/help">Help &amp; support</Link>
+            </nav>
+          </div>
+          <div className="footer-newsletter">
+            <h3>The good things, in your inbox.</h3>
+            <p>A little inspiration from your local world.</p>
+            {saved ? (
+              <p role="status" className="inline-flex items-center gap-2 text-[#78edb0]">
+                <Check size={16} /> You’re on the list. Thank you.
+              </p>
+            ) : (
+              <form onSubmit={subscribe}>
+                <input
+                  type="email"
+                  required
+                  aria-label="Newsletter email address"
+                  placeholder="Your email address"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                />
+                <button disabled={busy} aria-label="Subscribe to the newsletter">
+                  {busy ? <Loader2 size={17} className="animate-spin" /> : <ArrowRight size={19} />}
+                </button>
+              </form>
+            )}
+            {error && <p role="alert">{error}</p>}
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <span>© {new Date().getFullYear()} Needora. Made for the neighbourhood.</span>
+          <div>
+            <Link href="/about">Our story</Link>
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/terms">Terms</Link>
+            <a href="https://www.instagram.com/needora.in" target="_blank" rel="noreferrer">
+              Instagram ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
 }

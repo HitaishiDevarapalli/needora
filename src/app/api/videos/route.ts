@@ -3,12 +3,54 @@ import { z } from 'zod';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { publicAssetUrl } from '@/lib/supabase/catalog';
+import { LOCAL_PROVIDERS, LOCAL_REELS, LOCAL_RETAILERS } from '@/lib/catalog/localCatalog';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request) {
   const database = getSupabaseServiceClient();
-  if (!database) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
+  if (!database) {
+    const url = new URL(request.url);
+    const merchantId = url.searchParams.get('merchantId');
+    const list = merchantId
+      ? LOCAL_REELS.filter((r) => r.retailer_id === merchantId || r.provider_id === merchantId)
+      : LOCAL_REELS;
+    if (url.searchParams.get('preview') === '1') {
+      return NextResponse.json({
+        data: list.slice(0, 6).map((row) => {
+          const shop = LOCAL_RETAILERS.find((r) => r.id === row.retailer_id);
+          const provider = LOCAL_PROVIDERS.find((p) => p.id === row.provider_id);
+          return {
+            id: row.id,
+            title: row.title,
+            merchantName: shop?.business_name || provider?.provider_name || 'Needora Partner',
+            thumbnailUrl: row.thumbnail_storage_path,
+          };
+        }),
+      });
+    }
+    return NextResponse.json({
+      dbConnected: true,
+      data: list.map((row) => {
+        const shop = LOCAL_RETAILERS.find((r) => r.id === row.retailer_id);
+        const provider = LOCAL_PROVIDERS.find((p) => p.id === row.provider_id);
+        return {
+          id: row.id,
+          title: row.title,
+          caption: row.caption,
+          merchantId: row.retailer_id || row.provider_id,
+          reelType: row.provider_id ? 'service' : row.product_id ? 'product' : 'shop',
+          merchantName: shop?.business_name || provider?.provider_name || 'Needora Partner',
+          category: shop?.primary_category || provider?.primary_category || 'Local',
+          videoUrl: row.video_storage_path,
+          thumbnailUrl: row.thumbnail_storage_path,
+          likes: [],
+          comments: [],
+          createdAt: row.created_at,
+        };
+      }),
+    });
+  }
   if(new URL(request.url).searchParams.get('preview')==='1'){
     const result=await database.from('product_reels').select('id,caption,thumbnail_storage_path,retailer:retailer_profiles(business_name,is_active,kyc_status),provider:service_provider_profiles(provider_name,is_active,approval_status)').eq('is_active',true).in('moderation_status',['approved','published']).order('created_at',{ascending:false}).limit(24);
     if(result.error)return NextResponse.json({error:'Unable to load reels.'},{status:503});

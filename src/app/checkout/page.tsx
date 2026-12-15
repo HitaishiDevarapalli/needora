@@ -82,64 +82,64 @@ export default function CheckoutPage() {
     }
   };
 
-  if(pendingOrders.length)return <div className="premium-site"><Header/><main className="premium-container py-16"><h1 className="text-3xl font-semibold">Complete your payment</h1><p className="my-6 text-sm text-slate-600">Your order is reserved. Payment is confirmed only after secure server verification.{paymentReady?.mode==='test'?' This is a Razorpay test payment.':''}</p><PayOrdersButton orderIds={pendingOrders.map(row=>row.id)} requestKey={checkoutKey.current||undefined} name={name} phone={phone} onPaid={()=>router.push('/orders')}/><Link href="/orders" className="mt-8 inline-block text-sm underline">View pending orders</Link></main><Footer/></div>;
+  if(pendingOrders.length)return <div className="premium-site min-h-screen text-[#ecfdf5] flex flex-col"><Header/><main className="premium-container flex-1 py-16"><h1 className="text-3xl font-semibold text-[#ecfdf5]">Complete your payment</h1><p className="my-6 text-sm text-[#9ecbb5]">Your order is reserved. Payment is confirmed only after secure server verification.{paymentReady?.mode==='test'?' This is a Razorpay test payment.':''}</p><PayOrdersButton orderIds={pendingOrders.map(row=>row.id)} requestKey={checkoutKey.current||undefined} name={name} phone={phone} onPaid={()=>router.push('/orders')}/><Link href="/orders" className="mt-8 inline-block text-sm text-[#34d399] underline">View pending orders</Link></main><Footer/></div>;
   return (
-    <div className="premium-site min-h-screen bg-[#F3EBDD] text-[#292D29] flex flex-col">
+    <div className="premium-site min-h-screen text-[#ecfdf5] flex flex-col">
       <Header />
       <main className="nd-perspective mx-auto w-full max-w-5xl flex-1 px-4 py-10">
         <div className="mb-4 flex items-center gap-4 text-xs font-semibold">
-          <Link href="/cart" className="text-[#87966A] hover:text-[#244B38]">← Back to Shopping Bag</Link>
-          <Link href="/shops" className="text-[#244B38] hover:underline">Browse Stores</Link>
+          <Link href="/cart" className="text-[#84d8ae] hover:text-[#ecfdf5]">← Back to Shopping Bag</Link>
+          <Link href="/shops" className="text-[#34d399] hover:underline">Browse Stores</Link>
         </div>
-        <h1 className="mb-6 text-2xl font-extrabold text-[#292D29]">Reserve for delivery or pickup</h1>
-        {error && <p role="alert" className="mb-5 rounded-xl bg-red-50 p-4 text-sm text-red-700">{error}</p>}
-        {loading ? <p>Loading your basket…</p> : items.length === 0 ? (
-          <div className="rounded-2xl bg-white p-8">
-            <p>Your basket is empty.</p>
-            <Link href="/products" className="mt-4 inline-block font-bold text-brand-600">Browse products</Link>
+        <h1 className="mb-6 text-2xl sm:text-3xl font-extrabold text-[#ecfdf5]">Reserve for delivery or pickup</h1>
+        {error && <p role="alert" className="mb-5 rounded-xl border border-rose-400/30 bg-rose-500/15 p-4 text-sm text-rose-200">{error}</p>}
+        {loading ? <p className="text-[#9ecbb5]">Loading your basket…</p> : items.length === 0 ? (
+          <div className="nd-3d-surface rounded-2xl p-8">
+            <p className="text-[#c8e7d7]">Your basket is empty.</p>
+            <Link href="/products" className="mt-4 inline-block font-bold text-[#34d399] underline">Browse products</Link>
           </div>
         ) : (
           <form onSubmit={placeOrder} className="grid gap-6 md:grid-cols-2">
-            <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
-              <h2 className="font-bold text-navy-900">Contact and delivery details</h2>
-              <label className="block text-sm">Recipient name
+            <section className="nd-3d-surface space-y-4 rounded-2xl p-6">
+              <h2 className="font-bold text-[#ecfdf5]">Contact and delivery details</h2>
+              <label className="block text-sm text-[#c8e7d7]">Recipient name
                 <input required minLength={2} value={name} onChange={event => setName(event.target.value)}
-                  className="mt-1 w-full rounded-lg border p-3" autoComplete="name" />
+                  className="mt-1 w-full rounded-xl border border-emerald-400/25 bg-[#041d15]/85 p-3 text-[#ecfdf5] outline-none focus:border-[#34d399]" autoComplete="name" />
               </label>
-              <label className="block text-sm">Contact number
+              <label className="block text-sm text-[#c8e7d7]">Contact number
                 <input required minLength={8} type="tel" value={phone} onChange={event => setPhone(event.target.value)}
-                  className="mt-1 w-full rounded-lg border p-3" autoComplete="tel" />
+                  className="mt-1 w-full rounded-xl border border-emerald-400/25 bg-[#041d15]/85 p-3 text-[#ecfdf5] outline-none focus:border-[#34d399]" autoComplete="tel" />
               </label>
-              <label className="block text-sm">Address
+              <label className="block text-sm text-[#c8e7d7]">Address
                 <textarea required minLength={4} value={address} onChange={event => setAddress(event.target.value)}
-                  className="mt-1 w-full rounded-lg border p-3" autoComplete="street-address" />
+                  className="mt-1 w-full rounded-xl border border-emerald-400/25 bg-[#041d15]/85 p-3 text-[#ecfdf5] outline-none focus:border-[#34d399]" autoComplete="street-address" />
               </label>
-              <label className="block text-sm">City
+              <label className="block text-sm text-[#c8e7d7]">City
                 <input required minLength={2} value={city} onChange={event => setCity(event.target.value)}
-                  className="mt-1 w-full rounded-lg border p-3" autoComplete="address-level2" />
+                  className="mt-1 w-full rounded-xl border border-emerald-400/25 bg-[#041d15]/85 p-3 text-[#ecfdf5] outline-none focus:border-[#34d399]" autoComplete="address-level2" />
               </label>
-              <label className="block text-sm">Payment
-                <select value={payment} onChange={event => setPayment(event.target.value)} className="mt-1 w-full rounded-lg border p-3">
+              <label className="block text-sm text-[#c8e7d7]">Payment
+                <select value={payment} onChange={event => setPayment(event.target.value)} className="mt-1 w-full rounded-xl border border-emerald-400/25 bg-[#041d15]/85 p-3 text-[#ecfdf5] outline-none focus:border-[#34d399]">
                   <option value="in_store_pickup">Pay at the store</option>
                   {paymentReady?.configured&&<option value="card">Pay online with Razorpay{paymentReady.mode==='test'?' (test mode)':''}</option>}<option value="cod">Pay on delivery</option>
                 </select>
               </label>
             </section>
-            <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
-              <h2 className="font-bold text-navy-900">Your items</h2>
+            <section className="nd-3d-surface space-y-4 rounded-2xl p-6">
+              <h2 className="font-bold text-[#ecfdf5]">Your items</h2>
               {items.map(item => (
-                <div key={item.id} className="flex justify-between gap-4 border-b pb-4 text-sm">
-                  <div><p className="font-semibold">{item.product.name}</p><p>{item.product.business.name} · Qty {item.quantity}</p></div>
-                  <p>₹{((item.variant?.priceInr ?? item.product.indicativePrice) * item.quantity).toLocaleString('en-IN')}</p>
+                <div key={item.id} className="flex justify-between gap-4 border-b border-emerald-400/20 pb-4 text-sm">
+                  <div><p className="font-semibold text-[#ecfdf5]">{item.product.name}</p><p className="text-[#9ecbb5]">{item.product.business.name} · Qty {item.quantity}</p></div>
+                  <p className="font-semibold text-[#34d399]">₹{((item.variant?.priceInr ?? item.product.indicativePrice) * item.quantity).toLocaleString('en-IN')}</p>
                 </div>
               ))}
-              <label className="block text-sm">Coupon code, optional
-                <input value={coupon} onChange={event => setCoupon(event.target.value)} className="mt-1 w-full rounded-lg border p-3" />
+              <label className="block text-sm text-[#c8e7d7]">Coupon code, optional
+                <input value={coupon} onChange={event => setCoupon(event.target.value)} placeholder="e.g. LOCAL25" className="mt-1 w-full rounded-xl border border-emerald-400/25 bg-[#041d15]/85 p-3 text-[#ecfdf5] outline-none focus:border-[#34d399]" />
               </label>
-              <p className="flex justify-between font-bold"><span>Subtotal</span><span>₹{subtotal.toLocaleString('en-IN')}</span></p>
-              <p className="text-xs text-slate-500">Availability, prices and any coupon discount are verified when you reserve.</p>
-              <button disabled={placing} className="w-full rounded-xl bg-brand-500 p-3 font-bold text-white disabled:opacity-50">
-                {placing ? 'Saving reservation…' : 'Place reservation'}
+              <p className="flex justify-between font-bold text-base"><span>Subtotal</span><span className="text-[#34d399]">₹{subtotal.toLocaleString('en-IN')}</span></p>
+              <p className="text-xs text-[#9ecbb5]">Availability, prices and any coupon discount are verified when you reserve.</p>
+              <button disabled={placing} className="nd-3d-btn w-full rounded-xl p-3.5 font-bold disabled:opacity-50 cursor-pointer">
+                {placing ? 'Saving reservation…' : 'Place reservation (₹0 Platform Fee)'}
               </button>
             </section>
           </form>

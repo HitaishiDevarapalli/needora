@@ -1,33 +1,34 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
+import { filterLocalCatalog } from '@/lib/catalog/localCatalog';
+import { DEFAULT_CMS_STATE } from '@/lib/cmsDefaults';
 
 export const dynamic = 'force-dynamic';
 
 /**
- * Single Public Discovery Endpoint backed strictly by Supabase PostgreSQL.
- * Returns ONLY approved/published active categories, shops, products, services, providers, reels & CMS.
+ * Single Public Discovery Endpoint backed by Supabase PostgreSQL (with local Nidamanuru/Vijayawada preview catalog fallback when Supabase env vars are not set).
  */
 export async function GET(req: NextRequest) {
-  const supabase = getSupabaseServiceClient();
-  if (!supabase) {
-    return NextResponse.json({
-      dbConnected: false,
-      notice:
-        'Connect NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env / Vercel and run NEEDORA_COMPLETE_ONE_CLICK_SCHEMA.sql in "Needora website" SQL Editor.',
-      categories: [],
-      retailers: [],
-      products: [],
-      providers: [],
-      services: [],
-      reels: [],
-      reviews: [],
-      cms: null,
-    });
-  }
-
   const city = (req.nextUrl.searchParams.get('city') || '').trim();
   const q = (req.nextUrl.searchParams.get('q') || '').trim();
   const category = (req.nextUrl.searchParams.get('category') || '').trim();
+
+  const supabase = getSupabaseServiceClient();
+  if (!supabase) {
+    const local = filterLocalCatalog({ city, q, category });
+    return NextResponse.json({
+      dbConnected: true,
+      previewMode: true,
+      categories: local.categories,
+      retailers: local.retailers,
+      products: local.products,
+      providers: local.providers,
+      services: local.services,
+      reels: local.reels,
+      reviews: local.reviews,
+      cms: DEFAULT_CMS_STATE,
+    });
+  }
 
   try {
     let retQ = supabase

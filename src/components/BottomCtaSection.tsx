@@ -1,8 +1,15 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import NeedoraLogo from '@/components/NeedoraLogo';
+
+const CTA_TAGLINES = [
+  'Discover the Good Nearby. Your local world — smarter, easier, closer.',
+  'Trusted Shops, Zero Commission. Direct neighbourhood commerce.',
+  'Local Experts, Booked in Seconds. Verified home technicians near you.',
+  'Meet Dora, Your City Guide. Local discovery in EN, తెలుగు & हिंदी.',
+];
 
 interface BottomCtaSectionProps {
   onOpenAuth?: (mode: 'login' | 'signup') => void;
@@ -10,33 +17,44 @@ interface BottomCtaSectionProps {
 
 export default function BottomCtaSection({ onOpenAuth }: BottomCtaSectionProps) {
   const currentYear = new Date().getFullYear();
+  const [taglineIdx, setTaglineIdx] = useState(0);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const timer = window.setInterval(() => {
+      setTaglineIdx((prev) => (prev + 1) % CTA_TAGLINES.length);
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   return (
-    <section className="bg-slate-900 text-white py-12 border-t border-slate-800">
+    <section className="bg-[#03140e] text-[#f6fcf8] py-12 border-t border-[#eac56c]/25">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-8 pb-10 border-b border-slate-800">
+        <div className="flex flex-col lg:flex-row items-center justify-between gap-8 pb-10 border-b border-[#eac56c]/20">
           {/* Brand */}
           <div className="flex flex-col items-start gap-1.5">
             <NeedoraLogo variant="dark" size="md" />
-            <span className="text-xs text-slate-400">Discover. Connect. Get It Done.</span>
+            <span className="text-xs font-medium text-[#f3d27d] min-h-[1.25rem]">
+              {CTA_TAGLINES[taglineIdx]}
+            </span>
           </div>
 
           {/* Merchant CTA */}
           <div className="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
-            <span className="text-sm text-slate-300 font-medium max-w-md">
+            <span className="text-sm text-[#c7e4d3] font-medium max-w-md">
               Own a business? List free in 2 minutes and get direct customer enquiries.
             </span>
             <div className="flex items-center gap-3 shrink-0">
               <Link
                 href="/listing"
-                className="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition-colors"
+                className="nd-3d-gold-btn px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all"
               >
                 Free Listing
               </Link>
               <button
                 type="button"
                 onClick={() => onOpenAuth && onOpenAuth('signup')}
-                className="px-5 py-2.5 rounded-xl border border-slate-700 hover:border-slate-500 hover:bg-slate-800 text-slate-200 font-medium text-xs sm:text-sm transition-colors cursor-pointer"
+                className="px-5 py-2.5 rounded-xl border border-[#eac56c]/45 hover:border-[#faebb7] hover:bg-[#eac56c]/15 text-[#faebb7] font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
               >
                 Sign Up
               </button>

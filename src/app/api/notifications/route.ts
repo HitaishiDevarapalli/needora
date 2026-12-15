@@ -5,10 +5,23 @@ import { getSupabaseServiceClient } from '@/lib/supabase/server';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
+  const database = getSupabaseServiceClient();
+  if (!database) {
+    return NextResponse.json({
+      notifications: [
+        {
+          id: 'welcome-notif-1',
+          title: 'Welcome to Needora Nidamanuru',
+          message: 'Explore verified neighbourhood shops, products, and home services with ₹0 platform commission.',
+          read: false,
+          link: '/explore',
+          createdAt: new Date().toISOString(),
+        },
+      ],
+    });
+  }
   const session = await getServerUnifiedSession();
   if (!session) return NextResponse.json({ error: 'Sign in required.' }, { status: 401 });
-  const database = getSupabaseServiceClient();
-  if (!database) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
   const { data, error } = await database.from('notifications').select('*')
     .eq('user_id', session.userId).order('created_at', { ascending: false }).limit(30);
   if (error) return NextResponse.json({ error: 'Unable to load notifications.' }, { status: 503 });

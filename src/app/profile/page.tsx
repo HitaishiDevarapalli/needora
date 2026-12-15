@@ -17,8 +17,8 @@ import {
   Trash2,
   MapPin,
   ChevronRight,
+  Wrench,
   ShieldCheck,
-  Smartphone,
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -69,11 +69,12 @@ export default function CustomerProfilePage() {
   }, []);
 
   const displayName = dbProfile?.full_name || session?.fullName || 'Needora Customer';
-  const displayMobile = dbProfile?.mobile_number || (session?.mobile ? `+91 ${session.mobile}` : 'Phone not linked');
+  const displayMobile =
+    dbProfile?.mobile_number || (session?.mobile ? `+91 ${session.mobile}` : 'Phone not linked');
   const displayState = dbProfile?.state || session?.state || 'Andhra Pradesh';
 
   return (
-    <div className="premium-site min-h-screen bg-[#F3EBDD] text-[#292D29] flex flex-col">
+    <div className="premium-site min-h-screen flex flex-col">
       <Header />
       <main className="nd-perspective mx-auto w-full max-w-5xl flex-1 px-4 py-8 space-y-6">
         <Dashboard3DBanner
@@ -81,6 +82,7 @@ export default function CustomerProfilePage() {
           title={displayName}
           subtitle={`${displayMobile} · ${displayState}`}
           badgeText="Needora Account"
+          accent="emerald"
           icon={<span className="text-xl font-bold">{displayName.charAt(0).toUpperCase()}</span>}
           rightSlot={
             <div className="flex flex-wrap gap-2.5">
@@ -89,12 +91,12 @@ export default function CustomerProfilePage() {
                 className="nd-3d-gold-btn inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold"
               >
                 <MapPin className="h-4 w-4" />
-                Saved Neighbourhood Addresses
+                Saved Addresses
               </Link>
               {!authLoading && !authenticated && !session && !dbProfile && (
                 <Link
                   href="/login"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#FFF9F0]/40 bg-[#FFF9F0]/15 px-4 py-2 text-xs font-bold text-[#FFF9F0] hover:bg-[#FFF9F0]/25"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#c8f9dc]/35 bg-[#0e3627]/85 px-4 py-2 text-xs font-bold text-white hover:bg-[#154c37]"
                 >
                   Sign In
                 </Link>
@@ -103,13 +105,62 @@ export default function CustomerProfilePage() {
           }
         />
 
-        {/* Exact 12-Item Profile Navigation with Unified 3D Card Grid */}
+        {/* Quick 4-Portal Switcher */}
+        <section className="grid gap-3 sm:grid-cols-3">
+          <Link
+            href="/retailer"
+            className="nd-3d-card rounded-2xl p-4 flex items-center justify-between gap-3"
+          >
+            <div className="flex items-center gap-3">
+              <span className="nd-3d-icon-orb h-10 w-10 rounded-xl flex items-center justify-center">
+                <Store className="h-5 w-5" />
+              </span>
+              <div>
+                <p className="text-xs font-bold text-white">Retailer Portal</p>
+                <p className="text-[11px] text-[#a6d4bc]">Manage store, POS &amp; maps</p>
+              </div>
+            </div>
+            <ChevronRight className="h-4 w-4 text-[#78edb0]" />
+          </Link>
+          <Link
+            href="/service-partner"
+            className="nd-3d-card rounded-2xl p-4 flex items-center justify-between gap-3"
+          >
+            <div className="flex items-center gap-3">
+              <span className="nd-3d-icon-orb h-10 w-10 rounded-xl flex items-center justify-center">
+                <Wrench className="h-5 w-5" />
+              </span>
+              <div>
+                <p className="text-xs font-bold text-white">Service Partner Portal</p>
+                <p className="text-[11px] text-[#a6d4bc]">Bookings, leads &amp; coverage</p>
+              </div>
+            </div>
+            <ChevronRight className="h-4 w-4 text-[#78edb0]" />
+          </Link>
+          <Link
+            href="/admin"
+            className="nd-3d-card rounded-2xl p-4 flex items-center justify-between gap-3"
+          >
+            <div className="flex items-center gap-3">
+              <span className="nd-3d-icon-orb h-10 w-10 rounded-xl flex items-center justify-center">
+                <ShieldCheck className="h-5 w-5" />
+              </span>
+              <div>
+                <p className="text-xs font-bold text-white">Admin Console</p>
+                <p className="text-[11px] text-[#a6d4bc]">Verification &amp; operations</p>
+              </div>
+            </div>
+            <ChevronRight className="h-4 w-4 text-[#78edb0]" />
+          </Link>
+        </section>
+
+        {/* Exact 12-Item Profile Navigation with Unified 3D Emerald Card Grid */}
         <section className="nd-3d-surface rounded-3xl overflow-hidden p-5 sm:p-6 space-y-4">
-          <div className="flex items-center justify-between border-b border-[#B99B7B]/35 pb-3">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#244B38]">
+          <div className="flex items-center justify-between border-b border-[#c8f9dc]/18 pb-3">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[#78edb0]">
               Customer Account &amp; Partner Controls (12 Modules)
             </h2>
-            <span className="text-[11px] font-semibold text-[#87966A]">3D Tactile Workspace</span>
+            <span className="text-[11px] font-semibold text-[#a6d4bc]">3D Emerald Workspace</span>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {PROFILE_MENU_ITEMS.map((item) => {
@@ -124,7 +175,7 @@ export default function CustomerProfilePage() {
                     <div
                       className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
                         item.destructive
-                          ? 'bg-[#f8e8e2] text-[#9b3d28]'
+                          ? 'bg-red-500/20 text-red-300 border border-red-400/35'
                           : 'nd-3d-icon-orb'
                       }`}
                     >
@@ -133,15 +184,15 @@ export default function CustomerProfilePage() {
                     <div className="min-w-0">
                       <p
                         className={`text-sm font-bold truncate ${
-                          item.destructive ? 'text-[#9b3d28]' : 'text-[#292D29]'
+                          item.destructive ? 'text-red-300' : 'text-white'
                         }`}
                       >
                         {item.label}
                       </p>
-                      <p className="text-xs text-[#87966A] line-clamp-1">{item.desc}</p>
+                      <p className="text-xs text-[#a6d4bc] line-clamp-1">{item.desc}</p>
                     </div>
                   </div>
-                  <ChevronRight className="h-4 w-4 text-[#B99B7B] shrink-0" />
+                  <ChevronRight className="h-4 w-4 text-[#78edb0]/70 shrink-0" />
                 </Link>
               );
             })}

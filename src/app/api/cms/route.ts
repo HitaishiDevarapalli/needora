@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
   const draft = request.nextUrl.searchParams.get('mode') === 'draft';
   if (draft && !(await getServerAdminSession())) return NextResponse.json({ error: 'Admin sign-in required.' }, { status: 401 });
   const database = getSupabaseServiceClient();
-  if (!database) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
+  if (!database) return NextResponse.json({ cms: DEFAULT_CMS_STATE, source: 'default' });
   const result = await database.from('cms_settings').select('draft_value,published_value').eq('config_key','platform_cms_v4').maybeSingle();
   if (result.error) return NextResponse.json({ error: 'Unable to load site content.' }, { status: 503 });
   return NextResponse.json({ cms: (draft ? result.data?.draft_value : result.data?.published_value) || DEFAULT_CMS_STATE, source: result.data ? 'supabase' : 'default' });

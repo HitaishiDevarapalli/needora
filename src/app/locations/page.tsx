@@ -1,70 +1,184 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, MapPin, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, CheckCircle2, MapPin, Navigation } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import GoogleMapsView, { type MapMarkerItem } from '@/components/maps/GoogleMapsView';
 import { setStoredCity } from '@/lib/preferences';
 
 const NEIGHBOURHOODS = [
-  { city: 'Nidamanuru', state: 'Andhra Pradesh', stores: 'Primary Neighbourhood Hub' },
-  { city: 'Vijayawada', state: 'Andhra Pradesh', stores: 'Central Marketplace Hub' },
-  { city: 'Ramavarapadu', state: 'Andhra Pradesh', stores: 'Active Local Hub' },
-  { city: 'Benz Circle', state: 'Vijayawada', stores: 'Electronics & Services' },
-  { city: 'Patamata', state: 'Vijayawada', stores: 'Home Repairs & Marts' },
-  { city: 'Labbipet', state: 'Vijayawada', stores: 'Fashion & Dining' },
-  { city: 'Poranki', state: 'Andhra Pradesh', stores: 'Residential Hub' },
-  { city: 'Gannavaram', state: 'Andhra Pradesh', stores: 'Airport Corridor Hub' },
+  {
+    city: 'Nidamanuru',
+    state: 'Andhra Pradesh',
+    stores: 'Primary Neighbourhood Hub',
+    lat: 16.5262,
+    lng: 80.7066,
+  },
+  {
+    city: 'Vijayawada',
+    state: 'Andhra Pradesh',
+    stores: 'Central Marketplace Hub',
+    lat: 16.5062,
+    lng: 80.648,
+  },
+  {
+    city: 'Ramavarapadu',
+    state: 'Andhra Pradesh',
+    stores: 'Active Local Hub',
+    lat: 16.5215,
+    lng: 80.6744,
+  },
+  {
+    city: 'Benz Circle',
+    state: 'Vijayawada',
+    stores: 'Electronics & Services',
+    lat: 16.4971,
+    lng: 80.6562,
+  },
+  {
+    city: 'Patamata',
+    state: 'Vijayawada',
+    stores: 'Home Repairs & Marts',
+    lat: 16.4945,
+    lng: 80.6625,
+  },
+  {
+    city: 'Labbipet',
+    state: 'Vijayawada',
+    stores: 'Fashion & Dining',
+    lat: 16.5015,
+    lng: 80.6448,
+  },
+  {
+    city: 'Poranki',
+    state: 'Andhra Pradesh',
+    stores: 'Residential Hub',
+    lat: 16.4801,
+    lng: 80.7037,
+  },
+  {
+    city: 'Gannavaram',
+    state: 'Andhra Pradesh',
+    stores: 'Airport Corridor Hub',
+    lat: 16.5414,
+    lng: 80.805,
+  },
 ];
 
 export default function LocationsPage() {
   const router = useRouter();
-  const [chosen, setChosen] = useState('Nidamanuru');
+  const [chosen, setChosen] = useState(NEIGHBOURHOODS[0]);
 
-  const selectCity = (city: string, state: string) => {
-    const formatted = `${city}, ${state}`;
-    setChosen(city);
+  const mapMarkers: MapMarkerItem[] = useMemo(
+    () =>
+      NEIGHBOURHOODS.map((hub) => ({
+        id: `hub-${hub.city.toLowerCase().replace(/\s+/g, '-')}`,
+        name: `${hub.city} Hub`,
+        type: 'shop',
+        category: hub.stores,
+        address: `${hub.city}, ${hub.state}`,
+        locality: hub.city,
+        city: hub.city,
+        latitude: hub.lat,
+        longitude: hub.lng,
+        verified: true,
+        href: `/search?city=${encodeURIComponent(hub.city)}`,
+      })),
+    []
+  );
+
+  const selectCity = (hub: (typeof NEIGHBOURHOODS)[number], navigateHome = false) => {
+    const formatted = `${hub.city}, ${hub.state}`;
+    setChosen(hub);
     setStoredCity(formatted);
     window.dispatchEvent(new CustomEvent('needora_city_change', { detail: formatted }));
-    setTimeout(() => router.push('/'), 250);
+    if (navigateHome) {
+      setTimeout(() => router.push('/'), 220);
+    }
   };
 
   return (
-    <div className="premium-site min-h-screen bg-[#F3EBDD] text-[#292D29] flex flex-col">
+    <div className="premium-site min-h-screen flex flex-col">
       <Header />
-      <main className="nd-perspective mx-auto w-full max-w-5xl flex-1 px-4 py-10 space-y-6">
-        <Link href="/" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#87966A] hover:text-[#244B38]">
-          <ArrowLeft className="h-3.5 w-3.5" /> Back to Storefront
-        </Link>
-        <div>
-          <span className="eyebrow">NEIGHBOURHOOD HUBS</span>
-          <h1 className="font-display text-3xl font-bold text-[#292D29] mt-1">Choose Your Neighbourhood</h1>
-          <p className="text-xs text-[#87966A] mt-1">
-            Select your active neighbourhood across Nidamanuru, Vijayawada &amp; Ramavarapadu to discover nearby verified shops &amp; experts.
+      <main className="nd-perspective mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6 py-10 space-y-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#97f9c3] hover:text-white transition-colors"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" /> Back to Storefront
+          </Link>
+          <button
+            type="button"
+            onClick={() => selectCity(chosen, true)}
+            className="nd-3d-gold-btn inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold cursor-pointer"
+          >
+            <Navigation className="h-3.5 w-3.5" />
+            <span>Explore {chosen.city} Now</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+
+        <div className="space-y-2">
+          <span className="eyebrow">GOOGLE MAPS NEIGHBOURHOOD EXPLORER</span>
+          <h1 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight">
+            Choose Your Neighbourhood
+          </h1>
+          <p className="text-sm text-[#b9f3ce]/85 max-w-2xl">
+            Explore Nidamanuru, Vijayawada &amp; Ramavarapadu on interactive Google Maps, check
+            live driving routes, or pin your exact area to filter nearby verified shops and service
+            experts.
           </p>
         </div>
 
+        {/* Live Interactive Google Maps View */}
+        <GoogleMapsView
+          mode="directory"
+          heightClass="h-[380px] sm:h-[420px]"
+          markers={mapMarkers}
+          selectedLocation={{
+            latitude: chosen.lat,
+            longitude: chosen.lng,
+            address: `${chosen.city}, ${chosen.state}`,
+            locality: chosen.city,
+            city: chosen.city,
+          }}
+          onLocationChange={(loc) => {
+            const formatted = `${loc.locality || loc.city}, ${loc.state}`;
+            setStoredCity(formatted);
+            window.dispatchEvent(new CustomEvent('needora_city_change', { detail: formatted }));
+          }}
+        />
+
+        {/* Neighbourhood 3D Glass Cards */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {NEIGHBOURHOODS.map((c) => (
-            <button
-              key={c.city}
-              type="button"
-              onClick={() => selectCity(c.city, c.state)}
-              className={`nd-3d-card rounded-2xl p-5 text-left cursor-pointer ${
-                chosen === c.city ? 'ring-2 ring-[#C49A55] bg-[#DDE8DC]' : ''
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <MapPin className="h-5 w-5 text-[#244B38]" />
-                {chosen === c.city && <CheckCircle2 className="h-4 w-4 text-[#244B38]" />}
-              </div>
-              <h2 className="mt-3 font-display font-bold text-[#292D29]">{c.city}</h2>
-              <p className="text-xs text-[#87966A]">{c.state}</p>
-              <p className="mt-2 text-[11px] font-bold text-[#244B38]">{c.stores}</p>
-            </button>
-          ))}
+          {NEIGHBOURHOODS.map((c) => {
+            const active = chosen.city === c.city;
+            return (
+              <button
+                key={c.city}
+                type="button"
+                onClick={() => selectCity(c, false)}
+                onDoubleClick={() => selectCity(c, true)}
+                className={`nd-3d-card rounded-2xl p-5 text-left cursor-pointer ${
+                  active ? 'ring-2 ring-[#78edb0] bg-[#0f3829]' : ''
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="nd-3d-icon-orb w-9 h-9 rounded-xl flex items-center justify-center">
+                    <MapPin className="h-4 w-4" />
+                  </span>
+                  {active && <CheckCircle2 className="h-4 w-4 text-[#78edb0]" />}
+                </div>
+                <h2 className="mt-3.5 font-display text-base font-bold text-white">{c.city}</h2>
+                <p className="text-xs text-[#9ec4ae]">{c.state}</p>
+                <p className="mt-2.5 text-[11px] font-semibold text-[#78edb0]">{c.stores}</p>
+              </button>
+            );
+          })}
         </div>
       </main>
       <Footer />

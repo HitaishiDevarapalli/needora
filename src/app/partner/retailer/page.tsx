@@ -40,7 +40,7 @@ export default function BecomeRetailerPartnerPage() {
     address: '',
     locality: 'Nidamanuru',
     city: 'Nidamanuru',
-    state: 'Andhra Pradesh' as 'Andhra Pradesh',
+    state: 'Andhra Pradesh' as const,
     pincode: '521104',
     latitude: null as number | null,
     longitude: null as number | null,

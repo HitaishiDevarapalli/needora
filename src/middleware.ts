@@ -41,8 +41,19 @@ export async function middleware(req: NextRequest) {
     pathname === '/login' ||
     pathname === '/signup' ||
     pathname === '/admin' ||
-    pathname.startsWith('/admin/')
+    pathname.startsWith('/admin/') ||
+    pathname === '/customer' ||
+    pathname === '/customer/home' ||
+    pathname === '/profile/help' ||
+    pathname === '/profile/policy' ||
+    pathname === '/profile/become-merchant'
   ) {
+    return NextResponse.next();
+  }
+
+  // In preview environments without live Supabase credentials configured,
+  // allow direct access to portal and account pages so all workflows can be explored.
+  if (!supabaseUrl || !publicKey || !serviceKey || supabaseUrl.includes('your-project.supabase.co')) {
     return NextResponse.next();
   }
 
@@ -53,10 +64,6 @@ export async function middleware(req: NextRequest) {
 
   const claims = decodeJwtPayload(token);
   if (!claims?.sub || (claims.exp && claims.exp * 1000 < Date.now())) {
-    return redirectTo(req, '/login', { next: pathname });
-  }
-
-  if (!supabaseUrl || !publicKey) {
     return redirectTo(req, '/login', { next: pathname });
   }
 

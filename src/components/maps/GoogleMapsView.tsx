@@ -1,561 +1,640 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  APIProvider,
+  AdvancedMarker,
+  InfoWindow,
+  Map as GoogleMap,
+  Pin,
+  useMap,
+  useMapsLibrary,
+} from '@vis.gl/react-google-maps';
+import {
+  Check,
+  CheckCircle2,
+  Compass,
+  ExternalLink,
+  Loader2,
+  LocateFixed,
   MapPin,
   Navigation,
-  Star,
-  ExternalLink,
-  Compass,
-  CheckCircle2,
-  ShieldCheck,
+  Route,
+  Store,
+  Wrench,
 } from 'lucide-react';
-import PlacesAutocompleteInput, { type PlaceSelection } from '@/components/maps/PlacesAutocompleteInput';
+import PlacesAutocompleteInput, { type PlaceSelection } from './PlacesAutocompleteInput';
+import { checkResponseForMapsQuota } from './MapsQuotaBanner';
+import {
+  GMP_ATTRIBUTION_IDS,
+  getClientGoogleMapsKey,
+  getGoogleMapsMapId,
+} from '@/lib/maps/config';
 
 export interface MapMarkerItem {
   id: string;
   name: string;
-  category: string;
-  address: string;
+  type?: 'shop' | 'service' | 'customer' | string;
+  businessType?: string;
+  category?: string;
+  address?: string;
   locality?: string;
-  city: string;
-  state?: string;
-  postalCode?: string;
+  city?: string;
   latitude: number;
   longitude: number;
-  rating?: number;
   distanceKm?: number;
-  href?: string;
-  businessType?: 'retailer' | 'service_provider' | string;
   verified?: boolean;
+  rating?: number;
+  href?: string;
 }
 
-export interface PickedLocationPayload {
-  address: string;
-  locality?: string;
-  city: string;
-  state?: string;
-  country?: string;
-  postalCode?: string;
+export interface PickedLocation {
   latitude: number;
   longitude: number;
+  address: string;
+  locality: string;
+  city: string;
+  state: string;
+  postalCode?: string;
+  placeId?: string;
 }
 
-interface GoogleMapsViewProps {
-  mode: 'directory' | 'picker';
+export type PickedLocationPayload = PickedLocation;
+
+export interface GoogleMapsViewProps {
+  mode?: 'directory' | 'picker';
   markers?: MapMarkerItem[];
-  customerPosition?: { latitude: number; longitude: number; accuracyMeters?: number; label?: string } | null;
+  customerPosition?: {
+    latitude: number;
+    longitude: number;
+    accuracyMeters?: number;
+    label?: string;
+  } | null;
   selectedLocation?: {
-    address: string;
-    city: string;
-    latitude: number | null;
-    longitude: number | null;
+    latitude?: number | null;
+    longitude?: number | null;
+    address?: string;
+    locality?: string;
+    city?: string;
   };
-  onLocationChange?: (loc: PickedLocationPayload) => void;
-  onConfirmSave?: (loc: PickedLocationPayload) => Promise<void> | void;
+  onLocationChange?: (loc: PickedLocation) => void;
+  onConfirmSave?: (loc: PickedLocation) => Promise<void> | void;
   savingLocation?: boolean;
   heightClass?: string;
+  className?: string;
 }
 
-declare global {
-  interface Window {
-    gm_authFailure?: () => void;
-    google?: {
-      maps?: {
-        Map: new (el: HTMLElement, opts: Record<string, unknown>) => {
-          addListener: (evt: string, fn: (ev: { latLng: { lat: () => number; lng: () => number } }) => void) => void;
-          setCenter: (pos: { lat: number; lng: number }) => void;
-        };
-        Marker?: new (opts: {
-          map: unknown;
-          position: { lat: number; lng: number };
-          title?: string;
-          draggable?: boolean;
-          label?: { text: string; color: string; fontSize?: string; fontWeight?: string };
-        }) => {
-          setPosition: (pos: { lat: number; lng: number }) => void;
-          addListener: (evt: string, fn: (ev?: { latLng?: { lat: () => number; lng: () => number } }) => void) => void;
-        };
-        marker?: {
-          AdvancedMarkerElement: new (opts: {
-            map: unknown;
-            position: { lat: number; lng: number };
-            title?: string;
-            content?: HTMLElement;
-            gmpDraggable?: boolean;
-          }) => {
-            position: unknown;
-            addListener: (evt: string, fn: (ev?: { latLng?: { lat: () => number; lng: () => number } }) => void) => void;
-          };
-          PinElement?: new (opts: Record<string, unknown>) => { element: HTMLElement };
-        };
-        importLibrary?: (name: string) => Promise<unknown>;
-      };
+const DEFAULT_CENTER = { lat: 16.5262, lng: 80.7066 }; // Nidamanuru, Vijayawada
+
+function MapCameraSync({
+  center,
+  zoom,
+}: {
+  center: { lat: number; lng: number };
+  zoom: number;
+}) {
+  const map = useMap();
+  const prevRef = useRef<string>('');
+
+  useEffect(() => {
+    if (!map) return;
+    const key = `${center.lat.toFixed(5)},${center.lng.toFixed(5)},${zoom}`;
+    if (prevRef.current === key) return;
+    prevRef.current = key;
+    map.panTo(center);
+    if (map.getZoom() !== zoom) {
+      map.setZoom(zoom);
+    }
+  }, [map, center, zoom]);
+
+  return null;
+}
+
+function RoutePolylineOverlay({ encodedPolyline }: { encodedPolyline: string | null }) {
+  const map = useMap();
+  const geometryLib = useMapsLibrary('geometry');
+
+  useEffect(() => {
+    if (!map || !geometryLib || !encodedPolyline) return;
+    const path = geometryLib.encoding.decodePath(encodedPolyline);
+    const polyline = new google.maps.Polyline({
+      path,
+      geodesic: true,
+      strokeColor: '#78edb0',
+      strokeOpacity: 0.95,
+      strokeWeight: 4,
+      map,
+    });
+    return () => {
+      polyline.setMap(null);
     };
-  }
-}
+  }, [map, geometryLib, encodedPolyline]);
 
-function createPinBadge(kind: 'customer' | 'retailer' | 'service_provider' | 'picker'): HTMLElement {
-  const wrap = document.createElement('div');
-  wrap.style.display = 'flex';
-  wrap.style.alignItems = 'center';
-  wrap.style.justifyContent = 'center';
-  wrap.style.borderRadius = '9999px';
-  wrap.style.border = '2px solid #ffffff';
-  wrap.style.boxShadow = '0 4px 10px rgba(24,43,42,0.28)';
-  wrap.style.fontFamily = 'system-ui, sans-serif';
-  wrap.style.fontWeight = '700';
-  wrap.style.color = '#ffffff';
-  wrap.style.cursor = 'pointer';
-
-  if (kind === 'customer') {
-    wrap.style.width = '18px';
-    wrap.style.height = '18px';
-    wrap.style.background = '#2563eb';
-    wrap.title = 'Your Location';
-    return wrap;
-  }
-  if (kind === 'service_provider') {
-    wrap.style.padding = '4px 9px';
-    wrap.style.fontSize = '11px';
-    wrap.style.background = '#2d6a4f';
-    wrap.textContent = 'Service';
-    return wrap;
-  }
-  if (kind === 'picker') {
-    wrap.style.padding = '5px 11px';
-    wrap.style.fontSize = '11px';
-    wrap.style.background = '#183f36';
-    wrap.textContent = 'Pin Here';
-    return wrap;
-  }
-  wrap.style.padding = '4px 9px';
-  wrap.style.fontSize = '11px';
-  wrap.style.background = '#183f36';
-  wrap.textContent = 'Shop';
-  return wrap;
+  return null;
 }
 
 export default function GoogleMapsView({
-  mode,
+  mode = 'directory',
   markers = [],
-  customerPosition = null,
+  customerPosition,
   selectedLocation,
   onLocationChange,
   onConfirmSave,
   savingLocation = false,
   heightClass = 'h-80',
+  className = '',
 }: GoogleMapsViewProps) {
-  const apiKey = (process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || '').trim();
-  const mapId = (process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID || '').trim();
-  const mapContainerRef = useRef<HTMLDivElement>(null);
-  const [mapsReady, setMapsReady] = useState(false);
-  const [sdkFailed, setSdkFailed] = useState(false);
-  const [searchText, setSearchText] = useState(selectedLocation?.address || '');
-  const [activeMarker, setActiveMarker] = useState<MapMarkerItem | null>(markers[0] || null);
-  const [picked, setPicked] = useState<PickedLocationPayload>({
-    address: selectedLocation?.address || '',
-    city: selectedLocation?.city || 'Nidamanuru',
-    state: 'Andhra Pradesh',
-    country: 'India',
-    postalCode: '521104',
-    latitude: selectedLocation?.latitude ?? markers[0]?.latitude ?? 16.4326,
-    longitude: selectedLocation?.longitude ?? markers[0]?.longitude ?? 80.6542,
-  });
-  const [geoMessage, setGeoMessage] = useState('');
+  const apiKey = getClientGoogleMapsKey();
+  const mapId = getGoogleMapsMapId();
+
+  const initialLat =
+    typeof selectedLocation?.latitude === 'number' && Number.isFinite(selectedLocation.latitude)
+      ? selectedLocation.latitude
+      : typeof customerPosition?.latitude === 'number' && Number.isFinite(customerPosition.latitude)
+        ? customerPosition.latitude
+        : markers[0]?.latitude ?? DEFAULT_CENTER.lat;
+  const initialLng =
+    typeof selectedLocation?.longitude === 'number' && Number.isFinite(selectedLocation.longitude)
+      ? selectedLocation.longitude
+      : typeof customerPosition?.longitude === 'number' && Number.isFinite(customerPosition.longitude)
+        ? customerPosition.longitude
+        : markers[0]?.longitude ?? DEFAULT_CENTER.lng;
+
+  const [lat, setLat] = useState<number>(initialLat);
+  const [lng, setLng] = useState<number>(initialLng);
+  const [zoom, setZoom] = useState<number>(mode === 'picker' ? 15 : 13);
+  const [address, setAddress] = useState<string>(selectedLocation?.address || customerPosition?.label || '');
+  const [locality, setLocality] = useState<string>(selectedLocation?.locality || '');
+  const [city, setCity] = useState<string>(selectedLocation?.city || 'Nidamanuru');
+  const [stateName, setStateName] = useState<string>('Andhra Pradesh');
+  const [postalCode, setPostalCode] = useState<string>('');
+  const [searchValue, setSearchValue] = useState<string>(selectedLocation?.address || '');
+  const [locating, setLocating] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const isSaving = saving || Boolean(savingLocation);
+  const [savedToast, setSavedToast] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [selectedMarker, setSelectedMarker] = useState<MapMarkerItem | null>(null);
+  const [routeSummary, setRouteSummary] = useState<{
+    targetId: string;
+    distanceText: string;
+    durationText: string;
+    encodedPolyline: string | null;
+  } | null>(null);
+  const [routeLoading, setRouteLoading] = useState(false);
+
+  const validMarkers = useMemo(
+    () =>
+      markers.filter(
+        (m) =>
+          typeof m.latitude === 'number' &&
+          typeof m.longitude === 'number' &&
+          Number.isFinite(m.latitude) &&
+          Number.isFinite(m.longitude)
+      ),
+    [markers]
+  );
 
   useEffect(() => {
-    if (markers.length && !activeMarker) {
-      setActiveMarker(markers[0]);
+    if (
+      typeof selectedLocation?.latitude === 'number' &&
+      Number.isFinite(selectedLocation.latitude) &&
+      typeof selectedLocation?.longitude === 'number' &&
+      Number.isFinite(selectedLocation.longitude)
+    ) {
+      setLat(selectedLocation.latitude);
+      setLng(selectedLocation.longitude);
     }
-  }, [markers, activeMarker]);
-
-  useEffect(() => {
-    if (!selectedLocation) return;
-    setPicked((prev) => ({
-      ...prev,
-      address: selectedLocation.address || prev.address,
-      city: selectedLocation.city || prev.city,
-      latitude: selectedLocation.latitude ?? prev.latitude,
-      longitude: selectedLocation.longitude ?? prev.longitude,
-    }));
-    if (selectedLocation.address) {
-      setSearchText(selectedLocation.address);
+    if (selectedLocation?.address) {
+      setAddress(selectedLocation.address);
+      setSearchValue(selectedLocation.address);
     }
-  }, [selectedLocation?.address, selectedLocation?.city, selectedLocation?.latitude, selectedLocation?.longitude]);
+    if (selectedLocation?.locality) setLocality(selectedLocation.locality);
+    if (selectedLocation?.city) setCity(selectedLocation.city);
+  }, [
+    selectedLocation?.latitude,
+    selectedLocation?.longitude,
+    selectedLocation?.address,
+    selectedLocation?.locality,
+    selectedLocation?.city,
+  ]);
 
-  useEffect(() => {
-    if (!apiKey || typeof window === 'undefined') return;
-    window.gm_authFailure = () => setSdkFailed(true);
+  const emitChange = useCallback(
+    (next: PickedLocation) => {
+      setLat(next.latitude);
+      setLng(next.longitude);
+      setAddress(next.address);
+      setLocality(next.locality);
+      setCity(next.city);
+      setStateName(next.state);
+      if (next.postalCode) setPostalCode(next.postalCode);
+      setSearchValue(next.address);
+      onLocationChange?.(next);
+    },
+    [onLocationChange]
+  );
 
-    if (window.google?.maps?.Map) {
-      setMapsReady(true);
-      return;
-    }
-
-    const existing = document.getElementById('needora-google-maps-sdk');
-    const onLoad = () => {
-      if (window.google?.maps?.importLibrary) {
-        const libs = mapId
-          ? [window.google.maps.importLibrary('maps'), window.google.maps.importLibrary('marker')]
-          : [window.google.maps.importLibrary('maps')];
-        void Promise.all(libs)
-          .then(() => setMapsReady(true))
-          .catch(() => setSdkFailed(true));
-      } else {
-        setMapsReady(true);
-      }
-    };
-
-    if (existing) {
-      existing.addEventListener('load', onLoad);
-      return () => existing.removeEventListener('load', onLoad);
-    }
-
-    const script = document.createElement('script');
-    script.id = 'needora-google-maps-sdk';
-    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(
-      apiKey
-    )}&libraries=places,marker&v=weekly`;
-    script.async = true;
-    script.defer = true;
-    script.onload = onLoad;
-    script.onerror = () => setSdkFailed(true);
-    document.head.appendChild(script);
-  }, [apiKey, mapId]);
-
-  const reverseGeocodeCoords = async (lat: number, lng: number) => {
-    let address = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-    let locality = '';
-    let city = picked.city || 'Nidamanuru';
-    let state = picked.state || 'Andhra Pradesh';
-    let country = 'India';
-    let postalCode = picked.postalCode || '';
-
-    try {
-      const res = await fetch(`/api/maps/geocode?lat=${lat}&lng=${lng}`, { cache: 'no-store' });
-      const json = await res.json();
-      const hit = json.results?.[0];
-      if (hit) {
-        address = hit.formattedAddress || address;
-        locality = hit.locality || locality;
-        city = hit.city || city;
-        state = hit.state || state;
-        country = hit.country || country;
-        postalCode = hit.postalCode || postalCode;
-      }
-    } catch {
-      // Keep coordinates string if geocode fails
-    }
-
-    const next: PickedLocationPayload = {
-      address,
-      locality,
-      city,
-      state,
-      country,
-      postalCode,
-      latitude: lat,
-      longitude: lng,
-    };
-    setPicked(next);
-    setSearchText(address);
-    onLocationChange?.(next);
-  };
-
-  useEffect(() => {
-    const gmaps = window.google?.maps;
-    if (!mapsReady || sdkFailed || !mapContainerRef.current || !gmaps?.Map) return;
-
-    const center =
-      mode === 'picker'
-        ? { lat: picked.latitude, lng: picked.longitude }
-        : customerPosition
-          ? { lat: customerPosition.latitude, lng: customerPosition.longitude }
-          : activeMarker
-            ? { lat: activeMarker.latitude, lng: activeMarker.longitude }
-            : { lat: picked.latitude, lng: picked.longitude };
-
-    const mapOptions: Record<string, unknown> = {
-      center,
-      zoom: mode === 'picker' ? 15 : 13,
-      mapTypeControl: false,
-      streetViewControl: false,
-      fullscreenControl: true,
-    };
-    if (mapId) {
-      mapOptions.mapId = mapId;
-    }
-
-    const map = new gmaps.Map(mapContainerRef.current, mapOptions);
-    const AdvancedMarker = mapId ? gmaps.marker?.AdvancedMarkerElement : undefined;
-    const ClassicMarker = gmaps.Marker;
-
-    if (mode === 'picker') {
-      if (AdvancedMarker) {
-        const marker = new AdvancedMarker({
-          position: center,
-          map,
-          gmpDraggable: true,
-          title: 'Selected Business Pin',
-          content: createPinBadge('picker'),
-        });
-        marker.addListener('dragend', (ev) => {
-          if (ev?.latLng) void reverseGeocodeCoords(ev.latLng.lat(), ev.latLng.lng());
-        });
-        map.addListener('click', (ev) => {
-          const lat = ev.latLng.lat();
-          const lng = ev.latLng.lng();
-          marker.position = { lat, lng };
-          void reverseGeocodeCoords(lat, lng);
-        });
-      } else if (ClassicMarker) {
-        const marker = new ClassicMarker({
-          position: center,
-          map,
-          draggable: true,
-          title: 'Selected Business Pin',
-        });
-        marker.addListener('dragend', (ev) => {
-          if (ev?.latLng) void reverseGeocodeCoords(ev.latLng.lat(), ev.latLng.lng());
-        });
-        map.addListener('click', (ev) => {
-          const lat = ev.latLng.lat();
-          const lng = ev.latLng.lng();
-          marker.setPosition({ lat, lng });
-          void reverseGeocodeCoords(lat, lng);
+  const reverseGeocode = useCallback(
+    async (nextLat: number, nextLng: number) => {
+      setLat(nextLat);
+      setLng(nextLng);
+      try {
+        const res = await fetch(
+          `/api/maps/geocode?lat=${encodeURIComponent(nextLat)}&lng=${encodeURIComponent(nextLng)}`,
+          { cache: 'no-store' }
+        );
+        const json = await res.json().catch(() => ({}));
+        if (checkResponseForMapsQuota(res, json)) {
+          setStatusMessage('Google Maps lookup limit reached. Coordinates were updated directly.');
+          return;
+        }
+        const first = json.results?.[0];
+        if (first) {
+          emitChange({
+            latitude: nextLat,
+            longitude: nextLng,
+            address: first.formattedAddress || `${nextLat.toFixed(5)}, ${nextLng.toFixed(5)}`,
+            locality: first.locality || '',
+            city: first.city || 'Nidamanuru',
+            state: first.state || 'Andhra Pradesh',
+            postalCode: first.postalCode || '',
+            placeId: first.placeId,
+          });
+          setStatusMessage(`Pin updated to ${first.locality || first.city || 'selected point'}.`);
+        } else {
+          emitChange({
+            latitude: nextLat,
+            longitude: nextLng,
+            address: `${nextLat.toFixed(5)}, ${nextLng.toFixed(5)}`,
+            locality,
+            city,
+            state: stateName,
+          });
+        }
+      } catch {
+        emitChange({
+          latitude: nextLat,
+          longitude: nextLng,
+          address: `${nextLat.toFixed(5)}, ${nextLng.toFixed(5)}`,
+          locality,
+          city,
+          state: stateName,
         });
       }
-      return;
-    }
+    },
+    [city, emitChange, locality, stateName]
+  );
 
-    if (customerPosition) {
-      if (AdvancedMarker) {
-        new AdvancedMarker({
-          position: { lat: customerPosition.latitude, lng: customerPosition.longitude },
-          map,
-          title: customerPosition.label || 'Your Location',
-          content: createPinBadge('customer'),
-        });
-      } else if (ClassicMarker) {
-        new ClassicMarker({
-          position: { lat: customerPosition.latitude, lng: customerPosition.longitude },
-          map,
-          title: customerPosition.label || 'Your Location',
-        });
-      }
-    }
+  const handlePlaceSelect = useCallback(
+    (place: PlaceSelection) => {
+      setZoom(15);
+      emitChange({
+        latitude: place.latitude,
+        longitude: place.longitude,
+        address: place.formattedAddress,
+        locality: place.locality,
+        city: place.city,
+        state: place.state,
+        postalCode: place.postalCode,
+        placeId: place.placeId,
+      });
+      setStatusMessage(`Pinned ${place.locality || place.city}.`);
+    },
+    [emitChange]
+  );
 
-    markers.forEach((m) => {
-      const markerKind = m.businessType === 'service_provider' ? 'service_provider' : 'retailer';
-      if (AdvancedMarker) {
-        const adv = new AdvancedMarker({
-          position: { lat: m.latitude, lng: m.longitude },
-          map,
-          title: `${m.name} (${m.category})`,
-          content: createPinBadge(markerKind),
-        });
-        adv.addListener('click', () => setActiveMarker(m));
-      } else if (ClassicMarker) {
-        const mk = new ClassicMarker({
-          position: { lat: m.latitude, lng: m.longitude },
-          map,
-          title: `${m.name} (${m.category})`,
-        });
-        mk.addListener('click', () => setActiveMarker(m));
-      }
-    });
-  }, [mapsReady, sdkFailed, mode, markers, picked.latitude, picked.longitude, customerPosition, mapId, activeMarker]);
-
-  const handleUseCurrentGps = () => {
+  const handleUseCurrentLocation = () => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      setGeoMessage('Browser geolocation unavailable.');
+      setStatusMessage('Browser geolocation is unavailable.');
       return;
     }
-    setGeoMessage('Detecting GPS coordinates…');
+    setLocating(true);
+    setStatusMessage(null);
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setGeoMessage(`GPS accuracy ±${Math.round(pos.coords.accuracy)}m`);
-        void reverseGeocodeCoords(pos.coords.latitude, pos.coords.longitude);
+      async (pos) => {
+        const nextLat = pos.coords.latitude;
+        const nextLng = pos.coords.longitude;
+        setZoom(16);
+        await reverseGeocode(nextLat, nextLng);
+        setLocating(false);
       },
-      () => setGeoMessage('GPS permission declined. Search above to choose location coordinates.'),
+      (err) => {
+        setStatusMessage(err.message || 'Location permission denied.');
+        setLocating(false);
+      },
       { enableHighAccuracy: true, timeout: 10000 }
     );
   };
 
-  const handlePlaceChosen = (place: PlaceSelection) => {
-    const next: PickedLocationPayload = {
-      address: place.formattedAddress,
-      locality: place.locality,
-      city: place.city || 'Nidamanuru',
-      state: place.state || 'Andhra Pradesh',
-      country: place.country || 'India',
-      postalCode: place.postalCode || '521104',
-      latitude: place.latitude,
-      longitude: place.longitude,
-    };
-    setPicked(next);
-    setSearchText(place.formattedAddress);
-    setGeoMessage(`Pinned ${place.city || place.locality || 'location'} (${place.latitude.toFixed(4)}, ${place.longitude.toFixed(4)})`);
-    onLocationChange?.(next);
+  const handleComputeRoute = async (marker: MapMarkerItem) => {
+    setRouteLoading(true);
+    setStatusMessage(null);
+    try {
+      const res = await fetch('/api/maps/routes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          originLat: lat,
+          originLng: lng,
+          destLat: marker.latitude,
+          destLng: marker.longitude,
+          travelMode: 'DRIVE',
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (checkResponseForMapsQuota(res, json)) {
+        setStatusMessage('Google Routes quota reached.');
+        return;
+      }
+      if (res.ok && json.distanceText) {
+        setRouteSummary({
+          targetId: marker.id,
+          distanceText: json.distanceText,
+          durationText: json.durationText,
+          encodedPolyline: json.encodedPolyline || null,
+        });
+      }
+    } finally {
+      setRouteLoading(false);
+    }
   };
 
-  const embedLat =
-    mode === 'directory' && activeMarker ? activeMarker.latitude : picked.latitude;
-  const embedLng =
-    mode === 'directory' && activeMarker ? activeMarker.longitude : picked.longitude;
-  const embedQuery = encodeURIComponent(`${embedLat},${embedLng}`);
-  const useJsSdk = Boolean(apiKey) && !sdkFailed;
+  const handleConfirm = async () => {
+    if (!onConfirmSave) return;
+    setSaving(true);
+    try {
+      await onConfirmSave({
+        latitude: lat,
+        longitude: lng,
+        address: address || searchValue || `${lat.toFixed(5)}, ${lng.toFixed(5)}`,
+        locality,
+        city,
+        state: stateName,
+        postalCode,
+      });
+      setSavedToast(true);
+      setTimeout(() => setSavedToast(false), 3000);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const center = useMemo(() => ({ lat, lng }), [lat, lng]);
+  const externalDirectionsUrl = selectedMarker
+    ? `https://www.google.com/maps/dir/?api=1&destination=${selectedMarker.latitude},${selectedMarker.longitude}`
+    : `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
 
   return (
-    <div className="rounded-2xl border border-[#e5e7df] bg-white overflow-hidden shadow-xs">
-      {mode === 'picker' && (
-        <div className="p-3 bg-[#f5f4ec] border-b border-[#e5e7df] flex flex-wrap gap-2 items-center">
+    <div
+      className={`rounded-2xl border border-[#c8f9dc]/25 bg-[#071e16]/90 overflow-hidden shadow-[0_20px_48px_-24px_rgba(0,0,0,0.75)] ${className}`}
+    >
+      {/* Top Interactive Controls Bar */}
+      <div className="p-3.5 bg-[#0a261c]/95 border-b border-[#c8f9dc]/18 flex flex-wrap items-center gap-2.5">
+        <div className="flex-1 min-w-[220px]">
           <PlacesAutocompleteInput
-            value={searchText}
-            onChange={setSearchText}
-            onSelect={handlePlaceChosen}
-            placeholder="Search shop/workshop address or landmark..."
-            className="flex-1 min-w-[220px]"
+            value={searchValue}
+            onChange={setSearchValue}
+            onSelect={handlePlaceSelect}
+            placeholder={
+              mode === 'picker'
+                ? 'Search shop or service address via Google Places…'
+                : 'Search neighbourhood or landmark on Google Maps…'
+            }
           />
+        </div>
+        <button
+          type="button"
+          onClick={handleUseCurrentLocation}
+          disabled={locating}
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0f3527] border border-[#78edb0]/35 text-[#dff9ea] hover:bg-[#164a37] text-xs font-semibold cursor-pointer disabled:opacity-60 transition-colors"
+        >
+          {locating ? (
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#78edb0]" />
+          ) : (
+            <LocateFixed className="w-3.5 h-3.5 text-[#78edb0]" />
+          )}
+          <span>{locating ? 'Locating…' : 'Use GPS'}</span>
+        </button>
+        <a
+          href={externalDirectionsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#78edb0] text-[#041a12] hover:bg-[#97f9c3] text-xs font-bold transition-colors"
+        >
+          <Navigation className="w-3.5 h-3.5" />
+          <span>Google Maps</span>
+          <ExternalLink className="w-3 h-3" />
+        </a>
+      </div>
+
+      {/* Live Google Map Canvas */}
+      <div className={`relative w-full ${heightClass} min-h-[260px] bg-[#041a12]`}>
+        {apiKey ? (
+          <APIProvider apiKey={apiKey} language="en" region="IN">
+            <GoogleMap
+              defaultCenter={center}
+              defaultZoom={zoom}
+              mapId={mapId}
+              internalUsageAttributionIds={GMP_ATTRIBUTION_IDS}
+              gestureHandling="greedy"
+              streetViewControl={false}
+              mapTypeControl={false}
+              fullscreenControl={true}
+              colorScheme="DARK"
+              onClick={(event) => {
+                if (mode !== 'picker') return;
+                const latLng = event.detail.latLng;
+                if (latLng) {
+                  void reverseGeocode(latLng.lat, latLng.lng);
+                }
+              }}
+              className="w-full h-full"
+            >
+              <MapCameraSync center={center} zoom={zoom} />
+              <RoutePolylineOverlay encodedPolyline={routeSummary?.encodedPolyline || null} />
+
+              {mode === 'picker' ? (
+                <AdvancedMarker
+                  position={center}
+                  draggable={true}
+                  title={address || 'Selected Location'}
+                  onDragEnd={(event) => {
+                    const pos = event.latLng;
+                    if (pos) {
+                      void reverseGeocode(pos.lat(), pos.lng());
+                    }
+                  }}
+                >
+                  <Pin
+                    background="#78edb0"
+                    borderColor="#041a12"
+                    glyphColor="#041a12"
+                    scale={1.15}
+                  />
+                </AdvancedMarker>
+              ) : (
+                <>
+                  {/* Active Neighbourhood Anchor Pin */}
+                  <AdvancedMarker position={center} title={city || 'Selected Neighbourhood'}>
+                    <Pin
+                      background="#78edb0"
+                      borderColor="#041a12"
+                      glyphColor="#041a12"
+                      scale={1.1}
+                    />
+                  </AdvancedMarker>
+
+                  {/* Verified Local Businesses & Services */}
+                  {validMarkers.map((marker) => {
+                    const isService = marker.type === 'service';
+                    const isSelected = selectedMarker?.id === marker.id;
+                    return (
+                      <AdvancedMarker
+                        key={marker.id}
+                        position={{ lat: marker.latitude, lng: marker.longitude }}
+                        title={marker.name}
+                        onClick={() => {
+                          setSelectedMarker(marker);
+                          setRouteSummary(null);
+                        }}
+                      >
+                        <Pin
+                          background={isSelected ? '#ffffff' : isService ? '#34d399' : '#10b981'}
+                          borderColor="#041a12"
+                          glyphColor="#041a12"
+                          scale={isSelected ? 1.25 : 1}
+                        />
+                      </AdvancedMarker>
+                    );
+                  })}
+
+                  {selectedMarker && (
+                    <InfoWindow
+                      position={{
+                        lat: selectedMarker.latitude,
+                        lng: selectedMarker.longitude,
+                      }}
+                      onCloseClick={() => setSelectedMarker(null)}
+                    >
+                      <div className="min-w-[210px] max-w-[250px] p-1 text-[#071e16] space-y-2">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <div className="text-xs font-extrabold leading-tight">
+                              {selectedMarker.name}
+                            </div>
+                            <div className="text-[11px] font-semibold text-[#1d5c41] mt-0.5 flex items-center gap-1">
+                              {selectedMarker.type === 'service' ? (
+                                <Wrench className="w-3 h-3" />
+                              ) : (
+                                <Store className="w-3 h-3" />
+                              )}
+                              <span>{selectedMarker.category || selectedMarker.type}</span>
+                            </div>
+                          </div>
+                          {selectedMarker.verified && (
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                          )}
+                        </div>
+                        {selectedMarker.address && (
+                          <p className="text-[11px] text-slate-600 leading-snug">
+                            {selectedMarker.address}
+                          </p>
+                        )}
+                        {routeSummary && routeSummary.targetId === selectedMarker.id && (
+                          <div className="rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 text-[11px] font-bold text-emerald-900">
+                            {routeSummary.distanceText} · {routeSummary.durationText} drive
+                          </div>
+                        )}
+                        <div className="flex items-center gap-1.5 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => void handleComputeRoute(selectedMarker)}
+                            disabled={routeLoading}
+                            className="inline-flex items-center gap-1 rounded-lg bg-[#071e16] px-2.5 py-1.5 text-[11px] font-bold text-[#78edb0] hover:bg-[#0f3527] cursor-pointer"
+                          >
+                            {routeLoading ? (
+                              <Loader2 className="w-3 h-3 animate-spin" />
+                            ) : (
+                              <Route className="w-3 h-3" />
+                            )}
+                            <span>Route ETA</span>
+                          </button>
+                          {selectedMarker.href && (
+                            <a
+                              href={selectedMarker.href}
+                              className="inline-flex items-center gap-1 rounded-lg border border-emerald-700/30 bg-emerald-50 px-2.5 py-1.5 text-[11px] font-bold text-[#071e16] hover:bg-emerald-100"
+                            >
+                              <span>Open</span>
+                              <ExternalLink className="w-3 h-3" />
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </InfoWindow>
+                  )}
+                </>
+              )}
+            </GoogleMap>
+          </APIProvider>
+        ) : (
+          <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center gap-3 bg-[radial-gradient(circle_at_50%_30%,#103b2c,#041a12_75%)]">
+            <div className="w-12 h-12 rounded-2xl bg-[#0e3426] border border-[#78edb0]/40 flex items-center justify-center text-[#78edb0]">
+              <Compass className="w-6 h-6" />
+            </div>
+            <div>
+              <p className="text-sm font-bold text-white">Interactive Google Map Connecting…</p>
+              <p className="text-xs text-[#b9f3ce]/80 mt-1 max-w-sm">
+                Restarting with the provisioned Google Maps key will activate full interactive map
+                tiles. Coordinates and Places search remain ready below.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Coordinates Badge */}
+        <div className="pointer-events-none absolute bottom-3 left-3 z-10 inline-flex items-center gap-2 rounded-xl border border-[#c8f9dc]/30 bg-[#041a12]/90 px-3 py-1.5 text-[11px] text-[#dff9ea] backdrop-blur-md">
+          <MapPin className="w-3.5 h-3.5 text-[#78edb0]" />
+          <span className="font-semibold truncate max-w-[200px]">
+            {locality || city || 'Nidamanuru'}
+          </span>
+          <span className="font-mono text-[#78edb0]/90 tabular-nums">
+            {lat.toFixed(4)}, {lng.toFixed(4)}
+          </span>
+        </div>
+      </div>
+
+      {/* Footer Status & Picker Confirm Bar */}
+      <div className="px-4 py-3 bg-[#0a261c]/95 border-t border-[#c8f9dc]/18 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="min-w-0 flex-1">
+          <div className="font-semibold text-white truncate">
+            {address || `${locality ? `${locality}, ` : ''}${city}, ${stateName}`}
+          </div>
+          <div className="text-[11px] text-[#b9f3ce]/80 mt-0.5">
+            {statusMessage ||
+              (mode === 'picker'
+                ? 'Click anywhere on the map or drag the emerald pin to set your exact storefront coordinates.'
+                : `${validMarkers.length} verified location${validMarkers.length === 1 ? '' : 's'} shown on Google Maps.`)}
+          </div>
+        </div>
+
+        {mode === 'picker' && onConfirmSave && (
           <button
             type="button"
-            onClick={handleUseCurrentGps}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#dce1d2] bg-white text-[#183f36] hover:bg-[#edf0e8] text-xs font-semibold cursor-pointer"
+            onClick={() => void handleConfirm()}
+            disabled={isSaving}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#78edb0] text-[#041a12] hover:bg-[#97f9c3] font-bold text-xs cursor-pointer disabled:opacity-60 transition-colors"
           >
-            <Compass className="w-3.5 h-3.5 text-[#183f36]" />
-            <span>Use my current location</span>
-          </button>
-        </div>
-      )}
-
-      {useJsSdk ? (
-        <div ref={mapContainerRef} className={`${heightClass} w-full bg-[#f5f4ec]`} />
-      ) : (
-        <div className={`relative ${heightClass} w-full bg-[#f5f4ec]`}>
-          <iframe
-            title="Needora Google Maps Location"
-            src={`https://maps.google.com/maps?q=${embedQuery}&z=${mode === 'picker' ? 15 : 13}&output=embed`}
-            className="h-full w-full border-0"
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
-          <a
-            href={`https://www.google.com/maps/search/?api=1&query=${embedQuery}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-lg bg-white/95 border border-[#dce1d2] px-2.5 py-1.5 text-[11px] font-semibold text-[#183f36] shadow-sm hover:bg-[#faf9f5]"
-          >
-            <ExternalLink className="w-3 h-3" />
-            <span>Open in Google Maps</span>
-          </a>
-        </div>
-      )}
-
-      {mode === 'directory' && markers.length > 1 && (
-        <div className="px-3 py-2.5 bg-[#faf9f5] border-t border-[#e5e7df] flex items-center gap-2 overflow-x-auto">
-          {markers.map((m) => {
-            const active = activeMarker?.id === m.id;
-            return (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => setActiveMarker(m)}
-                className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold border transition cursor-pointer ${
-                  active
-                    ? 'bg-[#183f36] text-white border-[#183f36]'
-                    : 'bg-white text-[#182b2a] border-[#dce1d2] hover:bg-[#f5f4ec]'
-                }`}
-              >
-                <MapPin className="w-3 h-3" />
-                <span>{m.name}</span>
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      {mode === 'picker' && (
-        <div className="p-3.5 bg-[#faf9f5] border-t border-[#e5e7df] flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div className="space-y-0.5">
-            <div className="font-semibold text-[#182b2a]">
-              {picked.address || `${picked.city} (${picked.latitude.toFixed(4)}, ${picked.longitude.toFixed(4)})`}
-            </div>
-            <div className="text-[#687761] text-[11px]">
-              {geoMessage || `Coordinates: ${picked.latitude.toFixed(4)}, ${picked.longitude.toFixed(4)}`}
-            </div>
-          </div>
-          {onConfirmSave && (
-            <button
-              type="button"
-              disabled={savingLocation}
-              onClick={() => void onConfirmSave(picked)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#183f36] px-4 py-2 text-xs font-bold text-white hover:bg-[#13322b] disabled:opacity-50 cursor-pointer"
-            >
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#a7d7b8]" />
-              <span>{savingLocation ? 'Saving Coordinates…' : 'Confirm & Save Location'}</span>
-            </button>
-          )}
-        </div>
-      )}
-
-      {mode === 'directory' && activeMarker && (
-        <div className="p-4 bg-white border-t border-[#e5e7df] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-display font-bold text-sm text-[#182b2a]">{activeMarker.name}</span>
-              <span
-                className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
-                  activeMarker.businessType === 'service_provider'
-                    ? 'bg-[#e6efe8] text-[#183f36]'
-                    : 'bg-[#f5f4ec] text-[#183f36] border border-[#dce1d2]'
-                }`}
-              >
-                {activeMarker.businessType === 'service_provider' ? 'Service Provider' : 'Retailer Partner'} ·{' '}
-                {activeMarker.category}
-              </span>
-              {activeMarker.verified && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#183f36]">
-                  <ShieldCheck className="w-3.5 h-3.5" /> Verified
-                </span>
-              )}
-              {typeof activeMarker.distanceKm === 'number' && (
-                <span className="text-[11px] font-bold text-[#687761]">{activeMarker.distanceKm} km away</span>
-              )}
-              {activeMarker.rating ? (
-                <span className="inline-flex items-center gap-0.5 text-xs font-bold text-amber-700">
-                  <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-                  {activeMarker.rating.toFixed(1)}
-                </span>
-              ) : null}
-            </div>
-            <p className="text-xs text-[#687761] mt-0.5">
-              {activeMarker.address}, {activeMarker.city}
-            </p>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <a
-              href={`https://www.google.com/maps/dir/?api=1&destination=${activeMarker.latitude},${activeMarker.longitude}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#dce1d2] text-xs font-semibold text-[#182b2a] hover:bg-[#f5f4ec]"
-            >
-              <Navigation className="w-3.5 h-3.5 text-[#183f36]" />
-              <span>Directions</span>
-            </a>
-            {activeMarker.href && (
-              <Link
-                href={activeMarker.href}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#183f36] text-white text-xs font-semibold hover:bg-[#13322b]"
-              >
-                <span>Open Listing</span>
-                <ExternalLink className="w-3 h-3" />
-              </Link>
+            {isSaving ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : savedToast ? (
+              <Check className="w-3.5 h-3.5" />
+            ) : (
+              <MapPin className="w-3.5 h-3.5" />
             )}
-          </div>
-        </div>
-      )}
+            <span>{savedToast ? 'Pin Saved!' : isSaving ? 'Saving…' : 'Confirm Map Pin'}</span>
+          </button>
+        )}
+      </div>
     </div>
   );
 }

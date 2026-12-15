@@ -1,0 +1,229 @@
+.wrapper {
+  position: fixed;
+  right: 22px;
+  bottom: 18px;
+  z-index: 95;
+  width: 280px;
+  height: 158px;
+  pointer-events: none;
+  isolation: isolate;
+}
+
+/* 3D character stage spans BOTH above AND beside the left edge of the Ask Dora button.
+   Because .stage has z-index: 2 and .pill has z-index: 3, Dora walks flush along the top
+   gold rim, ducks behind the pill to hide, and leans out BESIDE the left side waving! */
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.canvasHost {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Royal Obsidian, Emerald & Champagne Gold Glass "Ask Dora" pill positioned IN FRONT of the hide zone */
+.pill {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 188px;
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 9999px;
+  border: 1px solid rgba(234, 197, 108, 0.68);
+  background: linear-gradient(
+    145deg,
+    #11402c 0%,
+    #061f16 56%,
+    #03130d 100%
+  );
+  color: #fae5a5;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow:
+    0 14px 32px -8px rgba(0, 0, 0, 0.78),
+    0 0 26px -4px rgba(230, 193, 107, 0.36),
+    inset 0 1px 0 rgba(255, 242, 198, 0.5),
+    inset 0 -1px 0 rgba(212, 161, 60, 0.28);
+  transition:
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.pill::before {
+  content: '';
+  position: absolute;
+  inset: 1px 18px auto 18px;
+  height: 1px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(250, 232, 174, 0.88) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.pill:hover {
+  transform: translateY(-2px);
+  border-color: rgba(250, 224, 146, 0.94);
+  background: linear-gradient(
+    145deg,
+    #165239 0%,
+    #08271c 58%,
+    #041710 100%
+  );
+  box-shadow:
+    0 18px 36px -8px rgba(0, 0, 0, 0.84),
+    0 0 34px -2px rgba(234, 197, 108, 0.52),
+    inset 0 1px 0 rgba(255, 245, 208, 0.68);
+}
+
+.pill:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+.pill:focus-visible {
+  outline: 2px solid #f2cf78;
+  outline-offset: 3px;
+}
+
+.pillIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, rgba(250, 232, 174, 0.4), rgba(196, 146, 52, 0.18));
+  border: 1px solid rgba(242, 208, 122, 0.58);
+  color: #fae5a5;
+  flex-shrink: 0;
+}
+
+/* Studio-shaded full-body animated Dora SVG fallback when WebGL is blocked/blank in preview iframes */
+.fallbackWalker {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding-right: 46px;
+  padding-bottom: 42px;
+}
+
+.fallbackBot {
+  width: 96px;
+  height: 106px;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.55));
+  animation: doraWalkAndBesidePeek 14s ease-in-out infinite;
+}
+
+.fallbackSvg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.fallbackWaveGroup {
+  transform-origin: 86px 72px;
+  animation: doraFallbackWave 1.8s ease-in-out infinite;
+}
+
+.fallbackEyes {
+  transform-origin: 60px 38px;
+  animation: doraFallbackBlink 3.6s ease-in-out infinite;
+}
+
+.fallbackHalo {
+  transform-origin: 60px 76px;
+  animation: doraFallbackHalo 4s ease-in-out infinite;
+}
+
+.fallbackLeftLeg {
+  transform-origin: 49px 96px;
+  animation: doraStepLeft 0.65s ease-in-out infinite;
+}
+
+.fallbackRightLeg {
+  transform-origin: 70px 96px;
+  animation: doraStepRight 0.65s ease-in-out infinite;
+}
+
+@keyframes doraWalkAndBesidePeek {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  16% { transform: translate(34px, -3px) rotate(2deg); }
+  30% { transform: translate(10px, 0) rotate(0deg); }
+  40% { transform: translate(4px, 56px) scale(0.76); }
+  52% { transform: translate(-112px, 34px) rotate(-14deg) scale(0.95); }
+  68% { transform: translate(-112px, 34px) rotate(-10deg) scale(0.95); }
+  78% { transform: translate(4px, 56px) scale(0.76); }
+  88% { transform: translate(-30px, -3px) rotate(0deg); }
+}
+
+@keyframes doraFallbackWave {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(22deg); }
+  50% { transform: rotate(-16deg); }
+  75% { transform: rotate(18deg); }
+}
+
+@keyframes doraFallbackBlink {
+  0%, 90%, 100% { transform: scaleY(1); }
+  94% { transform: scaleY(0.1); }
+}
+
+@keyframes doraFallbackHalo {
+  0%, 100% { opacity: 0.72; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+
+@keyframes doraStepLeft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5px); }
+}
+
+@keyframes doraStepRight {
+  0%, 100% { transform: translateY(-2.5px); }
+  50% { transform: translateY(0); }
+}
+
+@media (max-width: 640px) {
+  .wrapper {
+    right: 12px;
+    bottom: 12px;
+    width: 248px;
+    height: 142px;
+  }
+  .pill {
+    width: 168px;
+    height: 44px;
+    padding: 0 18px;
+    font-size: 13.5px;
+  }
+  .fallbackWalker {
+    padding-right: 38px;
+    padding-bottom: 39px;
+  }
+  .fallbackBot {
+    width: 86px;
+    height: 94px;
+  }
+}

@@ -4,12 +4,13 @@ import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import {loadPublicListing} from '@/lib/supabase/publicCatalog';
 import { findPublicPost } from '@/lib/supabase/social';
+import { getPreviewSaved, mutatePreviewSaved } from '@/lib/catalog/previewStore';
 
 export async function GET() {
+  const database = getSupabaseServiceClient();
+  if (!database) return NextResponse.json(getPreviewSaved());
   const session = await getServerUnifiedSession();
   if (!session) return NextResponse.json({ error: 'Sign in required.' }, { status: 401 });
-  const database = getSupabaseServiceClient();
-  if (!database) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
   const [saved, followed] = await Promise.all([
     database.from('saved_list').select('entity_type,entity_id').eq('customer_id', session.userId),
     database.from('shop_follows').select('retailer_id').eq('customer_id', session.userId),
@@ -25,16 +26,19 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const session = await getServerUnifiedSession();
-  if (!session) return NextResponse.json({ error: 'Sign in required.' }, { status: 401 });
   const parsed = z.object({
     action: z.enum(['save', 'follow']), entityType: z.enum(['retailer', 'post', 'reel','product','service']),
     entityId: z.string().uuid(), value: z.boolean(),
   }).safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: 'Invalid saved-content action.' }, { status: 400 });
   const database = getSupabaseServiceClient();
-  if (!database) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
   const body = parsed.data;
+  if (!database) {
+    mutatePreviewSaved(body.action, body.entityType, body.entityId, body.value);
+    return NextResponse.json({ success: true, value: body.value, previewMode: true });
+  }
+  const session = await getServerUnifiedSession();
+  if (!session) return NextResponse.json({ error: 'Sign in required.' }, { status: 401 });
   if (body.action === 'follow' && body.entityType !== 'retailer') return NextResponse.json({ error: 'Select a retailer to follow.' }, { status: 400 });
   if (body.value) {
     if (body.entityType === 'retailer') {

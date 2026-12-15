@@ -145,33 +145,33 @@ export default function RetailerPartnerDashboard() {
 
   if (loading) {
     return (
-      <div className="premium-site min-h-screen bg-[#faf9f5] flex items-center justify-center text-xs text-[#182b2a] font-semibold gap-2">
-        <Loader2 className="w-4 h-4 animate-spin text-[#183f36]" /> Loading Retailer Partner Dashboard...
+      <div className="premium-site min-h-screen flex items-center justify-center text-xs text-[#dff9ea] font-semibold gap-2">
+        <Loader2 className="w-4 h-4 animate-spin text-[#78edb0]" /> Loading Retailer Partner Dashboard...
       </div>
     );
   }
 
   if (authError || !data?.shop) {
     return (
-      <div className="premium-site min-h-screen bg-[#faf9f5] flex items-center justify-center p-4">
-        <div className="bg-white rounded-2xl border border-[#e5e7df] max-w-md w-full p-7 text-center space-y-4 shadow-xs">
-          <NeedoraLogo variant="light" size="md" className="mx-auto" />
-          <h1 className="text-lg font-bold text-[#182b2a]">Retailer Partner Dashboard</h1>
-          <p className="text-xs text-[#687761]">
+      <div className="premium-site min-h-screen flex items-center justify-center p-4">
+        <div className="nd-3d-surface rounded-2xl max-w-md w-full p-7 text-center space-y-4">
+          <NeedoraLogo variant="dark" size="md" className="mx-auto" />
+          <h1 className="text-lg font-bold text-white">Retailer Partner Dashboard</h1>
+          <p className="text-xs text-[#b9f3ce]/85">
             {authError || 'Register your store and upload KYC details to open your Retailer Partner workspace.'}
           </p>
           <div className="flex flex-col gap-2 pt-2">
             <Link href="/partner/retailer" className="premium-button w-full">
               Apply / Manage Retailer Registration
             </Link>
-            <Link href="/profile" className="py-2.5 rounded-xl border border-[#dce1d2] text-xs font-semibold text-[#182b2a] hover:bg-[#f5f4ec]">
+            <Link href="/profile" className="py-2.5 rounded-xl border border-[#c8f9dc]/25 bg-[#0a2a1e] text-xs font-semibold text-white hover:bg-[#123d2c]">
               Back to Customer Account
             </Link>
             <button
               type="button"
               onClick={() => void handleSignOut()}
               disabled={signingOut}
-              className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-[#efd6cc] bg-[#f8e8e2]/60 text-xs font-semibold text-[#a24a35] hover:bg-[#f8e8e2] disabled:opacity-60"
+              className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-red-400/35 bg-red-950/50 text-xs font-semibold text-red-200 hover:bg-red-900/60 disabled:opacity-60 cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>{signingOut ? 'Signing out...' : 'Sign out'}</span>
@@ -200,21 +200,21 @@ export default function RetailerPartnerDashboard() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F3EBDD] text-[#292D29] flex flex-col lg:flex-row">
+    <div className="premium-site min-h-screen flex flex-col lg:flex-row">
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-[#244B38] border border-[#C49A55]/50 text-[#FFF9F0] text-xs font-semibold shadow-xl">
+        <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-[#0a2e20] border border-[#78edb0]/55 text-white text-xs font-semibold shadow-2xl">
           {toast}
         </div>
       )}
 
-      {/* Retailer Left Sidebar — Unified 3D Forest Green Rail */}
+      {/* Retailer Left Sidebar — Unified 3D Dark-Emerald Rail */}
       <aside className="nd-3d-sidebar lg:w-64 flex flex-col justify-between shrink-0">
         <div>
-          <div className="h-16 px-4 border-b border-[#FFF9F0]/10 flex items-center justify-between">
+          <div className="h-16 px-4 border-b border-[#c8f9dc]/16 flex items-center justify-between">
             <Link href="/">
               <NeedoraLogo variant="dark" size="sm" />
             </Link>
-            <span className="px-2 py-0.5 rounded-md bg-[#C49A55] text-[#292D29] text-[10px] font-bold tracking-wider">
+            <span className="px-2 py-0.5 rounded-md bg-[#78edb0] text-[#041a12] text-[10px] font-bold tracking-wider">
               RETAILER
             </span>
           </div>
@@ -229,18 +229,18 @@ export default function RetailerPartnerDashboard() {
                   onClick={() => setTab(item.id)}
                   className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold cursor-pointer transition-all ${
                     active
-                      ? 'bg-[#DDE8DC] text-[#244B38] shadow-[0_4px_0_#b7cab6,inset_0_1px_0_#FFF9F0]'
-                      : 'text-[#DDE8DC] hover:bg-[#FFF9F0]/10 hover:text-[#FFF9F0] hover:translate-x-0.5'
+                      ? 'bg-[#78edb0] text-[#041a12] shadow-[0_4px_0_#1f7b50]'
+                      : 'text-[#d8f3e3] hover:bg-[#78edb0]/12 hover:text-white hover:translate-x-0.5'
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
-                    <Icon className={`w-4 h-4 ${active ? 'text-[#244B38]' : 'text-[#C49A55]'}`} />
+                    <Icon className={`w-4 h-4 ${active ? 'text-[#041a12]' : 'text-[#78edb0]'}`} />
                     <span>{item.label}</span>
                   </span>
                   {Number(countsMap[item.id] || 0) > 0 && (
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                        active ? 'bg-[#244B38] text-[#FFF9F0]' : 'bg-[#C49A55] text-[#292D29]'
+                        active ? 'bg-[#041a12] text-[#78edb0]' : 'bg-[#78edb0] text-[#041a12]'
                       }`}
                     >
                       {countsMap[item.id]}
@@ -252,21 +252,21 @@ export default function RetailerPartnerDashboard() {
           </nav>
         </div>
 
-        <div className="p-3 border-t border-[#FFF9F0]/10 space-y-2">
+        <div className="p-3 border-t border-[#c8f9dc]/16 space-y-2">
           <Link
             href="/profile"
-            className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-[#DDE8DC]/30 bg-[#FFF9F0]/10 text-xs font-semibold text-[#FFF9F0] hover:bg-[#FFF9F0]/20 transition"
+            className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-[#c8f9dc]/25 bg-[#0c3123] text-xs font-semibold text-white hover:bg-[#134632] transition"
           >
-            <ArrowRightLeft className="w-3.5 h-3.5 text-[#C49A55]" />
+            <ArrowRightLeft className="w-3.5 h-3.5 text-[#78edb0]" />
             <span>Switch to Customer</span>
           </Link>
           <button
             type="button"
             onClick={() => void handleSignOut()}
             disabled={signingOut}
-            className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-[#C49A55]/45 bg-[#292D29]/35 text-xs font-semibold text-[#FFF9F0] hover:bg-[#292D29]/60 disabled:opacity-60 cursor-pointer transition"
+            className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-red-400/35 bg-red-950/40 text-xs font-semibold text-red-200 hover:bg-red-900/50 disabled:opacity-60 cursor-pointer transition"
           >
-            <LogOut className="w-3.5 h-3.5 text-[#C49A55]" />
+            <LogOut className="w-3.5 h-3.5 text-red-300" />
             <span>{signingOut ? 'Signing out...' : 'Sign out'}</span>
           </button>
         </div>
@@ -279,6 +279,7 @@ export default function RetailerPartnerDashboard() {
           title={data?.shop?.name || 'Retailer Partner Portal'}
           subtitle="Manage incoming orders, offline walk-in POS records, catalog products, 9:16 reels, and customer enquiries."
           badgeText={data?.shop?.kycStatus || 'pending'}
+          accent="mint"
           icon={<Store className="w-6 h-6" />}
           rightSlot={
             <div className="flex items-center gap-2">
@@ -289,14 +290,14 @@ export default function RetailerPartnerDashboard() {
         />
 
         {!data?.shop?.verified && (
-          <div className="rounded-2xl border border-[#dce1d2] bg-[#f5f4ec] p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div className="text-[#182b2a]">
-              <strong>KYC Status: {data?.shop?.kycStatus || 'pending'}.</strong>{' '}
+          <div className="nd-3d-surface rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="text-[#dff9ea]">
+              <strong className="text-[#78edb0]">KYC Status: {data?.shop?.kycStatus || 'pending'}.</strong>{' '}
               Admin verification is required before your store &amp; products publish publicly to customers. You can review or update your application &amp; KYC anytime.
             </div>
             <Link
               href="/partner/retailer"
-              className="rounded-lg bg-[#183f36] px-3.5 py-2 font-semibold text-white hover:bg-[#285747]"
+              className="nd-3d-gold-btn rounded-xl px-3.5 py-2 font-bold"
             >
               View / Update KYC
             </Link>
@@ -317,39 +318,39 @@ export default function RetailerPartnerDashboard() {
         )}
 
         {tab === 'orders' && (
-          <div className="bg-white rounded-2xl border border-[#e5e7df] p-6 space-y-4">
-            <h2 className="font-display text-base font-bold text-[#182b2a]">
+          <div className="nd-3d-surface rounded-2xl p-6 space-y-4">
+            <h2 className="font-display text-base font-bold text-white">
               Incoming Shop Orders
             </h2>
             {(data?.orders || []).length === 0 ? (
-              <div className="py-8 text-center text-xs text-[#687761]">No orders placed for your shop yet.</div>
+              <div className="py-8 text-center text-xs text-[#a6d4bc]">No orders placed for your shop yet.</div>
             ) : (
               <div className="space-y-3">
                 {data.orders.map((o: any) => (
-                  <div key={o.id} className="rounded-xl border border-[#e5e7df] bg-[#faf9f5] p-4 space-y-3 text-xs">
+                  <div key={o.id} className="rounded-xl border border-[#c8f9dc]/18 bg-[#062017] p-4 space-y-3 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <span className="font-bold text-[#182b2a]">Order #{o.orderNumber}</span>
-                        <span className="text-[#687761] ml-2">
+                        <span className="font-bold text-white">Order #{o.orderNumber}</span>
+                        <span className="text-[#a6d4bc] ml-2">
                           {o.customerName} ({o.customerPhone}) &bull; {o.deliveryAddress}
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
                         <StatusBadge status={o.status} />
-                        <span className="font-bold text-[#182b2a]">
+                        <span className="font-bold text-[#78edb0] tabular-nums">
                           ₹{Number(o.totalAmount).toLocaleString('en-IN')}
                         </span>
                       </div>
                     </div>
-                    <div className="text-[#4f5d55]">
+                    <div className="text-[#dff9ea]">
                       {(o.items || []).map((it: any) => `${it.productName} × ${it.quantity}`).join(', ')}
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      <button type="button" onClick={() => updateOrderStatus(o.id, 'accepted')} className="px-3 py-1.5 rounded-lg bg-[#e6efe8] text-[#183f36] font-semibold cursor-pointer">Accept</button>
-                      <button type="button" onClick={() => updateOrderStatus(o.id, 'packed')} className="px-3 py-1.5 rounded-lg bg-[#f5f4ec] border border-[#dce1d2] text-[#182b2a] font-semibold cursor-pointer">Packed</button>
-                      <button type="button" onClick={() => updateOrderStatus(o.id, 'out_for_delivery')} className="px-3 py-1.5 rounded-lg bg-[#faf5e8] text-[#684f24] font-semibold cursor-pointer">Out for Delivery</button>
-                      <button type="button" onClick={() => updateOrderStatus(o.id, 'delivered')} className="px-3 py-1.5 rounded-lg bg-[#183f36] text-white font-semibold cursor-pointer">Delivered</button>
-                      <button type="button" onClick={() => updateOrderStatus(o.id, 'rejected')} className="px-3 py-1.5 rounded-lg bg-[#f8e8e2] text-[#a24a35] font-semibold cursor-pointer">Reject</button>
+                      <button type="button" onClick={() => updateOrderStatus(o.id, 'accepted')} className="px-3 py-1.5 rounded-lg bg-[#78edb0]/20 text-[#97f9c3] border border-[#78edb0]/35 font-semibold cursor-pointer">Accept</button>
+                      <button type="button" onClick={() => updateOrderStatus(o.id, 'packed')} className="px-3 py-1.5 rounded-lg bg-[#0d3325] border border-[#c8f9dc]/25 text-white font-semibold cursor-pointer">Packed</button>
+                      <button type="button" onClick={() => updateOrderStatus(o.id, 'out_for_delivery')} className="px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-200 border border-amber-400/35 font-semibold cursor-pointer">Out for Delivery</button>
+                      <button type="button" onClick={() => updateOrderStatus(o.id, 'delivered')} className="px-3 py-1.5 rounded-lg bg-[#78edb0] text-[#041a12] font-bold cursor-pointer">Delivered</button>
+                      <button type="button" onClick={() => updateOrderStatus(o.id, 'rejected')} className="px-3 py-1.5 rounded-lg bg-red-500/20 text-red-200 border border-red-400/35 font-semibold cursor-pointer">Reject</button>
                     </div>
                   </div>
                 ))}
@@ -359,48 +360,48 @@ export default function RetailerPartnerDashboard() {
         )}
 
         {tab === 'shop-profile' && (
-          <div className="bg-white rounded-2xl border border-[#e5e7df] p-6 space-y-4 text-xs">
-            <h2 className="font-display text-base font-bold text-[#182b2a]">Shop Profile &amp; Business Images</h2>
+          <div className="nd-3d-surface rounded-2xl p-6 space-y-4 text-xs">
+            <h2 className="font-display text-base font-bold text-white">Shop Profile &amp; Business Images</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <input type="text" placeholder="Shop Name" value={shopForm.name} onChange={(e) => setShopForm({ ...shopForm, name: e.target.value })} className="sm:col-span-2 px-3 py-2.5 rounded-xl border border-[#dce1d2]" />
-              <div className="space-y-2 rounded-xl border border-[#e5e7df] bg-[#faf9f5] p-3">
+              <input type="text" placeholder="Shop Name" value={shopForm.name} onChange={(e) => setShopForm({ ...shopForm, name: e.target.value })} className="sm:col-span-2 px-3 py-2.5 rounded-xl border border-[#c8f9dc]/25 bg-[#041a12] text-white" />
+              <div className="space-y-2 rounded-xl border border-[#c8f9dc]/20 bg-[#062017] p-3">
                 <MediaUpload
                   purpose="image"
                   label="Upload Shop Logo"
                   onUploaded={({ url }) => setShopForm((prev) => ({ ...prev, logo: url }))}
                 />
                 {shopForm.logo && (
-                  <img src={shopForm.logo} alt="Shop logo" className="h-14 w-14 rounded-lg object-cover border border-[#dce1d2]" />
+                  <img src={shopForm.logo} alt="Shop logo" className="h-14 w-14 rounded-lg object-cover border border-[#c8f9dc]/25" />
                 )}
               </div>
-              <div className="space-y-2 rounded-xl border border-[#e5e7df] bg-[#faf9f5] p-3">
+              <div className="space-y-2 rounded-xl border border-[#c8f9dc]/20 bg-[#062017] p-3">
                 <MediaUpload
                   purpose="image"
                   label="Upload Storefront Cover Image"
                   onUploaded={({ url }) => setShopForm((prev) => ({ ...prev, coverImage: url }))}
                 />
                 {shopForm.coverImage && (
-                  <img src={shopForm.coverImage} alt="Shop cover" className="h-14 w-28 rounded-lg object-cover border border-[#dce1d2]" />
+                  <img src={shopForm.coverImage} alt="Shop cover" className="h-14 w-28 rounded-lg object-cover border border-[#c8f9dc]/25" />
                 )}
               </div>
-              <textarea rows={3} placeholder="Shop Description" value={shopForm.description} onChange={(e) => setShopForm({ ...shopForm, description: e.target.value })} className="sm:col-span-2 px-3 py-2.5 rounded-xl border border-[#dce1d2]" />
+              <textarea rows={3} placeholder="Shop Description" value={shopForm.description} onChange={(e) => setShopForm({ ...shopForm, description: e.target.value })} className="sm:col-span-2 px-3 py-2.5 rounded-xl border border-[#c8f9dc]/25 bg-[#041a12] text-white" />
             </div>
-            <button type="button" onClick={() => runAction('update_shop_profile', data?.shop?.id, shopForm)} className="px-5 py-2.5 rounded-xl bg-[#183f36] hover:bg-[#13322b] text-white font-semibold cursor-pointer">
+            <button type="button" onClick={() => runAction('update_shop_profile', data?.shop?.id, shopForm)} className="nd-3d-gold-btn px-5 py-2.5 rounded-xl font-bold cursor-pointer">
               Save Shop Profile
             </button>
           </div>
         )}
 
         {tab === 'shop-location' && (
-          <div className="bg-white rounded-2xl border border-[#e5e7df] p-6 space-y-4 text-xs">
-            <h2 className="font-display text-base font-bold text-[#182b2a]">Shop Google Maps Location</h2>
+          <div className="nd-3d-surface rounded-2xl p-6 space-y-4 text-xs">
+            <h2 className="font-display text-base font-bold text-white">Shop Google Maps Location</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <input type="text" placeholder="Address" value={locForm.address} onChange={(e) => setLocForm({ ...locForm, address: e.target.value })} className="sm:col-span-2 px-3 py-2.5 rounded-xl border border-[#dce1d2]" />
-              <input type="text" placeholder="City" value={locForm.city} onChange={(e) => setLocForm({ ...locForm, city: e.target.value })} className="px-3 py-2.5 rounded-xl border border-[#dce1d2]" />
+              <input type="text" placeholder="Address" value={locForm.address} onChange={(e) => setLocForm({ ...locForm, address: e.target.value })} className="sm:col-span-2 px-3 py-2.5 rounded-xl border border-[#c8f9dc]/25 bg-[#041a12] text-white" />
+              <input type="text" placeholder="City" value={locForm.city} onChange={(e) => setLocForm({ ...locForm, city: e.target.value })} className="px-3 py-2.5 rounded-xl border border-[#c8f9dc]/25 bg-[#041a12] text-white" />
             </div>
             <GoogleMapsView
               mode="picker"
-              heightClass="h-64"
+              heightClass="h-72"
               selectedLocation={locForm}
               onLocationChange={(loc) => setLocForm((prev) => ({ ...prev, ...loc }))}
               onConfirmSave={(loc) => {
@@ -409,7 +410,7 @@ export default function RetailerPartnerDashboard() {
                 return runAction('update_shop_location', data?.shop?.id, updated);
               }}
             />
-            <button type="button" onClick={() => runAction('update_shop_location', data?.shop?.id, locForm)} className="px-5 py-2.5 rounded-xl bg-[#183f36] hover:bg-[#13322b] text-white font-semibold cursor-pointer">
+            <button type="button" onClick={() => runAction('update_shop_location', data?.shop?.id, locForm)} className="nd-3d-gold-btn px-5 py-2.5 rounded-xl font-bold cursor-pointer">
               Save Coordinates to Storefront Map
             </button>
           </div>

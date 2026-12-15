@@ -1,19 +1,23 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
-import { isAdminRole } from '@/lib/rbac';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { mapEnquiry, ownedMerchantIds, canManageEnquiries } from '@/lib/supabase/enquiries';
+import { createPreviewEnquiry, getPreviewEnquiries } from '@/lib/catalog/previewStore';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request) {
-  const session = await getServerUnifiedSession();
-  if (!session) return NextResponse.json({ error: 'Sign in to view enquiries.' }, { status: 401 });
   const database = getSupabaseServiceClient();
-  if (!database) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
   const params = new URL(request.url).searchParams;
   const businessId = params.get('businessId');
+  if (!database) {
+    const list = getPreviewEnquiries();
+    const filtered = businessId ? list.filter((e) => e.businessId === businessId) : list;
+    return NextResponse.json({ data: filtered, previewMode: true });
+  }
+  const session = await getServerUnifiedSession();
+  if (!session) return NextResponse.json({ error: 'Sign in to view enquiries.' }, { status: 401 });
   let query = database.from('customer_enquiries').select('*, customer:customers(full_name,mobile_number)');
   if (businessId) {
     if (!canManageEnquiries(session) && !(await ownedMerchantIds(session.userId)).includes(businessId)) {
@@ -36,17 +40,27 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const session = await getServerUnifiedSession();
-  if (!session) return NextResponse.json({ error: 'Sign in before sending an enquiry.' }, { status: 401 });
   const parsed = z.object({
     businessId: z.string().uuid(), requirement: z.string().trim().min(3).max(5000),
     customerName: z.string().trim().min(2), customerPhone: z.string().min(8),
     location: z.string().max(500).default(''), preferredTime: z.string().max(200).optional(),
   }).safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: 'Select a listed merchant and complete the enquiry details.' }, { status: 400 });
-  const database = getSupabaseServiceClient();
-  if (!database) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
   const body = parsed.data;
+  const database = getSupabaseServiceClient();
+  if (!database) {
+    const enquiry = createPreviewEnquiry({
+      businessId: body.businessId,
+      requirement: body.requirement,
+      customerName: body.customerName,
+      customerPhone: body.customerPhone,
+      location: body.location,
+      preferredTime: body.preferredTime,
+    });
+    return NextResponse.json({ success: true, previewMode: true, enquiry, notificationSaved: true }, { status: 201 });
+  }
+  const session = await getServerUnifiedSession();
+  if (!session) return NextResponse.json({ error: 'Sign in before sending an enquiry.' }, { status: 401 });
   const [retailer, provider] = await Promise.all([
     database.from('retailer_profiles').select('id,customer_id,business_name,contact_phone,address_line,primary_category').eq('id', body.businessId).eq('is_active', true).eq('kyc_status', 'approved').maybeSingle(),
     database.from('service_provider_profiles').select('id,customer_id,provider_name,contact_phone,workshop_address,primary_category').eq('id', body.businessId).eq('is_active', true).eq('approval_status', 'active').maybeSingle(),

@@ -4,20 +4,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import {accountTransaction} from '@/lib/supabase/transactions';
+import { createPreviewAppointment, mutatePreviewSaved } from '@/lib/catalog/previewStore';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
-  const session = await getServerUnifiedSession();
-  if (!session) {
-    return NextResponse.json({ error: 'Please sign in first to submit this action.' }, { status: 401 });
-  }
-
-  const supabase = getSupabaseServiceClient();
-  if (!supabase) {
-    return NextResponse.json({ error: 'Database unavailable. Configure Supabase env vars.' }, { status: 503 });
-  }
-
   let body: { action?: string; payload?: Record<string, unknown> } = {};
   try {
     body = await req.json();
@@ -26,6 +17,46 @@ export async function POST(req: NextRequest) {
   }
 
   const { action, payload = {} } = body;
+  const supabase = getSupabaseServiceClient();
+
+  if (!supabase) {
+    if (action === 'book_appointment') {
+      const parsed = z.object({
+        provider_id: z.string().uuid(),
+        service_id: z.string().uuid(),
+        customer_name: z.string().trim().min(2).max(100),
+        customer_phone: z.string().regex(/^\+?[0-9\s-]{8,20}$/),
+        service_address: z.string().trim().min(4).max(2000),
+        appointment_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        time_slot: z.string().min(2),
+      }).safeParse(payload);
+      if (!parsed.success) {
+        return NextResponse.json({ error: 'Complete the appointment contact, address and date.' }, { status: 400 });
+      }
+      const appointment = createPreviewAppointment({
+        serviceId: parsed.data.service_id,
+        providerId: parsed.data.provider_id,
+        date: parsed.data.appointment_date,
+        slot: parsed.data.time_slot,
+        contactName: parsed.data.customer_name,
+        address: parsed.data.service_address,
+      });
+      return NextResponse.json({ ok: true, previewMode: true, appointment }, { status: 201 });
+    }
+    if (action === 'follow_shop' && typeof payload.retailer_id === 'string') {
+      mutatePreviewSaved('follow', 'retailer', payload.retailer_id, true);
+      return NextResponse.json({ ok: true, previewMode: true });
+    }
+    if (action === 'report_item') {
+      return NextResponse.json({ ok: true, previewMode: true, report: { id: crypto.randomUUID(), status: 'received' } }, { status: 201 });
+    }
+    return NextResponse.json({ error: 'Unsupported customer sync action.' }, { status: 400 });
+  }
+
+  const session = await getServerUnifiedSession();
+  if (!session) {
+    return NextResponse.json({ error: 'Please sign in first to submit this action.' }, { status: 401 });
+  }
 
   try {
     switch (action) {

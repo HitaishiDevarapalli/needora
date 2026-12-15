@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Needora — Your neighbourhood in motion</title>
+  <meta name="description" content="Discover local shops, everyday products and skilled service professionals with Needora.">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@700&display=swap');
+    :root{color-scheme:light;--green:#08482d;--paper:#f5f8ef;--mint:#dae7c7;--ink:#101410}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,sans-serif;overflow:hidden}button,a{-webkit-tap-highlight-color:transparent}a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:3px solid #08482D;outline-offset:5px}button:disabled{cursor:default}
+    .frame{width:1440px;height:1080px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--scale,1));overflow:hidden;isolation:isolate}
+    .topbar{position:absolute;inset:29px 39px auto 37px;display:flex;align-items:center;height:40px;gap:30px;z-index:3}.brand{font-size:25px;letter-spacing:-1.2px;font-weight:600;color:var(--green);display:flex;align-items:center;gap:9px}.brand svg{width:26px;height:32px}.nav{display:flex;align-items:center;gap:31px;font-size:16px;margin-left:auto}.account{display:flex;gap:10px;margin-left:72px}.account a{height:40px;padding:0 24px;border-radius:40px;display:grid;place-items:center;font-size:14px;background:#F5F8EF}.account a:last-child{background:var(--green);color:#F5F8EF}.embedded .topbar{display:none}
+    .badge{position:absolute;top:115px;left:50%;transform:translateX(-50%);border-radius:40px;padding:10px 21px;background:var(--mint);color:var(--green);font-size:16px;font-weight:500;white-space:nowrap;display:flex;align-items:center;gap:9px}.badge:before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green)}
+    h1{position:absolute;top:176px;left:0;width:100%;margin:0;text-align:center;font:700 88px/92px 'Inter Tight',Inter,system-ui,sans-serif;letter-spacing:-.035em}h1 span{display:block}h1 span:last-child{letter-spacing:-.022em}.subline{position:absolute;top:394px;left:0;right:0;margin:0;text-align:center;color:#08482da6;font-size:20.8px;line-height:32px}
+    .stage{position:absolute;inset:0;pointer-events:none;z-index:1}.track{position:absolute;inset:500px 0 180px;cursor:grab;touch-action:pan-y;pointer-events:auto;outline-offset:-6px!important}.track.dragging{cursor:grabbing}.card-space{position:absolute;left:0;right:0;top:-500px;height:1080px;pointer-events:none}.card{position:absolute;overflow:hidden;background:#DAE7C7;contain:layout paint style;will-change:transform;backface-visibility:hidden;pointer-events:auto;cursor:inherit}.tile,.poster{position:absolute;inset:0;width:100%;height:100%;display:block}.tile{opacity:0;transition:opacity .4s;object-fit:cover}.card.ready .tile{opacity:1}.poster{background-repeat:no-repeat;background-size:500% 200%}.play-dot{position:absolute;left:18px;bottom:20px;width:31px;height:31px;border-radius:50%;display:grid;place-items:center;background:#F5F8EF80;backdrop-filter:blur(9px);color:#F5F8EF}.play-dot svg{width:11px;height:12px;margin-left:2px}.tile-label{position:absolute;left:18px;right:10px;bottom:62px;color:#F5F8EF;text-shadow:0 1px 8px #063B2580;font-size:11px;letter-spacing:.04em}.card>*{pointer-events:none}.card:focus-visible{outline:3px solid #08482d;outline-offset:-4px}.card:after{content:'';position:absolute;inset:65% 0 0;background:linear-gradient(transparent,#063B255c);pointer-events:none}.play-dot,.tile-label{z-index:1}
+    .cta-ring{position:absolute;left:625px;top:901px;width:190px;height:74px;border:1.5px dashed var(--green);border-radius:60px;padding:7px;z-index:3}.cta{display:flex;align-items:center;justify-content:center;gap:12px;background:var(--green);color:#F5F8EF;width:100%;height:100%;border-radius:50px;font-size:16px;font-weight:500;transition:background .2s,transform .2s}.cta:hover{background:#063B25;transform:translateY(-2px)}.cta svg{width:17px;height:17px}.motion-status{position:absolute;left:42px;top:927px;font-size:11px;color:#08482da6;letter-spacing:.07em}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    @media(max-width:820px){
+      .frame{position:relative;width:100%;height:100svh;min-height:720px;left:auto;top:auto;transform:none}.topbar{inset:20px 22px auto;height:38px}.brand{font-size:23px}.nav,.account a:first-child{display:none}.account{margin-left:auto}.account a{height:38px;padding:0 19px}.badge{top:98px;font-size:12px;padding:9px 15px}.embedded .badge{top:50px}h1{top:158px;padding:0 16px;font-size:clamp(38px,6.8vw,56px);line-height:1.04;letter-spacing:-.035em}h1 span:last-child{letter-spacing:-.035em}.embedded h1{top:108px}.subline{top:293px;padding:0 28px;font-size:14px;line-height:23px}.subline br{display:none}.embedded .subline{top:243px}.stage{top:380px;height:250px;bottom:auto;overflow:hidden}.embedded .stage{top:330px}.track{inset:0}.card-space{inset:auto;left:50%;top:50%;width:640px;height:410px;transform:translate(-50%,-50%) scale(var(--mobile-scale,1))}.cta-ring{left:50%;top:658px;transform:translateX(-50%);width:180px;height:66px}.embedded .cta-ring{top:608px}.motion-status{top:741px;left:22px;font-size:9px}.embedded .motion-status{top:698px}.play-dot{width:34px;height:34px}.tile-label{font-size:12px}
+    }
+    .embedded body{background:radial-gradient(ellipse at 50% 74%,#1e4b39,transparent 62%),#051b14;color:#f5f8ef}
+    .embedded .badge{background:#b9ffd51a;color:#a1efbe;box-shadow:inset 0 0 0 1px #b9ffd536}
+    .embedded .badge:before{background:currentColor}
+    .embedded h1 span:last-child{color:#83eeb5}
+    .embedded .subline,.embedded .motion-status{color:#d2e7da}
+    .embedded .cta-ring{border-color:#a0e8bd}
+    .embedded .cta{color:#063b25;background:#e3ffec}
+    .embedded .cta:hover{background:#85efb8}
+    .embedded :focus-visible{outline-color:#95fabb}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}.tile{display:none}}
+  </style>
+</head>
+<body>
+  <main class="frame" aria-labelledby="hero-title">
+    <header class="topbar" data-enter>
+      <a class="brand" href="/" target="_top" aria-label="Needora home"><svg viewBox="0 0 30 36" fill="none" aria-hidden="true"><path d="M15 34S3 22 3 14a12 12 0 1 1 24 0c0 8-12 20-12 20Z" stroke="currentColor" stroke-width="3"/><circle cx="15" cy="14" r="4" fill="currentColor"/></svg>Needora</a>
+      <nav class="nav" aria-label="Discover Needora"><a href="/shops" target="_top">Shops</a><a href="/products" target="_top">Products</a><a href="/services" target="_top">Services</a><a href="/reels" target="_top">Local reels</a><a href="/profile/become-merchant" target="_top">For businesses</a></nav>
+      <div class="account"><a href="/login" target="_top">Log in</a><a href="/signup" target="_top">Sign up</a></div>
+    </header>
+    <div class="badge" data-enter>Shops. Products. People nearby.</div>
+    <h1 id="hero-title"><span data-enter>NEEDORA</span><span data-enter>A little more local.</span></h1>
+    <p class="subline" data-enter>Discover Everything Around You. <br>Shops, products and trusted local services. <br>Find your next favourite with Needora.</p>
+    <div class="stage">
+      <div class="track" role="region" aria-label="Local-life video carousel. Drag or use left and right arrow keys to browse. Press Space to pause or resume motion." tabindex="0"><div class="card-space" id="cards"></div></div>
+    </div>
+    <div class="cta-ring" data-enter><a class="cta" href="/explore" target="_top">Explore Now <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+    <span class="motion-status">DRAG TO DISCOVER</span>
+    <span class="sr-only" id="motion-message" aria-live="polite"></span>
+  </main>
+  <script>
+  (() => {
+    'use strict';
+    const mediaBase = 'https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/';
+    const posterUrl = mediaBase + 'b7ebb74a-8c8a-4f7e-8f80-55e2d74ecd05.webp';
+    const videoUrl = mediaBase + '04fd3d5f-99d7-476e-98a4-46c08518ffb3.mp4';
+    const frame = document.querySelector('.frame'), space = document.querySelector('#cards'), track = document.querySelector('.track');
+    const message = document.querySelector('#motion-message');
+    const preference = matchMedia('(prefers-reduced-motion: reduce)');
+    if (self !== top) document.documentElement.classList.add('embedded');
+    // Decode once. Fixed-resolution canvases crop the ten tiles from the same decoded frame.
+    // No repeated video resizing or periodic playback seeks while cards move.
+    const video = document.createElement('video');
+    video.muted = true; video.defaultMuted = true; video.loop = true; video.playsInline = true; video.preload = 'none';
+    const labels = ['Retail Shops','Pharmacies','Restaurants','Retail Shops','Retail Shops','Local Services','Local Services','Pharmacies','Restaurants','Retail Shops'];
+    const cards = labels.map((label, index) => {
+      const el = document.createElement('a'); el.className = 'card'; el.href = '/reels?reel=needora-edit-' + String(index+1).padStart(2,'0'); el.target = '_top'; el.draggable = false; el.dataset.reel = 'true'; el.setAttribute('aria-label','Watch '+label+' in Needora Reels');
+      const poster = document.createElement('div'); poster.className = 'poster'; poster.style.backgroundImage = `url("${posterUrl}")`;
+      poster.style.backgroundPosition = `${(index%5)*25}% ${Math.floor(index/5)*100}%`;
+      const canvas = document.createElement('canvas'); canvas.className = 'tile'; canvas.width = 256; canvas.height = 360;
+      const context = canvas.getContext('2d', {alpha:false});
+      const icon = document.createElement('span'); icon.className = 'play-dot'; icon.innerHTML = '<svg viewBox="0 0 12 14"><path fill="currentColor" d="M1 1v12l10-6Z"/></svg>';
+      const caption = document.createElement('span'); caption.className = 'tile-label'; caption.textContent = label;
+      el.append(poster,canvas,caption,icon); space.append(el); return {el,context,index};
+    });
+    let mobile = innerWidth <= 820, unit = 1, offset = 0, velocity = 0, dragging = false, pointerId = null;
+    let lastX = 0, lastMove = 0, lastTime = null, raf = 0, visible = false, paused = false, entered = false;
+    let pointerStartX = 0, moved = false, suppressClickUntil = 0;
+    let clock = null, videoFrame = null, lastVideoTime = -1; const entrances = [];
+    const pitch = () => mobile ? 142 : 196;
+    const wrap = (v,n) => ((v % n) + n) % n;
+    function roundedQuad(points,r) {
+      const near = (a,b) => {const d=Math.hypot(b[0]-a[0],b[1]-a[1]);return [a[0]+(b[0]-a[0])*Math.min(r/d,.45),a[1]+(b[1]-a[1])*Math.min(r/d,.45)];};
+      const start = near(points[0],points[3]); let d = `M${start[0]},${start[1]}`;
+      points.forEach((p,i) => {const a=near(p,points[(i+3)%4]), b=near(p,points[(i+1)%4]);d+=`L${a[0]},${a[1]}Q${p[0]},${p[1]} ${b[0]},${b[1]}`;}); return d+'Z';
+    }
+    function render() {
+      const center = mobile ? 320 : 720, radius = mobile ? 340 : 706, total = pitch()*cards.length;
+      cards.forEach(({el,index}) => {
+        const t=wrap(index*pitch()+offset+total/2,total)-total/2;
+        const x=center+t*(1+.083*Math.pow(t/radius,2)), d=Math.abs(x-center)/radius;
+        const w=(mobile?118:170)+(mobile?20:48)*d*d, left=x-w/2, right=x+w/2;
+        const edgeHeight = e => (mobile?270:280)+(mobile?45:92)*Math.pow(Math.abs(e-center)/radius,2.6);
+        const lh=edgeHeight(left), rh=edgeHeight(right), h=Math.max(lh,rh), cy=(mobile?205:687)-12*d*d;
+        el.style.width=w+'px';el.style.height=h+'px';el.style.transform=`translate3d(${left}px,${cy-h/2}px,0)`;
+        el.style.clipPath=`path('${roundedQuad([[0,(h-lh)/2],[w,(h-rh)/2],[w,(h+rh)/2],[0,(h+lh)/2]],15)}')`;
+      });
+    }
+    function resize() {mobile=innerWidth<=820;unit=mobile?innerWidth/640:Math.min(innerWidth/1440,innerHeight/1080);frame.style.setProperty('--scale',unit);frame.style.setProperty('--mobile-scale',unit);render();}
+    let previewCard = null;
+    function active() {return visible && !document.hidden && !paused && !preference.matches && !previewCard;}
+    function paintVideo() {
+      if(video.readyState<2 || !video.videoWidth || preference.matches)return;
+      const sw=video.videoWidth/5, sh=video.videoHeight/2;
+      cards.forEach(({context,el,index})=>{
+        if(!context)return;
+        context.drawImage(video,(index%5)*sw,Math.floor(index/5)*sh,sw,sh,0,0,256,360);
+        el.classList.add('ready');
+      });
+      lastVideoTime=video.currentTime;
+    }
+    function queueVideoFrame() {
+      if(videoFrame!==null || !active() || !video.requestVideoFrameCallback)return;
+      videoFrame=video.requestVideoFrameCallback(()=>{videoFrame=null;if(active()){paintVideo();queueVideoFrame();}});
+    }
+    function setPlayback() {
+      const run=active();
+      if(run && !clock && document.documentElement.animate) clock=document.documentElement.animate([{opacity:1},{opacity:1}],{duration:1e9,fill:'both'});
+      if(clock) run?clock.play():clock.pause();
+      if(run){
+        if(!video.src)video.src=videoUrl;
+        video.play().then(()=>{if(active())queueVideoFrame();else video.pause();}).catch(()=>{});
+        queueVideoFrame();
+      }else{
+        video.pause();
+        if(videoFrame!==null){video.cancelVideoFrameCallback(videoFrame);videoFrame=null;}
+        if(raf){cancelAnimationFrame(raf);raf=0;lastTime=null;}
+      }
+      if(run && !raf) raf=requestAnimationFrame(tick);
+    }
+    function tick(timestamp) {
+      raf=0;if(!active())return;
+      const now=clock?Number(clock.currentTime || 0):timestamp,dt=lastTime===null?0:Math.max(0,Math.min(.1,(now-lastTime)/1000));lastTime=now;
+      if(!dragging){offset+=(-50+velocity)*dt;velocity*=Math.pow(.05,dt);}
+      render();
+      if(!video.requestVideoFrameCallback && video.currentTime!==lastVideoTime)paintVideo();
+      raf=requestAnimationFrame(tick);
+    }
+    video.addEventListener('loadeddata',()=>{paintVideo();queueVideoFrame();});
+    video.addEventListener('error',()=>cards.forEach(({el})=>el.classList.remove('ready')));
+    function entrance() {
+      if(entered||preference.matches)return;entered=true;
+      document.querySelectorAll('[data-enter]').forEach((el,i)=>{const base=getComputedStyle(el).transform;const transform=base==='none'?'':base+' ';entrances.push(el.animate([{opacity:0,filter:'blur(7px)',transform:transform+'translateY(22px) scale(.98)'},{opacity:1,filter:'blur(0)',transform:transform+'translateY(0) scale(1)'}],{duration:700,delay:Math.min(i*85,850),easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards'}));});
+    }
+    track.addEventListener('pointerdown',e=>{if(e.button!==0)return;dragging=true;pointerId=e.pointerId;velocity=0;lastX=e.clientX;pointerStartX=e.clientX;moved=false;suppressClickUntil=0;lastMove=performance.now();track.classList.add('dragging');});
+    track.addEventListener('pointermove',e=>{if(!dragging||e.pointerId!==pointerId)return;if(!moved&&Math.abs(e.clientX-pointerStartX)>6){moved=true;track.setPointerCapture(e.pointerId);}const now=performance.now(),dx=(e.clientX-lastX)/unit;offset+=dx;velocity=.55*velocity+.45*dx/Math.max(.008,(now-lastMove)/1000);lastX=e.clientX;lastMove=now;render();});
+    const release=e=>{if(e.pointerId!==pointerId)return;if(moved){suppressClickUntil=performance.now()+350;e.preventDefault();}if(performance.now()-lastMove>100)velocity=0;velocity=Math.max(-1800,Math.min(1800,velocity));dragging=false;pointerId=null;track.classList.remove('dragging');};
+    // Retain normal deep links for standalone use, modified clicks and non-Needora embeds.
+    let hasViewer = false;
+    addEventListener('message', event => {
+      if(event.origin !== location.origin || event.source !== parent || self === parent) return;
+      if(event.data?.type === 'needora-viewer-ready') hasViewer = true;
+      if(event.data?.type === 'needora-viewer-close' && previewCard) {
+        previewCard.focus({preventScroll:true});
+        previewCard = null;
+        setPlayback();
+      }
+    });
+    if(self !== parent) parent.postMessage({type:'needora-viewer-request'}, location.origin);
+    track.addEventListener('click', e => {
+      if(e.detail !== 0 && performance.now() < suppressClickUntil) {e.preventDefault();return;}
+      if(!hasViewer || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.button !== 0) return;
+      const card = cards.find(({el}) => el.contains(e.target));
+      if(!card) return;
+      e.preventDefault();
+      previewCard = card.el;
+      const {left,top,width,height} = previewCard.getBoundingClientRect();
+      setPlayback();
+      parent.postMessage({type:'needora-viewer-open', index:card.index, left,top,width,height}, location.origin);
+    });
+    track.addEventListener('pointerleave',e=>{if(!moved)release(e);});
+    track.addEventListener('pointerup',release);track.addEventListener('pointercancel',e=>{velocity=0;release(e);});track.addEventListener('lostpointercapture',release);
+    track.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();offset+=(e.key==='ArrowRight'?-1:1)*pitch();velocity=0;render();}else if(e.code==='Space'){e.preventDefault();paused=!paused;message.textContent=paused?'Carousel motion paused.':'Carousel motion playing.';setPlayback();}});
+    preference.addEventListener('change',()=>{if(preference.matches){entrances.forEach(a=>a.cancel());cards.forEach(({el})=>el.classList.remove('ready'));velocity=0;}setPlayback();render();});
+    document.addEventListener('visibilitychange',setPlayback);addEventListener('resize',resize);resize();
+    if('IntersectionObserver' in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)entrance();setPlayback();},{threshold:.15}).observe(frame);else{visible=true;entrance();setPlayback();}
+    addEventListener('pagehide',()=>{if(raf)cancelAnimationFrame(raf);if(clock)clock.cancel();if(videoFrame!==null)video.cancelVideoFrameCallback(videoFrame);video.pause();});
+  })();
+  </script>
+</body>
+</html>

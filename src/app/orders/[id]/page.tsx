@@ -41,35 +41,35 @@ export default function OrderTrackingDetailPage() {
   }, [id]);
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="premium-site min-h-screen text-[#ecfdf5] flex flex-col">
       <Header />
       <main className="mx-auto w-full max-w-4xl flex-1 space-y-5 px-4 py-10">
-        <Link href="/orders" className="font-semibold text-brand-600">Back to my orders</Link>
-        {error && <p role="alert" className="text-red-700">{error}</p>}
-        {loading && <p>Loading order…</p>}
+        <Link href="/orders" className="text-xs font-semibold text-[#34d399] hover:underline">← Back to my orders</Link>
+        {error && <p role="alert" className="rounded-xl border border-rose-400/30 bg-rose-500/15 p-3 text-rose-200">{error}</p>}
+        {loading && <p className="text-[#9ecbb5]">Loading order…</p>}
         {order && (
-          <article className="space-y-6 rounded-2xl border bg-white p-7">
+          <article className="nd-3d-surface space-y-6 rounded-3xl p-7">
             <header>
-              <h1 className="text-2xl font-extrabold text-navy-900">{order.orderNumber}</h1>
-              <p className="mt-2 capitalize">{order.orderStatus.replaceAll('_', ' ')} · Payment {order.paymentStatus}</p>
-              <p className="mt-2 text-sm text-slate-600">{order.deliveryAddress}, {order.city}</p>
+              <h1 className="text-2xl font-extrabold text-[#ecfdf5]">{order.orderNumber}</h1>
+              <p className="mt-2 capitalize text-sm font-semibold text-[#34d399]">{order.orderStatus.replaceAll('_', ' ')} · Payment {order.paymentStatus.replaceAll('_', ' ')}</p>
+              <p className="mt-2 text-sm text-[#9ecbb5]">{order.deliveryAddress}, {order.city}</p>
             </header>
             {order.items.map(item => (
-              <div key={item.id} className="flex justify-between gap-4 border-b pb-3">
-                <p>{item.title} × {item.quantity}</p>
-                <p>₹{(item.unitPrice * item.quantity).toLocaleString('en-IN')}</p>
+              <div key={item.id} className="flex justify-between gap-4 border-b border-emerald-400/20 pb-3 text-sm">
+                <p className="text-[#ecfdf5]">{item.title} × {item.quantity}</p>
+                <p className="font-semibold text-[#34d399]">₹{(item.unitPrice * item.quantity).toLocaleString('en-IN')}</p>
               </div>
             ))}
-            <p className="text-lg font-bold">Total ₹{order.totalInr.toLocaleString('en-IN')}</p>
+            <p className="text-lg font-bold text-[#ecfdf5]">Total <span className="text-[#34d399]">₹{order.totalInr.toLocaleString('en-IN')}</span></p>
             {order.paymentMethod==='card'&&['pending','failed'].includes(order.paymentStatus)&&order.orderStatus!=='cancelled'&&<PayOrdersButton orderIds={[order.id]} onPaid={()=>window.location.reload()}/>}
             {order.orderStatus==='delivered'&&<ReviewForm orderId={order.id}/>}
             <section className="space-y-3">
-              <h2 className="font-bold text-navy-900">Status history</h2>
+              <h2 className="font-bold text-[#ecfdf5]">Status history</h2>
               {[...order.history].sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map(entry => (
-                <div key={entry.id} className="rounded-xl bg-slate-50 p-3 text-sm">
-                  <p className="font-semibold capitalize">{entry.newStatus.replaceAll('_', ' ')}</p>
-                  <p>{entry.note}</p>
-                  <time className="text-xs text-slate-500">{new Date(entry.createdAt).toLocaleString()}</time>
+                <div key={entry.id} className="rounded-xl border border-emerald-400/20 bg-white/[0.04] p-3.5 text-sm">
+                  <p className="font-semibold capitalize text-[#34d399]">{entry.newStatus.replaceAll('_', ' ')}</p>
+                  <p className="text-[#c8e7d7]">{entry.note}</p>
+                  <time className="text-xs text-[#9ecbb5]">{new Date(entry.createdAt).toLocaleString()}</time>
                 </div>
               ))}
             </section>

@@ -20,12 +20,13 @@ interface NeedoraLogoProps {
   size?: 'sm' | 'md' | 'lg';
   partnerLabel?: string;
   className?: string;
+  dark?: boolean;
 }
 
-/** Custom Orange Location Pin integrated seamlessly into the letter O */
+/** Custom Needora Location Pin integrated seamlessly into the letter O */
 function NeedoraPinMark({
-  pinColor = '#FF681E',
-  holeColor = '#FFFFFF',
+  pinColor = '#5ee8a0',
+  holeColor = '#041a12',
   className = 'w-7 h-7',
   animate = false,
 }: {
@@ -42,7 +43,7 @@ function NeedoraPinMark({
       className={`needora-pin ${className} ${animate ? 'needora-pin-loading' : ''}`}
       aria-hidden="true"
     >
-      <ellipse className="needora-pin-shadow" cx="18" cy="39.5" rx="9" ry="2.2" fill="#101A43" fillOpacity="0.16" />
+      <ellipse className="needora-pin-shadow" cx="18" cy="39.5" rx="9" ry="2.2" fill="#041a12" fillOpacity="0.24" />
       <g className="needora-pin-body">
       <path
         d="M18 2C9.71573 2 3 8.71573 3 17C3 26.8 14.4 35.6 17.15 37.6C17.66 37.97 18.34 37.97 18.85 37.6C21.6 35.6 33 26.8 33 17C33 8.71573 26.2843 2 18 2Z"
@@ -59,18 +60,19 @@ export default function NeedoraLogo({
   size = 'md',
   partnerLabel = 'PARTNER',
   className = '',
+  dark = false,
 }: NeedoraLogoProps) {
-  const isDarkSurface = variant === 'dark';
+  const isDarkSurface = dark || variant === 'dark' || variant === 'white';
   const isMonochrome = variant === 'monochrome';
 
   const textColor = isMonochrome
     ? '#151B35'
     : isDarkSurface
       ? '#FFFFFF'
-      : '#101A43';
+      : '#FFFFFF';
 
-  const pinColor = isMonochrome ? '#151B35' : '#FF681E';
-  const holeColor = isDarkSurface ? '#101A43' : '#FFFFFF';
+  const pinColor = isMonochrome ? '#151B35' : '#5ee8a0';
+  const holeColor = isDarkSurface ? '#041a12' : '#062117';
 
   const sizeScale =
     size === 'sm'

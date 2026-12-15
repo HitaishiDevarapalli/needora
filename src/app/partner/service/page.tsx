@@ -39,7 +39,7 @@ export default function BecomeServicePartnerPage() {
     description: '',
     locationsInput: 'Nidamanuru, Vijayawada, Ramavarapadu',
     city: 'Nidamanuru',
-    state: 'Andhra Pradesh' as 'Andhra Pradesh',
+    state: 'Andhra Pradesh' as const,
     pincode: '521104',
     workingHours: '08:00 AM - 08:00 PM',
     latitude: null as number | null,

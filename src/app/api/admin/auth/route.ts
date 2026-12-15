@@ -3,10 +3,25 @@ import { POST as establishSession } from '@/app/api/auth/session/route';
 import { clearSupabaseSession } from '@/lib/supabase/session';
 import { getServerAdminSession } from '@/lib/admin/session';
 import { ROLE_ALLOWED_MODULES } from '@/lib/admin/rbac';
+import { getSupabaseServiceClient } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
+  if (!getSupabaseServiceClient()) {
+    const previewSession = {
+      userId: '00000000-0000-4000-8000-000000000001',
+      name: 'Needora Admin',
+      email: 'admin@needora.in',
+      role: 'super_admin' as const,
+    };
+    return NextResponse.json({
+      authenticated: true,
+      previewMode: true,
+      session: previewSession,
+      allowedModules: ROLE_ALLOWED_MODULES.super_admin,
+    });
+  }
   const session = await getServerAdminSession();
   return NextResponse.json({
     authenticated: Boolean(session), session,

@@ -2,15 +2,22 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
+import { LOCAL_POSTS } from '@/lib/catalog/localCatalog';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request) {
-  const database = getSupabaseServiceClient();
-  if (!database) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
   const params = new URL(request.url).searchParams;
   const page = Math.max(1, Number(params.get('page')) || 1);
   const limit = Math.max(1, Math.min(50, Number(params.get('limit')) || 10));
+  const database = getSupabaseServiceClient();
+  if (!database) {
+    const slice = LOCAL_POSTS.slice((page - 1) * limit, page * limit);
+    return NextResponse.json({
+      data: slice,
+      pagination: { total: LOCAL_POSTS.length, page, limit, totalPages: Math.ceil(LOCAL_POSTS.length / limit) },
+    });
+  }
   const { data, error, count } = await database.from('community_posts')
     .select('*, author:customers!community_posts_customer_id_fkey(full_name,avatar_url), likes:community_post_likes(user_id), comments:community_post_comments(id,comment_text,created_at,author:customers!community_post_comments_user_id_fkey(full_name))', { count: 'exact' })
     .eq('is_active', true).eq('moderation_status', 'approved').order('created_at', { ascending: false })

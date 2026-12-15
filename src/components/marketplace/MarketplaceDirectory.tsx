@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Search, ArrowRight, ArrowUpRight, Compass, SlidersHorizontal, X, MapPin, Map as MapIcon, LayoutGrid } from 'lucide-react';
+import { Search, ArrowRight, ArrowUpRight, Compass, SlidersHorizontal, X, MapPin, Map as MapIcon, LayoutGrid, Award, Check } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import GoogleMapsView, { type MapMarkerItem } from '@/components/maps/GoogleMapsView';
@@ -20,15 +20,18 @@ export default function MarketplaceDirectory({
   kind = 'all',
   categoryName = 'all',
   title,
+  initialGoldBadgeOnly = false,
 }: {
   kind?: Kind;
   categoryName?: string;
   title?: string;
+  initialGoldBadgeOnly?: boolean;
 }) {
   const { data, loading, error, refresh } = useMarketplace();
   const [query, setQuery] = useState('');
   const [city, setCity] = useState('');
   const [category, setCategory] = useState(categoryName === 'all' ? '' : categoryName);
+  const [goldBadgeOnly, setGoldBadgeOnly] = useState(initialGoldBadgeOnly);
   const [sort, setSort] = useState('recommended');
   const [filters, setFilters] = useState(false);
   const [active, setActive] = useState<Kind>(kind);
@@ -90,7 +93,23 @@ export default function MarketplaceDirectory({
     setQuery(params.get('q') || '');
     setCity(params.get('city') || '');
     setCategory(params.get('category') || (categoryName === 'all' ? '' : categoryName));
+    if (params.get('gold') === '1' || params.get('verified') === '1') {
+      setGoldBadgeOnly(true);
+    }
   }, [categoryName]);
+
+  const toggleGoldBadge = () => {
+    setGoldBadgeOnly((prev) => {
+      const next = !prev;
+      if (typeof window !== 'undefined') {
+        const url = new URL(window.location.href);
+        if (next) url.searchParams.set('gold', '1');
+        else url.searchParams.delete('gold');
+        window.history.replaceState(null, '', url);
+      }
+      return next;
+    });
+  };
 
   const rows = useMemo(() => {
     const list = (['shops', 'products', 'services'] as const)
@@ -112,10 +131,12 @@ export default function MarketplaceDirectory({
         itemCategory.includes(selectedCategory) ||
         selectedCategory.includes(itemCategory);
       const cityOk = !city || location.includes(city.trim().toLowerCase());
+      const goldOk = !goldBadgeOnly || Boolean(item.verified || item.goldBadge);
       return (
         (!query || query.toLowerCase().split(/\s+/).every((word) => text.includes(word))) &&
         cityOk &&
-        catOk
+        catOk &&
+        goldOk
       );
     });
 
@@ -130,7 +151,19 @@ export default function MarketplaceDirectory({
       );
     }
     return filtered;
-  }, [data, active, query, city, category, sort]);
+  }, [data, active, query, city, category, goldBadgeOnly, sort]);
+
+  const goldVerifiedCount = useMemo(() => {
+    const list = (['shops', 'products', 'services'] as const)
+      .filter((type) => active === 'all' || type === active)
+      .flatMap((type) => data[type]);
+    return list.filter((item) => Boolean(item.verified || item.goldBadge)).length;
+  }, [data, active]);
+
+  const visibleMapMarkers = useMemo(
+    () => (goldBadgeOnly ? mapMarkers.filter((m) => Boolean(m.verified)) : mapMarkers),
+    [mapMarkers, goldBadgeOnly]
+  );
 
   const cities = useMemo(
     () =>
@@ -240,22 +273,47 @@ export default function MarketplaceDirectory({
           )}
 
           <div className="directory-toolbar">
-            <span>
-              {loading
-                ? 'Finding your local favourites…'
-                : `${rows.length} ${rows.length === 1 ? 'discovery' : 'discoveries'}`}
-              {query && (
-                <>
-                  {' '}
-                  for <strong>“{query}”</strong>
-                </>
-              )}
-            </span>
+            <div className="flex flex-wrap items-center gap-3">
+              <span>
+                {loading
+                  ? 'Finding your local favourites…'
+                  : `${rows.length} ${rows.length === 1 ? 'discovery' : 'discoveries'}`}
+                {query && (
+                  <>
+                    {' '}
+                    for <strong>“{query}”</strong>
+                  </>
+                )}
+              </span>
+
+              {/* Dedicated Needora Gold Badge Verified Filter Pill */}
+              <button
+                type="button"
+                role="switch"
+                aria-checked={goldBadgeOnly}
+                onClick={toggleGoldBadge}
+                className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold tracking-wide transition-all cursor-pointer border ${
+                  goldBadgeOnly
+                    ? 'border-[#fff2c2] bg-gradient-to-r from-[#fff0be] via-[#e9bf5d] to-[#c79130] text-[#071911] shadow-[0_3px_0_#7a5615,0_8px_20px_-4px_rgba(234,197,108,0.55)]'
+                    : 'border-[#eac56c]/55 bg-[#09281d]/85 text-[#fae5a5] hover:border-[#fae090] hover:bg-[#103b2a]'
+                }`}
+              >
+                <Award size={14} className={goldBadgeOnly ? 'text-[#071911]' : 'text-[#f3cf78]'} />
+                <span>Needora Gold Badge</span>
+                {goldBadgeOnly ? (
+                  <Check size={13} className="text-[#071911]" />
+                ) : (
+                  <span className="rounded-full bg-[#eac56c]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#fae5a5]">
+                    {goldVerifiedCount}
+                  </span>
+                )}
+              </button>
+            </div>
             <div>
               <button
                 type="button"
                 onClick={() => setViewMode((m) => (m === 'list' ? 'map' : 'list'))}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#dce1d2] bg-white px-3.5 py-2 text-xs font-semibold text-[#183f36] hover:bg-[#f5f4ec] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#eac56c]/40 bg-[#08241a] px-3.5 py-2 text-xs font-semibold text-[#fae5a5] hover:border-[#fae090] hover:bg-[#0e3627] cursor-pointer"
               >
                 {viewMode === 'list' ? <MapIcon size={14} /> : <LayoutGrid size={14} />}
                 <span>{viewMode === 'list' ? 'Map View' : 'Grid View'}</span>
@@ -265,7 +323,7 @@ export default function MarketplaceDirectory({
                 aria-expanded={filters}
                 onClick={() => setFilters((value) => !value)}
               >
-                <SlidersHorizontal size={15} /> Filters{(city || category) && <span />}
+                <SlidersHorizontal size={15} /> Filters{(city || category || goldBadgeOnly) && <span />}
               </button>
               <select
                 aria-label="Sort listings"
@@ -314,13 +372,42 @@ export default function MarketplaceDirectory({
                     ) && <option value={category}>{category}</option>}
                 </select>
               </label>
-              {(query || city || category) && (
+              <div className="rounded-2xl border border-[#eac56c]/35 bg-[#072118]/80 p-3.5">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={goldBadgeOnly}
+                  onClick={toggleGoldBadge}
+                  className="flex w-full items-center justify-between gap-2 text-left cursor-pointer"
+                >
+                  <span className="flex items-center gap-2 text-xs font-bold text-[#fae5a5]">
+                    <Award size={15} className="text-[#f3cf78]" />
+                    Needora Gold Badge
+                  </span>
+                  <span
+                    className={`inline-flex h-5 w-9 items-center rounded-full p-0.5 transition-colors ${
+                      goldBadgeOnly ? 'bg-[#e9bf5d]' : 'bg-[#123c2c]'
+                    }`}
+                  >
+                    <span
+                      className={`h-4 w-4 rounded-full bg-[#041810] transition-transform ${
+                        goldBadgeOnly ? 'translate-x-4' : 'translate-x-0'
+                      }`}
+                    />
+                  </span>
+                </button>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-[#b8dcc8]">
+                  Show only KYC, GSTIN &amp; address-audited Needora Gold Badge merchants.
+                </p>
+              </div>
+              {(query || city || category || goldBadgeOnly) && (
                 <button
                   className="auth-text-link"
                   onClick={() => {
                     setQuery('');
                     setCity('');
                     setCategory('');
+                    setGoldBadgeOnly(false);
                   }}
                 >
                   Clear your filters <X size={12} />
@@ -351,7 +438,7 @@ export default function MarketplaceDirectory({
                     <GoogleMapsView
                       mode="directory"
                       heightClass="h-96"
-                      markers={mapMarkers}
+                      markers={visibleMapMarkers}
                       customerPosition={userPos}
                     />
                   )}
@@ -383,7 +470,7 @@ export default function MarketplaceDirectory({
                   <Compass size={36} strokeWidth={1} />
                   <h3>A new discovery is around the corner.</h3>
                   <p>
-                    {query || city || category
+                    {query || city || category || goldBadgeOnly
                       ? 'Try a different search or clear a filter to explore more.'
                       : 'Our neighbourhood is growing. Approved listings will appear here as local partners join.'}
                   </p>
@@ -393,6 +480,7 @@ export default function MarketplaceDirectory({
                       setQuery('');
                       setCity('');
                       setCategory('');
+                      setGoldBadgeOnly(false);
                       setActive(kind);
                     }}
                   >

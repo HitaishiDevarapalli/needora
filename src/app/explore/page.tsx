@@ -175,6 +175,12 @@ export default function ExplorePage() {
               </p>
             </div>
             <div className="hidden sm:flex items-center gap-3">
+              <Link
+                href="/locations"
+                className="inline-flex items-center gap-2 rounded-full border border-[#78edb0]/35 bg-[#103729] px-4 py-2.5 text-xs font-bold text-[#97f9c3] hover:bg-[#164a37] transition"
+              >
+                <MapPin size={15} /> Open Live Google Map
+              </Link>
               <span className="directory-stamp">
                 <Compass size={30} strokeWidth={1} />
                 <small>LOOK LOCAL.<br />FIND MORE.</small>
@@ -183,7 +189,7 @@ export default function ExplorePage() {
           </div>
 
           {actionError && (
-            <div role="alert" className="mb-5 rounded-xl bg-[#f8e8e2] border border-[#efd6cc] px-4 py-3 text-xs font-semibold text-[#a24a35]">
+            <div role="alert" className="mb-5 rounded-xl bg-rose-950/80 border border-rose-400/35 px-4 py-3 text-xs font-semibold text-rose-100">
               {actionError}
             </div>
           )}
@@ -238,15 +244,15 @@ export default function ExplorePage() {
             ))}
           </div>
 
-          {/* Warm Olive Category Pills */}
+          {/* Dark-Emerald Category Filters */}
           <div className="flex items-center gap-2 overflow-x-auto py-5 no-scrollbar">
             <button
               type="button"
               onClick={() => setSelectedCategory('all')}
               className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all border cursor-pointer ${
                 selectedCategory === 'all'
-                  ? 'bg-[#183f36] text-white border-[#183f36]'
-                  : 'bg-[#f5f4ec] text-[#52614d] border-[#e5e5d8] hover:bg-[#ecefdf]'
+                  ? 'bg-[#78edb0] text-[#041a12] border-[#78edb0]'
+                  : 'bg-[#0b291e] text-[#b9f3ce] border-[#c8f9dc]/20 hover:bg-[#103729]'
               }`}
             >
               All Categories
@@ -258,8 +264,8 @@ export default function ExplorePage() {
                 onClick={() => setSelectedCategory(c.name)}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all border cursor-pointer ${
                   selectedCategory === c.name
-                    ? 'bg-[#183f36] text-white border-[#183f36]'
-                    : 'bg-[#f5f4ec] text-[#52614d] border-[#e5e5d8] hover:bg-[#ecefdf]'
+                    ? 'bg-[#78edb0] text-[#041a12] border-[#78edb0]'
+                    : 'bg-[#0b291e] text-[#b9f3ce] border-[#c8f9dc]/20 hover:bg-[#103729]'
                 }`}
               >
                 {c.name}
@@ -274,8 +280,8 @@ export default function ExplorePage() {
               <section>
                 <div className="flex items-center justify-between mb-5">
                   <div className="flex items-center gap-2.5">
-                    <Store className="w-5 h-5 text-[#183f36]" />
-                    <h2 className="text-xl font-medium tracking-tight text-[#182b2a]">
+                    <Store className="w-5 h-5 text-[#78edb0]" />
+                    <h2 className="text-xl font-medium tracking-tight text-white">
                       Verified Local Merchants ({filteredBusinesses.length})
                     </h2>
                   </div>
@@ -315,13 +321,13 @@ export default function ExplorePage() {
                                 <div className="listing-meta">
                                   <span>{biz.category}</span>
                                   {biz.verified && (
-                                    <span className="inline-flex items-center gap-1 text-[#183f36] font-semibold">
+                                    <span className="inline-flex items-center gap-1 text-[#78edb0] font-semibold">
                                       <CheckCircle2 className="w-3.5 h-3.5" /> Verified
                                     </span>
                                   )}
                                 </div>
                                 <Link href={`/businesses/${biz.slug}`}>
-                                  <h3 className="hover:text-[#ed6c37] transition-colors">{biz.name}</h3>
+                                  <h3 className="hover:text-[#78edb0] transition-colors">{biz.name}</h3>
                                 </Link>
                               </div>
                               <button
@@ -329,8 +335,8 @@ export default function ExplorePage() {
                                 onClick={() => void handleFollow(biz.id)}
                                 className={`px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer ${
                                   isFollowing
-                                    ? 'bg-[#edf0e8] text-[#182b2a] border border-[#dce1d2]'
-                                    : 'bg-[#183f36] text-white hover:bg-[#285747]'
+                                    ? 'bg-[#103729] text-[#97f9c3] border border-[#78edb0]/40'
+                                    : 'bg-[#78edb0] text-[#041a12] hover:bg-[#97f9c3]'
                                 }`}
                               >
                                 {isFollowing ? 'Following' : 'Follow'}
@@ -342,7 +348,7 @@ export default function ExplorePage() {
                             </p>
                             <div className="listing-bottom">
                               <span>
-                                <MapPin className="w-3.5 h-3.5 text-[#ed6c37]" />
+                                <MapPin className="w-3.5 h-3.5 text-[#78edb0]" />
                                 <span className="truncate max-w-[160px]">
                                   {biz.address ? `${biz.address}, ` : ''}
                                   {biz.city}
@@ -358,14 +364,14 @@ export default function ExplorePage() {
                                       category: biz.category,
                                     })
                                   }
-                                  className="px-3 py-1.5 rounded-md bg-[#183f36] text-white text-[11px] font-semibold hover:bg-[#285747] cursor-pointer"
+                                  className="px-3 py-1.5 rounded-md bg-[#78edb0] text-[#041a12] text-[11px] font-bold hover:bg-[#97f9c3] cursor-pointer"
                                 >
                                   Enquire
                                 </button>
                                 {biz.phone && (
                                   <a
                                     href={`tel:${biz.phone}`}
-                                    className="px-2.5 py-1.5 rounded-md border border-[#e5e7df] text-[#182b2a] text-[11px] font-semibold hover:bg-[#f5f4ec]"
+                                    className="px-2.5 py-1.5 rounded-md border border-[#c8f9dc]/25 text-[#c8f9dc] text-[11px] font-semibold hover:bg-[#103729]"
                                   >
                                     <Phone className="w-3 h-3" />
                                   </a>
@@ -386,8 +392,8 @@ export default function ExplorePage() {
               <section>
                 <div className="flex items-center justify-between mb-5">
                   <div className="flex items-center gap-2.5">
-                    <Video className="w-5 h-5 text-[#ed6c37]" />
-                    <h2 className="text-xl font-medium tracking-tight text-[#182b2a]">
+                    <Video className="w-5 h-5 text-[#78edb0]" />
+                    <h2 className="text-xl font-medium tracking-tight text-white">
                       Merchant Video Reels ({filteredVideos.length})
                     </h2>
                   </div>
@@ -415,7 +421,7 @@ export default function ExplorePage() {
                       <Link
                         key={vid.id}
                         href={`/videos?reel=${encodeURIComponent(vid.id)}`}
-                        className="bg-[#182b2a] rounded-2xl overflow-hidden relative aspect-[9/16] max-h-[420px] shadow-xs flex flex-col justify-end border border-[#e5e7df] group"
+                        className="bg-[#0b291e] rounded-2xl overflow-hidden relative aspect-[9/16] max-h-[420px] shadow-xl flex flex-col justify-end border border-[#c8f9dc]/20 group"
                       >
                         {vid.videoUrl && !/\.(jpg|jpeg|png|webp)$/i.test(vid.videoUrl) ? (
                           <video
@@ -432,12 +438,12 @@ export default function ExplorePage() {
                             className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           />
                         )}
-                        <div className="relative z-10 p-3.5 bg-gradient-to-t from-black/80 via-black/35 to-transparent pointer-events-none">
-                          <span className="text-[10px] font-bold text-white bg-[#183f36]/90 px-2 py-0.5 rounded">
+                        <div className="relative z-10 p-3.5 bg-gradient-to-t from-[#041a12]/90 via-[#041a12]/45 to-transparent pointer-events-none">
+                          <span className="text-[10px] font-bold text-[#041a12] bg-[#78edb0] px-2 py-0.5 rounded">
                             {vid.merchantName || 'Needora Partner'}
                           </span>
                           <h4 className="text-white text-xs font-bold truncate mt-1">{vid.title}</h4>
-                          <p className="text-slate-200 text-[11px] truncate">{vid.caption}</p>
+                          <p className="text-[#c8f9dc] text-[11px] truncate">{vid.caption}</p>
                         </div>
                       </Link>
                     ))}
@@ -451,8 +457,8 @@ export default function ExplorePage() {
               <section>
                 <div className="flex items-center justify-between mb-5">
                   <div className="flex items-center gap-2.5">
-                    <Sparkles className="w-5 h-5 text-[#183f36]" />
-                    <h2 className="text-xl font-medium tracking-tight text-[#182b2a]">
+                    <Sparkles className="w-5 h-5 text-[#78edb0]" />
+                    <h2 className="text-xl font-medium tracking-tight text-white">
                       Local Merchant Updates &amp; Posts ({posts.length})
                     </h2>
                   </div>
@@ -479,28 +485,28 @@ export default function ExplorePage() {
                     {posts.map((post) => {
                       const isLiked = post.likes.includes(currentUser?.id || 'guest_user');
                       return (
-                        <div key={post.id} className="bg-white rounded-2xl border border-[#e5e7df] p-5">
+                        <div key={post.id} className="nd-3d-card rounded-2xl p-5">
                           <div className="mb-3">
-                            <h4 className="font-bold text-[#182b2a] text-sm">{post.businessName}</h4>
-                            <span className="text-[10px] text-[#687761]">
+                            <h4 className="font-bold text-white text-sm">{post.businessName}</h4>
+                            <span className="text-[10px] text-[#9cc9b1]">
                               By {post.authorName} · {new Date(post.createdAt).toLocaleDateString()}
                             </span>
                           </div>
-                          <p className="text-sm text-[#182b2a] mb-4 whitespace-pre-line">{post.content}</p>
+                          <p className="text-sm text-[#dff8e9] mb-4 whitespace-pre-line">{post.content}</p>
                           {post.imageUrl && (
-                            <div className="mb-4 rounded-xl overflow-hidden max-h-80 bg-[#f5f4ec] border border-[#e5e7df]">
+                            <div className="mb-4 rounded-xl overflow-hidden max-h-80 bg-[#041a12] border border-[#c8f9dc]/15">
                               <img src={post.imageUrl} alt="Post attachment" className="w-full h-full object-cover" />
                             </div>
                           )}
-                          <div className="flex items-center gap-4 pt-3 border-t border-[#e5e7df] text-xs text-[#687761]">
+                          <div className="flex items-center gap-4 pt-3 border-t border-[#c8f9dc]/15 text-xs text-[#9cc9b1]">
                             <button
                               type="button"
                               onClick={() => void handleLikePost(post.id)}
                               className={`flex items-center gap-1.5 font-semibold cursor-pointer ${
-                                isLiked ? 'text-[#ed6c37]' : 'hover:text-[#183f36]'
+                                isLiked ? 'text-[#78edb0]' : 'hover:text-white'
                               }`}
                             >
-                              <Heart className={`w-4 h-4 ${isLiked ? 'fill-[#ed6c37]' : ''}`} />
+                              <Heart className={`w-4 h-4 ${isLiked ? 'fill-[#78edb0]' : ''}`} />
                               <span>{post.likes.length} Likes</span>
                             </button>
                             <div className="flex items-center gap-1.5 font-semibold">
