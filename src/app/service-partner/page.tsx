@@ -124,33 +124,33 @@ export default function ServicePartnerDashboard() {
 
   if (loading) {
     return (
-      <div className="premium-site min-h-screen flex items-center justify-center text-xs text-[#dff9ea] font-semibold gap-2">
-        <Loader2 className="w-4 h-4 animate-spin text-[#78edb0]" /> Loading Service Partner Dashboard...
+      <div className="premium-site min-h-screen bg-white flex items-center justify-center text-xs text-[#111827] font-semibold gap-2">
+        <Loader2 className="w-4 h-4 animate-spin text-[#000080]" /> Loading Service Partner Dashboard...
       </div>
     );
   }
 
   if (authError || !data?.profile) {
     return (
-      <div className="premium-site min-h-screen flex items-center justify-center p-4">
+      <div className="premium-site min-h-screen bg-white flex items-center justify-center p-4">
         <div className="nd-3d-surface rounded-2xl max-w-md w-full p-7 text-center space-y-4">
-          <NeedoraLogo variant="dark" size="md" className="mx-auto" />
-          <h1 className="text-lg font-bold text-white">Service Partner Dashboard</h1>
-          <p className="text-xs text-[#b9f3ce]/85">
+          <NeedoraLogo variant="horizontal" size="md" className="mx-auto" />
+          <h1 className="font-serif text-xl font-semibold text-[#111827]">Service Partner Dashboard</h1>
+          <p className="text-xs text-[#525B6B]">
             {authError || 'Register your service profile and upload KYC details to open your Service Partner workspace.'}
           </p>
-          <div className="flex flex-col gap-2 pt-2">
+          <div className="flex flex-col gap-2.5 pt-2">
             <Link href="/partner/service" className="premium-button w-full">
               Apply / Manage Service Registration
             </Link>
-            <Link href="/profile" className="py-2.5 rounded-xl border border-[#c8f9dc]/25 bg-[#0a2a1e] text-xs font-semibold text-white hover:bg-[#123d2c]">
+            <Link href="/profile" className="py-2.5 rounded-xl border border-[#000080] bg-white text-xs font-semibold text-[#000080] hover:bg-[#000080] hover:text-white transition">
               Back to Customer Account
             </Link>
             <button
               type="button"
               onClick={() => void handleSignOut()}
               disabled={signingOut}
-              className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-red-400/35 bg-red-950/50 text-xs font-semibold text-red-200 hover:bg-red-900/60 disabled:opacity-60 cursor-pointer"
+              className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-rose-200 bg-rose-50 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-60 cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>{signingOut ? 'Signing out...' : 'Sign out'}</span>
@@ -169,10 +169,10 @@ export default function ServicePartnerDashboard() {
   };
   const sidebarItems: { id: ServiceTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: 'overview', label: 'Dashboard', icon: LayoutDashboard },
-    {id:'services',label:'Your service catalog',icon:Wrench},
-    {id:'appointments',label:'Bookings & payments',icon:FileSignature},
-    {id:'availability',label:'Arrival windows',icon:Wrench},
-    {id:'enquiries',label:'Customer enquiries',icon:MessageSquare},
+    { id: 'services', label: 'Your service catalog', icon: Wrench },
+    { id: 'appointments', label: 'Bookings & payments', icon: FileSignature },
+    { id: 'availability', label: 'Arrival windows', icon: Wrench },
+    { id: 'enquiries', label: 'Customer enquiries', icon: MessageSquare },
     { id: 'profile', label: 'Skills & Availability', icon: Wrench },
     { id: 'locations', label: 'Service Locations', icon: MapPin },
     { id: 'requests', label: 'Matched Requests', icon: GitMerge },
@@ -182,21 +182,21 @@ export default function ServicePartnerDashboard() {
   ];
 
   return (
-    <div className="premium-site min-h-screen flex flex-col lg:flex-row">
+    <div className="premium-site min-h-screen bg-white text-[#111827] flex flex-col lg:flex-row">
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-[#0a2e20] border border-[#78edb0]/55 text-white text-xs font-semibold shadow-2xl">
+        <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-[#000080] text-white text-xs font-semibold shadow-2xl">
           {toast}
         </div>
       )}
 
-      {/* Service Partner Sidebar — Unified 3D Dark-Emerald Rail */}
-      <aside className="nd-3d-sidebar lg:w-64 flex flex-col justify-between shrink-0">
+      {/* Service Partner Sidebar — Pure White with Royal Blue Active Navigation */}
+      <aside className="nd-3d-sidebar lg:w-64 flex flex-col justify-between shrink-0 text-[#111827]">
         <div>
-          <div className="h-16 px-4 border-b border-[#c8f9dc]/16 flex items-center justify-between">
+          <div className="h-16 px-4 border-b border-[#E5E7EB] flex items-center justify-between">
             <Link href="/">
-              <NeedoraLogo variant="dark" size="sm" />
+              <NeedoraLogo variant="horizontal" size="sm" />
             </Link>
-            <span className="px-2 py-0.5 rounded-md bg-[#78edb0] text-[#041a12] text-[10px] font-bold tracking-wider">
+            <span className="px-2 py-0.5 rounded-md bg-[#EEF0FA] text-[#000080] text-[10px] font-bold tracking-wider">
               SERVICE PRO
             </span>
           </div>
@@ -211,18 +211,18 @@ export default function ServicePartnerDashboard() {
                   onClick={() => setTab(item.id)}
                   className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold cursor-pointer transition-all ${
                     active
-                      ? 'bg-[#78edb0] text-[#041a12] shadow-[0_4px_0_#1f7b50]'
-                      : 'text-[#d8f3e3] hover:bg-[#78edb0]/12 hover:text-white hover:translate-x-0.5'
+                      ? 'bg-[#000080] text-white shadow-sm'
+                      : 'text-[#374151] hover:bg-[#F3F4F8] hover:text-[#000080]'
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
-                    <Icon className={`w-4 h-4 ${active ? 'text-[#041a12]' : 'text-[#78edb0]'}`} />
+                    <Icon className={`w-4 h-4 ${active ? 'text-white' : 'text-[#000080]'}`} />
                     <span>{item.label}</span>
                   </span>
                   {Number(countsMap[item.id] || 0) > 0 && (
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                        active ? 'bg-[#041a12] text-[#78edb0]' : 'bg-[#78edb0] text-[#041a12]'
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums ${
+                        active ? 'bg-white/20 text-white' : 'bg-[#EEF0FA] text-[#000080]'
                       }`}
                     >
                       {countsMap[item.id]}
@@ -234,21 +234,21 @@ export default function ServicePartnerDashboard() {
           </nav>
         </div>
 
-        <div className="p-3 border-t border-[#c8f9dc]/16 space-y-2">
+        <div className="p-3 border-t border-[#E5E7EB] space-y-2">
           <Link
             href="/profile"
-            className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-[#c8f9dc]/25 bg-[#0c3123] text-xs font-semibold text-white hover:bg-[#134632] transition"
+            className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-[#000080] bg-white text-xs font-semibold text-[#000080] hover:bg-[#000080] hover:text-white transition"
           >
-            <ArrowRightLeft className="w-3.5 h-3.5 text-[#78edb0]" />
+            <ArrowRightLeft className="w-3.5 h-3.5" />
             <span>Switch to Customer</span>
           </Link>
           <button
             type="button"
             onClick={() => void handleSignOut()}
             disabled={signingOut}
-            className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-red-400/35 bg-red-950/40 text-xs font-semibold text-red-200 hover:bg-red-900/50 disabled:opacity-60 cursor-pointer transition"
+            className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-rose-200 bg-rose-50 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-60 cursor-pointer transition"
           >
-            <LogOut className="w-3.5 h-3.5 text-red-300" />
+            <LogOut className="w-3.5 h-3.5" />
             <span>{signingOut ? 'Signing out...' : 'Sign out'}</span>
           </button>
         </div>
@@ -267,8 +267,8 @@ export default function ServicePartnerDashboard() {
 
         {!data?.profile?.verified && (
           <div className="nd-3d-surface rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div className="text-[#dff9ea]">
-              <strong className="text-[#78edb0]">Approval Status: {data?.profile?.status || 'pending'}.</strong>{' '}
+            <div className="text-[#5a4538]">
+              <strong className="text-[#102347]">Approval Status: {data?.profile?.status || 'pending'}.</strong>{' '}
               Admin verification is required before customers can book your services publicly. You can review or update your application &amp; KYC anytime.
             </div>
             <Link
@@ -295,12 +295,12 @@ export default function ServicePartnerDashboard() {
 
         {tab === 'locations' && (
           <div className="nd-3d-surface rounded-2xl p-6 space-y-4 text-xs">
-            <h2 className="font-display text-base font-bold text-white">
+            <h2 className="font-serif text-lg font-semibold text-[#102347]">
               Service Base &amp; Multi-Locality Coverage (Google Maps)
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input type="text" placeholder="Base Address" value={locForm.address} onChange={(e) => setLocForm({ ...locForm, address: e.target.value })} className="px-3 py-2.5 rounded-xl border border-[#c8f9dc]/25 bg-[#041a12] text-white" />
-              <input type="text" placeholder="Accepted Localities (comma-separated)" value={locForm.localitiesText} onChange={(e) => setLocForm({ ...locForm, localitiesText: e.target.value })} className="px-3 py-2.5 rounded-xl border border-[#c8f9dc]/25 bg-[#041a12] text-white" />
+              <input type="text" placeholder="Base Address" value={locForm.address} onChange={(e) => setLocForm({ ...locForm, address: e.target.value })} className="px-3 py-2.5 rounded-xl border border-[#5c3e2e]/20 bg-white text-[#241a14]" />
+              <input type="text" placeholder="Accepted Localities (comma-separated)" value={locForm.localitiesText} onChange={(e) => setLocForm({ ...locForm, localitiesText: e.target.value })} className="px-3 py-2.5 rounded-xl border border-[#5c3e2e]/20 bg-white text-[#241a14]" />
             </div>
             <GoogleMapsView
               mode="picker"
@@ -335,25 +335,25 @@ export default function ServicePartnerDashboard() {
           <div className="space-y-4">
             <div className="nd-3d-surface rounded-2xl p-6 space-y-3 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-display text-base font-bold text-white">
+                <h2 className="font-serif text-lg font-semibold text-[#102347]">
                   Incoming Customer Service Requests ({(data?.matches || []).length + (data?.appointments || []).length + (data?.enquiries || []).length})
                 </h2>
                 <div className="flex gap-2">
-                  <button type="button" onClick={() => setTab('appointments')} className="rounded-lg border border-[#c8f9dc]/25 bg-[#0a2a1e] px-3 py-1 font-semibold text-white hover:bg-[#134230] cursor-pointer">Open Bookings ({(data?.appointments || []).length})</button>
-                  <button type="button" onClick={() => setTab('enquiries')} className="rounded-lg border border-[#c8f9dc]/25 bg-[#0a2a1e] px-3 py-1 font-semibold text-white hover:bg-[#134230] cursor-pointer">Open Enquiries ({(data?.enquiries || []).length})</button>
+                  <button type="button" onClick={() => setTab('appointments')} className="rounded-lg border border-[#5c3e2e]/20 bg-[#f4ede2] px-3 py-1 font-semibold text-[#102347] hover:bg-[#ebe1d0] cursor-pointer">Open Bookings ({(data?.appointments || []).length})</button>
+                  <button type="button" onClick={() => setTab('enquiries')} className="rounded-lg border border-[#5c3e2e]/20 bg-[#f4ede2] px-3 py-1 font-semibold text-[#102347] hover:bg-[#ebe1d0] cursor-pointer">Open Enquiries ({(data?.enquiries || []).length})</button>
                 </div>
               </div>
               {(data?.matches || []).length === 0 && (data?.appointments || []).length === 0 && (data?.enquiries || []).length === 0 ? (
-                <div className="py-8 text-center text-[#a6d4bc]">No customer service requests yet.</div>
+                <div className="py-8 text-center text-[#5a4538]">No customer service requests yet.</div>
               ) : (
-                <div className="divide-y divide-[#c8f9dc]/14">
+                <div className="divide-y divide-[#5c3e2e]/12">
                   {(data?.enquiries || []).map((enq: any) => (
                     <div key={'enq-' + enq.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <div className="font-bold text-white">{enq.customerName || 'Customer'} &bull; Enquiry</div>
-                        <div className="text-[#a6d4bc]">{enq.requirement}</div>
+                        <div className="font-bold text-[#102347]">{enq.customerName || 'Customer'} &bull; Enquiry</div>
+                        <div className="text-[#5a4538]">{enq.requirement}</div>
                       </div>
-                      <button type="button" onClick={() => setTab('enquiries')} className="px-3 py-1 rounded-lg bg-[#78edb0]/20 text-[#97f9c3] border border-[#78edb0]/35 font-semibold cursor-pointer">
+                      <button type="button" onClick={() => setTab('enquiries')} className="px-3 py-1 rounded-lg bg-[#f4ede2] text-[#102347] border border-[#c69a3d]/45 font-semibold cursor-pointer">
                         Respond to Enquiry
                       </button>
                     </div>
@@ -361,10 +361,10 @@ export default function ServicePartnerDashboard() {
                   {(data?.appointments || []).map((apt: any) => (
                     <div key={'apt-' + apt.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <div className="font-bold text-white">{apt.customer_name} &bull; {apt.appointment_date} ({apt.time_slot})</div>
-                        <div className="text-[#a6d4bc]">{apt.service_address} {apt.customer_notes ? '— ' + apt.customer_notes : ''}</div>
+                        <div className="font-bold text-[#102347]">{apt.customer_name} &bull; {apt.appointment_date} ({apt.time_slot})</div>
+                        <div className="text-[#5a4538]">{apt.service_address} {apt.customer_notes ? '— ' + apt.customer_notes : ''}</div>
                       </div>
-                      <button type="button" onClick={() => setTab('appointments')} className="px-3 py-1 rounded-lg bg-[#78edb0]/20 text-[#97f9c3] border border-[#78edb0]/35 font-semibold cursor-pointer">
+                      <button type="button" onClick={() => setTab('appointments')} className="px-3 py-1 rounded-lg bg-[#f4ede2] text-[#102347] border border-[#c69a3d]/45 font-semibold cursor-pointer">
                         Manage Booking ({apt.status})
                       </button>
                     </div>
@@ -372,12 +372,12 @@ export default function ServicePartnerDashboard() {
                   {(data?.matches || []).map((m: any) => (
                     <div key={m.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <div className="font-bold text-white">{m.customerName} &bull; {m.categorySlug}</div>
-                        <div className="text-[#a6d4bc]">{m.requirement}</div>
+                        <div className="font-bold text-[#102347]">{m.customerName} &bull; {m.categorySlug}</div>
+                        <div className="text-[#5a4538]">{m.requirement}</div>
                       </div>
                       <div className="flex items-center gap-2">
                         <StatusBadge status={m.matchStatus} />
-                        <button type="button" onClick={() => runAction('respond_match', m.id, { matchStatus: 'accepted' })} className="px-3 py-1 rounded-lg bg-[#78edb0] text-[#041a12] font-bold cursor-pointer">
+                        <button type="button" onClick={() => runAction('respond_match', m.id, { matchStatus: 'accepted' })} className="px-3 py-1 rounded-lg bg-[#102347] text-[#faf7f2] font-bold cursor-pointer">
                           Accept Match
                         </button>
                       </div>
@@ -391,16 +391,16 @@ export default function ServicePartnerDashboard() {
 
         {tab === 'agreements' && (
           <div className="nd-3d-surface rounded-2xl p-6 space-y-3 text-xs">
-            <h2 className="font-display text-base font-bold text-white">Service Agreements</h2>
+            <h2 className="font-serif text-lg font-semibold text-[#102347]">Service Agreements</h2>
             {(data?.agreements || []).length === 0 ? (
-              <div className="py-8 text-center text-[#a6d4bc]">No service agreements yet.</div>
+              <div className="py-8 text-center text-[#5a4538]">No service agreements yet.</div>
             ) : (
-              <div className="divide-y divide-[#c8f9dc]/14">
+              <div className="divide-y divide-[#5c3e2e]/12">
                 {data.agreements.map((a: any) => (
                   <div key={a.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <div className="font-bold text-white">{a.serviceTitle} ({a.customerName})</div>
-                      <div className="text-[#a6d4bc]">{a.scopeSummary}</div>
+                      <div className="font-bold text-[#102347]">{a.serviceTitle} ({a.customerName})</div>
+                      <div className="text-[#5a4538]">{a.scopeSummary}</div>
                     </div>
                     <div className="flex items-center gap-2">
                       <StatusBadge status={a.agreementStatus} />
@@ -419,27 +419,27 @@ export default function ServicePartnerDashboard() {
 
         {tab === 'reviews' && (
           <div className="nd-3d-surface rounded-2xl p-6 space-y-3 text-xs">
-            <h2 className="font-display text-base font-bold text-white">Customer Reviews</h2>
+            <h2 className="font-serif text-lg font-semibold text-[#102347]">Customer Reviews</h2>
             {(data?.reviews || []).length === 0 ? (
-              <div className="py-8 text-center text-[#a6d4bc]">No customer reviews yet.</div>
+              <div className="py-8 text-center text-[#5a4538]">No customer reviews yet.</div>
             ) : (
-              <div className="divide-y divide-[#c8f9dc]/14">
+              <div className="divide-y divide-[#5c3e2e]/12">
                 {data.reviews.map((rv: any) => (
                   <div key={rv.id} className="py-3">
-                    <div className="font-bold text-white">
-                      {rv.customer?.name || 'Customer'} &bull; <span className="text-[#78edb0]">{rv.rating}/5 ★</span>
+                    <div className="font-bold text-[#102347]">
+                      {rv.customer?.name || 'Customer'} &bull; <span className="text-[#8c6419]">{rv.rating}/5 ★</span>
                     </div>
-                    <p className="text-[#a6d4bc] mt-0.5">{rv.reviewText}</p>
+                    <p className="text-[#5a4538] mt-0.5">{rv.reviewText}</p>
                   </div>
                 ))}
               </div>
             )}
           </div>
         )}
-        {tab==='services'&&<OwnerCatalog kind="service"/>}
-        {tab==='appointments'&&<OwnerAppointments/>}
-        {tab==='availability'&&<ProviderAvailability/>}
-        {tab==='enquiries'&&data?.profile?.id&&<OwnerEnquiries merchantId={data.profile.id}/>}
+        {tab === 'services' && <OwnerCatalog kind="service"/>}
+        {tab === 'appointments' && <OwnerAppointments/>}
+        {tab === 'availability' && <ProviderAvailability/>}
+        {tab === 'enquiries' && data?.profile?.id && <OwnerEnquiries merchantId={data.profile.id}/>}
       </main>
     </div>
   );

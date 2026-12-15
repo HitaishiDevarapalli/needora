@@ -65,7 +65,7 @@ export default function Portal3DScene({ accent = 'emerald', className = '' }: Po
       });
       renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.75));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.15;
+      renderer.toneMappingExposure = 1.18;
     } catch {
       setDisabled(true);
       return;
@@ -90,29 +90,29 @@ export default function Portal3DScene({ accent = 'emerald', className = '' }: Po
 
     const palette =
       accent === 'mint'
-        ? { main: '#78edb0', glow: '#47e89c', rim: '#a7f3d0' }
+        ? { main: '#f2d58a', glow: '#d9a441', rim: '#f7e8bf' }
         : accent === 'teal'
-          ? { main: '#5eead4', glow: '#2dd4bf', rim: '#99f6e4' }
-          : { main: '#6ee7b7', glow: '#34d399', rim: '#97f9c3' };
+          ? { main: '#e8c574', glow: '#c69a3d', rim: '#f4dfaa' }
+          : { main: '#edd082', glow: '#cf9e3c', rim: '#faecc8' };
 
-    scene.add(new THREE.AmbientLight('#b8f5d6', 0.45));
-    const key = new THREE.DirectionalLight('#ffffff', 1.4);
+    scene.add(new THREE.AmbientLight('#f7e8bf', 0.5));
+    const key = new THREE.DirectionalLight('#fff8eb', 1.45);
     key.position.set(3, 5, 4);
-    const rim = new THREE.PointLight(palette.glow, 2.8, 12);
+    const rim = new THREE.PointLight(palette.glow, 2.6, 12);
     rim.position.set(-2.4, 1.5, 2.5);
     scene.add(key, rim);
 
     const root = new THREE.Group();
     scene.add(root);
 
-    // Sculpted 3D Needora Emerald Pin
+    // Sculpted 3D Needora Burnished Gold Pin
     const pinGeo = buildNeedoraPinShape();
     const pinMat = new THREE.MeshPhysicalMaterial({
-      color: '#107a4d',
-      emissive: '#063d25',
-      emissiveIntensity: 0.65,
-      metalness: 0.28,
-      roughness: 0.12,
+      color: '#d4a345',
+      emissive: '#6e4d12',
+      emissiveIntensity: 0.45,
+      metalness: 0.72,
+      roughness: 0.18,
       clearcoat: 1.0,
       clearcoatRoughness: 0.08,
     });
@@ -120,13 +120,13 @@ export default function Portal3DScene({ accent = 'emerald', className = '' }: Po
     pinMesh.position.y = 0.2;
     root.add(pinMesh);
 
-    // Glowing radar rings beneath the pin
+    // Glowing antique gold radar rings beneath the pin
     const ringGeo1 = new THREE.TorusGeometry(1.15, 0.022, 12, 64);
     const ringGeo2 = new THREE.TorusGeometry(1.62, 0.014, 10, 64);
     const ringMat = new THREE.MeshStandardMaterial({
       color: palette.main,
       emissive: palette.glow,
-      emissiveIntensity: 1.4,
+      emissiveIntensity: 1.25,
       transparent: true,
       opacity: 0.85,
     });
@@ -139,15 +139,15 @@ export default function Portal3DScene({ accent = 'emerald', className = '' }: Po
     ring2.position.y = -0.82;
     root.add(ring1, ring2);
 
-    // Orbiting isometric glass cubes (representing local shops, services, & hubs)
+    // Orbiting Royal Prussian Sapphire & Champagne Prisms
     const cubeGeo = new THREE.BoxGeometry(0.24, 0.24, 0.24);
     const cubeMat = new THREE.MeshPhysicalMaterial({
-      color: palette.rim,
-      emissive: '#14532d',
-      emissiveIntensity: 0.45,
-      metalness: 0.35,
-      roughness: 0.15,
-      clearcoat: 0.9,
+      color: '#1e3f78',
+      emissive: '#0d1d3b',
+      emissiveIntensity: 0.5,
+      metalness: 0.55,
+      roughness: 0.16,
+      clearcoat: 0.95,
     });
     const orbitGroup = new THREE.Group();
     orbitGroup.position.y = 0.12;
@@ -157,7 +157,11 @@ export default function Portal3DScene({ accent = 'emerald', className = '' }: Po
     for (let i = 0; i < 4; i++) {
       const angle = (i / 4) * Math.PI * 2;
       const mesh = new THREE.Mesh(cubeGeo, cubeMat);
-      mesh.position.set(Math.cos(angle) * 1.48, Math.sin(angle * 2) * 0.24, Math.sin(angle) * 1.48);
+      mesh.position.set(
+        Math.cos(angle) * 1.48,
+        Math.sin(angle * 2) * 0.24,
+        Math.sin(angle) * 1.48
+      );
       orbitGroup.add(mesh);
       cubes.push(mesh);
     }

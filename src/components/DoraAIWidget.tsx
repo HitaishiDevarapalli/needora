@@ -407,22 +407,22 @@ export default function DoraAIWidget() {
 
   return (
     <>
-      {/* Dark-Emerald 3D Floating Ask Dora Launcher with Walking & Peeking Robot */}
+      {/* Royal Heritage Blue & Burnished Gold 3D Floating Ask Dora Launcher */}
       {!isOpen && <DoraWalkingLauncher onOpen={() => setIsOpen(true)} />}
 
-      {/* 3D Dark-Emerald Slide-Over Drawer */}
+      {/* Royal Porcelain & Heritage Blue Slide-Over Drawer */}
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-[#020e09]/65 backdrop-blur-xs">
-          <aside className="flex h-full w-full sm:w-[430px] flex-col bg-[#051a13] text-[#f2fbf5] shadow-2xl border-l border-[#c8f9dc]/22">
+        <div className="fixed inset-0 z-50 flex justify-end bg-[#102347]/45 backdrop-blur-xs">
+          <aside className="flex h-full w-full sm:w-[430px] flex-col bg-[#faf7f2] text-[#241a14] shadow-2xl border-l border-[#5c3e2e]/20">
             {/* Drawer Header */}
-            <div className="flex items-center justify-between border-b border-[#c8f9dc]/18 bg-[#08261b] px-4 py-3 text-white relative">
+            <div className="flex items-center justify-between border-b border-[#e8c574]/25 bg-gradient-to-r from-[#102347] via-[#17305c] to-[#261811] px-4 py-3 text-white relative">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#78edb0]/15 border border-[#78edb0]/45 text-[#78edb0]">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#e8c574]/18 border border-[#e8c574]/50 text-[#f3d586]">
                   <Sparkles className="h-4 w-4" />
                 </div>
                 <div>
-                  <p className="text-sm font-bold leading-tight text-white">Dora AI Assistant</p>
-                  <p className="text-[11px] text-[#9ec9b0]">
+                  <p className="text-sm font-bold leading-tight text-white">Dora AI Concierge</p>
+                  <p className="text-[11px] text-[#e6d7bd]">
                     Nidamanuru, Vijayawada &amp; Ramavarapadu · Zero Fee
                   </p>
                 </div>
@@ -437,15 +437,15 @@ export default function DoraAIWidget() {
                     aria-label="Choose Dora Language"
                     className={`inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[11px] font-bold transition cursor-pointer border ${
                       langMenuOpen
-                        ? 'bg-[#78edb0] text-[#041a12] border-[#78edb0]'
-                        : 'bg-white/10 hover:bg-white/20 text-white border-white/15'
+                        ? 'bg-[#e8c574] text-[#1b130e] border-[#f3d586]'
+                        : 'bg-white/10 hover:bg-white/20 text-white border-white/20'
                     }`}
                   >
                     <Globe className="h-3.5 w-3.5" />
                     <span className="uppercase">{language}</span>
                   </button>
                   {langMenuOpen && (
-                    <div className="absolute right-0 mt-2 w-40 rounded-xl border border-[#c8f9dc]/25 bg-[#072117] p-1.5 shadow-2xl z-50 text-white">
+                    <div className="absolute right-0 mt-2 w-40 rounded-xl border border-[#5c3e2e]/20 bg-white p-1.5 shadow-2xl z-50 text-[#241a14]">
                       {(['en', 'te', 'hi'] as const).map((code) => (
                         <button
                           key={code}
@@ -456,8 +456,8 @@ export default function DoraAIWidget() {
                           }}
                           className={`w-full flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-semibold transition cursor-pointer ${
                             language === code
-                              ? 'bg-[#78edb0] text-[#041a12]'
-                              : 'hover:bg-[#103829] text-[#dff9ea]'
+                              ? 'bg-[#102347] text-[#f7e8bf]'
+                              : 'hover:bg-[#f4ede2] text-[#241a14]'
                           }`}
                         >
                           <span>
@@ -474,7 +474,7 @@ export default function DoraAIWidget() {
                   type="button"
                   onClick={handleNewChat}
                   title="New Chat"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 transition cursor-pointer"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
                 >
                   <Plus className="h-4 w-4" />
                 </button>
@@ -484,7 +484,7 @@ export default function DoraAIWidget() {
                   title="Chat History"
                   className={`inline-flex h-8 w-8 items-center justify-center rounded-lg transition cursor-pointer ${
                     showHistory
-                      ? 'bg-[#78edb0] text-[#041a12]'
+                      ? 'bg-[#e8c574] text-[#1b130e]'
                       : 'bg-white/10 hover:bg-white/20 text-white'
                   }`}
                 >
@@ -494,7 +494,7 @@ export default function DoraAIWidget() {
                   type="button"
                   onClick={() => setIsOpen(false)}
                   aria-label="Close Dora Drawer"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 transition cursor-pointer"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -503,26 +503,26 @@ export default function DoraAIWidget() {
 
             {/* Interactive 3D Dora AI Stage */}
             {!showHistory && (
-              <div className="relative h-40 shrink-0 border-b border-[#c8f9dc]/16 bg-[radial-gradient(ellipse_at_50%_58%,rgba(120,237,176,0.22),#041a12_74%)] overflow-hidden flex items-center justify-between px-4">
+              <div className="relative h-40 shrink-0 border-b border-[#e8c574]/30 bg-[radial-gradient(ellipse_at_28%_50%,rgba(232,197,116,0.22),#102347_64%,#241812_100%)] overflow-hidden flex items-center justify-between px-4">
                 <div className="w-36 h-36 shrink-0">
                   <DoraMascot3D mood={doraMood} compact />
                 </div>
                 <div className="flex-1 pl-2 space-y-1.5">
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#78edb0]">
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#f3d586]">
                     {isListening
                       ? 'Listening to voice…'
                       : isLoading
                         ? 'Scanning nearby listings…'
                         : 'Live 3D Local Guide'}
                   </span>
-                  <p className="text-xs leading-relaxed text-[#dae7de]">
+                  <p className="text-xs leading-relaxed text-[#f2eadc]">
                     Ask in English, Telugu, or Hindi for instant shops, prices, and verified home
                     technicians nearby.
                   </p>
                   <Link
                     href="/dora"
                     onClick={() => setIsOpen(false)}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#97f9c3] hover:text-white"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#f3d586] hover:text-white"
                   >
                     Open full Dora studio <ArrowUpRight className="h-3 w-3" />
                   </Link>
@@ -533,7 +533,7 @@ export default function DoraAIWidget() {
             {historyError && (
               <p
                 role="alert"
-                className="border-b border-amber-400/25 bg-amber-950/60 px-4 py-2.5 text-xs text-amber-200"
+                className="border-b border-[#c69a3d]/35 bg-[#faf4e6] px-4 py-2.5 text-xs text-[#6f4c12]"
               >
                 {historyError}
               </p>
@@ -541,8 +541,8 @@ export default function DoraAIWidget() {
 
             {/* History Panel OR Active Chat Messages */}
             {showHistory ? (
-              <div className="flex-1 overflow-y-auto p-4 space-y-2.5">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#9ec9b0]">
+              <div className="flex-1 overflow-y-auto p-4 space-y-2.5 bg-[#faf7f2]">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#8c6419]">
                   Saved Conversations ({visibleHistory.length})
                 </p>
                 {visibleHistory.map((conv) => (
@@ -550,8 +550,8 @@ export default function DoraAIWidget() {
                     key={conv.id}
                     className={`flex items-center justify-between rounded-xl border p-3 transition ${
                       conv.id === activeConv?.id
-                        ? 'border-[#78edb0]/60 bg-[#0d3425]'
-                        : 'border-[#c8f9dc]/18 bg-[#082319] hover:bg-[#0d3023]'
+                        ? 'border-[#c69a3d] bg-[#faf4e6] shadow-xs'
+                        : 'border-[#5c3e2e]/15 bg-white hover:bg-[#f4ede2]'
                     }`}
                   >
                     <button
@@ -562,8 +562,8 @@ export default function DoraAIWidget() {
                       }}
                       className="flex-1 text-left cursor-pointer"
                     >
-                      <p className="text-sm font-semibold text-white line-clamp-1">{conv.title}</p>
-                      <p className="text-[11px] text-[#9ec9b0]">
+                      <p className="text-sm font-bold text-[#102347] line-clamp-1">{conv.title}</p>
+                      <p className="text-[11px] text-[#5a4538]">
                         {conv.messages.length} turns ·{' '}
                         {new Date(conv.updated_at).toLocaleDateString()}
                       </p>
@@ -572,7 +572,7 @@ export default function DoraAIWidget() {
                       type="button"
                       onClick={() => void handleSoftDelete(conv.id)}
                       title="Delete Conversation"
-                      className="ml-2 rounded-lg p-1.5 text-[#9ec9b0] hover:bg-red-950/60 hover:text-red-300 cursor-pointer"
+                      className="ml-2 rounded-lg p-1.5 text-[#5a4538] hover:bg-red-50 hover:text-red-700 cursor-pointer"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -580,7 +580,7 @@ export default function DoraAIWidget() {
                 ))}
               </div>
             ) : (
-              <div className="flex-1 overflow-y-auto p-4 space-y-4">
+              <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#faf7f2]">
                 {(activeConv?.messages || []).map((msg) => (
                   <div
                     key={msg.id}
@@ -591,8 +591,8 @@ export default function DoraAIWidget() {
                     <div
                       className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
                         msg.sender === 'customer'
-                          ? 'bg-[#78edb0] text-[#041a12] font-medium rounded-br-sm'
-                          : 'bg-[#0b2b1f] border border-[#c8f9dc]/18 text-[#e7f8ee] rounded-bl-sm'
+                          ? 'bg-[#102347] text-[#faf7f2] font-medium rounded-br-sm shadow-xs'
+                          : 'bg-white border border-[#5c3e2e]/15 text-[#241a14] rounded-bl-sm shadow-xs'
                       }`}
                     >
                       {msg.text}
@@ -603,23 +603,23 @@ export default function DoraAIWidget() {
                         {msg.recommendations.map((card) => (
                           <div
                             key={card.id}
-                            className="rounded-xl border border-[#c8f9dc]/22 bg-[#08241a] p-3 shadow-md"
+                            className="rounded-xl border border-[#5c3e2e]/18 bg-white p-3 shadow-xs"
                           >
                             <div className="flex items-start justify-between gap-2">
                               <div>
-                                <span className="inline-block rounded bg-[#78edb0]/15 border border-[#78edb0]/30 px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#97f9c3]">
+                                <span className="inline-block rounded bg-[#faf4e6] border border-[#c69a3d]/40 px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#8c6419]">
                                   {card.type}
                                 </span>
-                                <h4 className="mt-1 text-sm font-bold text-white">{card.title}</h4>
-                                <p className="text-xs text-[#b9f3ce]/80">{card.subtitle}</p>
+                                <h4 className="mt-1 text-sm font-bold text-[#102347]">{card.title}</h4>
+                                <p className="text-xs text-[#5a4538]">{card.subtitle}</p>
                               </div>
                             </div>
-                            <div className="mt-2 flex items-center justify-between text-xs text-[#b9f3ce]">
+                            <div className="mt-2 flex items-center justify-between text-xs text-[#5a4538]">
                               <span className="inline-flex items-center gap-1">
-                                <MapPin className="h-3.5 w-3.5 text-[#78edb0]" />
+                                <MapPin className="h-3.5 w-3.5 text-[#c69a3d]" />
                                 {card.city}, {card.state}
                               </span>
-                              <span className="font-semibold text-[#78edb0]">
+                              <span className="font-bold text-[#102347] tabular-nums">
                                 {card.priceLabel}
                               </span>
                             </div>
@@ -630,7 +630,7 @@ export default function DoraAIWidget() {
                                 )}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#78edb0] px-3 py-1.5 text-xs font-bold text-[#041a12] hover:bg-[#97f9c3]"
+                                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-[#e8c574] to-[#c69a3d] px-3 py-1.5 text-xs font-bold text-[#1b130e] hover:brightness-105"
                               >
                                 <MessageCircle className="h-3.5 w-3.5" />
                                 WhatsApp
@@ -638,7 +638,7 @@ export default function DoraAIWidget() {
                               <Link
                                 href={card.href}
                                 onClick={() => setIsOpen(false)}
-                                className="inline-flex items-center justify-center gap-1 rounded-lg border border-[#c8f9dc]/30 bg-[#0d3325] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#144734]"
+                                className="inline-flex items-center justify-center gap-1 rounded-lg border border-[#102347]/20 bg-[#102347] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1a3666]"
                               >
                                 Open <ArrowUpRight className="h-3.5 w-3.5" />
                               </Link>
@@ -651,8 +651,8 @@ export default function DoraAIWidget() {
                 ))}
 
                 {isLoading && (
-                  <div className="inline-flex items-center gap-2 rounded-2xl border border-[#c8f9dc]/18 bg-[#0b2b1f] px-3.5 py-2 text-xs text-[#b9f3ce]">
-                    <span className="h-2 w-2 rounded-full bg-[#78edb0] animate-ping" />
+                  <div className="inline-flex items-center gap-2 rounded-2xl border border-[#c69a3d]/35 bg-[#faf4e6] px-3.5 py-2 text-xs font-medium text-[#3a251a]">
+                    <span className="h-2 w-2 rounded-full bg-[#c69a3d] animate-ping" />
                     Dora is scanning verified local listings…
                   </div>
                 )}
@@ -661,14 +661,14 @@ export default function DoraAIWidget() {
             )}
 
             {/* Quick Prompts + Composer */}
-            <div className="border-t border-[#c8f9dc]/18 bg-[#072117] p-3 space-y-2.5">
+            <div className="border-t border-[#5c3e2e]/15 bg-[#f4ede2] p-3 space-y-2.5">
               <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
                 {['Split AC gas refill', 'Daikin AC Nidamanuru', 'Emergency plumber'].map((chip) => (
                   <button
                     key={chip}
                     type="button"
                     onClick={() => void sendMessage(chip)}
-                    className="shrink-0 rounded-full border border-[#c8f9dc]/25 bg-[#0c3123] px-3 py-1 text-[11px] font-medium text-[#dff9ea] hover:border-[#78edb0] hover:bg-[#134632] cursor-pointer transition-colors"
+                    className="shrink-0 rounded-full border border-[#5c3e2e]/20 bg-white px-3 py-1 text-[11px] font-semibold text-[#102347] hover:border-[#c69a3d] hover:bg-[#faf4e6] cursor-pointer transition-colors"
                   >
                     {chip}
                   </button>
@@ -688,8 +688,8 @@ export default function DoraAIWidget() {
                   title="Voice Query (Web Speech / Whisper)"
                   className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition cursor-pointer ${
                     isListening
-                      ? 'border-red-400 bg-red-950/60 text-red-300 animate-pulse'
-                      : 'border-[#c8f9dc]/25 bg-[#0b2c20] text-[#b9f3ce] hover:border-[#78edb0] hover:text-white'
+                      ? 'border-red-400 bg-red-50 text-red-700 animate-pulse'
+                      : 'border-[#5c3e2e]/20 bg-white text-[#102347] hover:border-[#c69a3d] hover:bg-[#faf4e6]'
                   }`}
                 >
                   <Mic className="h-4 w-4" />
@@ -702,13 +702,13 @@ export default function DoraAIWidget() {
                   placeholder={
                     isListening ? 'Listening… speak now' : 'Ask Dora in EN, తెలుగు or हिंदी…'
                   }
-                  className="h-10 flex-1 rounded-xl border border-[#c8f9dc]/25 bg-[#041a12] px-3 text-sm text-white placeholder:text-[#89b59d] outline-none focus:border-[#78edb0]"
+                  className="h-10 flex-1 rounded-xl border border-[#5c3e2e]/20 bg-white px-3 text-sm text-[#241a14] placeholder:text-[#7c6658] outline-none focus:border-[#102347]"
                 />
                 <button
                   type="submit"
                   aria-label="Send message to Dora"
                   disabled={!input.trim() || isLoading}
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#78edb0] text-[#041a12] hover:bg-[#97f9c3] disabled:opacity-40 cursor-pointer transition-colors"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#102347] text-[#f7e8bf] hover:bg-[#1a3666] disabled:opacity-40 cursor-pointer transition-colors"
                 >
                   <Send className="h-4 w-4" />
                 </button>

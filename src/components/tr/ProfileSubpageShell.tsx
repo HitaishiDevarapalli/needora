@@ -22,28 +22,30 @@ export default function ProfileSubpageShell({
 }) {
   const { t } = useLanguage();
   return (
-    <div className="premium-site min-h-screen flex flex-col">
+    <div className="premium-site min-h-screen flex flex-col bg-[#faf7f2] text-[#241a14]">
       <Header />
       <main className="nd-perspective mx-auto w-full max-w-4xl flex-1 px-4 py-8">
         <Link
           href="/profile"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#97f9c3] hover:text-white mb-4 transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#102347] hover:text-[#8c6419] mb-4 transition-colors"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           {t('profile.back', 'Back to Customer Profile')}
         </Link>
         <div className="nd-3d-surface rounded-3xl p-6 md:p-8">
-          <h1 className="text-2xl font-bold tracking-tight text-white">{title}</h1>
-          {subtitle && <p className="mt-1 text-sm text-[#b9f3ce]/85">{subtitle}</p>}
+          <h1 className="font-serif text-2xl font-semibold tracking-tight text-[#102347]">
+            {title}
+          </h1>
+          {subtitle && <p className="mt-1 text-sm text-[#5a4538]">{subtitle}</p>}
           {error && (
             <p
               role="alert"
-              className="mt-4 rounded-xl bg-red-950/60 border border-red-400/35 px-3.5 py-2.5 text-sm text-red-200"
+              className="mt-4 rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-sm text-rose-800"
             >
               {error}
             </p>
           )}
-          {loading && <p className="mt-4 text-sm text-[#a6d4bc]">Loading your account records…</p>}
+          {loading && <p className="mt-4 text-sm text-[#5a4538]">Loading your account records…</p>}
           <div className="mt-6">{children}</div>
         </div>
       </main>

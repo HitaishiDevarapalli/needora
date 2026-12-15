@@ -120,7 +120,7 @@ function RoutePolylineOverlay({ encodedPolyline }: { encodedPolyline: string | n
     const polyline = new google.maps.Polyline({
       path,
       geodesic: true,
-      strokeColor: '#78edb0',
+      strokeColor: '#C69A3D',
       strokeOpacity: 0.95,
       strokeWeight: 4,
       map,
@@ -386,10 +386,10 @@ export default function GoogleMapsView({
 
   return (
     <div
-      className={`rounded-2xl border border-[#c8f9dc]/25 bg-[#071e16]/90 overflow-hidden shadow-[0_20px_48px_-24px_rgba(0,0,0,0.75)] ${className}`}
+      className={`rounded-2xl border border-[#5c3e2e]/20 bg-white overflow-hidden shadow-[0_18px_42px_-24px_rgba(16,35,71,0.22)] ${className}`}
     >
       {/* Top Interactive Controls Bar */}
-      <div className="p-3.5 bg-[#0a261c]/95 border-b border-[#c8f9dc]/18 flex flex-wrap items-center gap-2.5">
+      <div className="p-3.5 bg-[#f4ede2] border-b border-[#5c3e2e]/16 flex flex-wrap items-center gap-2.5">
         <div className="flex-1 min-w-[220px]">
           <PlacesAutocompleteInput
             value={searchValue}
@@ -406,12 +406,12 @@ export default function GoogleMapsView({
           type="button"
           onClick={handleUseCurrentLocation}
           disabled={locating}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0f3527] border border-[#78edb0]/35 text-[#dff9ea] hover:bg-[#164a37] text-xs font-semibold cursor-pointer disabled:opacity-60 transition-colors"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#5c3e2e]/22 text-[#102347] hover:border-[#c69a3d] hover:bg-[#faf4e6] text-xs font-semibold cursor-pointer disabled:opacity-60 transition-colors"
         >
           {locating ? (
-            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#78edb0]" />
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#c69a3d]" />
           ) : (
-            <LocateFixed className="w-3.5 h-3.5 text-[#78edb0]" />
+            <LocateFixed className="w-3.5 h-3.5 text-[#c69a3d]" />
           )}
           <span>{locating ? 'Locating…' : 'Use GPS'}</span>
         </button>
@@ -419,7 +419,7 @@ export default function GoogleMapsView({
           href={externalDirectionsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#78edb0] text-[#041a12] hover:bg-[#97f9c3] text-xs font-bold transition-colors"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#102347] text-[#f7e8bf] hover:bg-[#1a3666] text-xs font-bold transition-colors"
         >
           <Navigation className="w-3.5 h-3.5" />
           <span>Google Maps</span>
@@ -428,7 +428,7 @@ export default function GoogleMapsView({
       </div>
 
       {/* Live Google Map Canvas */}
-      <div className={`relative w-full ${heightClass} min-h-[260px] bg-[#041a12]`}>
+      <div className={`relative w-full ${heightClass} min-h-[260px] bg-[#102347]`}>
         {apiKey ? (
           <APIProvider apiKey={apiKey} language="en" region="IN">
             <GoogleMap
@@ -440,7 +440,7 @@ export default function GoogleMapsView({
               streetViewControl={false}
               mapTypeControl={false}
               fullscreenControl={true}
-              colorScheme="DARK"
+              colorScheme="LIGHT"
               onClick={(event) => {
                 if (mode !== 'picker') return;
                 const latLng = event.detail.latLng;
@@ -466,9 +466,9 @@ export default function GoogleMapsView({
                   }}
                 >
                   <Pin
-                    background="#78edb0"
-                    borderColor="#041a12"
-                    glyphColor="#041a12"
+                    background="#c69a3d"
+                    borderColor="#102347"
+                    glyphColor="#102347"
                     scale={1.15}
                   />
                 </AdvancedMarker>
@@ -477,9 +477,9 @@ export default function GoogleMapsView({
                   {/* Active Neighbourhood Anchor Pin */}
                   <AdvancedMarker position={center} title={city || 'Selected Neighbourhood'}>
                     <Pin
-                      background="#78edb0"
-                      borderColor="#041a12"
-                      glyphColor="#041a12"
+                      background="#c69a3d"
+                      borderColor="#102347"
+                      glyphColor="#102347"
                       scale={1.1}
                     />
                   </AdvancedMarker>
@@ -499,9 +499,9 @@ export default function GoogleMapsView({
                         }}
                       >
                         <Pin
-                          background={isSelected ? '#ffffff' : isService ? '#34d399' : '#10b981'}
-                          borderColor="#041a12"
-                          glyphColor="#041a12"
+                          background={isSelected ? '#e8c574' : isService ? '#3a251a' : '#102347'}
+                          borderColor="#c69a3d"
+                          glyphColor="#faf7f2"
                           scale={isSelected ? 1.25 : 1}
                         />
                       </AdvancedMarker>
@@ -516,13 +516,13 @@ export default function GoogleMapsView({
                       }}
                       onCloseClick={() => setSelectedMarker(null)}
                     >
-                      <div className="min-w-[210px] max-w-[250px] p-1 text-[#071e16] space-y-2">
+                      <div className="min-w-[210px] max-w-[250px] p-1 text-[#241a14] space-y-2">
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <div className="text-xs font-extrabold leading-tight">
+                            <div className="text-xs font-extrabold leading-tight text-[#102347]">
                               {selectedMarker.name}
                             </div>
-                            <div className="text-[11px] font-semibold text-[#1d5c41] mt-0.5 flex items-center gap-1">
+                            <div className="text-[11px] font-semibold text-[#8c6419] mt-0.5 flex items-center gap-1">
                               {selectedMarker.type === 'service' ? (
                                 <Wrench className="w-3 h-3" />
                               ) : (
@@ -532,16 +532,16 @@ export default function GoogleMapsView({
                             </div>
                           </div>
                           {selectedMarker.verified && (
-                            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                            <CheckCircle2 className="w-4 h-4 text-[#c69a3d] shrink-0" />
                           )}
                         </div>
                         {selectedMarker.address && (
-                          <p className="text-[11px] text-slate-600 leading-snug">
+                          <p className="text-[11px] text-[#5a4538] leading-snug">
                             {selectedMarker.address}
                           </p>
                         )}
                         {routeSummary && routeSummary.targetId === selectedMarker.id && (
-                          <div className="rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 text-[11px] font-bold text-emerald-900">
+                          <div className="rounded-lg bg-[#faf4e6] border border-[#c69a3d]/35 px-2.5 py-1.5 text-[11px] font-bold text-[#102347]">
                             {routeSummary.distanceText} · {routeSummary.durationText} drive
                           </div>
                         )}
@@ -550,7 +550,7 @@ export default function GoogleMapsView({
                             type="button"
                             onClick={() => void handleComputeRoute(selectedMarker)}
                             disabled={routeLoading}
-                            className="inline-flex items-center gap-1 rounded-lg bg-[#071e16] px-2.5 py-1.5 text-[11px] font-bold text-[#78edb0] hover:bg-[#0f3527] cursor-pointer"
+                            className="inline-flex items-center gap-1 rounded-lg bg-[#102347] px-2.5 py-1.5 text-[11px] font-bold text-[#f7e8bf] hover:bg-[#1a3666] cursor-pointer"
                           >
                             {routeLoading ? (
                               <Loader2 className="w-3 h-3 animate-spin" />
@@ -562,7 +562,7 @@ export default function GoogleMapsView({
                           {selectedMarker.href && (
                             <a
                               href={selectedMarker.href}
-                              className="inline-flex items-center gap-1 rounded-lg border border-emerald-700/30 bg-emerald-50 px-2.5 py-1.5 text-[11px] font-bold text-[#071e16] hover:bg-emerald-100"
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#c69a3d]/45 bg-[#faf4e6] px-2.5 py-1.5 text-[11px] font-bold text-[#102347] hover:bg-[#f3e6cb]"
                             >
                               <span>Open</span>
                               <ExternalLink className="w-3 h-3" />
@@ -577,13 +577,13 @@ export default function GoogleMapsView({
             </GoogleMap>
           </APIProvider>
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center gap-3 bg-[radial-gradient(circle_at_50%_30%,#103b2c,#041a12_75%)]">
-            <div className="w-12 h-12 rounded-2xl bg-[#0e3426] border border-[#78edb0]/40 flex items-center justify-center text-[#78edb0]">
+          <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center gap-3 bg-[radial-gradient(circle_at_50%_30%,#1a3666,#102347_75%)]">
+            <div className="w-12 h-12 rounded-2xl bg-[#102347] border border-[#e8c574]/45 flex items-center justify-center text-[#f3d586]">
               <Compass className="w-6 h-6" />
             </div>
             <div>
               <p className="text-sm font-bold text-white">Interactive Google Map Connecting…</p>
-              <p className="text-xs text-[#b9f3ce]/80 mt-1 max-w-sm">
+              <p className="text-xs text-[#e8dfd2] mt-1 max-w-sm">
                 Restarting with the provisioned Google Maps key will activate full interactive map
                 tiles. Coordinates and Places search remain ready below.
               </p>
@@ -592,27 +592,27 @@ export default function GoogleMapsView({
         )}
 
         {/* Coordinates Badge */}
-        <div className="pointer-events-none absolute bottom-3 left-3 z-10 inline-flex items-center gap-2 rounded-xl border border-[#c8f9dc]/30 bg-[#041a12]/90 px-3 py-1.5 text-[11px] text-[#dff9ea] backdrop-blur-md">
-          <MapPin className="w-3.5 h-3.5 text-[#78edb0]" />
+        <div className="pointer-events-none absolute bottom-3 left-3 z-10 inline-flex items-center gap-2 rounded-xl border border-[#e8c574]/35 bg-[#102347]/92 px-3 py-1.5 text-[11px] text-[#faf7f2] backdrop-blur-md">
+          <MapPin className="w-3.5 h-3.5 text-[#e8c574]" />
           <span className="font-semibold truncate max-w-[200px]">
             {locality || city || 'Nidamanuru'}
           </span>
-          <span className="font-mono text-[#78edb0]/90 tabular-nums">
+          <span className="font-mono text-[#f3d586] tabular-nums">
             {lat.toFixed(4)}, {lng.toFixed(4)}
           </span>
         </div>
       </div>
 
       {/* Footer Status & Picker Confirm Bar */}
-      <div className="px-4 py-3 bg-[#0a261c]/95 border-t border-[#c8f9dc]/18 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="px-4 py-3 bg-[#f4ede2] border-t border-[#5c3e2e]/16 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="min-w-0 flex-1">
-          <div className="font-semibold text-white truncate">
+          <div className="font-bold text-[#102347] truncate">
             {address || `${locality ? `${locality}, ` : ''}${city}, ${stateName}`}
           </div>
-          <div className="text-[11px] text-[#b9f3ce]/80 mt-0.5">
+          <div className="text-[11px] text-[#5a4538] mt-0.5">
             {statusMessage ||
               (mode === 'picker'
-                ? 'Click anywhere on the map or drag the emerald pin to set your exact storefront coordinates.'
+                ? 'Click anywhere on the map or drag the gold pin to set your exact storefront coordinates.'
                 : `${validMarkers.length} verified location${validMarkers.length === 1 ? '' : 's'} shown on Google Maps.`)}
           </div>
         </div>
@@ -622,7 +622,7 @@ export default function GoogleMapsView({
             type="button"
             onClick={() => void handleConfirm()}
             disabled={isSaving}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#78edb0] text-[#041a12] hover:bg-[#97f9c3] font-bold text-xs cursor-pointer disabled:opacity-60 transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#e8c574] to-[#c69a3d] text-[#1b130e] hover:brightness-105 font-bold text-xs cursor-pointer disabled:opacity-60 transition-all"
           >
             {isSaving ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />

@@ -936,7 +936,7 @@ export default function OperationsAndSecurityModules({
             <div className="font-bold text-[#292D29]">{r.subject}</div>
             <div className="text-xs text-[#292D29]/75 mt-0.5 line-clamp-2">{r.description}</div>
             {r.adminResolutionNotes && (
-              <div className="text-[11px] text-[#244B38] mt-1 font-medium">
+              <div className="text-[11px] text-[#102347] mt-1 font-medium">
                 Admin Note: {r.adminResolutionNotes}
               </div>
             )}
@@ -948,8 +948,8 @@ export default function OperationsAndSecurityModules({
         label: 'Customer',
         render: (r) => (
           <div>
-            <div className="font-semibold text-[#292D29]">{r.customerName}</div>
-            <div className="text-[11px] text-[#292D29]/70">{r.customerEmail || r.customerPhone || r.customerId}</div>
+            <div className="font-semibold text-[#241a14]">{r.customerName}</div>
+            <div className="text-[11px] text-[#5a4538]">{r.customerEmail || r.customerPhone || r.customerId}</div>
           </div>
         ),
       },
@@ -971,7 +971,7 @@ export default function OperationsAndSecurityModules({
                   adminResolutionNotes: 'Assigned to Needora Support Desk for verification.',
                 })
               }
-              className="px-2.5 py-1 rounded-lg bg-[#FFF9F0] border border-[#C49A55]/60 text-[#292D29] text-xs font-semibold cursor-pointer hover:bg-[#F3EBDD]"
+              className="px-2.5 py-1 rounded-lg bg-[#faf4e6] border border-[#c69a3d]/55 text-[#8c6419] text-xs font-semibold cursor-pointer hover:bg-[#f4e8cc]"
             >
               In Review
             </button>
@@ -983,7 +983,7 @@ export default function OperationsAndSecurityModules({
                   adminResolutionNotes: 'Resolved by Needora Admin.',
                 })
               }
-              className="px-2.5 py-1 rounded-lg bg-[#DDE8DC] border border-[#244B38]/25 text-[#244B38] text-xs font-semibold cursor-pointer hover:bg-[#244B38] hover:text-[#FFF9F0]"
+              className="px-2.5 py-1 rounded-lg bg-[#102347] text-[#faf7f2] text-xs font-semibold cursor-pointer hover:bg-[#1a3666]"
             >
               Resolve
             </button>
@@ -1012,8 +1012,8 @@ export default function OperationsAndSecurityModules({
         label: 'Walk-in Customer',
         render: (r) => (
           <div>
-            <div className="font-bold text-[#292D29]">{r.customerName}</div>
-            <div className="text-[11px] text-[#292D29]/70">{r.shopName}</div>
+            <div className="font-bold text-[#102347]">{r.customerName}</div>
+            <div className="text-[11px] text-[#5a4538]">{r.shopName}</div>
           </div>
         ),
       },
@@ -1022,8 +1022,8 @@ export default function OperationsAndSecurityModules({
         label: 'Product & Brand',
         render: (r) => (
           <div>
-            <div className="font-semibold text-[#292D29]">{r.brandModel}</div>
-            <div className="text-[11px] text-[#292D29]/70">{r.productCategory}</div>
+            <div className="font-semibold text-[#241a14]">{r.brandModel}</div>
+            <div className="text-[11px] text-[#5a4538]">{r.productCategory}</div>
           </div>
         ),
       },
@@ -1032,8 +1032,8 @@ export default function OperationsAndSecurityModules({
         label: 'Invoice & Warranty',
         render: (r) => (
           <div>
-            <div className="font-mono text-xs text-[#244B38] font-semibold">{r.invoiceNumber}</div>
-            <div className="text-[11px] text-[#292D29]/70">
+            <div className="font-mono text-xs text-[#8c6419] font-semibold">{r.invoiceNumber}</div>
+            <div className="text-[11px] text-[#5a4538]">
               {r.purchaseDate} &bull; {r.warrantyMonths} mo warranty
             </div>
           </div>

@@ -179,32 +179,32 @@ export default function OverviewAndUsersModules({
               <div className="h-60">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={growthSeries}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                    <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#64748B' }} />
-                    <YAxis tick={{ fontSize: 11, fill: '#64748B' }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E6DCD0" />
+                    <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#5A4538' }} />
+                    <YAxis tick={{ fontSize: 11, fill: '#5A4538' }} />
                     <Tooltip />
                     <Area
                       type="monotone"
                       dataKey="customers"
                       name="Customers"
-                      stroke="#0D1B3E"
-                      fill="#DCE3F2"
+                      stroke="#102347"
+                      fill="#DCE4F2"
                       strokeWidth={2}
                     />
                     <Area
                       type="monotone"
                       dataKey="retailers"
                       name="Retailers"
-                      stroke="#FF6B1A"
-                      fill="#FFEDE0"
+                      stroke="#C69A3D"
+                      fill="#FAF0D7"
                       strokeWidth={2}
                     />
                     <Area
                       type="monotone"
                       dataKey="providers"
                       name="Service Providers"
-                      stroke="#10B981"
-                      fill="#DCFCE7"
+                      stroke="#5C3E2E"
+                      fill="#EFE3D6"
                       strokeWidth={2}
                     />
                   </AreaChart>
@@ -213,27 +213,27 @@ export default function OverviewAndUsersModules({
             )}
           </div>
 
-          <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
+          <div className="lg:col-span-5 bg-white rounded-2xl border border-[#5c3e2e]/16 p-5 shadow-xs">
             <div className="mb-4">
-              <h3 className="font-display text-base font-bold text-navy-900">
+              <h3 className="font-display text-base font-bold text-[#102347]">
                 Popular Service Categories
               </h3>
-              <p className="text-xs text-slate-500">Enquiries &amp; businesses per category</p>
+              <p className="text-xs text-[#5a4538]">Enquiries &amp; businesses per category</p>
             </div>
             {popularCats.length === 0 ? (
-              <div className="h-60 flex items-center justify-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">
+              <div className="h-60 flex items-center justify-center text-xs text-[#7c6658] border border-dashed border-[#5c3e2e]/20 rounded-xl">
                 No category engagement data recorded yet.
               </div>
             ) : (
               <div className="h-60">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={popularCats}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#64748B' }} />
-                    <YAxis tick={{ fontSize: 11, fill: '#64748B' }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E6DCD0" />
+                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#5A4538' }} />
+                    <YAxis tick={{ fontSize: 11, fill: '#5A4538' }} />
                     <Tooltip />
-                    <Bar dataKey="enquiries" name="Enquiries" fill="#FF6B1A" radius={[6, 6, 0, 0]} />
-                    <Bar dataKey="businesses" name="Businesses" fill="#0D1B3E" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="enquiries" name="Enquiries" fill="#C69A3D" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="businesses" name="Businesses" fill="#102347" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

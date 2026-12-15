@@ -1,79 +1,87 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  /* Unified Royal Obsidian, Emerald & Champagne Gold Palette */
-  --nd-forest: #082a1d;
-  --nd-obsidian: #041a12;
-  --nd-deep: #071e16;
-  --nd-surface: #0b291e;
-  --nd-surface-elevated: #103729;
-  --nd-glow: #78edb0;
-  --nd-glow-bright: #97f9c3;
-  --nd-glow-deep: #34c785;
-  --nd-gold: #e6c16b;
-  --nd-gold-bright: #faebb7;
-  --nd-gold-deep: #b8872d;
-  --nd-gold-border: rgba(234, 197, 108, 0.42);
-  --nd-gold-glow: rgba(230, 193, 107, 0.32);
-  --nd-border: rgba(212, 245, 224, 0.22);
-  --nd-border-strong: rgba(234, 197, 108, 0.56);
-  --nd-ink: #f6fcf8;
-  --nd-muted: #b4d8c4;
+  /* Pure White Luxury Canvas + Royal Blue (#000080) Strictly for Buttons & Interactive Accents */
+  --nd-porcelain: #FFFFFF;
+  --nd-alabaster: #F8F9FB;
+  --nd-ivory: #FFFFFF;
+  --nd-royal: #000080;
+  --nd-royal-mid: #141B9E;
+  --nd-royal-deep: #000060;
+  --nd-royal-tint: #EEF0FA;
+  --nd-gold: #C69A3D;
+  --nd-gold-bright: #E8C574;
+  --nd-gold-soft: #FAF4E4;
+  --nd-gold-deep: #8C6419;
+  --nd-espresso: #111827;
+  --nd-walnut: #4B5563;
+  --nd-chestnut: #525B6B;
+  --nd-taupe-border: #E5E7EB;
+  --nd-gold-border: rgba(0, 0, 128, 0.2);
+  --nd-gold-glow: rgba(0, 0, 128, 0.14);
 
-  /* Legacy aliases mapped to royal emerald-gold 3D theme */
-  --nd-beige: #041a12;
-  --nd-sage: #103729;
-  --nd-cream: #0a261c;
-  --nd-charcoal: #f6fcf8;
-  --nd-olive: #b4d8c4;
-  --nd-brown: rgba(234, 197, 108, 0.3);
+  /* Mapped semantic tokens */
+  --nd-forest: #000080;
+  --nd-obsidian: #000060;
+  --nd-deep: #000080;
+  --nd-surface: #FFFFFF;
+  --nd-surface-elevated: #F8F9FB;
+  --nd-glow: #000080;
+  --nd-glow-bright: #141B9E;
+  --nd-glow-deep: #000060;
+  --nd-border: #E5E7EB;
+  --nd-border-strong: rgba(0, 0, 128, 0.35);
+  --nd-ink: #111827;
+  --nd-muted: #525B6B;
 
-  --needora-navy: #071e16;
-  --needora-navy-secondary: #103729;
-  --needora-orange: #e6c16b;
-  --needora-orange-hover: #faebb7;
-  --needora-white: #0a261c;
-  --needora-bg-light: #041a12;
-  --needora-lavender: #123c2c;
-  --needora-text-primary: #f6fcf8;
-  --needora-text-secondary: #b4d8c4;
-  --needora-success: #78edb0;
-  --needora-border: rgba(234, 197, 108, 0.28);
-  --font-jakarta: 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-inter: 'Inter', system-ui, sans-serif;
+  /* Legacy aliases mapped to Pure White + Royal Blue Buttons System */
+  --nd-beige: #FFFFFF;
+  --nd-sage: #F3F4F8;
+  --nd-cream: #FFFFFF;
+  --nd-charcoal: #111827;
+  --nd-olive: #525B6B;
+  --nd-brown: #4B5563;
+
+  --needora-navy: #000080;
+  --needora-navy-secondary: #141B9E;
+  --needora-orange: #000080;
+  --needora-orange-hover: #000060;
+  --needora-white: #FFFFFF;
+  --needora-bg-light: #FFFFFF;
+  --needora-lavender: #F3F4F8;
+  --needora-text-primary: #111827;
+  --needora-text-secondary: #525B6B;
+  --needora-success: #166534;
+  --needora-border: #E5E7EB;
+
+  --font-display: var(--font-serif), 'Playfair Display', Georgia, serif;
+  --font-sans: var(--font-jakarta), 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }
 
 body {
   color: var(--nd-ink);
-  background:
-    radial-gradient(54% 42% at 86% 6%, rgba(84, 224, 154, 0.18), transparent 68%),
-    radial-gradient(42% 34% at 14% 12%, rgba(230, 193, 107, 0.12), transparent 70%),
-    radial-gradient(46% 38% at 10% 34%, rgba(34, 152, 102, 0.16), transparent 72%),
-    radial-gradient(48% 42% at 78% 88%, rgba(212, 161, 60, 0.11), transparent 74%),
-    linear-gradient(180deg, #03140e 0%, #051e15 52%, #03140e 100%);
-  background-color: var(--nd-obsidian);
-  background-attachment: fixed;
-  font-family: var(--font-inter);
+  background: #FFFFFF;
+  background-color: #FFFFFF;
+  font-family: var(--font-sans);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
 
 h1, h2, h3, h4, h5, h6, .font-display {
-  font-family: var(--font-jakarta);
-  color: #ffffff;
+  font-family: var(--font-sans);
+  color: #111827;
+  text-wrap: balance;
+}
+
+.font-editorial {
+  font-family: var(--font-display);
 }
 
 .nd-gold-text {
-  color: var(--nd-gold-bright);
-  background: linear-gradient(118deg, #fff5d0 0%, #f1cc74 44%, #ce9b39 78%, #fce7a8 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: #000080;
 }
 
 ::-webkit-scrollbar {
@@ -81,14 +89,14 @@ h1, h2, h3, h4, h5, h6, .font-display {
   height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #03140e;
+  background: #F8F9FB;
 }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, rgba(234, 197, 108, 0.52), rgba(120, 237, 176, 0.42));
+  background: rgba(0, 0, 128, 0.28);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, rgba(247, 224, 152, 0.78), rgba(120, 237, 176, 0.68));
+  background: rgba(0, 0, 128, 0.55);
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -99,139 +107,96 @@ h1, h2, h3, h4, h5, h6, .font-display {
   scrollbar-width: none;
 }
 
-/* Unified Royal Emerald & Gold Liquid Glass + 3D Depth System across Needora & All 4 Portals */
+/* Pure White Elevation System + Royal Blue (#000080) Buttons */
 .nd-perspective {
   perspective: 1200px;
 }
 
 .nd-3d-card {
-  background: linear-gradient(150deg, rgba(28, 92, 65, 0.44) 0%, rgba(10, 42, 30, 0.68) 54%, rgba(4, 23, 16, 0.84) 100%);
-  color: #f6fcf8;
-  border: 1px solid rgba(234, 197, 108, 0.28);
-  backdrop-filter: blur(22px) saturate(150%);
-  -webkit-backdrop-filter: blur(22px) saturate(150%);
-  box-shadow:
-    0 22px 44px -20px rgba(0, 0, 0, 0.74),
-    0 5px 0 -1px rgba(3, 18, 12, 0.88),
-    inset 0 1px 0 rgba(250, 235, 183, 0.34),
-    inset 0 -1px 0 rgba(120, 237, 176, 0.12);
-  transform-style: preserve-3d;
+  background: #FFFFFF;
+  color: #111827;
+  border: 1px solid #E5E7EB;
+  box-shadow: 0 8px 24px -18px rgba(17, 24, 39, 0.12);
   transition:
-    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.32s ease,
-    border-color 0.25s ease,
-    background 0.25s ease;
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease;
 }
 
 .nd-3d-card:hover {
-  transform: translateY(-4px) rotateX(1.6deg) rotateY(-1.2deg);
-  border-color: rgba(242, 208, 122, 0.68);
-  background: linear-gradient(150deg, rgba(36, 112, 80, 0.5) 0%, rgba(12, 50, 36, 0.74) 56%, rgba(5, 27, 19, 0.88) 100%);
-  box-shadow:
-    0 28px 52px -18px rgba(0, 0, 0, 0.84),
-    0 0 34px -6px rgba(230, 193, 107, 0.26),
-    0 7px 0 -1px rgba(16, 74, 51, 0.82),
-    inset 0 1px 0 rgba(255, 241, 194, 0.48);
+  transform: translateY(-2px);
+  border-color: rgba(0, 0, 128, 0.32);
+  box-shadow: 0 18px 34px -20px rgba(0, 0, 128, 0.16);
 }
 
 .nd-3d-surface {
-  background: linear-gradient(155deg, rgba(24, 82, 58, 0.46) 0%, rgba(8, 35, 25, 0.72) 55%, rgba(4, 21, 15, 0.88) 100%);
-  color: #f6fcf8;
-  border: 1px solid rgba(234, 197, 108, 0.28);
-  backdrop-filter: blur(24px) saturate(155%);
-  -webkit-backdrop-filter: blur(24px) saturate(155%);
-  box-shadow:
-    0 24px 50px -22px rgba(0, 0, 0, 0.78),
-    0 4px 0 -1px rgba(3, 16, 11, 0.9),
-    inset 0 1px 0 rgba(250, 235, 183, 0.3),
-    inset 0 -1px 0 rgba(120, 237, 176, 0.1);
+  background: #FFFFFF;
+  color: #111827;
+  border: 1px solid #E5E7EB;
+  box-shadow: 0 12px 28px -20px rgba(17, 24, 39, 0.1);
 }
 
 .nd-3d-btn {
-  background: linear-gradient(145deg, rgba(30, 116, 77, 0.84) 0%, rgba(11, 66, 43, 0.94) 100%);
-  color: #fef7e0;
-  border: 1px solid rgba(234, 197, 108, 0.52);
-  backdrop-filter: blur(14px);
-  box-shadow:
-    0 4px 0 #042416,
-    0 12px 24px -8px rgba(0, 0, 0, 0.65),
-    inset 0 1px 0 rgba(250, 235, 183, 0.4);
-  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+  background: #000080;
+  color: #FFFFFF;
+  border: 1px solid #000080;
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 128, 0.45);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
 }
 
 .nd-3d-btn:hover {
-  transform: translateY(-2px);
-  border-color: rgba(248, 224, 150, 0.82);
-  background: linear-gradient(145deg, rgba(38, 138, 92, 0.92) 0%, rgba(16, 86, 56, 0.96) 100%);
-  box-shadow:
-    0 6px 0 #042416,
-    0 16px 28px -8px rgba(0, 0, 0, 0.72),
-    0 0 24px rgba(230, 193, 107, 0.28),
-    inset 0 1px 0 rgba(255, 245, 208, 0.55);
+  transform: translateY(-1.5px);
+  background: #000060;
+  border-color: #000060;
+  box-shadow: 0 12px 24px -10px rgba(0, 0, 128, 0.55);
 }
 
 .nd-3d-btn:active {
-  transform: translateY(2px);
-  box-shadow:
-    0 1px 0 #042416,
-    0 4px 10px -4px rgba(0, 0, 0, 0.55);
+  transform: translateY(1px);
+  box-shadow: 0 4px 10px -4px rgba(0, 0, 128, 0.35);
 }
 
 .nd-3d-gold-btn {
-  background: linear-gradient(135deg, #fff2c6 0%, #eac368 48%, #c79333 100%);
-  color: #081911;
+  background: #000080;
+  color: #FFFFFF;
   font-weight: 700;
-  border: 1px solid rgba(255, 247, 214, 0.78);
-  box-shadow:
-    0 4px 0 #7b5716,
-    0 12px 28px -6px rgba(230, 193, 107, 0.42),
-    inset 0 1px 0 rgba(255, 252, 236, 0.85);
-  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+  border: 1px solid #000080;
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 128, 0.42);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
 }
 
 .nd-3d-gold-btn:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.05);
-  box-shadow:
-    0 6px 0 #7b5716,
-    0 18px 34px -6px rgba(234, 197, 108, 0.56),
-    inset 0 1px 0 rgba(255, 252, 236, 0.92);
+  transform: translateY(-1.5px);
+  background: #000060;
+  border-color: #000060;
+  box-shadow: 0 12px 26px -10px rgba(0, 0, 128, 0.52);
 }
 
 .nd-3d-gold-btn:active {
-  transform: translateY(2px);
-  box-shadow:
-    0 1px 0 #7b5716,
-    0 6px 14px -4px rgba(230, 193, 107, 0.36);
+  transform: translateY(1px);
+  box-shadow: 0 4px 10px -4px rgba(0, 0, 128, 0.32);
 }
 
 .nd-3d-icon-orb {
-  background: linear-gradient(145deg, rgba(234, 197, 108, 0.26) 0%, rgba(20, 82, 56, 0.56) 100%);
-  color: #f8e1a0;
-  border: 1px solid rgba(234, 197, 108, 0.48);
-  backdrop-filter: blur(12px);
-  box-shadow:
-    0 4px 0 rgba(3, 18, 12, 0.72),
-    inset 0 1px 0 rgba(255, 243, 200, 0.42);
+  background: #F4F6FB;
+  color: #000080;
+  border: 1px solid rgba(0, 0, 128, 0.14);
 }
 
 .nd-3d-sidebar {
-  background: linear-gradient(180deg, rgba(16, 62, 44, 0.74) 0%, rgba(5, 24, 17, 0.89) 60%, rgba(3, 16, 11, 0.95) 100%);
-  color: #eef9f2;
-  border-right: 1px solid rgba(234, 197, 108, 0.26);
-  backdrop-filter: blur(24px) saturate(155%);
-  -webkit-backdrop-filter: blur(24px) saturate(155%);
-  box-shadow:
-    14px 0 40px -14px rgba(0, 0, 0, 0.78),
-    inset -1px 0 0 rgba(234, 197, 108, 0.16);
+  background: #FFFFFF;
+  color: #111827;
+  border-right: 1px solid #E5E7EB;
+  box-shadow: 4px 0 24px -18px rgba(17, 24, 39, 0.08);
 }
 
 @keyframes floatSlow {
   0%, 100% {
-    transform: translateY(0px) rotateX(0deg);
+    transform: translateY(0px);
   }
   50% {
-    transform: translateY(-7px) rotateX(2deg);
+    transform: translateY(-6px);
   }
 }
 
@@ -240,12 +205,10 @@ h1, h2, h3, h4, h5, h6, .font-display {
 }
 
 .glass-badge {
-  background: linear-gradient(135deg, rgba(22, 76, 54, 0.66) 0%, rgba(7, 32, 22, 0.82) 100%);
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  color: #faebb7;
-  border: 1px solid rgba(234, 197, 108, 0.42);
-  box-shadow: 0 14px 32px -8px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 242, 198, 0.34);
+  background: #000080;
+  color: #FFFFFF;
+  border: 1px solid rgba(0, 0, 128, 0.25);
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 128, 0.35);
 }
 
 @media (prefers-reduced-motion: reduce) {

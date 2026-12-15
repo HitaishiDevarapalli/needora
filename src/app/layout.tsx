@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Playfair_Display, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import './premium.css';
 import AuthLinkHandler from '@/components/auth/AuthLinkHandler';
@@ -7,10 +8,25 @@ import MapsQuotaBanner from '@/components/maps/MapsQuotaBanner';
 import { CmsProvider } from '@/context/CmsContext';
 import { LanguageProvider } from '@/context/LanguageContext';
 
+const playfair = Playfair_Display({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-serif',
+  display: 'swap',
+});
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-jakarta',
+  display: 'swap',
+});
+
 export const metadata: Metadata = {
   title: 'Needora — Discover the Good Nearby',
   description:
-    'Discover verified local shops, explore products, book trusted service professionals, watch local reels, and experience everything happening around you.',
+    'Discover verified local shops, explore curated everyday products, book trusted service professionals, watch local reels, and experience everything happening around you.',
 };
 
 export default function RootLayout({
@@ -19,8 +35,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="scroll-smooth dark" data-scroll-behavior="smooth">
-      <body className="min-h-screen bg-[#041a12] text-[#f2fbf5] font-sans antialiased selection:bg-[#78edb0] selection:text-[#041a12]">
+    <html
+      lang="en"
+      className={`scroll-smooth ${playfair.variable} ${jakarta.variable}`}
+      data-scroll-behavior="smooth"
+    >
+      <body className="min-h-screen bg-white text-[#111827] font-sans antialiased selection:bg-[#000080] selection:text-white">
         <LanguageProvider>
           <CmsProvider>
             <MapsQuotaBanner />

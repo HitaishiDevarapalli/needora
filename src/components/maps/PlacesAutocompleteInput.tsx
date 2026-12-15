@@ -106,8 +106,8 @@ export default function PlacesAutocompleteInput({
 
   return (
     <div ref={wrapRef} className={`relative ${className}`}>
-      <div className="flex items-center rounded-xl border border-[#c8f9dc]/25 bg-[#041a12]/90 px-3 py-2 focus-within:border-[#78edb0] transition-colors">
-        <Search className="w-4 h-4 text-[#78edb0] mr-2 shrink-0" />
+      <div className="flex items-center rounded-xl border border-[#5c3e2e]/22 bg-white px-3 py-2 focus-within:border-[#c69a3d] transition-colors">
+        <Search className="w-4 h-4 text-[#c69a3d] mr-2 shrink-0" />
         <input
           type="text"
           value={value}
@@ -117,24 +117,24 @@ export default function PlacesAutocompleteInput({
             setOpen(true);
           }}
           placeholder={placeholder}
-          className="w-full text-xs sm:text-sm text-white placeholder:text-[#9fc5b0] outline-none bg-transparent"
+          className="w-full text-xs sm:text-sm text-[#241a14] placeholder:text-[#7c6658] outline-none bg-transparent"
         />
-        {loading && <Loader2 className="w-4 h-4 animate-spin text-[#78edb0] ml-2 shrink-0" />}
+        {loading && <Loader2 className="w-4 h-4 animate-spin text-[#c69a3d] ml-2 shrink-0" />}
       </div>
       {open && suggestions.length > 0 && (
-        <ul className="absolute left-0 right-0 mt-1.5 z-50 max-h-64 overflow-auto rounded-xl border border-[#c8f9dc]/25 bg-[#071e16] shadow-2xl divide-y divide-[#c8f9dc]/10">
+        <ul className="absolute left-0 right-0 mt-1.5 z-50 max-h-64 overflow-auto rounded-xl border border-[#5c3e2e]/20 bg-white shadow-2xl divide-y divide-[#5c3e2e]/10">
           {suggestions.map((s) => (
             <li key={s.placeId}>
               <button
                 type="button"
                 onClick={() => void choose(s)}
-                className="w-full flex items-start gap-2.5 px-3.5 py-2.5 text-left hover:bg-[#103829] cursor-pointer transition-colors"
+                className="w-full flex items-start gap-2.5 px-3.5 py-2.5 text-left hover:bg-[#faf4e6] cursor-pointer transition-colors"
               >
-                <MapPin className="w-4 h-4 text-[#78edb0] mt-0.5 shrink-0" />
+                <MapPin className="w-4 h-4 text-[#c69a3d] mt-0.5 shrink-0" />
                 <div className="min-w-0">
-                  <div className="text-xs font-bold text-white truncate">{s.mainText}</div>
+                  <div className="text-xs font-bold text-[#102347] truncate">{s.mainText}</div>
                   {s.secondaryText && (
-                    <div className="text-[11px] text-[#b9f3ce]/80 truncate">{s.secondaryText}</div>
+                    <div className="text-[11px] text-[#5a4538] truncate">{s.secondaryText}</div>
                   )}
                 </div>
               </button>

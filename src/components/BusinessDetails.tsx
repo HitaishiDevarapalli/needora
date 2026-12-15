@@ -171,11 +171,11 @@ export default function BusinessDetails({businessId}:{businessId:string}) {
 
   if (!business) {
     return (
-      <div className="premium-site min-h-screen text-[#ecfdf5] flex flex-col">
+      <div className="premium-site min-h-screen text-[#241a14] flex flex-col">
         <Header />
-        {error && <p role="alert" className="bg-rose-500/15 border-b border-rose-400/30 p-4 text-sm text-rose-200">{error}</p>}
+        {error && <p role="alert" className="bg-rose-50 border-b border-rose-200 p-4 text-sm text-rose-800">{error}</p>}
         <div className="flex-1 flex items-center justify-center p-8">
-          {error ? <p role="alert" className="text-rose-200">{error}</p> : <p className="text-[#9ecbb5]">Loading business…</p>}
+          {error ? <p role="alert" className="text-rose-700">{error}</p> : <p className="text-[#5a4538]">Loading business…</p>}
         </div>
         <Footer />
       </div>
@@ -236,18 +236,18 @@ export default function BusinessDetails({businessId}:{businessId:string}) {
   const storeProducts: Array<Record<string, any>> = Array.isArray((business as any).products) ? (business as any).products : [];
 
   return (
-    <div className="premium-site min-h-screen text-[#ecfdf5] flex flex-col">
+    <div className="premium-site min-h-screen text-[#241a14] flex flex-col">
       <Header />
-      {error && <p role="alert" className="bg-rose-500/15 border-b border-rose-400/30 p-4 text-sm text-rose-200">{error}</p>}
+      {error && <p role="alert" className="bg-rose-50 border-b border-rose-200 p-4 text-sm text-rose-800">{error}</p>}
       {notice && (
-        <div role="status" className="bg-emerald-500/15 border-b border-emerald-400/30 px-4 py-3 text-center text-xs font-semibold text-[#d9fceb]">
-          {notice} <Link href="/my-enquiries" className="underline text-[#34d399] ml-2">Open My Enquiries →</Link>
+        <div role="status" className="bg-[#faf4e6] border-b border-[#c69a3d]/35 px-4 py-3 text-center text-xs font-semibold text-[#102347]">
+          {notice} <Link href="/my-enquiries" className="underline text-[#8c6419] ml-2">Open My Enquiries →</Link>
         </div>
       )}
 
       <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        <div className="flex items-center justify-between text-xs text-[#9ecbb5]">
-          <Link href="/shops" className="hover:text-[#ecfdf5] flex items-center gap-1 font-semibold">
+        <div className="flex items-center justify-between text-xs text-[#5a4538]">
+          <Link href="/shops" className="hover:text-[#102347] flex items-center gap-1 font-semibold">
             <ArrowLeft className="w-3.5 h-3.5" /> Back to Local Shops &amp; Partners
           </Link>
           <div className="flex items-center gap-2">
@@ -255,7 +255,7 @@ export default function BusinessDetails({businessId}:{businessId:string}) {
               type="button"
               onClick={handleSave}
               className={`p-2 rounded-xl border transition-all cursor-pointer ${
-                isSaved ? 'bg-rose-500/20 text-rose-300 border-rose-400/40' : 'bg-white/[0.06] text-[#9ecbb5] border-emerald-400/25 hover:bg-white/[0.12]'
+                isSaved ? 'bg-rose-50 text-rose-700 border-rose-300' : 'bg-white text-[#5a4538] border-[#5c3e2e]/20 hover:border-[#c69a3d]'
               }`}
               title="Bookmark Business"
             >
@@ -264,17 +264,17 @@ export default function BusinessDetails({businessId}:{businessId:string}) {
             <button
               type="button"
               onClick={handleShare}
-              className="p-2 rounded-xl border border-emerald-400/25 bg-white/[0.06] hover:bg-white/[0.12] text-[#9ecbb5] transition-all cursor-pointer"
+              className="p-2 rounded-xl border border-[#5c3e2e]/20 bg-white hover:border-[#c69a3d] text-[#5a4538] transition-all cursor-pointer"
               title="Share Profile"
             >
               <Share2 className="w-4 h-4" />
             </button>
-            {copied && <span className="text-[#34d399] font-bold text-xs">Link copied!</span>}
+            {copied && <span className="text-[#8c6419] font-bold text-xs">Link copied!</span>}
           </div>
         </div>
 
         <div className="nd-3d-surface rounded-3xl overflow-hidden">
-          <div className="h-48 sm:h-64 bg-gradient-to-br from-[#062d20] via-[#0c4a35] to-[#041d15] relative overflow-hidden">
+          <div className="h-48 sm:h-64 bg-gradient-to-br from-[#102347] via-[#1a3666] to-[#2c1e16] relative overflow-hidden">
             {business.coverImage && (
               <img
                 src={business.coverImage}
@@ -282,10 +282,10 @@ export default function BusinessDetails({businessId}:{businessId:string}) {
                 className="absolute inset-0 w-full h-full object-cover opacity-55"
               />
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#03140e]/95 via-[#041f16]/45 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#102347]/92 via-[#102347]/42 to-transparent" />
             <div className="absolute bottom-4 left-6 right-6 flex items-end justify-between">
               <div className="flex items-center gap-4">
-                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#052319] shadow-xl border-2 border-emerald-400/40 flex items-center justify-center font-display font-bold text-2xl text-[#34d399] overflow-hidden">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#102347] shadow-xl border-2 border-[#e8c574]/65 flex items-center justify-center font-display font-bold text-2xl text-[#f3d586] overflow-hidden">
                   {business.coverImage ? (
                     <img src={business.coverImage} alt={business.name} className="w-full h-full object-cover" />
                   ) : (
@@ -296,13 +296,13 @@ export default function BusinessDetails({businessId}:{businessId:string}) {
                   <div className="flex items-center gap-2 flex-wrap">
                     <h1 className="font-display text-xl sm:text-3xl font-bold">{business.name}</h1>
                     {business.verified && (
-                      <span className="glass-badge text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                        <CheckCircle className="w-3 h-3" />
-                        <span>Verified Store</span>
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[#e8c574]/70 bg-[#102347]/85 px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#f7e8bf]">
+                        <CheckCircle className="w-3 h-3 text-[#e8c574]" />
+                        <span>Gold Verified Store</span>
                       </span>
                     )}
                   </div>
-                  <p className="text-xs sm:text-sm text-[#a8d5be] mt-1">{business.category}</p>
+                  <p className="text-xs sm:text-sm text-[#e8dfd2] mt-1">{business.category}</p>
                 </div>
               </div>
 
@@ -311,8 +311,8 @@ export default function BusinessDetails({businessId}:{businessId:string}) {
                 onClick={handleFollow}
                 className={`hidden sm:inline-flex px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
                   isFollowing
-                    ? 'bg-emerald-500/25 border-emerald-400/45 text-[#ecfdf5]'
-                    : 'bg-white/[0.12] border-white/25 text-white hover:bg-white/[0.2] backdrop-blur-md'
+                    ? 'bg-[#e8c574] border-[#f3d586] text-[#1b130e]'
+                    : 'bg-white/15 border-white/30 text-white hover:bg-white/25 backdrop-blur-md'
                 }`}
               >
                 {isFollowing ? 'Following ✓' : '+ Follow Merchant'}
@@ -320,9 +320,9 @@ export default function BusinessDetails({businessId}:{businessId:string}) {
             </div>
           </div>
 
-          <div className="p-4 sm:p-6 bg-white/[0.03] border-b border-emerald-400/15 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs text-[#c8e7d7]">
-              <MapPin className="w-4 h-4 text-[#34d399] shrink-0" />
+          <div className="p-4 sm:p-6 bg-[#f4ede2]/70 border-b border-[#5c3e2e]/16 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs text-[#3a251a] font-medium">
+              <MapPin className="w-4 h-4 text-[#c69a3d] shrink-0" />
               <span>{business.address}, {business.city} ({business.pincode})</span>
             </div>
 
@@ -338,9 +338,9 @@ export default function BusinessDetails({businessId}:{businessId:string}) {
 
               <a
                 href={`tel:${business.phone}`}
-                className="px-4 py-2.5 bg-white/[0.06] hover:bg-white/[0.12] text-[#ecfdf5] border border-emerald-400/25 font-bold text-xs rounded-xl transition-all flex items-center gap-1.5"
+                className="px-4 py-2.5 bg-white hover:bg-[#faf4e6] text-[#102347] border border-[#5c3e2e]/20 font-bold text-xs rounded-xl transition-all flex items-center gap-1.5"
               >
-                <Phone className="w-3.5 h-3.5 text-[#34d399]" />
+                <Phone className="w-3.5 h-3.5 text-[#c69a3d]" />
                 <span>Call Store</span>
               </a>
 
@@ -348,7 +348,7 @@ export default function BusinessDetails({businessId}:{businessId:string}) {
                 href={`https://wa.me/91${business.phone.replace(/[^0-9]/g, '').slice(-10)}?text=${encodeURIComponent(`Hi ${business.name}, I discovered your store on Needora and would like to enquire about your services.`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-4 py-2.5 bg-emerald-500/20 hover:bg-emerald-500/30 text-[#d9fceb] border border-emerald-400/35 font-bold text-xs rounded-xl transition-all flex items-center gap-1.5"
+                className="px-4 py-2.5 bg-[#faf4e6] hover:bg-[#f2e4c6] text-[#102347] border border-[#c69a3d]/55 font-bold text-xs rounded-xl transition-all flex items-center gap-1.5"
               >
                 <span>WhatsApp</span>
               </a>
@@ -361,7 +361,7 @@ export default function BusinessDetails({businessId}:{businessId:string}) {
                 }
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex px-3 py-2.5 bg-white/[0.06] hover:bg-white/[0.12] text-[#c8e7d7] border border-emerald-400/25 font-semibold text-xs rounded-xl transition-all items-center gap-1"
+                className="inline-flex px-3 py-2.5 bg-white hover:bg-[#faf4e6] text-[#5a4538] border border-[#5c3e2e]/20 font-semibold text-xs rounded-xl transition-all items-center gap-1"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 <span>Directions</span>
@@ -372,23 +372,23 @@ export default function BusinessDetails({businessId}:{businessId:string}) {
           <div className="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="md:col-span-2 space-y-6">
               <div>
-                <h3 className="font-display font-bold text-[#ecfdf5] text-base mb-2">About {business.name}</h3>
-                <p className="text-xs sm:text-sm text-[#c8e7d7] leading-relaxed whitespace-pre-line">
+                <h3 className="font-display font-bold text-[#102347] text-base mb-2">About {business.name}</h3>
+                <p className="text-xs sm:text-sm text-[#5a4538] leading-relaxed whitespace-pre-line">
                   {business.description}
                 </p>
               </div>
 
-              <div className="p-4 bg-emerald-500/10 border border-emerald-400/25 rounded-2xl flex items-start gap-3">
-                <ShieldCheck className="w-5 h-5 text-[#34d399] shrink-0 mt-0.5" />
-                <div className="text-xs text-[#c8e7d7]">
-                  <span className="font-bold block text-[#34d399]">100% Free Enquiry Guarantee</span>
+              <div className="p-4 bg-[#faf4e6] border border-[#c69a3d]/40 rounded-2xl flex items-start gap-3">
+                <ShieldCheck className="w-5 h-5 text-[#c69a3d] shrink-0 mt-0.5" />
+                <div className="text-xs text-[#5a4538]">
+                  <span className="font-bold block text-[#102347]">100% Free Enquiry Guarantee</span>
                   Needora does not charge checkout commission fees. Your enquiry is delivered directly to the store owner via SMS and WhatsApp.
                 </div>
               </div>
 
               {storeProducts.length > 0 && (
                 <div className="space-y-3">
-                  <h3 className="font-display font-bold text-[#ecfdf5] text-base">Available in Store ({storeProducts.length})</h3>
+                  <h3 className="font-display font-bold text-[#102347] text-base">Available in Store ({storeProducts.length})</h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {storeProducts.map((prod) => (
                       <Link
@@ -399,11 +399,11 @@ export default function BusinessDetails({businessId}:{businessId:string}) {
                         <img
                           src={prod.images?.[0]?.media?.url || '/images/catalog/electronics-daikin-ac.jpg'}
                           alt={prod.name}
-                          className="w-16 h-16 rounded-xl object-cover shrink-0 border border-emerald-400/20"
+                          className="w-16 h-16 rounded-xl object-cover shrink-0 border border-[#5c3e2e]/16"
                         />
                         <div className="min-w-0 flex-1">
-                          <h4 className="text-xs font-bold text-[#ecfdf5] line-clamp-2">{prod.name}</h4>
-                          <p className="mt-1 text-sm font-bold text-[#34d399]">₹{Number(prod.indicativePrice || 0).toLocaleString('en-IN')}</p>
+                          <h4 className="text-xs font-bold text-[#102347] line-clamp-2">{prod.name}</h4>
+                          <p className="mt-1 text-sm font-bold text-[#8c6419] tabular-nums">₹{Number(prod.indicativePrice || 0).toLocaleString('en-IN')}</p>
                         </div>
                       </Link>
                     ))}
@@ -412,7 +412,7 @@ export default function BusinessDetails({businessId}:{businessId:string}) {
               )}
 
               <div>
-                <h3 className="font-display font-bold text-[#ecfdf5] text-base mb-3">Popular Services & Specialties</h3>
+                <h3 className="font-display font-bold text-[#102347] text-base mb-3">Popular Services &amp; Specialties</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {[
                     'Custom Consultations & On-Site Estimates',
@@ -420,8 +420,8 @@ export default function BusinessDetails({businessId}:{businessId:string}) {
                     'Quality Warranties & Verified Staff',
                     'Fast Local Delivery & Responsive After-Sales'
                   ].map((srv, idx) => (
-                    <div key={idx} className="p-3 bg-white/[0.04] border border-emerald-400/20 rounded-xl text-xs text-[#d9fceb] flex items-center gap-2">
-                      <Tag className="w-3.5 h-3.5 text-[#34d399] shrink-0" />
+                    <div key={idx} className="p-3 bg-[#faf7f2] border border-[#5c3e2e]/16 rounded-xl text-xs text-[#241a14] flex items-center gap-2">
+                      <Tag className="w-3.5 h-3.5 text-[#c69a3d] shrink-0" />
                       <span>{srv}</span>
                     </div>
                   ))}
@@ -430,33 +430,33 @@ export default function BusinessDetails({businessId}:{businessId:string}) {
             </div>
 
             <div className="space-y-4">
-              <div className="bg-white/[0.04] p-5 rounded-2xl border border-emerald-400/20 space-y-3">
-                <h4 className="font-bold text-xs uppercase tracking-wider text-[#84d8ae]">Business Info</h4>
+              <div className="bg-[#faf7f2] p-5 rounded-2xl border border-[#5c3e2e]/16 space-y-3">
+                <h4 className="font-bold text-xs uppercase tracking-wider text-[#8c6419]">Business Info</h4>
 
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#9ecbb5]">Working Hours:</span>
-                  <span className="font-bold text-[#ecfdf5]">{business.hours || '09:00 AM - 09:00 PM'}</span>
+                  <span className="text-[#5a4538]">Working Hours:</span>
+                  <span className="font-bold text-[#102347]">{business.hours || '09:00 AM - 09:00 PM'}</span>
                 </div>
 
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#9ecbb5]">Owner / Manager:</span>
-                  <span className="font-bold text-[#ecfdf5]">{business.ownerName || 'Verified Store Owner'}</span>
+                  <span className="text-[#5a4538]">Owner / Manager:</span>
+                  <span className="font-bold text-[#102347]">{business.ownerName || 'Verified Store Owner'}</span>
                 </div>
 
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#9ecbb5]">Primary Phone:</span>
-                  <span className="font-mono font-bold text-[#34d399]">{business.phone}</span>
+                  <span className="text-[#5a4538]">Primary Phone:</span>
+                  <span className="font-mono font-bold text-[#8c6419]">{business.phone}</span>
                 </div>
 
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#9ecbb5]">Community Followers:</span>
-                  <span className="font-bold text-[#ecfdf5]">{business.followersCount} Followers</span>
+                  <span className="text-[#5a4538]">Community Followers:</span>
+                  <span className="font-bold text-[#102347]">{business.followersCount} Followers</span>
                 </div>
 
                 {business.gstin && (
-                  <div className="flex items-center justify-between text-xs pt-1 border-t border-emerald-400/15">
-                    <span className="text-[#9ecbb5]">GSTIN Registered:</span>
-                    <span className="font-mono text-[11px] font-bold text-[#ecfdf5]">{business.gstin}</span>
+                  <div className="flex items-center justify-between text-xs pt-1 border-t border-[#5c3e2e]/15">
+                    <span className="text-[#5a4538]">GSTIN Registered:</span>
+                    <span className="font-mono text-[11px] font-bold text-[#102347]">{business.gstin}</span>
                   </div>
                 )}
               </div>
@@ -486,10 +486,10 @@ export default function BusinessDetails({businessId}:{businessId:string}) {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-display text-lg font-bold text-[#ecfdf5]">Featured Video Reels from {business.name}</h3>
-                <p className="text-xs text-[#9ecbb5]">Watch authentic store walkthroughs and seasonal demonstrations</p>
+                <h3 className="font-display text-lg font-bold text-[#102347]">Featured Video Reels from {business.name}</h3>
+                <p className="text-xs text-[#5a4538]">Watch authentic store walkthroughs and seasonal demonstrations</p>
               </div>
-              <Link href="/videos" className="text-xs font-bold text-[#34d399] hover:underline">
+              <Link href="/videos" className="text-xs font-bold text-[#8c6419] hover:underline">
                 Explore All Reels →
               </Link>
             </div>
@@ -507,25 +507,25 @@ export default function BusinessDetails({businessId}:{businessId:string}) {
                     <img src={reel.thumbnailUrl || reel.videoUrl || '/images/catalog/electronics-daikin-ac.jpg'} alt={reel.title} className="absolute inset-0 w-full h-full object-cover" />
                   )}
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#03140e] via-[#041d15]/30 to-black/30 pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#102347]/95 via-[#102347]/30 to-black/25 pointer-events-none" />
 
                   <div className="relative z-10 flex justify-end">
                     {reel.isPremium && (
-                      <span className="glass-badge font-bold text-[9px] px-2 py-0.5 rounded-full">
+                      <span className="rounded-full bg-[#e8c574] text-[#1b130e] font-bold text-[9px] px-2.5 py-0.5">
                         FEATURED
                       </span>
                     )}
                   </div>
 
                   <div className="relative z-10 flex items-center justify-center my-auto pointer-events-none">
-                    <div className="w-10 h-10 rounded-full bg-white/20 backdrop-blur-md group-hover:bg-[#10b981] text-white flex items-center justify-center transition-all">
+                    <div className="w-10 h-10 rounded-full bg-white/25 backdrop-blur-md group-hover:bg-[#c69a3d] text-white flex items-center justify-center transition-all">
                       <Play className="w-5 h-5 fill-current ml-0.5" />
                     </div>
                   </div>
 
                   <div className="relative z-10 text-white">
                     <h4 className="text-xs font-bold line-clamp-2">{reel.title}</h4>
-                    <span className="text-[10px] text-[#9ecbb5]">{reel.views || 120} views</span>
+                    <span className="text-[10px] text-[#e8dfd2]">{reel.views || 120} views</span>
                   </div>
                 </div>
               ))}

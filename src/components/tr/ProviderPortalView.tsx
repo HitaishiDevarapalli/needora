@@ -179,15 +179,15 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
   }, []);
 
   return (
-    <div className="premium-site min-h-screen bg-[#041a12] text-[#ecfff4] flex flex-col lg:flex-row">
-      <aside className="nd-3d-sidebar w-full lg:w-64 shrink-0 border-b lg:border-b-0 lg:border-r border-[#c8f9dc]/15 p-5 flex flex-col justify-between">
+    <div className="premium-site min-h-screen bg-[#faf7f2] text-[#241a14] flex flex-col lg:flex-row">
+      <aside className="nd-3d-sidebar w-full lg:w-64 shrink-0 border-b lg:border-b-0 lg:border-r border-[#e8c574]/20 p-5 flex flex-col justify-between text-[#faf7f2]">
         <div>
-          <Link href="/" className="font-extrabold text-lg tracking-tight text-white">
-            Needora <span className="text-[#78edb0]">Partner</span>
+          <Link href="/" className="font-serif font-bold text-lg tracking-tight text-[#faf7f2]">
+            Needora <span className="text-[#f2d58a]">Partner</span>
           </Link>
 
-          <div className="mt-4 rounded-xl border border-[#c8f9dc]/15 bg-[#0b291e]/80 p-3 space-y-2">
-            <p className="text-xs font-bold text-white">{liveProvider?.provider_name || 'Your service profile'}</p>
+          <div className="mt-4 rounded-xl border border-[#e8c574]/28 bg-[#faf7f2]/8 p-3 space-y-2">
+            <p className="text-xs font-bold text-[#faf7f2]">{liveProvider?.provider_name || 'Your service profile'}</p>
             <button
               type="button"
               onClick={() => {
@@ -196,7 +196,9 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
                 }
               }}
               className={`w-full rounded-lg px-3 py-1.5 text-xs font-extrabold transition cursor-pointer ${
-                isOnline ? 'bg-[#78edb0] text-[#041a12]' : 'bg-rose-500/90 text-white'
+                isOnline
+                  ? 'bg-gradient-to-r from-[#f3d586] to-[#c69a3d] text-[#1b130e]'
+                  : 'bg-rose-600 text-white'
               }`}
             >
               {isOnline ? '● ONLINE (Receiving Leads)' : '○ OFFLINE (Paused)'}
@@ -213,8 +215,8 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
                   onClick={() => setTab(t.key)}
                   className={`w-full flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-xs font-bold transition cursor-pointer ${
                     tab === t.key
-                      ? 'bg-[#78edb0] text-[#041a12] shadow-md'
-                      : 'text-[#b9f3ce] hover:bg-[#103729]'
+                      ? 'bg-gradient-to-r from-[#f3d586] to-[#c69a3d] text-[#1b130e] shadow-md'
+                      : 'text-[#e5dccb] hover:bg-[#faf7f2]/10'
                   }`}
                 >
                   <Icon className="h-4 w-4" />
@@ -225,14 +227,14 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
           </nav>
         </div>
 
-        <div className="mt-6 pt-4 border-t border-[#c8f9dc]/15 text-xs space-y-2">
-          <Link href="/auth/mfa-verify" className="flex items-center gap-1.5 text-[#78edb0] hover:underline">
+        <div className="mt-6 pt-4 border-t border-[#e8c574]/20 text-xs space-y-2">
+          <Link href="/auth/mfa-verify" className="flex items-center gap-1.5 text-[#f2d58a] hover:underline">
             <ShieldCheck className="h-4 w-4" /> TOTP AAL2 Active
           </Link>
-          <Link href="/locations" className="block text-[#a6d4bc] hover:text-white">
+          <Link href="/locations" className="block text-[#d8ccb8] hover:text-white">
             Service Zone Map →
           </Link>
-          <Link href="/" className="block text-[#a6d4bc] hover:text-white">
+          <Link href="/" className="block text-[#d8ccb8] hover:text-white">
             ← Back to Public Marketplace
           </Link>
         </div>
@@ -240,8 +242,8 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
 
       <main className="flex-1 p-6 md:p-8 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <NeedoraLogo dark />
-          <span className="rounded-full bg-[#103729] border border-[#78edb0]/35 px-3.5 py-1.5 text-xs font-bold text-[#97f9c3]">
+          <NeedoraLogo variant="light" />
+          <span className="rounded-full bg-[#faf4e6] border border-[#c69a3d]/45 px-3.5 py-1.5 text-xs font-bold text-[#8c6419]">
             100% Direct Doorstep Settlement · Zero Needora Commission
           </span>
         </div>
@@ -255,10 +257,10 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
         />
 
         {syncState.banner && (
-          <div className="rounded-xl border border-amber-400/30 bg-amber-950/60 px-4 py-2.5 text-xs font-semibold text-amber-100 flex items-center justify-between gap-3">
+          <div className="rounded-xl border border-[#c69a3d]/35 bg-[#faf4e6] px-4 py-2.5 text-xs font-semibold text-[#102347] flex items-center justify-between gap-3">
             <span>{syncState.banner}</span>
             {syncState.authRequired && (
-              <Link href="/login" className="shrink-0 rounded-lg bg-[#78edb0] px-3 py-1 text-[#041a12] font-bold">
+              <Link href="/login" className="shrink-0 rounded-lg bg-[#102347] px-3 py-1 text-[#faf7f2] font-bold">
                 Sign In &rarr;
               </Link>
             )}
@@ -268,39 +270,39 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
         {tab === 'dashboard' && (
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="nd-3d-card rounded-2xl p-5">
-              <p className="text-xs font-bold uppercase text-[#9cc9b1]">Live 180s Leads Waiting</p>
-              <p className="mt-2 text-3xl font-extrabold text-[#78edb0]">
+              <p className="text-xs font-bold uppercase text-[#5a4538]">Live 180s Leads Waiting</p>
+              <p className="mt-2 font-serif text-3xl font-semibold text-[#8c6419] tabular-nums">
                 {leads.filter((l) => l.status === 'pending').length}
               </p>
             </div>
             <div className="nd-3d-card rounded-2xl p-5">
-              <p className="text-xs font-bold uppercase text-[#9cc9b1]">Scheduled Visits</p>
-              <p className="mt-2 text-3xl font-extrabold text-white">{appointments.length}</p>
+              <p className="text-xs font-bold uppercase text-[#5a4538]">Scheduled Visits</p>
+              <p className="mt-2 font-serif text-3xl font-semibold text-[#102347] tabular-nums">{appointments.length}</p>
             </div>
             <div className="nd-3d-card rounded-2xl p-5">
-              <p className="text-xs font-bold uppercase text-[#9cc9b1]">Operating Radius</p>
-              <p className="mt-2 text-3xl font-extrabold text-[#97f9c3]">10 km</p>
+              <p className="text-xs font-bold uppercase text-[#5a4538]">Operating Radius</p>
+              <p className="mt-2 font-serif text-3xl font-semibold text-[#102347] tabular-nums">10 km</p>
             </div>
           </div>
         )}
 
         {(tab === 'leads' || tab === 'dashboard') && (
           <section className="space-y-3">
-            <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#97f9c3]">
+            <h2 className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#8c6419]">
               Real-Time Dispatched Leads Queue (180s Countdown)
             </h2>
             {leads.map((lead) => (
               <div key={lead.id} className="nd-3d-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-[#9cc9b1]">{lead.id}</span>
-                    <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/35 bg-amber-950/60 px-2.5 py-0.5 text-xs font-bold text-amber-200">
+                    <span className="font-mono text-xs font-bold text-[#7a6250]">{lead.id}</span>
+                    <span className="inline-flex items-center gap-1 rounded-full border border-[#c69a3d]/45 bg-[#faf4e6] px-2.5 py-0.5 text-xs font-bold text-[#8c6419] tabular-nums">
                       <Clock className="h-3.5 w-3.5" />
                       {lead.status === 'pending' ? `${lead.secondsRemaining}s left` : lead.status.toUpperCase()}
                     </span>
                   </div>
-                  <p className="mt-1 font-bold text-white">{lead.service}</p>
-                  <p className="text-xs text-[#a6d4bc]">
+                  <p className="mt-1 font-bold text-[#102347]">{lead.service}</p>
+                  <p className="text-xs text-[#5a4538]">
                     {lead.locality} · {lead.distanceKm} · {lead.slot}
                   </p>
                 </div>
@@ -318,7 +320,7 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
                           );
                         }
                       }}
-                      className="inline-flex items-center gap-1 rounded-xl bg-[#78edb0] px-4 py-2 text-xs font-bold text-[#041a12] hover:bg-[#97f9c3] cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-xl bg-[#102347] px-4 py-2 text-xs font-bold text-[#faf7f2] hover:bg-[#1a3666] cursor-pointer"
                     >
                       <CheckCircle2 className="h-4 w-4" /> Accept Lead
                     </button>
@@ -333,7 +335,7 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
                           );
                         }
                       }}
-                      className="inline-flex items-center gap-1 rounded-xl border border-rose-400/40 bg-rose-950/50 px-3.5 py-2 text-xs font-bold text-rose-200 hover:bg-rose-900/60 cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 cursor-pointer"
                     >
                       <XCircle className="h-4 w-4" /> Decline
                     </button>
@@ -350,8 +352,8 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
 
         {tab === 'subscription' && <MerchantSubscriptionPanel merchantRole="service_provider" />}
 
-        {(tab === 'profile'||tab==='settings')&&<OwnerProfile kind="provider"/>}
-        {tab==='leads'&&liveProvider?.id&&<OwnerEnquiries merchantId={liveProvider.id}/>}
+        {(tab === 'profile' || tab === 'settings') && <OwnerProfile kind="provider"/>}
+        {tab === 'leads' && liveProvider?.id && <OwnerEnquiries merchantId={liveProvider.id}/>}
       </main>
     </div>
   );

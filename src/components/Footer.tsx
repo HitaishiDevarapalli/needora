@@ -51,15 +51,15 @@ export default function Footer() {
   const [taglineLead, taglineSub] = FOOTER_TAGLINES[taglineIndex];
 
   return (
-    <footer className="premium-footer">
+    <footer className="premium-footer !pb-0 overflow-hidden">
       <div className="premium-container">
         <div className="footer-grid">
           <div>
             <Link href="/" aria-label="Needora home">
-              <NeedoraLogo variant="dark" />
+              <NeedoraLogo variant="horizontal" />
             </Link>
             <p key={taglineIndex} className="min-h-[3.5rem]">
-              <span className="font-semibold text-[#f5d887]">{taglineLead}</span>
+              <span className="font-semibold text-[#000080]">{taglineLead}</span>
               <br />
               {taglineSub}
             </p>
@@ -86,9 +86,9 @@ export default function Footer() {
           </div>
           <div className="footer-newsletter">
             <h3>The good things, in your inbox.</h3>
-            <p>A little inspiration from your local world.</p>
+            <p>Curated neighbourhood arrivals, local artisan stories, and member offers.</p>
             {saved ? (
-              <p role="status" className="inline-flex items-center gap-2 text-[#78edb0]">
+              <p role="status" className="inline-flex items-center gap-2 text-[#000080] font-semibold">
                 <Check size={16} /> You’re on the list. Thank you.
               </p>
             ) : (
@@ -110,7 +110,7 @@ export default function Footer() {
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} Needora. Made for the neighbourhood.</span>
+          <span>© {new Date().getFullYear()} Needora. Crafted for local commerce.</span>
           <div>
             <Link href="/about">Our story</Link>
             <Link href="/privacy">Privacy</Link>
@@ -119,6 +119,35 @@ export default function Footer() {
               Instagram ↗
             </a>
           </div>
+        </div>
+      </div>
+
+      {/* Seamlessly Submerged Watercolor & Ink Panoramic Footer Drawing on Pure White — Zero Links */}
+      <div
+        aria-label="Needora neighbourhood commerce watercolor illustration"
+        className="relative w-full overflow-hidden bg-white"
+      >
+        <div className="relative mx-auto w-full max-w-[1260px] overflow-hidden bg-white">
+          {/* Top, left, and right pure white fades to submerge seamlessly into #FFFFFF */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 z-10 h-6 bg-gradient-to-b from-white to-transparent"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 bg-gradient-to-r from-white to-transparent"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 bg-gradient-to-l from-white to-transparent"
+          />
+          <img
+            src="/images/needora-footer-watercolor.jpg"
+            alt="Needora connected neighbourhood watercolor sketch featuring café, boutique, Indian skyline, hospital, auto service, and golden location pin"
+            referrerPolicy="no-referrer"
+            loading="lazy"
+            className="block w-full h-[165px] sm:h-[225px] lg:h-[288px] object-cover object-[50%_65%] brightness-[1.03] contrast-[1.04] mix-blend-multiply select-none pointer-events-none"
+          />
         </div>
       </div>
     </footer>

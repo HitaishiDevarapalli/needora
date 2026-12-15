@@ -22,9 +22,9 @@ function createRadialShadowTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d');
   if (ctx) {
     const grad = ctx.createRadialGradient(64, 64, 4, 64, 64, 60);
-    grad.addColorStop(0, 'rgba(2, 16, 11, 0.72)');
-    grad.addColorStop(0.55, 'rgba(2, 16, 11, 0.28)');
-    grad.addColorStop(1, 'rgba(2, 16, 11, 0)');
+    grad.addColorStop(0, 'rgba(16, 35, 71, 0.58)');
+    grad.addColorStop(0.55, 'rgba(16, 35, 71, 0.22)');
+    grad.addColorStop(1, 'rgba(16, 35, 71, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 128, 128);
   }
@@ -125,19 +125,19 @@ export default function DoraWalkingLauncher({ onOpen }: { onOpen: () => void }) 
         // Fallback cleanly to studio directional + hemisphere rig
       }
 
-      const hemiLight = new THREE.HemisphereLight('#fff4d6', '#0a3a27', 0.85);
-      const keyLight = new THREE.DirectionalLight('#fff6df', 1.75);
+      const hemiLight = new THREE.HemisphereLight('#fff5de', '#102347', 0.88);
+      const keyLight = new THREE.DirectionalLight('#fff6e2', 1.75);
       keyLight.position.set(3.2, 5.2, 4.8);
-      const fillLight = new THREE.PointLight('#6ee7b7', 2.4, 14);
+      const fillLight = new THREE.PointLight('#e8c574', 2.2, 14);
       fillLight.position.set(-3.0, 1.8, 2.8);
       const goldRim = new THREE.PointLight('#f3cf78', 2.8, 12);
       goldRim.position.set(1.6, 2.6, -2.2);
       scene.add(hemiLight, keyLight, fillLight, goldRim);
 
-      // Royal Obsidian, Emerald & Brushed Champagne Gold PBR Materials
+      // Warm Ivory Pearl, Royal Heritage Blue & Brushed Champagne Gold PBR Materials
       const ceramicMat = trackMat(
         new THREE.MeshPhysicalMaterial({
-          color: '#f2f8f4',
+          color: '#faf6ee',
           metalness: 0.16,
           roughness: 0.16,
           clearcoat: 0.95,
@@ -158,9 +158,9 @@ export default function DoraWalkingLauncher({ onOpen }: { onOpen: () => void }) 
 
       const emeraldArmorMat = trackMat(
         new THREE.MeshPhysicalMaterial({
-          color: '#0e4731',
+          color: '#153060',
           metalness: 0.58,
-          roughness: 0.26,
+          roughness: 0.24,
           clearcoat: 0.65,
           clearcoatRoughness: 0.14,
         })
@@ -168,7 +168,7 @@ export default function DoraWalkingLauncher({ onOpen }: { onOpen: () => void }) 
 
       const jointMat = trackMat(
         new THREE.MeshStandardMaterial({
-          color: '#08261a',
+          color: '#1b2640',
           metalness: 0.78,
           roughness: 0.3,
         })
@@ -176,22 +176,22 @@ export default function DoraWalkingLauncher({ onOpen }: { onOpen: () => void }) 
 
       const visorMat = trackMat(
         new THREE.MeshPhysicalMaterial({
-          color: '#03110b',
+          color: '#091428',
           metalness: 0.22,
           roughness: 0.06,
           clearcoat: 0.75,
           clearcoatRoughness: 0.06,
-          envMapIntensity: 0.35,
+          envMapIntensity: 0.38,
         })
       );
 
       const eyeGlowMat = trackMat(
         new THREE.MeshStandardMaterial({
-          color: '#9bfad0',
-          emissive: '#34d399',
-          emissiveIntensity: 2.4,
+          color: '#f7df96',
+          emissive: '#d9a032',
+          emissiveIntensity: 2.2,
           roughness: 0.15,
-          metalness: 0.1,
+          metalness: 0.15,
         })
       );
 
@@ -968,17 +968,17 @@ export default function DoraWalkingLauncher({ onOpen }: { onOpen: () => void }) 
                 <defs>
                   <radialGradient id="doraPearl" cx="34%" cy="24%" r="74%">
                     <stop offset="0%" stopColor="#ffffff" />
-                    <stop offset="58%" stopColor="#e5f0e9" />
-                    <stop offset="100%" stopColor="#9ab6a7" />
+                    <stop offset="58%" stopColor="#f5efe3" />
+                    <stop offset="100%" stopColor="#cfc2ad" />
                   </radialGradient>
                   <linearGradient id="doraGold" x1="0%" y1="0%" x2="100%" y2="100%">
                     <stop offset="0%" stopColor="#fff4cc" />
-                    <stop offset="50%" stopColor="#ebc363" />
+                    <stop offset="50%" stopColor="#e8c574" />
                     <stop offset="100%" stopColor="#b88424" />
                   </linearGradient>
                   <radialGradient id="doraVisor" cx="50%" cy="35%" r="65%">
-                    <stop offset="0%" stopColor="#0b281c" />
-                    <stop offset="100%" stopColor="#020c08" />
+                    <stop offset="0%" stopColor="#162d57" />
+                    <stop offset="100%" stopColor="#091428" />
                   </radialGradient>
                 </defs>
                 {/* Floating Royal Gold Halo */}
@@ -989,19 +989,19 @@ export default function DoraWalkingLauncher({ onOpen }: { onOpen: () => void }) 
                   ry="12"
                   stroke="url(#doraGold)"
                   strokeWidth="2.4"
-                  strokeOpacity="0.82"
+                  strokeOpacity="0.86"
                   className={styles.fallbackHalo}
                 />
                 {/* Contact Shadow */}
-                <ellipse cx="60" cy="126" rx="22" ry="4.5" fill="rgba(2,16,11,0.55)" />
-                {/* Legs & Emerald-Gold Boots */}
+                <ellipse cx="60" cy="126" rx="22" ry="4.5" fill="rgba(16,35,71,0.42)" />
+                {/* Legs & Royal Blue-Gold Boots */}
                 <g className={styles.fallbackLeftLeg}>
                   <rect x="44" y="96" width="11" height="18" rx="5.5" fill="url(#doraPearl)" />
-                  <rect x="41" y="110" width="16" height="10" rx="5" fill="#0d442e" stroke="url(#doraGold)" strokeWidth="1.6" />
+                  <rect x="41" y="110" width="16" height="10" rx="5" fill="#153060" stroke="url(#doraGold)" strokeWidth="1.6" />
                 </g>
                 <g className={styles.fallbackRightLeg}>
                   <rect x="65" y="96" width="11" height="18" rx="5.5" fill="url(#doraPearl)" />
-                  <rect x="63" y="110" width="16" height="10" rx="5" fill="#0d442e" stroke="url(#doraGold)" strokeWidth="1.6" />
+                  <rect x="63" y="110" width="16" height="10" rx="5" fill="#153060" stroke="url(#doraGold)" strokeWidth="1.6" />
                 </g>
                 {/* Left Arm */}
                 <g>
@@ -1017,21 +1017,21 @@ export default function DoraWalkingLauncher({ onOpen }: { onOpen: () => void }) 
                 {/* Torso & Gold Collar */}
                 <rect x="37" y="64" width="46" height="38" rx="19" fill="url(#doraPearl)" stroke="url(#doraGold)" strokeWidth="1.8" />
                 <ellipse cx="60" cy="65" rx="18" ry="4.5" fill="url(#doraGold)" />
-                <circle cx="60" cy="83" r="9.5" fill="#04150e" stroke="url(#doraGold)" strokeWidth="1.8" />
-                <circle cx="60" cy="83" r="4.8" fill="#4af2a1" />
+                <circle cx="60" cy="83" r="9.5" fill="#091428" stroke="url(#doraGold)" strokeWidth="1.8" />
+                <circle cx="60" cy="83" r="4.8" fill="#f3d586" />
                 {/* Crown Crest & Ear Pods */}
-                <rect x="19" y="29" width="9" height="18" rx="4.5" fill="#0d442e" stroke="url(#doraGold)" strokeWidth="1.6" />
-                <rect x="92" y="29" width="9" height="18" rx="4.5" fill="#0d442e" stroke="url(#doraGold)" strokeWidth="1.6" />
+                <rect x="19" y="29" width="9" height="18" rx="4.5" fill="#153060" stroke="url(#doraGold)" strokeWidth="1.6" />
+                <rect x="92" y="29" width="9" height="18" rx="4.5" fill="#153060" stroke="url(#doraGold)" strokeWidth="1.6" />
                 <path d="M50 11 Q60 4 70 11" stroke="url(#doraGold)" strokeWidth="3" strokeLinecap="round" />
                 {/* Pearl Helmet */}
                 <rect x="25" y="13" width="70" height="50" rx="25" fill="url(#doraPearl)" stroke="url(#doraGold)" strokeWidth="2" />
-                {/* Glossy Smoked-Obsidian Visor */}
+                {/* Glossy Royal Obsidian Visor */}
                 <rect x="33" y="22" width="54" height="32" rx="16" fill="url(#doraVisor)" stroke="url(#doraGold)" strokeWidth="1.4" />
-                {/* Glowing Emerald Eyes + Specular Catchlights */}
+                {/* Glowing Champagne Gold Eyes + Specular Catchlights */}
                 <g className={styles.fallbackEyes}>
-                  <rect x="45" y="31" width="8.5" height="13" rx="4.25" fill="#4af2a1" />
+                  <rect x="45" y="31" width="8.5" height="13" rx="4.25" fill="#f3d586" />
                   <circle cx="47.8" cy="34.5" r="2" fill="#ffffff" />
-                  <rect x="66.5" y="31" width="8.5" height="13" rx="4.25" fill="#4af2a1" />
+                  <rect x="66.5" y="31" width="8.5" height="13" rx="4.25" fill="#f3d586" />
                   <circle cx="69.3" cy="34.5" r="2" fill="#ffffff" />
                 </g>
               </svg>

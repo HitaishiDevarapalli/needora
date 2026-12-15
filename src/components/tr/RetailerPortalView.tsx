@@ -255,19 +255,19 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
   };
 
   return (
-    <div className="premium-site min-h-screen bg-[#041a12] text-[#ecfff4] flex flex-col lg:flex-row">
-      {/* Dark Emerald 3D Retailer Sidebar */}
-      <aside className="nd-3d-sidebar w-full lg:w-64 shrink-0 border-b lg:border-b-0 lg:border-r border-[#c8f9dc]/15 p-5 flex flex-col justify-between">
+    <div className="premium-site min-h-screen bg-[#faf7f2] text-[#241a14] flex flex-col lg:flex-row">
+      {/* Royal Heritage Prussian Blue Retailer Sidebar */}
+      <aside className="nd-3d-sidebar w-full lg:w-64 shrink-0 border-b lg:border-b-0 lg:border-r border-[#e8c574]/20 p-5 flex flex-col justify-between text-[#faf7f2]">
         <div>
-          <div className="flex items-center justify-between pb-5 border-b border-[#c8f9dc]/15">
-            <Link href="/" className="font-extrabold text-lg tracking-tight text-white">
-              Needora <span className="text-[#78edb0]">Retail</span>
+          <div className="flex items-center justify-between pb-5 border-b border-[#e8c574]/20">
+            <Link href="/" className="font-serif font-bold text-lg tracking-tight text-[#faf7f2]">
+              Needora <span className="text-[#f2d58a]">Retail</span>
             </Link>
           </div>
 
-          <div className="mt-4 rounded-xl border border-[#c8f9dc]/15 bg-[#0b291e]/80 p-3 text-xs">
-            <p className="font-bold text-white">{liveProfile?.business_name || 'Vijay Digitals - Benz Circle'}</p>
-            <p className="text-[#78edb0] font-semibold mt-0.5">
+          <div className="mt-4 rounded-xl border border-[#e8c574]/28 bg-[#faf7f2]/8 p-3 text-xs">
+            <p className="font-bold text-[#faf7f2]">{liveProfile?.business_name || 'Vijay Digitals - Benz Circle'}</p>
+            <p className="text-[#f2d58a] font-semibold mt-0.5">
               KYC {liveProfile?.kyc_status || 'Approved'} · {activePlan.toUpperCase()} Plan
             </p>
           </div>
@@ -282,7 +282,9 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
                   type="button"
                   onClick={() => setTab(item.key)}
                   className={`w-full flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-xs font-bold transition cursor-pointer ${
-                    active ? 'bg-[#78edb0] text-[#041a12] shadow-md' : 'text-[#b9f3ce] hover:bg-[#103729]'
+                    active
+                      ? 'bg-gradient-to-r from-[#f3d586] to-[#c69a3d] text-[#1b130e] shadow-md'
+                      : 'text-[#e5dccb] hover:bg-[#faf7f2]/10'
                   }`}
                 >
                   <Icon className="h-4 w-4" />
@@ -293,14 +295,14 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
           </nav>
         </div>
 
-        <div className="mt-6 pt-4 border-t border-[#c8f9dc]/15 text-xs space-y-2">
-          <Link href="/auth/mfa-verify" className="flex items-center gap-1.5 text-[#78edb0] hover:underline">
+        <div className="mt-6 pt-4 border-t border-[#e8c574]/20 text-xs space-y-2">
+          <Link href="/auth/mfa-verify" className="flex items-center gap-1.5 text-[#f2d58a] hover:underline">
             <ShieldCheck className="h-4 w-4" /> TOTP AAL2 Active
           </Link>
-          <Link href="/locations" className="block text-[#a6d4bc] hover:text-white">
+          <Link href="/locations" className="block text-[#d8ccb8] hover:text-white">
             Store Coverage Map →
           </Link>
-          <Link href="/" className="block text-[#a6d4bc] hover:text-white">
+          <Link href="/" className="block text-[#d8ccb8] hover:text-white">
             ← Back to Public Marketplace
           </Link>
         </div>
@@ -309,8 +311,8 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
       {/* Main Content */}
       <main className="flex-1 p-6 md:p-8 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <NeedoraLogo dark />
-          <span className="rounded-full bg-[#103729] border border-[#78edb0]/35 px-3.5 py-1.5 text-xs font-bold text-[#97f9c3]">
+          <NeedoraLogo variant="light" />
+          <span className="rounded-full bg-[#faf4e6] border border-[#c69a3d]/45 px-3.5 py-1.5 text-xs font-bold text-[#8c6419]">
             0% Consumer Commission · B2B Subscription Active
           </span>
         </div>
@@ -324,10 +326,10 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
         />
 
         {syncState.banner && (
-          <div className="rounded-xl border border-[#78edb0]/30 bg-[#0b291e] px-4 py-2.5 text-xs font-semibold text-[#c8f9dc] flex items-center justify-between gap-3">
+          <div className="rounded-xl border border-[#c69a3d]/35 bg-[#faf4e6] px-4 py-2.5 text-xs font-semibold text-[#102347] flex items-center justify-between gap-3">
             <span>{syncState.banner}</span>
             {syncState.authRequired && (
-              <Link href="/login" className="shrink-0 rounded-lg bg-[#78edb0] px-3 py-1 text-[#041a12] font-bold">
+              <Link href="/login" className="shrink-0 rounded-lg bg-[#102347] px-3 py-1 text-[#faf7f2] font-bold">
                 Sign In &rarr;
               </Link>
             )}
@@ -337,33 +339,33 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
         {tab === 'dashboard' && (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="nd-3d-card rounded-2xl p-5">
-              <p className="text-xs font-bold uppercase text-[#9cc9b1]">Published Products</p>
-              <p className="mt-2 text-3xl font-extrabold text-white">{products.length}</p>
+              <p className="text-xs font-bold uppercase text-[#5a4538]">Published Products</p>
+              <p className="mt-2 font-serif text-3xl font-semibold text-[#102347] tabular-nums">{products.length}</p>
             </div>
             <div className="nd-3d-card rounded-2xl p-5">
-              <p className="text-xs font-bold uppercase text-[#9cc9b1]">Active Store Branches</p>
-              <p className="mt-2 text-3xl font-extrabold text-white">{branches.length}</p>
+              <p className="text-xs font-bold uppercase text-[#5a4538]">Active Store Branches</p>
+              <p className="mt-2 font-serif text-3xl font-semibold text-[#102347] tabular-nums">{branches.length}</p>
             </div>
             <div className="nd-3d-card rounded-2xl p-5">
-              <p className="text-xs font-bold uppercase text-[#9cc9b1]">POS Consents Granted</p>
-              <p className="mt-2 text-3xl font-extrabold text-[#78edb0]">
+              <p className="text-xs font-bold uppercase text-[#5a4538]">POS Consents Granted</p>
+              <p className="mt-2 font-serif text-3xl font-semibold text-[#8c6419] tabular-nums">
                 {posRows.filter((r) => r.consent === 'granted').length}
               </p>
             </div>
             <div className="nd-3d-card rounded-2xl p-5">
-              <p className="text-xs font-bold uppercase text-[#9cc9b1]">Subscription Tier</p>
-              <p className="mt-2 text-3xl font-extrabold text-[#97f9c3] capitalize">{activePlan}</p>
+              <p className="text-xs font-bold uppercase text-[#5a4538]">Subscription Tier</p>
+              <p className="mt-2 font-serif text-3xl font-semibold text-[#102347] capitalize">{activePlan}</p>
             </div>
           </div>
         )}
 
         {tab === 'referrals' && (
           <section className="space-y-6">
-            <div className="rounded-2xl border border-[#78edb0]/30 bg-[#0b291e]/90 p-5 text-xs text-[#c8f9dc]">
-              <p className="font-extrabold text-sm text-white">
+            <div className="rounded-2xl border border-[#c69a3d]/35 bg-[#f4ede2] p-5 text-xs text-[#241a14]">
+              <p className="font-serif font-semibold text-base text-[#102347]">
                 Offline Purchase Ingestion &amp; Referral Engine (The Vijay Digitals Workflow)
               </p>
-              <p className="mt-1 text-[#a6d4bc]">
+              <p className="mt-1 text-[#5a4538]">
                 1. Ingest offline POS invoice (`pos_sales_imports`) → 2. Customer receives WhatsApp interactive Accept/Reject button (`customer_consents`) → 3. Dispatch technician referral ONLY when consent = granted (`service_referrals`).
               </p>
             </div>
@@ -373,23 +375,23 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
                 value={newCustomer}
                 onChange={(e) => setNewCustomer(e.target.value)}
                 placeholder="Buyer Full Name"
-                className="rounded-xl border border-[#c8f9dc]/25 bg-[#041a12] text-white placeholder-[#7ca992] px-3 py-2 text-xs"
+                className="rounded-xl border border-[#5c3e2e]/20 bg-white text-[#241a14] placeholder-[#7c6658] px-3 py-2 text-xs"
               />
               <input
                 value={newItem}
                 onChange={(e) => setNewItem(e.target.value)}
                 placeholder="Product (e.g. Split AC)"
-                className="rounded-xl border border-[#c8f9dc]/25 bg-[#041a12] text-white placeholder-[#7ca992] px-3 py-2 text-xs"
+                className="rounded-xl border border-[#5c3e2e]/20 bg-white text-[#241a14] placeholder-[#7c6658] px-3 py-2 text-xs"
               />
               <input
                 value={newInvoice}
                 onChange={(e) => setNewInvoice(e.target.value)}
                 placeholder="Tax Invoice #"
-                className="rounded-xl border border-[#c8f9dc]/25 bg-[#041a12] text-white placeholder-[#7ca992] px-3 py-2 text-xs"
+                className="rounded-xl border border-[#5c3e2e]/20 bg-white text-[#241a14] placeholder-[#7c6658] px-3 py-2 text-xs"
               />
               <button
                 type="submit"
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#78edb0] px-4 py-2 text-xs font-bold text-[#041a12] hover:bg-[#97f9c3] cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#102347] px-4 py-2 text-xs font-bold text-[#faf7f2] hover:bg-[#1a3666] cursor-pointer"
               >
                 <Plus className="h-4 w-4" /> Ingest Offline Sale
               </button>
@@ -399,17 +401,17 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
               {posRows.map((row) => (
                 <div key={row.id} className="nd-3d-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
                   <div>
-                    <p className="text-xs font-mono text-[#9cc9b1]">
+                    <p className="text-xs font-mono text-[#7a6250]">
                       {row.id} · Invoice {row.invoice} · {row.mobileMasked}
                     </p>
-                    <p className="font-bold text-white">
+                    <p className="font-bold text-[#102347]">
                       {row.customerName} — {row.item}
                     </p>
-                    <p className="text-xs mt-1 text-[#a6d4bc]">
+                    <p className="text-xs mt-1 text-[#5a4538]">
                       WhatsApp Consent:{' '}
                       <span
                         className={`font-bold uppercase ${
-                          row.consent === 'granted' ? 'text-[#78edb0]' : 'text-amber-300'
+                          row.consent === 'granted' ? 'text-emerald-700' : 'text-[#8c6419]'
                         }`}
                       >
                         {row.consent}
@@ -427,7 +429,7 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
                             prev.map((x) => (x.id === row.id ? { ...x, consent: 'granted' } : x))
                           )
                         }
-                        className="rounded-xl bg-[#78edb0] px-3.5 py-2 text-xs font-bold text-[#041a12] cursor-pointer"
+                        className="nd-3d-gold-btn rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer"
                       >
                         Simulate Customer WhatsApp Accept
                       </button>
@@ -444,13 +446,13 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
                             )
                           )
                         }
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-400 px-3.5 py-2 text-xs font-bold text-[#041a12] cursor-pointer"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#102347] px-3.5 py-2 text-xs font-bold text-[#faf7f2] cursor-pointer"
                       >
                         <Send className="h-3.5 w-3.5" /> Dispatch Installer Referral
                       </button>
                     )}
                     {row.referralDispatched && (
-                      <span className="inline-flex items-center gap-1 rounded-xl border border-[#78edb0]/35 bg-[#103729] px-3 py-1.5 text-xs font-bold text-[#97f9c3]">
+                      <span className="inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800">
                         <CheckCircle2 className="h-4 w-4" /> Dispatched
                       </span>
                     )}
@@ -472,21 +474,21 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
               <div
                 key={p.code}
                 className={`nd-3d-card rounded-2xl p-5 flex flex-col justify-between ${
-                  activePlan === p.code ? 'ring-2 ring-[#78edb0]/60' : ''
+                  activePlan === p.code ? 'ring-2 ring-[#c69a3d]' : ''
                 }`}
               >
                 <div>
-                  <h3 className="font-extrabold text-white">{p.name}</h3>
-                  <p className="mt-2 text-2xl font-extrabold text-[#78edb0]">{p.price}</p>
-                  <p className="mt-2 text-xs text-[#a6d4bc]">{p.perks}</p>
+                  <h3 className="font-serif font-semibold text-lg text-[#102347]">{p.name}</h3>
+                  <p className="mt-2 text-2xl font-extrabold text-[#8c6419] tabular-nums">{p.price}</p>
+                  <p className="mt-2 text-xs text-[#5a4538]">{p.perks}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setActivePlan(p.code)}
                   className={`mt-5 rounded-xl px-4 py-2 text-xs font-bold cursor-pointer ${
                     activePlan === p.code
-                      ? 'bg-[#78edb0] text-[#041a12]'
-                      : 'border border-[#c8f9dc]/30 bg-[#103729] text-white hover:bg-[#164a37]'
+                      ? 'nd-3d-gold-btn'
+                      : 'bg-[#102347] text-[#faf7f2] hover:bg-[#1a3666]'
                   }`}
                 >
                   {activePlan === p.code ? 'Active Plan' : 'Activate via Razorpay B2B'}
@@ -501,8 +503,8 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
             {branches.map((b) => (
               <div key={b.id} className="nd-3d-card rounded-2xl p-4 flex items-center justify-between">
                 <div>
-                  <p className="font-bold text-white">{b.name}</p>
-                  <p className="text-xs text-[#a6d4bc]">{b.city} · Pincode {b.pincode}</p>
+                  <p className="font-bold text-[#102347]">{b.name}</p>
+                  <p className="text-xs text-[#5a4538]">{b.city} · Pincode {b.pincode}</p>
                 </div>
                 <button
                   type="button"
@@ -517,8 +519,8 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
                   }}
                   className={`rounded-full px-3 py-1 text-xs font-bold cursor-pointer ${
                     b.active
-                      ? 'bg-[#103729] border border-[#78edb0]/40 text-[#97f9c3]'
-                      : 'bg-white/10 text-[#a6d4bc]'
+                      ? 'bg-emerald-50 border border-emerald-200 text-emerald-800'
+                      : 'bg-[#f4ede2] text-[#5a4538]'
                   }`}
                 >
                   {b.active ? 'Active Branch' : 'Paused'}
@@ -535,18 +537,18 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
                 value={newProdName}
                 onChange={(e) => setNewProdName(e.target.value)}
                 placeholder="Product Name (e.g. LG 1.5T AC)"
-                className="sm:col-span-2 rounded-xl border border-[#c8f9dc]/25 bg-[#041a12] text-white placeholder-[#7ca992] px-3 py-2 text-xs"
+                className="sm:col-span-2 rounded-xl border border-[#5c3e2e]/20 bg-white text-[#241a14] placeholder-[#7c6658] px-3 py-2 text-xs"
               />
               <input
                 value={newProdBrand}
                 onChange={(e) => setNewProdBrand(e.target.value)}
                 placeholder="Brand"
-                className="rounded-xl border border-[#c8f9dc]/25 bg-[#041a12] text-white placeholder-[#7ca992] px-3 py-2 text-xs"
+                className="rounded-xl border border-[#5c3e2e]/20 bg-white text-[#241a14] placeholder-[#7c6658] px-3 py-2 text-xs"
               />
               <select
                 value={newProdCategory}
                 onChange={(e) => setNewProdCategory(e.target.value)}
-                className="rounded-xl border border-[#c8f9dc]/25 bg-[#041a12] text-white px-3 py-2 text-xs"
+                className="rounded-xl border border-[#5c3e2e]/20 bg-white text-[#241a14] px-3 py-2 text-xs"
               >
                 {(adminCategories.length > 0
                   ? adminCategories
@@ -560,11 +562,11 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
                 value={newProdPrice}
                 onChange={(e) => setNewProdPrice(e.target.value)}
                 placeholder="Price ₹"
-                className="rounded-xl border border-[#c8f9dc]/25 bg-[#041a12] text-white placeholder-[#7ca992] px-3 py-2 text-xs"
+                className="rounded-xl border border-[#5c3e2e]/20 bg-white text-[#241a14] placeholder-[#7c6658] px-3 py-2 text-xs"
               />
               <button
                 type="submit"
-                className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#78edb0] px-3 py-2 text-xs font-bold text-[#041a12] hover:bg-[#97f9c3] cursor-pointer"
+                className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#102347] px-3 py-2 text-xs font-bold text-[#faf7f2] hover:bg-[#1a3666] cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" /> Add Product
               </button>
@@ -573,11 +575,11 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
             {products.map((p: any) => (
               <div key={p.id} className="nd-3d-card rounded-2xl p-4 flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-[11px] font-bold uppercase text-[#9cc9b1]">
+                  <p className="text-[11px] font-bold uppercase text-[#8c6419]">
                     {p.brand} {p.moderationStatus ? `· Status: ${p.moderationStatus}` : ''}
                   </p>
-                  <p className="font-bold text-white">{p.name}</p>
-                  <p className="text-xs font-semibold text-[#78edb0]">
+                  <p className="font-bold text-[#102347]">{p.name}</p>
+                  <p className="text-xs font-semibold text-[#5a4538] tabular-nums">
                     ₹{p.price.toLocaleString('en-IN')} (MRP ₹{p.mrp.toLocaleString('en-IN')})
                   </p>
                 </div>
@@ -594,8 +596,8 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
                   }}
                   className={`rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer ${
                     p.available
-                      ? 'bg-[#103729] border border-[#78edb0]/40 text-[#97f9c3]'
-                      : 'bg-rose-950/70 border border-rose-400/35 text-rose-200'
+                      ? 'bg-emerald-50 border border-emerald-200 text-emerald-800'
+                      : 'bg-rose-50 border border-rose-200 text-rose-700'
                   }`}
                 >
                   {p.available ? 'In Stock' : 'Hidden'}
@@ -612,37 +614,37 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
                 value={newReelCaption}
                 onChange={(e) => setNewReelCaption(e.target.value)}
                 placeholder="Reel Caption (e.g. Summer AC Deal)"
-                className="rounded-xl border border-[#c8f9dc]/25 bg-[#041a12] text-white placeholder-[#7ca992] px-3 py-2 text-xs"
+                className="rounded-xl border border-[#5c3e2e]/20 bg-white text-[#241a14] placeholder-[#7c6658] px-3 py-2 text-xs"
               />
               <input
                 value={newReelUrl}
                 onChange={(e) => setNewReelUrl(e.target.value)}
                 placeholder="Video URL / Storage Path"
-                className="rounded-xl border border-[#c8f9dc]/25 bg-[#041a12] text-white placeholder-[#7ca992] px-3 py-2 text-xs"
+                className="rounded-xl border border-[#5c3e2e]/20 bg-white text-[#241a14] placeholder-[#7c6658] px-3 py-2 text-xs"
               />
               <button
                 type="submit"
-                className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#78edb0] px-4 py-2 text-xs font-bold text-[#041a12] hover:bg-[#97f9c3] cursor-pointer"
+                className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#102347] px-4 py-2 text-xs font-bold text-[#faf7f2] hover:bg-[#1a3666] cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" /> Submit Reel for Approval
               </button>
             </form>
-            <div className="nd-3d-card rounded-2xl p-5 text-xs text-[#a6d4bc]">
-              Submitted ~10s 9:16 reels go into Admin Moderation (<code className="font-mono text-[#78edb0]">moderation_status = &apos;pending&apos;</code>) and appear on Customer Reels automatically once approved.
+            <div className="nd-3d-card rounded-2xl p-5 text-xs text-[#5a4538]">
+              Submitted ~10s 9:16 reels go into Admin Moderation (<code className="font-mono text-[#102347]">moderation_status = &apos;pending&apos;</code>) and appear on Customer Reels automatically once approved.
             </div>
           </div>
         )}
 
         {(tab === 'leads' || tab === 'settings') && (
           <div className="nd-3d-card rounded-2xl p-6 space-y-3">
-            <h2 className="font-bold text-white capitalize">{tab} Workspace Ready</h2>
-            <p className="text-xs text-[#a6d4bc]">
+            <h2 className="font-serif text-lg font-semibold text-[#102347] capitalize">{tab} Workspace Ready</h2>
+            <p className="text-xs text-[#5a4538]">
               {tab === 'leads' && 'Incoming WhatsApp and Needora product reservation enquiries directed to your physical store.'}
               {tab === 'settings' && 'Manage Google Authenticator AAL2 credentials, GSTIN display, and business pause status (/merchant/deactivate).'}
             </p>
             <Link
               href={tab === 'settings' ? '/merchant/deactivate' : '/auth/mfa-setup'}
-              className="inline-block rounded-xl bg-[#78edb0] px-4 py-2 text-xs font-bold text-[#041a12] hover:bg-[#97f9c3]"
+              className="inline-block rounded-xl bg-[#102347] px-4 py-2 text-xs font-bold text-[#faf7f2] hover:bg-[#1a3666]"
             >
               {tab === 'settings' ? 'Manage Business Visibility' : 'Configure 2FA Authenticator'}
             </Link>

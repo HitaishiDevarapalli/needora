@@ -107,27 +107,41 @@ export default function LocationsPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#97f9c3] hover:text-white transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#000080] hover:text-[#000060] transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Storefront
           </Link>
-          <button
-            type="button"
-            onClick={() => selectCity(chosen, true)}
-            className="nd-3d-gold-btn inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold cursor-pointer"
-          >
-            <Navigation className="h-3.5 w-3.5" />
-            <span>Explore {chosen.city} Now</span>
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <a
+              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                `${chosen.city}, ${chosen.state}`
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#000080] bg-white px-4 py-2 text-xs font-bold text-[#000080] transition-colors hover:bg-[#000080] hover:text-white"
+            >
+              <MapPin className="h-3.5 w-3.5" />
+              <span>Open in Google Maps</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
+            <button
+              type="button"
+              onClick={() => selectCity(chosen, true)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#000080] px-4 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#000060] cursor-pointer"
+            >
+              <Navigation className="h-3.5 w-3.5" />
+              <span>Explore {chosen.city} Now</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </div>
 
         <div className="space-y-2">
           <span className="eyebrow">GOOGLE MAPS NEIGHBOURHOOD EXPLORER</span>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#111827] tracking-tight">
             Choose Your Neighbourhood
           </h1>
-          <p className="text-sm text-[#b9f3ce]/85 max-w-2xl">
+          <p className="text-sm text-[#525B6B] max-w-2xl">
             Explore Nidamanuru, Vijayawada &amp; Ramavarapadu on interactive Google Maps, check
             live driving routes, or pin your exact area to filter nearby verified shops and service
             experts.
@@ -153,7 +167,7 @@ export default function LocationsPage() {
           }}
         />
 
-        {/* Neighbourhood 3D Glass Cards */}
+        {/* Neighbourhood Cards */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {NEIGHBOURHOODS.map((c) => {
             const active = chosen.city === c.city;
@@ -163,19 +177,19 @@ export default function LocationsPage() {
                 type="button"
                 onClick={() => selectCity(c, false)}
                 onDoubleClick={() => selectCity(c, true)}
-                className={`nd-3d-card rounded-2xl p-5 text-left cursor-pointer ${
-                  active ? 'ring-2 ring-[#78edb0] bg-[#0f3829]' : ''
+                className={`nd-3d-card rounded-2xl p-5 text-left cursor-pointer transition-all ${
+                  active ? 'ring-2 ring-[#000080] bg-white' : 'bg-white'
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <span className="nd-3d-icon-orb w-9 h-9 rounded-xl flex items-center justify-center">
                     <MapPin className="h-4 w-4" />
                   </span>
-                  {active && <CheckCircle2 className="h-4 w-4 text-[#78edb0]" />}
+                  {active && <CheckCircle2 className="h-4 w-4 text-[#000080]" />}
                 </div>
-                <h2 className="mt-3.5 font-display text-base font-bold text-white">{c.city}</h2>
-                <p className="text-xs text-[#9ec4ae]">{c.state}</p>
-                <p className="mt-2.5 text-[11px] font-semibold text-[#78edb0]">{c.stores}</p>
+                <h2 className="mt-3.5 font-serif text-base font-bold text-[#111827]">{c.city}</h2>
+                <p className="text-xs text-[#525B6B]">{c.state}</p>
+                <p className="mt-2.5 text-[11px] font-bold text-[#000080]">{c.stores}</p>
               </button>
             );
           })}

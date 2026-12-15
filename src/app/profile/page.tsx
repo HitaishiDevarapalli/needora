@@ -74,14 +74,14 @@ export default function CustomerProfilePage() {
   const displayState = dbProfile?.state || session?.state || 'Andhra Pradesh';
 
   return (
-    <div className="premium-site min-h-screen flex flex-col">
+    <div className="premium-site min-h-screen flex flex-col bg-white text-[#111827]">
       <Header />
       <main className="nd-perspective mx-auto w-full max-w-5xl flex-1 px-4 py-8 space-y-6">
         <Dashboard3DBanner
           eyebrow="CUSTOMER PORTAL"
           title={displayName}
           subtitle={`${displayMobile} · ${displayState}`}
-          badgeText="Needora Account"
+          badgeText="Needora Member"
           accent="emerald"
           icon={<span className="text-xl font-bold">{displayName.charAt(0).toUpperCase()}</span>}
           rightSlot={
@@ -96,7 +96,7 @@ export default function CustomerProfilePage() {
               {!authLoading && !authenticated && !session && !dbProfile && (
                 <Link
                   href="/login"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#c8f9dc]/35 bg-[#0e3627]/85 px-4 py-2 text-xs font-bold text-white hover:bg-[#154c37]"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#000080] bg-white px-4 py-2 text-xs font-bold text-[#000080] hover:bg-[#000080] hover:text-white transition"
                 >
                   Sign In
                 </Link>
@@ -106,7 +106,7 @@ export default function CustomerProfilePage() {
         />
 
         {/* Quick 4-Portal Switcher */}
-        <section className="grid gap-3 sm:grid-cols-3">
+        <section className="grid gap-3.5 sm:grid-cols-3">
           <Link
             href="/retailer"
             className="nd-3d-card rounded-2xl p-4 flex items-center justify-between gap-3"
@@ -116,11 +116,11 @@ export default function CustomerProfilePage() {
                 <Store className="h-5 w-5" />
               </span>
               <div>
-                <p className="text-xs font-bold text-white">Retailer Portal</p>
-                <p className="text-[11px] text-[#a6d4bc]">Manage store, POS &amp; maps</p>
+                <p className="text-xs font-bold text-[#111827]">Retailer Portal</p>
+                <p className="text-[11px] text-[#525B6B]">Manage store, POS &amp; maps</p>
               </div>
             </div>
-            <ChevronRight className="h-4 w-4 text-[#78edb0]" />
+            <ChevronRight className="h-4 w-4 text-[#000080]" />
           </Link>
           <Link
             href="/service-partner"
@@ -131,11 +131,11 @@ export default function CustomerProfilePage() {
                 <Wrench className="h-5 w-5" />
               </span>
               <div>
-                <p className="text-xs font-bold text-white">Service Partner Portal</p>
-                <p className="text-[11px] text-[#a6d4bc]">Bookings, leads &amp; coverage</p>
+                <p className="text-xs font-bold text-[#111827]">Service Partner Portal</p>
+                <p className="text-[11px] text-[#525B6B]">Bookings, leads &amp; coverage</p>
               </div>
             </div>
-            <ChevronRight className="h-4 w-4 text-[#78edb0]" />
+            <ChevronRight className="h-4 w-4 text-[#000080]" />
           </Link>
           <Link
             href="/admin"
@@ -146,21 +146,21 @@ export default function CustomerProfilePage() {
                 <ShieldCheck className="h-5 w-5" />
               </span>
               <div>
-                <p className="text-xs font-bold text-white">Admin Console</p>
-                <p className="text-[11px] text-[#a6d4bc]">Verification &amp; operations</p>
+                <p className="text-xs font-bold text-[#111827]">Admin Console</p>
+                <p className="text-[11px] text-[#525B6B]">Verification &amp; operations</p>
               </div>
             </div>
-            <ChevronRight className="h-4 w-4 text-[#78edb0]" />
+            <ChevronRight className="h-4 w-4 text-[#000080]" />
           </Link>
         </section>
 
-        {/* Exact 12-Item Profile Navigation with Unified 3D Emerald Card Grid */}
+        {/* Exact 12-Item Profile Navigation */}
         <section className="nd-3d-surface rounded-3xl overflow-hidden p-5 sm:p-6 space-y-4">
-          <div className="flex items-center justify-between border-b border-[#c8f9dc]/18 pb-3">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#78edb0]">
+          <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3.5">
+            <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#000080]">
               Customer Account &amp; Partner Controls (12 Modules)
             </h2>
-            <span className="text-[11px] font-semibold text-[#a6d4bc]">3D Emerald Workspace</span>
+            <span className="text-[11px] font-semibold text-[#525B6B]">Member Workspace</span>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {PROFILE_MENU_ITEMS.map((item) => {
@@ -175,7 +175,7 @@ export default function CustomerProfilePage() {
                     <div
                       className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
                         item.destructive
-                          ? 'bg-red-500/20 text-red-300 border border-red-400/35'
+                          ? 'bg-rose-50 text-rose-700 border border-rose-200'
                           : 'nd-3d-icon-orb'
                       }`}
                     >
@@ -184,15 +184,15 @@ export default function CustomerProfilePage() {
                     <div className="min-w-0">
                       <p
                         className={`text-sm font-bold truncate ${
-                          item.destructive ? 'text-red-300' : 'text-white'
+                          item.destructive ? 'text-rose-700' : 'text-[#111827]'
                         }`}
                       >
                         {item.label}
                       </p>
-                      <p className="text-xs text-[#a6d4bc] line-clamp-1">{item.desc}</p>
+                      <p className="text-xs text-[#525B6B] line-clamp-1">{item.desc}</p>
                     </div>
                   </div>
-                  <ChevronRight className="h-4 w-4 text-[#78edb0]/70 shrink-0" />
+                  <ChevronRight className="h-4 w-4 text-[#000080]/75 shrink-0" />
                 </Link>
               );
             })}

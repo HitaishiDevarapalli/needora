@@ -5,8 +5,11 @@ import Link from 'next/link';
 import {
   ArrowRight,
   ArrowUpRight,
+  BadgeCheck,
   Building2,
+  Clock3,
   Compass,
+  Handshake,
   ShoppingBag,
   Store,
   Wrench,
@@ -14,7 +17,10 @@ import {
 import Header from '@/components/Header';
 import DiscoveryHero from '@/components/DiscoveryHero';
 import NeedoraReelSlide from '@/components/NeedoraReelSlide';
-import TechnicalSlideshow from '@/components/TechnicalSlideshow';
+import StoreTemplateShowcase from '@/components/StoreTemplateShowcase';
+import RegionalHeritageShowcase from '@/components/RegionalHeritageShowcase';
+import TrendingPicksAndStorefronts from '@/components/TrendingPicksAndStorefronts';
+import AiStorefrontThreeSteps from '@/components/AiStorefrontThreeSteps';
 import PublishedPromotions from '@/components/PublishedPromotions';
 import Footer from '@/components/Footer';
 import NeedoraLogo from '@/components/NeedoraLogo';
@@ -24,6 +30,29 @@ import { DEFAULT_CITY, getStoredCity } from '@/lib/preferences';
 import { useCms } from '@/context/CmsContext';
 import brandStyles from './NeedoraBrandTheme.module.css';
 import heroStyles from './DiscoveryHero.module.css';
+
+const ROYAL_PILLARS = [
+  {
+    icon: Store,
+    title: 'Direct Local Boutiques',
+    detail: 'Authentic neighbourhood storefronts with real stock and same-day pickup.',
+  },
+  {
+    icon: BadgeCheck,
+    title: 'Needora Gold Verified',
+    detail: 'Manually vetted merchants honoured for consistency, quality, and care.',
+  },
+  {
+    icon: Clock3,
+    title: 'Live Doorstep Experts',
+    detail: 'Skilled home specialists booked in seconds with transparent arrival slots.',
+  },
+  {
+    icon: Handshake,
+    title: 'Zero Commission Promise',
+    detail: 'Fair local pricing that keeps every rupee inside your neighbourhood.',
+  },
+];
 
 export default function PremiumHome() {
   const { data, loading, error, refresh } = useMarketplace();
@@ -46,8 +75,44 @@ export default function PremiumHome() {
       <Header />
       <main>
         <DiscoveryHero city={city} categoriesEnabled={enabled('explore_categories')} />
+
+        {/* Clean Pure White Trust & Value Strip */}
+        <section
+          aria-label="Why shop with Needora"
+          className="border-y border-[#E5E7EB] bg-white py-10"
+        >
+          <div className="premium-container">
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {ROYAL_PILLARS.map((pillar) => {
+                const Icon = pillar.icon;
+                return (
+                  <div
+                    key={pillar.title}
+                    className="flex items-start gap-4 rounded-2xl border border-[#E5E7EB] bg-white p-4"
+                  >
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF0FA] text-[#000080]">
+                      <Icon size={19} strokeWidth={1.8} />
+                    </span>
+                    <div>
+                      <h3 className="font-serif text-[17px] font-semibold text-[#111827]">
+                        {pillar.title}
+                      </h3>
+                      <p className="mt-1 text-xs leading-relaxed text-[#525B6B]">
+                        {pillar.detail}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
         <NeedoraReelSlide />
-        <TechnicalSlideshow />
+        <RegionalHeritageShowcase />
+        <TrendingPicksAndStorefronts />
+        <StoreTemplateShowcase />
+        <AiStorefrontThreeSteps />
 
         <section className="local-edit-section">
           <div className="premium-container">
@@ -225,7 +290,7 @@ export default function PremiumHome() {
                 <NeedoraLogo variant="symbol" size="lg" />
               </div>
               <div>
-                <span className="eyebrow light">FOR THE PEOPLE WHO MAKE A PLACE</span>
+                <span className="eyebrow">FOR THE PEOPLE WHO MAKE A PLACE</span>
                 <h2>
                   Your business.
                   <br />
@@ -237,7 +302,7 @@ export default function PremiumHome() {
                   Bring your store or your skills to Needora. We’ll help your neighbourhood find
                   you.
                 </p>
-                <Link className="premium-button light-button" href="/profile/become-merchant">
+                <Link className="premium-button" href="/profile/become-merchant">
                   Become a local partner <ArrowUpRight size={18} />
                 </Link>
               </div>

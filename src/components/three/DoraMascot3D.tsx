@@ -130,21 +130,21 @@ export default function DoraMascot3D({
         // Fallback cleanly to studio directional + hemisphere lighting
       }
 
-      // Balanced studio lighting so pearl ceramic shines without washing out the dark obsidian visor
-      const hemi = new THREE.HemisphereLight('#fff4d8', '#093424', 0.72);
-      const keyLight = new THREE.DirectionalLight('#fff5dc', 1.45);
+      // Balanced studio lighting so warm ivory pearl ceramic shines against the deep royal visor
+      const hemi = new THREE.HemisphereLight('#fff5de', '#102347', 0.78);
+      const keyLight = new THREE.DirectionalLight('#fff6e2', 1.48);
       keyLight.position.set(3.2, 4.6, 4.4);
-      const rimLight = new THREE.PointLight('#f3cf78', 2.4, 12);
+      const rimLight = new THREE.PointLight('#f3cf78', 2.5, 12);
       rimLight.position.set(-2.6, 1.5, 2.2);
-      const underGlow = new THREE.PointLight('#34d399', 1.9, 9);
+      const underGlow = new THREE.PointLight('#d4a345', 1.8, 9);
       underGlow.position.set(0, -2.1, 1.4);
       scene.add(hemi, keyLight, rimLight, underGlow);
 
-      // Royal Pearl Ceramic, Smoked Obsidian Visor, Emerald & Brushed Champagne Gold Materials
+      // Warm Ivory Pearl Ceramic, Deep Royal Obsidian Visor, Heritage Blue & Brushed Champagne Gold Materials
       const shellMat = trackMat(
         new THREE.MeshPhysicalMaterial({
-          color: '#edf5ef',
-          metalness: 0.22,
+          color: '#faf6ee',
+          metalness: 0.2,
           roughness: 0.2,
           clearcoat: 0.9,
           clearcoatRoughness: 0.12,
@@ -161,21 +161,21 @@ export default function DoraMascot3D({
       );
       const visorMat = trackMat(
         new THREE.MeshPhysicalMaterial({
-          color: '#03120c',
-          metalness: 0.18,
+          color: '#091428',
+          metalness: 0.2,
           roughness: 0.08,
           clearcoat: 0.65,
           clearcoatRoughness: 0.08,
-          envMapIntensity: 0.35,
+          envMapIntensity: 0.38,
         })
       );
       const glowMat = trackMat(
         new THREE.MeshStandardMaterial({
-          color: '#8cfac5',
-          emissive: '#34d399',
-          emissiveIntensity: 2.1,
+          color: '#f7df96',
+          emissive: '#d9a032',
+          emissiveIntensity: 2.0,
           roughness: 0.14,
-          metalness: 0.1,
+          metalness: 0.15,
         })
       );
       const catchlightMat = trackMat(new THREE.MeshBasicMaterial({ color: '#ffffff' }));
@@ -192,8 +192,8 @@ export default function DoraMascot3D({
       );
       const earAccentMat = trackMat(
         new THREE.MeshStandardMaterial({
-          color: '#0f4730',
-          metalness: 0.55,
+          color: '#153060',
+          metalness: 0.58,
           roughness: 0.24,
         })
       );

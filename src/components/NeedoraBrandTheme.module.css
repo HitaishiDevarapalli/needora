@@ -1,53 +1,375 @@
-.brand.brand{--premium-ink:#f4fcf7;--premium-muted:#a9d6bc;--premium-paper:#041a12;--premium-line:rgba(200,249,220,0.2);--premium-green:#78edb0;--premium-orange:#97f9c3;--premium-sage:#103729;--premium-cream:#0a261c;--premium-brown:rgba(200,249,220,0.26);background:linear-gradient(180deg,#041a12 0%,#061f16 45%,#041710 100%)!important;color:#f4fcf7!important}
-.brand :global(.premium-header){background:rgba(4,26,18,0.88);border-color:rgba(200,249,220,0.18);backdrop-filter:blur(16px);box-shadow:0 12px 30px -18px rgba(0,0,0,0.65)}
-.brand :global(.site-utility){background:#03130d;border-bottom:1px solid rgba(200,249,220,0.12)}
-.brand :global(.live-dot){background:#78edb0;box-shadow:0 0 10px #78edb0}
-.brand :global(.brand-link) span[style],.brand :global(.premium-footer) span[style]{color:#ffffff!important}
-.brand :global(.needora-pin-body)>path{fill:#78edb0}
-.brand :global(.needora-pin-body)>circle{fill:#041a12}
-.brand :global(.header-icon),.brand :global(.header-sign-in),.brand :global(.hero-editorial) h1 em,.brand :global(.how-local-works) h2 em,.brand :global(.text-arrow){color:#78edb0}
-.brand :global(.text-arrow){border-color:rgba(120,237,176,0.45)}
-.brand :global(.desktop-navigation) a,.brand :global(.header-location) strong{color:#eaf8f0}
-.brand :global(.desktop-navigation) :global(.active),.brand :global(.desktop-navigation) a:hover{color:#78edb0}
-.brand :global(.eyebrow),.brand :global(.hero-art-note),.brand :global(.hero-editorial)>p,.brand :global(.how-local-works) li p,.brand :global(.listing-details)>p,.brand :global(.listing-meta){color:#a9d6bc}
-.brand :global(.eyebrow){color:#78edb0}
-.brand :global(.listing-cart),.brand :global(.premium-button),.brand :global(.premium-search) button{background:linear-gradient(135deg,#97f9c3,#5ce09e)!important;border-color:rgba(255,255,255,0.4)!important;color:#041a12!important;box-shadow:0 4px 0 #1f7b50,0 12px 24px -10px rgba(120,237,176,0.35)!important}
-.brand :global(.premium-button):hover,.brand :global(.premium-search) button:hover{filter:brightness(1.06)}
-.brand :global(.hero-floating-card),.brand :global(.listing-card),.brand :global(.premium-category){background:linear-gradient(155deg,rgba(15,52,38,0.88),rgba(7,30,22,0.95))!important;border-color:rgba(200,249,220,0.22)!important;color:#f4fcf7!important;box-shadow:0 20px 40px -20px rgba(0,0,0,0.75),0 5px 0 -1px rgba(3,16,11,0.95),inset 0 1px 0 rgba(210,255,230,0.18)!important}
-.brand :global(.listing-card):hover,.brand :global(.premium-category):hover{border-color:rgba(120,237,176,0.65)!important;box-shadow:0 26px 46px -18px rgba(0,0,0,0.82),0 0 24px -8px rgba(120,237,176,0.28)!important}
-.brand :global(.hero-floating-card)>span,.brand :global(.premium-category)>span{color:#78edb0!important}
-.brand :global(.hero-floating-card)>span,.brand :global(.hero-orbit-badge){background:#103829!important;color:#78edb0!important;border-color:rgba(120,237,176,0.35)!important;box-shadow:none!important}
-.brand :global(.listing-category){background:rgba(4,26,18,0.86)!important;color:#97f9c3!important;border:1px solid rgba(120,237,176,0.35)}
-.brand :global(.listing-image-arrow){background:rgba(4,26,18,0.85)!important;color:#97f9c3!important;border:1px solid rgba(120,237,176,0.35)}
-.brand :global(.listing-bottom){border-color:rgba(200,249,220,0.14)}
-.brand :global(.listing-bottom) strong{color:#ffffff}
-.brand :global(.listing-action){color:#78edb0}
-.brand :global(.editorial-tabs) button{color:#9ccab0}
-.brand :global(.editorial-tabs) button.active{color:#78edb0;border-color:#78edb0}
-.brand :global(.editorial-tabs) button>span{border-color:rgba(200,249,220,0.24);color:#b9f3ce}
-.brand :global(.premium-empty){background:linear-gradient(155deg,rgba(12,44,32,0.85),rgba(6,25,18,0.94));border-color:rgba(200,249,220,0.22);color:#e6f7ed}
-.brand :global(.premium-empty) p{color:#a9d6bc}
-.brand :global(.premium-partner){background:radial-gradient(ellipse at 75% 25%,rgba(120,237,176,0.16),transparent 58%),linear-gradient(140deg,#082a1d 0%,#041710 100%)!important;color:#f4fcf7!important;border-top:1px solid rgba(200,249,220,0.16)}
-.brand :global(.premium-partner) h2,.brand :global(.premium-partner) h3{color:#ffffff}
-.brand :global(.premium-partner) h2 em{color:#78edb0}
-.brand :global(.premium-partner) p{color:#b9f3ce}
-.brand :global(.premium-footer){background:#03140e!important;color:#dff7e8!important;border-top:1px solid rgba(200,249,220,0.18)!important}
-.brand :global(.hero-image-frame){border-color:rgba(120,237,176,0.3);box-shadow:0 24px 48px -20px rgba(0,0,0,0.75)}
-.brand :global(.bag-count),.brand :global(.header-account)>span{background:#78edb0;color:#041a12}
-.brand :global(.mobile-navigation){background:#051d14;color:#ffffff}
-.brand :global(.account-menu){background:#072318;border-color:rgba(200,249,220,0.25);color:#f4fcf7}
-.brand :global(.account-menu) a,.brand :global(.account-menu)>button{color:#e6f7ed}
-.brand :global(.account-menu) a:hover,.brand :global(.account-menu)>button:hover{background:#123d2c;color:#97f9c3}
-.brand :global(.footer-grid) nav,.brand :global(.footer-grid)>div>p,.brand :global(.hero-reassurance),.brand :global(.hero-suggestions) a{color:#a9d6bc}
-.brand :global(.footer-grid) h3,.brand :global(.hero-editorial) h1,.brand :global(.how-local-works) h2,.brand :global(.listing-details) h3,.brand :global(.premium-empty) h3,.brand :global(.section-heading) h2{color:#ffffff}
-.brand main>section{background-color:transparent}
-.brand main article{background:linear-gradient(155deg,rgba(14,50,37,0.88),rgba(7,29,21,0.94))!important;border-color:rgba(200,249,220,0.2)!important}
-.brand main article h3{color:#ffffff}
-.brand main article p{color:#a9d6bc}
-.brand main article>svg{color:#78edb0}
-.brand :global(.footer-newsletter) input{color:#ffffff}
-.brand :global(.footer-newsletter) button{background:#78edb0;color:#041a12;border-radius:9999px;padding:6px}
-.brand :global(.footer-bottom),.brand :global(.header-location) small{color:#8ebaa2}
-.brand :global(.hero-reassurance-divider),.brand :global(.image-caption-dot){background:#78edb0}
-.brand :focus-visible{outline-color:#78edb0}
-.brand :global(.hero-suggestions)>span{color:#a9d6bc}
+.brand.brand {
+  --premium-ink: #111827;
+  --premium-muted: #525B6B;
+  --premium-paper: #FFFFFF;
+  --premium-line: #E5E7EB;
+  --premium-green: #000080;
+  --premium-orange: #000080;
+  --premium-sage: #F4F6FB;
+  --premium-cream: #FFFFFF;
+  --premium-brown: #4B5563;
+  background: #FFFFFF !important;
+  color: #111827 !important;
+}
+
+.brand :global(.site-utility) {
+  background: #FFFFFF;
+  border-bottom: 1px solid #E5E7EB;
+  color: #4B5563;
+}
+
+.brand :global(.site-utility) span,
+.brand :global(.site-utility) a {
+  color: #4B5563;
+}
+
+.brand :global(.site-utility) a:hover {
+  color: #000080;
+}
+
+.brand :global(.live-dot) {
+  background: #000080;
+  box-shadow: none;
+}
+
+.brand :global(.premium-header) {
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid #E5E7EB;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 6px 20px -18px rgba(17, 24, 39, 0.14);
+}
+
+.brand :global(.brand-link) span[style] {
+  color: #000080 !important;
+}
+
+.brand :global(.needora-pin-body) > path {
+  fill: #C69A3D;
+}
+
+.brand :global(.needora-pin-body) > circle {
+  fill: #FFFFFF;
+}
+
+.brand :global(.premium-footer) span[style] {
+  color: #000080 !important;
+}
+
+.brand :global(.premium-footer) :global(.needora-pin-body) > path {
+  fill: #C69A3D;
+}
+
+.brand :global(.premium-footer) :global(.needora-pin-body) > circle {
+  fill: #FFFFFF;
+}
+
+.brand :global(.desktop-navigation) a,
+.brand :global(.header-location) strong {
+  color: #1F2937;
+}
+
+.brand :global(.desktop-navigation) :global(.active),
+.brand :global(.desktop-navigation) a:hover {
+  color: #000080;
+}
+
+.brand :global(.header-icon) {
+  color: #1F2937;
+}
+
+.brand :global(.header-sign-in) {
+  background: #000080 !important;
+  color: #FFFFFF !important;
+  border-color: #000080 !important;
+}
+
+.brand :global(.header-location) small {
+  color: #6B7280;
+}
+
+.brand :global(.eyebrow) {
+  color: #000080;
+}
+
+.brand :global(.eyebrow.light) {
+  color: #000080;
+}
+
+.brand :global(.text-arrow) {
+  color: #000080;
+  border-color: rgba(0, 0, 128, 0.35);
+}
+
+.brand :global(.text-arrow):hover {
+  color: #000060;
+  border-color: #000080;
+}
+
+.brand :global(.section-heading) h2,
+.brand :global(.how-local-works) h2,
+.brand :global(.listing-details) h3,
+.brand :global(.premium-empty) h3 {
+  color: #111827;
+}
+
+.brand :global(.how-local-works) h2 em {
+  color: #000080;
+}
+
+.brand :global(.listing-cart),
+.brand :global(.premium-button),
+.brand :global(.premium-search) button {
+  background: #000080 !important;
+  border-color: #000080 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 10px 22px -10px rgba(0, 0, 128, 0.42) !important;
+}
+
+.brand :global(.premium-button):hover,
+.brand :global(.listing-cart):hover,
+.brand :global(.premium-search) button:hover {
+  background: #000060 !important;
+  border-color: #000060 !important;
+}
+
+.brand :global(.listing-card) {
+  background: #FFFFFF !important;
+  border-color: #E5E7EB !important;
+  color: #111827 !important;
+  box-shadow: 0 10px 26px -20px rgba(17, 24, 39, 0.12) !important;
+}
+
+.brand :global(.listing-card):hover {
+  border-color: rgba(0, 0, 128, 0.34) !important;
+  box-shadow: 0 18px 34px -20px rgba(0, 0, 128, 0.16) !important;
+}
+
+.brand :global(.listing-category) {
+  background: rgba(255, 255, 255, 0.96) !important;
+  color: #111827 !important;
+  border: 1px solid #E5E7EB;
+}
+
+.brand :global(.listing-image-arrow) {
+  background: #000080 !important;
+  color: #FFFFFF !important;
+  border: 1px solid #000080;
+}
+
+.brand :global(.listing-meta) {
+  color: #6B7280;
+}
+
+.brand :global(.listing-details) > p {
+  color: #525B6B;
+}
+
+.brand :global(.listing-bottom) {
+  border-color: #F1F3F5;
+}
+
+.brand :global(.listing-bottom) strong {
+  color: #111827;
+  font-variant-numeric: tabular-nums;
+}
+
+.brand :global(.listing-action) {
+  color: #000080;
+}
+
+.brand :global(.listing-action):hover {
+  color: #000060;
+}
+
+.brand :global(.editorial-tabs) {
+  border-color: #E5E7EB;
+}
+
+.brand :global(.editorial-tabs) button {
+  color: #525B6B;
+}
+
+.brand :global(.editorial-tabs) button.active {
+  color: #000080;
+  border-color: #000080;
+  font-weight: 600;
+}
+
+.brand :global(.editorial-tabs) button > span {
+  border-color: rgba(0, 0, 128, 0.22);
+  color: #000080;
+  background: #F4F6FB;
+}
+
+.brand :global(.premium-empty) {
+  background: #FFFFFF;
+  border-color: #E5E7EB;
+  color: #111827;
+}
+
+.brand :global(.premium-empty) p {
+  color: #525B6B;
+}
+
+.brand :global(.story-tile) {
+  background: #111827;
+}
+
+.brand :global(.story-tile):after {
+  background: linear-gradient(180deg, rgba(17, 24, 39, 0.06) 10%, rgba(17, 24, 39, 0.54) 58%, rgba(17, 24, 39, 0.86) 100%);
+}
+
+.brand :global(.story-tile) :global(.eyebrow.light) {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.brand :global(.story-tile) h2,
+.brand :global(.story-tile) :global(.story-link) {
+  color: #FFFFFF;
+}
+
+.brand :global(.how-local-works) li {
+  border-color: #E5E7EB;
+}
+
+.brand :global(.how-local-works) li > span {
+  color: #000080;
+  font-weight: 700;
+}
+
+.brand :global(.how-local-works) li h3 {
+  color: #111827;
+}
+
+.brand :global(.how-local-works) li p {
+  color: #525B6B;
+}
+
+.brand :global(.how-local-works) li > svg {
+  color: #000080;
+}
+
+.brand :global(.premium-partner) {
+  background: #FFFFFF !important;
+  color: #111827 !important;
+  border-top: 1px solid #E5E7EB;
+  border-bottom: 1px solid #E5E7EB;
+}
+
+.brand :global(.premium-partner) h2,
+.brand :global(.premium-partner) h3 {
+  color: #111827;
+}
+
+.brand :global(.premium-partner) h2 em {
+  color: #000080;
+}
+
+.brand :global(.premium-partner) p {
+  color: #525B6B;
+}
+
+.brand :global(.partner-aside) {
+  border-color: #E5E7EB;
+  background: #FFFFFF;
+}
+
+.brand :global(.partner-aside) > svg {
+  color: #000080;
+}
+
+.brand :global(.partner-aside) a {
+  color: #000080;
+}
+
+.brand :global(.light-button) {
+  background: #000080 !important;
+  color: #FFFFFF !important;
+  border-color: #000080 !important;
+}
+
+.brand :global(.light-button):hover {
+  background: #000060 !important;
+}
+
+.brand :global(.premium-footer) {
+  background: #FFFFFF !important;
+  color: #111827 !important;
+  border-top: 1px solid #E5E7EB !important;
+  padding-bottom: 0 !important;
+}
+
+.brand :global(.footer-grid) h3 {
+  color: #111827;
+}
+
+.brand :global(.footer-grid) nav,
+.brand :global(.footer-grid) > div > p {
+  color: #525B6B;
+}
+
+.brand :global(.footer-grid) a:hover {
+  color: #000080;
+}
+
+.brand :global(.footer-newsletter) form {
+  border-color: #D1D5DB;
+}
+
+.brand :global(.footer-newsletter) input {
+  color: #111827;
+}
+
+.brand :global(.footer-newsletter) input::placeholder {
+  color: #6B7280;
+}
+
+.brand :global(.footer-newsletter) button {
+  background: #000080;
+  color: #FFFFFF;
+  border-radius: 9999px;
+  padding: 6px;
+}
+
+.brand :global(.footer-bottom) {
+  border-color: #E5E7EB;
+  color: #525B6B;
+  padding-bottom: 16px;
+}
+
+.brand :global(.bag-count) {
+  background: #000080;
+  color: #FFFFFF;
+}
+
+.brand :global(.header-account) > span {
+  background: #000080;
+  color: #FFFFFF;
+  border: 1px solid #000080;
+}
+
+.brand :global(.mobile-navigation) {
+  background: #FFFFFF;
+  color: #111827;
+}
+
+.brand :global(.account-menu) {
+  background: #FFFFFF;
+  border-color: #E5E7EB;
+  color: #111827;
+}
+
+.brand :global(.account-menu) a,
+.brand :global(.account-menu) > button {
+  color: #111827;
+}
+
+.brand :global(.account-menu) a:hover,
+.brand :global(.account-menu) > button:hover {
+  background: #F4F6FB;
+  color: #000080;
+}
+
+.brand :focus-visible {
+  outline-color: #000080;
+}
