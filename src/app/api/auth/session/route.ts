@@ -104,7 +104,7 @@ export async function POST(request: Request) {
           if (alreadyExists) {
             return NextResponse.json(
               {
-                error: 'An account with this email already exists. Please sign in instead.',
+                error: `This user already exists with the email ${email}. Please sign in instead.`,
                 code: 'account_already_exists',
                 accountExists: true,
               },
@@ -116,6 +116,15 @@ export async function POST(request: Request) {
             { status: 400 }
           );
         }
+        return NextResponse.json(
+          {
+            authenticated: false,
+            signupComplete: true,
+            email,
+            message: 'Account created! Please sign in to continue.',
+          },
+          { status: 201 }
+        );
       }
 
       const result = await auth.auth.signInWithPassword(

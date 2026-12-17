@@ -10,7 +10,7 @@ export async function POST(request: Request) {
     body: JSON.stringify({ ...body, mode: 'signup' }),
   }));
   const data = await response.json();
-  if (!response.ok || data.confirmationRequired || data.mfaRequired) return NextResponse.json(data, { status: response.status });
+  if (!response.ok || data.confirmationRequired || data.mfaRequired || data.signupComplete) return NextResponse.json(data, { status: response.status });
   return NextResponse.json({ ...data, success: true, user: {
     id: data.session.userId, name: data.session.name, email: data.session.email,
     phone: data.session.phone, role: 'customer',

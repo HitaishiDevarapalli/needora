@@ -421,16 +421,16 @@ export default function DoraAIWidget() {
       {/* Royal Porcelain & Heritage Blue Slide-Over Drawer */}
       {isOpen && (
         <div className="fixed inset-0 z-50 flex justify-end bg-[#584632]/45 backdrop-blur-xs">
-          <aside className="flex h-full w-full sm:w-[430px] flex-col bg-[#FFFFFF] text-[#2D2116] shadow-2xl border-l border-[#584632]/20">
+          <aside className="flex h-[100dvh] w-full max-w-full sm:w-[430px] flex-col bg-[#FFFFFF] text-[#2D2116] shadow-2xl border-l border-[#584632]/20">
             {/* Drawer Header */}
-            <div className="flex items-center justify-between border-b border-[#F4D9A0]/25 bg-gradient-to-r from-[#584632] via-[#4A3A29] to-[#3E3021] px-4 py-3 text-white relative">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F4D9A0]/18 border border-[#F4D9A0]/50 text-[#F4D9A0]">
+            <div className="flex items-center justify-between gap-2 border-b border-[#F4D9A0]/25 bg-gradient-to-r from-[#584632] via-[#4A3A29] to-[#3E3021] px-3 sm:px-4 py-3 text-white relative">
+              <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+                <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-[#F4D9A0]/18 border border-[#F4D9A0]/50 text-[#F4D9A0]">
                   <Sparkles className="h-4 w-4" />
                 </div>
-                <div>
-                  <p className="text-sm font-bold leading-tight text-white">Dora AI Concierge</p>
-                  <p className="text-[11px] text-[#e6d7bd]">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-bold leading-tight text-white">Dora AI Concierge</p>
+                  <p className="truncate text-[10px] sm:text-[11px] text-[#e6d7bd]">
                     Nidamanuru, Vijayawada &amp; Ramavarapadu · Zero Fee
                   </p>
                 </div>
@@ -511,11 +511,11 @@ export default function DoraAIWidget() {
 
             {/* Interactive 3D Dora AI Stage */}
             {!showHistory && (
-              <div className="relative h-40 shrink-0 border-b border-[#F4D9A0]/30 bg-[radial-gradient(ellipse_at_28%_50%,rgba(232,197,116,0.22),#584632_64%,#241812_100%)] overflow-hidden flex items-center justify-between px-4">
-                <div className="w-36 h-36 shrink-0">
+              <div className="relative h-32 sm:h-40 shrink-0 border-b border-[#F4D9A0]/30 bg-[radial-gradient(ellipse_at_28%_50%,rgba(232,197,116,0.22),#584632_64%,#241812_100%)] overflow-hidden flex items-center justify-between px-3 sm:px-4">
+                <div className="w-24 h-24 sm:w-36 sm:h-36 shrink-0">
                   <DoraMascot3D mood={doraMood} compact />
                 </div>
-                <div className="flex-1 pl-2 space-y-1.5">
+                <div className="min-w-0 flex-1 pl-2 space-y-1">
                   <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#F4D9A0]">
                     {isListening
                       ? 'Listening to voice…'

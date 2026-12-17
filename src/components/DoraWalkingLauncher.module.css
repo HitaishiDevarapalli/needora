@@ -1,7 +1,7 @@
 .wrapper {
   position: fixed;
-  right: 22px;
-  bottom: 18px;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
   z-index: 95;
   pointer-events: none;
   isolation: isolate;

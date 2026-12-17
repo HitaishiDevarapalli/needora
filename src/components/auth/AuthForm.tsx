@@ -9,7 +9,7 @@ import {clearCachedAccount} from '@/lib/storage';
 type Mode='login'|'signup'|'forgot';
 export default function AuthForm({mode='login',adminOnly=false,embedded=false,onAuthenticated}:{mode?:Mode;adminOnly?:boolean;embedded?:boolean;onAuthenticated?:(session:any)=>void}){
  const[email,setEmail]=useState('');const[password,setPassword]=useState('');const[name,setName]=useState('');const[show,setShow]=useState(false);const[remember,setRemember]=useState(true);const[busy,setBusy]=useState(false);const[error,setError]=useState('');const[accountExists,setAccountExists]=useState(false);const[waiting,setWaiting]=useState(false);const[notice,setNotice]=useState('');
- useEffect(()=>{try{const q=new URLSearchParams(window.location.search).get('email');if(q)setEmail(q);}catch{}},[]);
+ useEffect(()=>{try{const params=new URLSearchParams(window.location.search);const q=params.get('email');if(q)setEmail(q);if(params.get('registered')==='1')setNotice('Account created! Please sign in with your email and password.');}catch{}},[]);
  const finish=(session:any)=>{clearCachedAccount();window.dispatchEvent(new Event('needora_auth_update'));if(onAuthenticated){onAuthenticated(session);return;}const rawNext=new URL(window.location.href).searchParams.get('next');const next=rawNext&&rawNext!=='/'?rawNext:null;const fallback=accountDestination(session);const ignorePartnerOnboarding=(session.retailerStatus==='approved'&&/^\/(partner\/retailer|profile\/become-merchant)/.test(next||''))||(session.serviceStatus==='approved'&&/^\/(partner\/service|profile\/become-merchant)/.test(next||''));window.location.assign(adminOnly?'/admin':ignorePartnerOnboarding?fallback:safeReturnPath(next,fallback));};
  useEffect(()=>{
   if(!waiting||mode==='forgot')return;
@@ -30,7 +30,14 @@ export default function AuthForm({mode='login',adminOnly=false,embedded=false,on
    const data=await response.json();
    if(data.mfaRequired){window.location.assign('/auth/mfa-verify');return;}
    if(data.confirmationRequired){setWaiting(true);if(!response.ok)setError(data.error||'Please open the latest confirmation email.');return;}
-   if(data.accountExists||response.status===409){setAccountExists(true);setError(data.error||'An account with this email already exists. Please sign in instead.');return;}
+   if(data.signupComplete){
+    const rawNext=new URL(window.location.href).searchParams.get('next');
+    const loginUrl='/login?registered=1&email='+encodeURIComponent(email.trim().toLowerCase())+(rawNext?'&next='+encodeURIComponent(rawNext):'');
+    if(embedded){setNotice('Account created! Please sign in to continue.');return;}
+    window.location.assign(loginUrl);
+    return;
+   }
+   if(data.accountExists||response.status===409){setAccountExists(true);setError(data.error||`This user already exists with the email ${email.trim().toLowerCase()}. Please sign in instead.`);return;}
    if(!response.ok)throw new Error(data.error||'Unable to sign in. Please try again.');
    if(!data.authenticated||!data.session)throw new Error('Unable to finish signing in. Please try again.');
    finish(data.session);
@@ -42,7 +49,7 @@ export default function AuthForm({mode='login',adminOnly=false,embedded=false,on
   <h1>{waiting?mode==='forgot'?'Check your inbox.':'One last step.':adminOnly?'Welcome back, team.':mode==='signup'?'Make yourself local.':mode==='forgot'?'Forgot your password?':'Good to see you again.'}</h1>
   <p className="auth-description">{waiting?<>{mode==='forgot'?'If there’s an account for this email, we’ve requested a secure password-reset link.':'Open the latest confirmation email to activate your account. Already confirmed? Continue below.'}<strong className="auth-email">{email}</strong></>:adminOnly?'Sign in to take care of your marketplace.':mode==='signup'?'One account for your favourite stores, trusted services, and everything nearby.':mode==='forgot'?'Enter your account email. We’ll send you a secure link to reset your password.':'Sign in for saved favourites, easy bookings, and a little more local.'}</p>
   {waiting&&<div className="auth-mail-illustration"><MailCheck size={38}/><span className="auth-mail-dot"><CheckCircle2 size={17}/></span></div>}
-  {error&&<div role="alert" className="auth-alert error"><p>{error}</p>{accountExists&&<Link href={'/login?email='+encodeURIComponent(email.trim().toLowerCase())} className="mt-2 inline-flex items-center gap-1 font-bold underline text-[#584632]">Go to Sign in <ArrowRight size={14}/></Link>}</div>}{notice&&<div role="status" className="auth-alert success">{notice}</div>}
+  {error&&<div role="alert" className="auth-alert error"><p>{error}</p>{accountExists&&<Link href={'/login?email='+encodeURIComponent(email.trim().toLowerCase())+(typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('next')?'&next='+encodeURIComponent(new URLSearchParams(window.location.search).get('next')!):'')} className="mt-2 inline-flex items-center gap-1 font-bold underline text-[#584632]">Go to Sign in <ArrowRight size={14}/></Link>}</div>}{notice&&<div role="status" className="auth-alert success">{notice}</div>}
   {!(waiting&&mode==='forgot')&&<form onSubmit={submit} className="auth-fields">
    {mode==='signup'&&!waiting&&<label htmlFor="auth-name">Your name<input id="auth-name" required minLength={2} maxLength={100} autoComplete="name" value={name} onChange={event=>setName(event.target.value)} placeholder="How should we call you?"/></label>}
    {!waiting&&<label htmlFor="auth-email">Email address<input id="auth-email" type="email" required autoComplete="username" value={email} onChange={event=>setEmail(event.target.value)} placeholder="you@example.com"/></label>}

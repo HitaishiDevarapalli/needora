@@ -232,7 +232,7 @@ export default function DoraWalkingLauncher({
           </div>
 
           <div
-            className="relative z-10 w-[290px] sm:w-[310px] rounded-[26px] border border-[#C8792C]/35 shadow-[0_24px_54px_-14px_rgba(88,70,50,0.4)] overflow-hidden"
+            className="relative z-10 w-[min(310px,calc(100vw-28px))] max-h-[calc(100dvh-28px)] overflow-y-auto rounded-[26px] border border-[#C8792C]/35 shadow-[0_24px_54px_-14px_rgba(88,70,50,0.4)]"
             style={{
               background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF3E3 56%, #F4D9A0 100%)',
             }}
@@ -308,10 +308,10 @@ export default function DoraWalkingLauncher({
           type="button"
           onClick={() => setExpandedCard(true)}
           aria-label="Ask Dora AI"
-          className="pointer-events-auto group flex h-16 w-16 flex-col items-center justify-center rounded-full border-2 border-[#F4D9A0] bg-gradient-to-br from-[#584632] via-[#4A3A29] to-[#C8792C] text-white shadow-[0_16px_34px_-10px_rgba(88,70,50,0.6)] transition-transform duration-200 hover:scale-105 cursor-pointer"
+          className="pointer-events-auto group flex h-14 w-14 sm:h-16 sm:w-16 flex-col items-center justify-center rounded-full border-2 border-[#F4D9A0] bg-gradient-to-br from-[#584632] via-[#4A3A29] to-[#C8792C] text-white shadow-[0_16px_34px_-10px_rgba(88,70,50,0.6)] transition-transform duration-200 hover:scale-105 cursor-pointer"
         >
-          <Sparkles size={16} className="text-[#F4D9A0] mb-0.5 transition-transform group-hover:rotate-12" />
-          <span className="text-[10px] font-extrabold tracking-tight leading-none">Ask Dora</span>
+          <Sparkles size={15} className="text-[#F4D9A0] mb-0.5 transition-transform group-hover:rotate-12" />
+          <span className="text-[9px] sm:text-[10px] font-extrabold tracking-tight leading-none">Ask Dora</span>
         </button>
       )}
     </div>
