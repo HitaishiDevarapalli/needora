@@ -27,11 +27,15 @@ export default function DoraWalkingLauncher({
   };
 
   return (
-    <div className={styles.wrapper}>
-      {/* Hovering Dora Robot peeking above the Ask Dora card/button */}
-      <div className={styles.stage} aria-hidden="true">
-        <div className={styles.fallbackWalker}>
-          <div className={styles.fallbackBot}>
+    <div className={`${styles.wrapper} ${expandedCard ? '' : styles.wrapperCompact}`}>
+      {expandedCard ? (
+        <div className="relative pointer-events-auto">
+          {/* Hovering Dora Robot peeking cleanly above the top edge of the card */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none relative z-20 mx-auto -mb-8 flex h-[78px] w-[96px] items-end justify-center"
+          >
+            <div className={styles.fallbackBot} style={{ transform: 'scale(0.86)' }}>
             <svg
           viewBox="0 0 120 138"
           className={styles.fallbackSvg}
@@ -224,17 +228,15 @@ export default function DoraWalkingLauncher({
             />
           </g>
         </svg>
+            </div>
           </div>
-        </div>
-      </div>
 
-      {expandedCard ? (
-        <div
-          className="relative w-[290px] sm:w-[310px] rounded-[26px] border border-[#C8792C]/35 shadow-[0_24px_54px_-14px_rgba(88,70,50,0.4)] overflow-hidden"
-          style={{
-            background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF3E3 56%, #F4D9A0 100%)',
-          }}
-        >
+          <div
+            className="relative z-10 w-[290px] sm:w-[310px] rounded-[26px] border border-[#C8792C]/35 shadow-[0_24px_54px_-14px_rgba(88,70,50,0.4)] overflow-hidden"
+            style={{
+              background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF3E3 56%, #F4D9A0 100%)',
+            }}
+          >
           {/* Top-left expand to full studio + Top-right minimize */}
           <div className="flex items-center justify-between px-3.5 pt-3.5">
             <Link
@@ -299,6 +301,7 @@ export default function DoraWalkingLauncher({
               </button>
             </div>
           </form>
+        </div>
         </div>
       ) : (
         <button

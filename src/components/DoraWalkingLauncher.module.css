@@ -3,18 +3,21 @@
   right: 22px;
   bottom: 18px;
   z-index: 95;
-  width: 280px;
-  height: 158px;
   pointer-events: none;
   isolation: isolate;
+}
+
+.wrapperCompact {
+  width: 220px;
+  height: 148px;
 }
 
 .stage {
   position: absolute;
   inset: 0;
-  overflow: hidden;
+  overflow: visible;
   pointer-events: none;
-  z-index: 2;
+  z-index: 4;
 }
 
 /* Crisp Mocha Brown (#584632) "Ask Dora" floating button */
