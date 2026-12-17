@@ -407,15 +407,23 @@ export default function DoraAIWidget() {
 
   return (
     <>
-      {/* Royal Heritage Blue & Burnished Gold 3D Floating Ask Dora Launcher */}
-      {!isOpen && <DoraWalkingLauncher onOpen={() => setIsOpen(true)} />}
+      {/* Floating Ask Dora Card Launcher */}
+      {!isOpen && (
+        <DoraWalkingLauncher
+          onOpen={() => setIsOpen(true)}
+          onQuickAsk={(q) => {
+            setIsOpen(true);
+            void sendMessage(q);
+          }}
+        />
+      )}
 
       {/* Royal Porcelain & Heritage Blue Slide-Over Drawer */}
       {isOpen && (
         <div className="fixed inset-0 z-50 flex justify-end bg-[#584632]/45 backdrop-blur-xs">
           <aside className="flex h-full w-full sm:w-[430px] flex-col bg-[#FFFFFF] text-[#2D2116] shadow-2xl border-l border-[#584632]/20">
             {/* Drawer Header */}
-            <div className="flex items-center justify-between border-b border-[#F4D9A0]/25 bg-gradient-to-r from-[#584632] via-[#17305c] to-[#261811] px-4 py-3 text-white relative">
+            <div className="flex items-center justify-between border-b border-[#F4D9A0]/25 bg-gradient-to-r from-[#584632] via-[#4A3A29] to-[#3E3021] px-4 py-3 text-white relative">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F4D9A0]/18 border border-[#F4D9A0]/50 text-[#F4D9A0]">
                   <Sparkles className="h-4 w-4" />

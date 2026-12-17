@@ -1,12 +1,34 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { Maximize2, Sparkles, X } from 'lucide-react';
 import styles from './DoraWalkingLauncher.module.css';
 
-export default function DoraWalkingLauncher({ onOpen }: { onOpen: () => void }) {
+export default function DoraWalkingLauncher({
+  onOpen,
+  onQuickAsk,
+}: {
+  onOpen: () => void;
+  onQuickAsk?: (query: string) => void;
+}) {
+  const [expandedCard, setExpandedCard] = useState(true);
+  const [promptInput, setPromptInput] = useState('');
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = promptInput.trim();
+    if (q && onQuickAsk) {
+      setPromptInput('');
+      onQuickAsk(q);
+    } else {
+      onOpen();
+    }
+  };
+
   return (
     <div className={styles.wrapper}>
-      {/* Hovering Dora Robot peeking, waving, and hiding behind the Ask Dora button */}
+      {/* Hovering Dora Robot peeking above the Ask Dora card/button */}
       <div className={styles.stage} aria-hidden="true">
         <div className={styles.fallbackWalker}>
           <div className={styles.fallbackBot}>
@@ -206,15 +228,88 @@ export default function DoraWalkingLauncher({ onOpen }: { onOpen: () => void }) 
         </div>
       </div>
 
-      {/* Clean Mocha Brown "Ask Dora" Button (No second icon, larger bold font) */}
-      <button
-        type="button"
-        onClick={onOpen}
-        aria-label="Ask Dora AI"
-        className={styles.pill}
-      >
-        <span>Ask Dora</span>
-      </button>
+      {expandedCard ? (
+        <div
+          className="relative w-[290px] sm:w-[310px] rounded-[26px] border border-[#C8792C]/35 shadow-[0_24px_54px_-14px_rgba(88,70,50,0.4)] overflow-hidden"
+          style={{
+            background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF3E3 56%, #F4D9A0 100%)',
+          }}
+        >
+          {/* Top-left expand to full studio + Top-right minimize */}
+          <div className="flex items-center justify-between px-3.5 pt-3.5">
+            <Link
+              href="/dora"
+              aria-label="Open full Dora AI studio"
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-[#584632]/15 text-[#584632] hover:bg-[#584632] hover:text-white transition"
+            >
+              <Maximize2 size={13} />
+            </Link>
+            <button
+              type="button"
+              onClick={() => setExpandedCard(false)}
+              aria-label="Minimize Ask Dora card"
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-[#584632]/15 text-[#584632] hover:bg-[#584632] hover:text-white transition cursor-pointer"
+            >
+              <X size={14} />
+            </button>
+          </div>
+
+          {/* Floating Prompt Chips (MakeMyTrip Ask Myra style in Needora Mocha & Amber) */}
+          <div className="mt-3 space-y-2.5 px-4 pb-3">
+            <button
+              type="button"
+              onClick={() =>
+                onQuickAsk ? onQuickAsk('Best boutiques near Nidamanuru') : onOpen()
+              }
+              className="ml-auto block max-w-[85%] rounded-2xl border border-[#584632]/12 bg-white px-3.5 py-2 text-left text-xs shadow-sm transition hover:-translate-y-0.5 hover:border-[#C8792C]/45 cursor-pointer"
+            >
+              <span className="block font-bold text-[#C8792C]">Best boutiques</span>
+              <span className="text-[#2D2116]">near Nidamanuru</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                onQuickAsk ? onQuickAsk('Book a trusted technician for today') : onOpen()
+              }
+              className="mr-auto block max-w-[85%] rounded-2xl border border-[#584632]/12 bg-white px-3.5 py-2 text-left text-xs shadow-sm transition hover:-translate-y-0.5 hover:border-[#C8792C]/45 cursor-pointer"
+            >
+              <span className="text-[#2D2116]">Book a trusted technician for </span>
+              <span className="font-bold text-[#C8792C]">today...</span>
+            </button>
+          </div>
+
+          {/* Bottom "Ask me anything!" Input Pill + Circular Ask Dora Orb */}
+          <form onSubmit={handleSubmit} className="px-3 pb-3 pt-1">
+            <div className="flex items-center gap-2 rounded-2xl border-2 border-[#584632] bg-white p-1.5 pl-3.5 shadow-md">
+              <input
+                type="text"
+                value={promptInput}
+                onChange={(e) => setPromptInput(e.target.value)}
+                placeholder="Ask me anything!"
+                className="min-w-0 flex-1 bg-transparent text-xs font-medium text-[#2D2116] placeholder:text-[#6E5A47] outline-none"
+              />
+              <button
+                type="submit"
+                aria-label="Ask Dora AI"
+                className="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-full bg-gradient-to-br from-[#584632] via-[#4A3A29] to-[#C8792C] text-[9px] font-bold leading-tight text-white shadow-sm hover:scale-105 transition cursor-pointer"
+              >
+                <Sparkles size={10} className="text-[#F4D9A0]" />
+                <span>Dora</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setExpandedCard(true)}
+          aria-label="Ask Dora AI"
+          className={styles.pill}
+        >
+          <span>Ask Dora</span>
+        </button>
+      )}
     </div>
   );
 }
