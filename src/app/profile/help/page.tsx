@@ -14,8 +14,20 @@ interface Ticket {
   created_at?: string;
 }
 
+const ISSUE_OPTIONS = [
+  'Order / Delivery Issue',
+  'Payment & Refund Issue',
+  'Service Booking / Technician Issue',
+  'Merchant Asked Extra Deposit',
+  'Store / Partner KYC Support',
+  'Account & Sign-In Issue',
+  'App / Technical Bug',
+  'Other Issue',
+] as const;
+
 export default function ProfileHelpPage() {
   const { records: tickets, loading, error, mutate, clearError } = useAccountRecords<Ticket>('tickets');
+  const [issueType, setIssueType] = useState<string>(ISSUE_OPTIONS[0]);
   const [subject, setSubject] = useState('');
   const [description, setDescription] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -24,12 +36,13 @@ export default function ProfileHelpPage() {
   const createTicket = async (e: React.FormEvent) => {
     e.preventDefault();
     setSuccessMsg('');
-    const trimmedSubject = subject.trim();
+    const trimmedSubject = (subject.trim() || issueType).trim();
     const trimmedDescription = description.trim();
     if (trimmedSubject.length < 2 || trimmedDescription.length < 3) return;
     setSubmitting(true);
     try {
-      if (!await mutate('POST', { subject: trimmedSubject, description: trimmedDescription })) return;
+      const fullSubject = subject.trim() ? `[${issueType}] ${subject.trim()}` : issueType;
+      if (!await mutate('POST', { subject: fullSubject, description: trimmedDescription })) return;
       setSubject('');
       setDescription('');
       setSuccessMsg('Support ticket submitted. Our Needora Admin team will review it shortly.');
@@ -51,9 +64,26 @@ export default function ProfileHelpPage() {
             {successMsg}
           </p>
         )}
+        <label className="block space-y-1">
+          <span className="text-xs font-semibold text-[#584632]">Select Issue Type *</span>
+          <select
+            value={issueType}
+            onChange={(e) => {
+              setIssueType(e.target.value);
+              if (error) clearError();
+              if (successMsg) setSuccessMsg('');
+            }}
+            className="w-full rounded-xl border border-[#dce1d2] bg-white px-3.5 py-2.5 text-sm text-[#182b2a] outline-none focus:border-[#584632]"
+          >
+            {ISSUE_OPTIONS.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+          </select>
+        </label>
         <input
           type="text"
-          required
           minLength={2}
           maxLength={200}
           value={subject}
@@ -62,7 +92,7 @@ export default function ProfileHelpPage() {
             if (error) clearError();
             if (successMsg) setSuccessMsg('');
           }}
-          placeholder="Issue summary (e.g., Merchant asked extra booking deposit)"
+          placeholder="Short issue title (optional — or leave blank to use selected issue)"
           className="w-full rounded-xl border border-[#dce1d2] bg-white px-3.5 py-2.5 text-sm text-[#182b2a] outline-none focus:border-[#584632]"
         />
         <textarea
