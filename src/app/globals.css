@@ -372,3 +372,35 @@ h1, h2, h3, h4, h5, h6, .font-display {
     transform: none !important;
   }
 }
+
+.local-edit-section {
+  background: #FBF7F0 !important;
+}
+
+.discovery-stories {
+  background: #FAF3E3 !important;
+  padding-top: 64px;
+}
+
+.how-local-works {
+  background: #FFFDF9 !important;
+  padding-top: 64px;
+}
+
+.premium-partner {
+  background: linear-gradient(135deg, #584632 0%, #3E3021 100%) !important;
+  color: #FFFFFF !important;
+}
+
+.premium-partner h2,
+.premium-partner h3 {
+  color: #FFFFFF !important;
+}
+
+.premium-partner h2 em {
+  color: #F4D9A0 !important;
+}
+
+.premium-partner p {
+  color: #F4D9A0 !important;
+}

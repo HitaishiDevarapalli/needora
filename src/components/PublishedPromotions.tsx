@@ -43,7 +43,7 @@ export default function PublishedPromotions() {
   if (!data.banners.length && !data.offers.length) return null;
 
   return (
-    <section className="border-y border-[rgba(88,70,50,0.16)] bg-white py-14 md:py-20">
+    <section className="border-y border-[rgba(88,70,50,0.16)] bg-[#FAF3E3]/75 py-14 md:py-20">
       <div className="premium-container">
         <div className="section-heading">
           <div>

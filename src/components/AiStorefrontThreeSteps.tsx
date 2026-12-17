@@ -250,8 +250,8 @@ export default function AiStorefrontThreeSteps({
       aria-label="Launch Your AI Storefront With Just Three Inputs"
       className={
         embedded
-          ? 'relative overflow-hidden rounded-2xl border border-[rgba(88,70,50,0.16)] bg-white p-6 sm:p-8'
-          : 'relative overflow-hidden border-b border-[rgba(88,70,50,0.16)] bg-white py-16 sm:py-20'
+          ? 'relative overflow-hidden rounded-2xl border border-[rgba(88,70,50,0.16)] bg-[#FBF7F0] p-6 sm:p-8'
+          : 'relative overflow-hidden border-b border-[rgba(88,70,50,0.16)] bg-gradient-to-b from-[#FBF7F0] via-[#FAF3E3]/70 to-[#FBF7F0] py-16 sm:py-20'
       }
     >
       <div className={embedded ? '' : 'premium-container'}>

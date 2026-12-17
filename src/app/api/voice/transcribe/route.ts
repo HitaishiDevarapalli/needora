@@ -32,10 +32,14 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const rawLang = String(formData.get('language') || '').trim().toLowerCase();
+  const lang = ['en', 'te', 'hi'].includes(rawLang) ? rawLang : '';
+
   const startedAt = Date.now();
   const groqForm = new FormData();
   groqForm.append('file', audio, audio.name || 'voice.webm');
   groqForm.append('model', 'whisper-large-v3');
+  if (lang) groqForm.append('language', lang);
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 8000);
