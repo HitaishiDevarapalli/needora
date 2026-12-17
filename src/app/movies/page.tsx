@@ -58,6 +58,33 @@ interface MovieTicketRecord {
   seats: string[];
   total: number;
   bookedAt: string;
+  paymentId?: string;
+}
+
+type RazorpayResponse = {
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+};
+
+type RazorpayInstance = {
+  open: () => void;
+  on: (event: string, cb: () => void) => void;
+};
+
+type RazorpayCtor = new (opts: Record<string, unknown>) => RazorpayInstance;
+
+function loadRazorpayCheckout(): Promise<void> {
+  if ((window as unknown as { Razorpay?: RazorpayCtor }).Razorpay) {
+    return Promise.resolve();
+  }
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error('Unable to load Razorpay payment gateway.'));
+    document.body.appendChild(script);
+  });
 }
 
 const MOVIE_BOOKINGS_KEY = 'needora_movie_bookings_v1';
@@ -86,6 +113,8 @@ function MoviesBookingContent() {
   const [confirmedTicket, setConfirmedTicket] = useState<MovieTicketRecord | null>(null);
   const [bookingHistory, setBookingHistory] = useState<MovieTicketRecord[]>([]);
   const [showHistory, setShowHistory] = useState(false);
+  const [paying, setPaying] = useState(false);
+  const [paymentError, setPaymentError] = useState('');
 
   useEffect(() => {
     setCity(getStoredCity());
@@ -136,7 +165,7 @@ function MoviesBookingContent() {
     );
   };
 
-  const confirmBooking = () => {
+  const saveConfirmedTicket = (paymentId?: string) => {
     if (!bookingShow || selectedSeats.length === 0) return;
     const dateObj = dates.find((d) => d.key === selectedDate) || dates[0];
     const ticket: MovieTicketRecord = {
@@ -156,6 +185,7 @@ function MoviesBookingContent() {
         hour: '2-digit',
         minute: '2-digit',
       }),
+      paymentId,
     };
     const nextHistory = [ticket, ...bookingHistory];
     setBookingHistory(nextHistory);
@@ -167,6 +197,76 @@ function MoviesBookingContent() {
     setConfirmedTicket(ticket);
     setBookingShow(null);
     setSelectedSeats([]);
+    setPaymentError('');
+    setPaying(false);
+  };
+
+  const confirmBooking = async () => {
+    if (!bookingShow || selectedSeats.length === 0 || paying) return;
+    setPaying(true);
+    setPaymentError('');
+    const totalAmount = selectedSeats.length * bookingShow.show.price;
+    try {
+      const createRes = await fetch('/api/movies/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'create',
+          amountInr: totalAmount,
+          movieTitle: activeMovie.title,
+          theatre: bookingShow.theatre.name,
+          showTime: bookingShow.show.time,
+          seats: [...selectedSeats].sort(),
+        }),
+      });
+      const order = await createRes.json();
+      if (!createRes.ok) {
+        throw new Error(order.error || 'Unable to start Razorpay checkout.');
+      }
+
+      await loadRazorpayCheckout();
+      const Razorpay = (window as unknown as { Razorpay: RazorpayCtor }).Razorpay;
+      const gateway = new Razorpay({
+        key: order.keyId,
+        order_id: order.gatewayOrderId,
+        amount: order.amount,
+        currency: order.currency || 'INR',
+        name: 'Needora Movies',
+        description: `${order.mode === 'test' ? 'TEST · ' : ''}${activeMovie.title} (${selectedSeats.join(', ')})`,
+        theme: { color: '#584632' },
+        handler: async (result: RazorpayResponse) => {
+          try {
+            const verifyRes = await fetch('/api/movies/checkout', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'verify', ...result }),
+            });
+            const verified = await verifyRes.json();
+            if (!verifyRes.ok || !verified.paid) {
+              throw new Error(verified.error || 'Payment verification failed.');
+            }
+            saveConfirmedTicket(verified.paymentId);
+          } catch (err) {
+            setPaying(false);
+            setPaymentError(err instanceof Error ? err.message : 'Unable to verify payment.');
+          }
+        },
+        modal: {
+          ondismiss: () => {
+            setPaying(false);
+            setPaymentError('Payment was cancelled. Select seats and try again.');
+          },
+        },
+      });
+      gateway.on('payment.failed', () => {
+        setPaying(false);
+        setPaymentError('Razorpay payment failed. Please retry.');
+      });
+      gateway.open();
+    } catch (err) {
+      setPaying(false);
+      setPaymentError(err instanceof Error ? err.message : 'Unable to open Razorpay checkout.');
+    }
   };
 
   return (
@@ -552,6 +652,12 @@ function MoviesBookingContent() {
             </div>
 
             {/* Footer Action */}
+            {paymentError && (
+              <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">
+                {paymentError}
+              </p>
+            )}
+
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#584632]/15 pt-4">
               <div className="text-xs">
                 <p className="text-[#6E5A47]">
@@ -566,12 +672,12 @@ function MoviesBookingContent() {
               </div>
               <button
                 type="button"
-                disabled={selectedSeats.length === 0}
-                onClick={confirmBooking}
+                disabled={selectedSeats.length === 0 || paying}
+                onClick={() => void confirmBooking()}
                 className="inline-flex items-center gap-2 rounded-full bg-[#584632] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#C8792C] disabled:opacity-40 cursor-pointer transition"
               >
                 <Ticket size={15} />
-                <span>Confirm &amp; Book ({selectedSeats.length})</span>
+                <span>{paying ? 'Opening Razorpay…' : `Pay with Razorpay (${selectedSeats.length})`}</span>
               </button>
             </div>
           </div>
@@ -612,6 +718,11 @@ function MoviesBookingContent() {
                   ₹{confirmedTicket.total.toLocaleString('en-IN')}
                 </span>
               </div>
+              {confirmedTicket.paymentId && (
+                <p className="text-[11px] font-semibold text-[#C8792C] pt-1">
+                  Paid via Razorpay · Ref {confirmedTicket.paymentId}
+                </p>
+              )}
             </div>
 
             <div className="flex items-center gap-2.5">
