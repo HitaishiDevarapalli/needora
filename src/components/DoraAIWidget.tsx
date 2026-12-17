@@ -411,6 +411,21 @@ export default function DoraAIWidget() {
       {!isOpen && (
         <DoraWalkingLauncher
           onOpen={() => setIsOpen(true)}
+          language={language}
+          onChangeLanguage={setLanguage}
+          onOpenNewChat={() => {
+            handleNewChat();
+            setShowHistory(false);
+            setIsOpen(true);
+          }}
+          onOpenHistory={() => {
+            setShowHistory(true);
+            setIsOpen(true);
+          }}
+          onVoiceAsk={() => {
+            setIsOpen(true);
+            void handleVoiceInput();
+          }}
           onQuickAsk={(q) => {
             setIsOpen(true);
             void sendMessage(q);
@@ -573,7 +588,12 @@ export default function DoraAIWidget() {
                       <p className="text-sm font-bold text-[#584632] line-clamp-1">{conv.title}</p>
                       <p className="text-[11px] text-[#6E5A47]">
                         {conv.messages.length} turns ·{' '}
-                        {new Date(conv.updated_at).toLocaleDateString()}
+                        {new Date(conv.updated_at).toLocaleString('en-IN', {
+                          day: '2-digit',
+                          month: 'short',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
                       </p>
                     </button>
                     <button

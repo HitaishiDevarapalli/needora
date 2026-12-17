@@ -1,19 +1,29 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
-import { Maximize2, Sparkles, X } from 'lucide-react';
+import { Clock, Globe, Maximize2, Mic, Plus, Sparkles, X } from 'lucide-react';
 import styles from './DoraWalkingLauncher.module.css';
 
 export default function DoraWalkingLauncher({
   onOpen,
   onQuickAsk,
+  language = 'en',
+  onChangeLanguage,
+  onOpenNewChat,
+  onOpenHistory,
+  onVoiceAsk,
 }: {
   onOpen: () => void;
   onQuickAsk?: (query: string) => void;
+  language?: 'en' | 'te' | 'hi';
+  onChangeLanguage?: (lang: 'en' | 'te' | 'hi') => void;
+  onOpenNewChat?: () => void;
+  onOpenHistory?: () => void;
+  onVoiceAsk?: () => void;
 }) {
   const [expandedCard, setExpandedCard] = useState(false);
   const [promptInput, setPromptInput] = useState('');
+  const [langMenu, setLangMenu] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -237,23 +247,82 @@ export default function DoraWalkingLauncher({
               background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF3E3 56%, #F4D9A0 100%)',
             }}
           >
-          {/* Top-left expand to full studio + Top-right minimize */}
-          <div className="flex items-center justify-between px-3.5 pt-3.5">
-            <Link
-              href="/dora"
-              aria-label="Open full Dora AI studio"
-              className="flex h-7 w-7 items-center justify-center rounded-full bg-[#584632]/15 text-[#584632] hover:bg-[#584632] hover:text-white transition"
-            >
-              <Maximize2 size={13} />
-            </Link>
+          {/* Compact Dora AI Top Nav Bar: Expand, Language (EN/TE/HI), + New Chat, History, Close */}
+          <div className="flex items-center justify-between gap-1.5 px-3 pt-3">
             <button
               type="button"
-              onClick={() => setExpandedCard(false)}
-              aria-label="Minimize Ask Dora card"
-              className="flex h-7 w-7 items-center justify-center rounded-full bg-[#584632]/15 text-[#584632] hover:bg-[#584632] hover:text-white transition cursor-pointer"
+              onClick={onOpen}
+              title="Expand full Dora AI chat"
+              aria-label="Expand full Dora AI chat"
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-[#584632]/12 text-[#584632] hover:bg-[#584632] hover:text-white transition cursor-pointer"
             >
-              <X size={14} />
+              <Maximize2 size={13} />
             </button>
+
+            <div className="flex items-center gap-1">
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setLangMenu((v) => !v)}
+                  title="Select Language (EN / TE / HI)"
+                  aria-label="Select Language"
+                  className="inline-flex h-7 items-center gap-1 rounded-full border border-[#584632]/20 bg-white px-2 text-[10px] font-bold uppercase text-[#584632] hover:bg-[#584632] hover:text-white transition cursor-pointer"
+                >
+                  <Globe size={11} />
+                  <span>{language}</span>
+                </button>
+                {langMenu && (
+                  <div className="absolute right-0 mt-1.5 w-28 rounded-xl border border-[#584632]/20 bg-white p-1 shadow-xl z-50 text-[#2D2116]">
+                    {(['en', 'te', 'hi'] as const).map((code) => (
+                      <button
+                        key={code}
+                        type="button"
+                        onClick={() => {
+                          onChangeLanguage?.(code);
+                          setLangMenu(false);
+                        }}
+                        className={`w-full flex items-center justify-between rounded-lg px-2 py-1.5 text-[11px] font-semibold cursor-pointer ${
+                          language === code
+                            ? 'bg-[#584632] text-white'
+                            : 'hover:bg-[#FAF3E3] text-[#2D2116]'
+                        }`}
+                      >
+                        <span>{code === 'en' ? 'English' : code === 'te' ? 'తెలుగు' : 'हिंदी'}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => (onOpenNewChat ? onOpenNewChat() : onOpen())}
+                title="New Chat"
+                aria-label="New Chat"
+                className="flex h-7 w-7 items-center justify-center rounded-full bg-[#584632]/12 text-[#584632] hover:bg-[#584632] hover:text-white transition cursor-pointer"
+              >
+                <Plus size={14} />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => (onOpenHistory ? onOpenHistory() : onOpen())}
+                title="Chat History & Timestamps"
+                aria-label="Chat History"
+                className="flex h-7 w-7 items-center justify-center rounded-full bg-[#584632]/12 text-[#584632] hover:bg-[#584632] hover:text-white transition cursor-pointer"
+              >
+                <Clock size={13} />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setExpandedCard(false)}
+                aria-label="Minimize Ask Dora card"
+                className="flex h-7 w-7 items-center justify-center rounded-full bg-[#584632]/12 text-[#584632] hover:bg-[#584632] hover:text-white transition cursor-pointer"
+              >
+                <X size={14} />
+              </button>
+            </div>
           </div>
 
           {/* Floating Prompt Chips (MakeMyTrip Ask Myra style in Needora Mocha & Amber) */}
@@ -281,9 +350,9 @@ export default function DoraWalkingLauncher({
             </button>
           </div>
 
-          {/* Bottom "Ask me anything!" Input Pill + Circular Ask Dora Orb */}
+          {/* Bottom "Ask me anything!" Input Pill + Voice Mic + Circular Ask Dora Orb */}
           <form onSubmit={handleSubmit} className="px-3 pb-3 pt-1">
-            <div className="flex items-center gap-2 rounded-2xl border-2 border-[#584632] bg-white p-1.5 pl-3.5 shadow-md">
+            <div className="flex items-center gap-1.5 rounded-2xl border-2 border-[#584632] bg-white p-1.5 pl-3 shadow-md">
               <input
                 type="text"
                 value={promptInput}
@@ -291,6 +360,15 @@ export default function DoraWalkingLauncher({
                 placeholder="Ask me anything!"
                 className="min-w-0 flex-1 bg-transparent text-xs font-medium text-[#2D2116] placeholder:text-[#6E5A47] outline-none"
               />
+              <button
+                type="button"
+                onClick={() => (onVoiceAsk ? onVoiceAsk() : onOpen())}
+                title="Voice input (EN / TE / HI)"
+                aria-label="Ask Dora with voice"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FAF3E3] text-[#584632] hover:bg-[#C8792C] hover:text-white transition cursor-pointer"
+              >
+                <Mic size={14} />
+              </button>
               <button
                 type="submit"
                 aria-label="Ask Dora AI"
