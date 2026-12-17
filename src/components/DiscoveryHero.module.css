@@ -81,10 +81,10 @@
   min-height: clamp(560px, 48vw, 690px);
   display: flex;
   align-items: center;
-  background: #FDFBF7;
+  background: linear-gradient(135deg, #FFFDF9 0%, #FAF3E3 55%, #F4D9A0 135%);
   color: #2D2116;
   overflow: hidden;
-  border-bottom: 1px solid rgba(91, 70, 50, 0.14);
+  border-bottom: 2px solid rgba(200, 121, 44, 0.28);
 }
 
 .backdropWrap {
@@ -116,19 +116,32 @@
 .backdropScrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    104deg,
-    rgba(255, 255, 255, 0.96) 0%,
-    rgba(255, 255, 255, 0.92) 48%,
-    rgba(255, 255, 255, 0.82) 100%
-  );
+  background:
+    radial-gradient(circle at 82% 20%, rgba(244, 217, 160, 0.42), transparent 52%),
+    radial-gradient(circle at 12% 85%, rgba(200, 121, 44, 0.1), transparent 46%),
+    repeating-linear-gradient(
+      115deg,
+      rgba(88, 70, 50, 0.03) 0px,
+      rgba(88, 70, 50, 0.03) 1px,
+      transparent 1px,
+      transparent 68px
+    ),
+    linear-gradient(
+      104deg,
+      rgba(255, 253, 249, 0.94) 0%,
+      rgba(250, 243, 227, 0.88) 52%,
+      rgba(244, 217, 160, 0.65) 100%
+    );
 }
 
 .backdropGoldFiligree {
   position: absolute;
-  inset: 16px;
-  border: 1px solid rgba(17, 24, 39, 0.05);
-  border-radius: 22px;
+  inset: 14px;
+  border: 1.5px solid rgba(200, 121, 44, 0.32);
+  box-shadow:
+    inset 0 0 0 6px rgba(255, 253, 249, 0.55),
+    inset 0 0 0 7px rgba(88, 70, 50, 0.16);
+  border-radius: 24px;
   pointer-events: none;
 }
 
@@ -162,9 +175,10 @@
 
 .heroEyebrow i {
   display: inline-block;
-  width: 22px;
-  height: 1.5px;
-  background: var(--royal-blue);
+  width: 28px;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #C8792C, #584632);
 }
 
 .taglineDeck {
@@ -243,7 +257,7 @@
 
 .taglineDotActive {
   width: 44px;
-  background: #584632;
+  background: linear-gradient(90deg, #584632, #C8792C);
 }
 
 @keyframes taglineSwap {
@@ -266,8 +280,8 @@
   color: #584632;
   border-radius: 9999px;
   width: min(100%, 540px);
-  border: 1.5px solid rgba(88, 70, 50, 0.25);
-  box-shadow: 0 14px 34px -18px rgba(17, 24, 39, 0.16);
+  border: 1.5px solid rgba(200, 121, 44, 0.42);
+  box-shadow: 0 14px 34px -18px rgba(88, 70, 50, 0.25), 0 0 0 3px rgba(244, 217, 160, 0.35);
 }
 
 .search:focus-within {
