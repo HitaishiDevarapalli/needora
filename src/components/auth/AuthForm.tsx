@@ -29,7 +29,7 @@ export default function AuthForm({mode='login',adminOnly=false,embedded=false,on
    const path=adminOnly?'/api/admin/auth':mode==='signup'&&!waiting?'/api/auth/register':'/api/auth/login';
    const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.trim().toLowerCase(),password,name:name.trim()||undefined,rememberMe:remember,loginBoard:getLoginBoard()})});
    const data=await response.json();
-   if(data.mfaRequired){window.location.assign('/auth/mfa-verify');return;}
+   if(data.mfaRequired){window.location.assign(data.redirectTo||(data.mfaEnrollRequired?'/admin/mfa/enroll':'/admin/mfa/verify'));return;}
    if(data.confirmationRequired){setWaiting(true);if(!response.ok)setError(data.error||'Please open the latest confirmation email.');return;}
    if(data.signupComplete){
     const rawNext=new URL(window.location.href).searchParams.get('next');

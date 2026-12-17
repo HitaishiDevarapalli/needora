@@ -89,12 +89,6 @@ export async function middleware(req: NextRequest) {
     return redirectTo(req, '/login', { next: pathname });
   }
 
-  // Enforce MFA AAL2 when verified TOTP factor exists
-  const hasVerifiedMfa = Boolean(verifiedUser.factors?.some((f) => f.status === 'verified'));
-  if (hasVerifiedMfa && claims.aal !== 'aal2') {
-    return redirectTo(req, '/auth/mfa-verify', { next: pathname });
-  }
-
   if (!serviceKey) {
     return NextResponse.next();
   }

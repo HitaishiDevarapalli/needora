@@ -3,7 +3,7 @@ import { cookies } from 'next/headers';
 import { z } from 'zod';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { createSupabaseAuthClient, getSupabaseServiceClient } from '@/lib/supabase/server';
-import { clearSupabaseSession, isMfaComplete, resolveSupabaseUser, saveSupabaseSession } from '@/lib/supabase/session';
+import { clearSupabaseSession, isAdminMfaVerified, isMfaComplete, resolveSupabaseUser, saveSupabaseSession } from '@/lib/supabase/session';
 import { checkDatabaseConnection } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
@@ -228,6 +228,16 @@ export async function POST(request: Request) {
       { onConflict: 'user_id,role' }
     );
 
+    const adminRoles = ['super_admin', 'admin', 'moderator', 'content_manager', 'verification_manager'];
+    const isAdminUser = payload.roles.some((r) => adminRoles.includes(r));
+
+    if (board === 'admin' && !isAdminUser) {
+      return NextResponse.json(
+        { error: 'Your account does not have an active admin role.' },
+        { status: 403 }
+      );
+    }
+
     const store = await cookies();
     store.set('needora_active_role', activeRole, {
       httpOnly: true,
@@ -247,8 +257,16 @@ export async function POST(request: Request) {
             : '/';
 
     await saveSupabaseSession(session, typeof body.rememberMe === 'boolean' ? body.rememberMe : undefined);
-    if (!isMfaComplete(user, session.access_token)) {
-      return NextResponse.json({ authenticated: false, mfaRequired: true });
+    if (board === 'admin' && !isAdminMfaVerified(user, session.access_token)) {
+      const hasVerifiedTotp = Boolean(
+        user.factors?.some((factor) => factor.factor_type === 'totp' && factor.status === 'verified')
+      );
+      return NextResponse.json({
+        authenticated: false,
+        mfaRequired: true,
+        mfaEnrollRequired: !hasVerifiedTotp,
+        redirectTo: hasVerifiedTotp ? '/admin/mfa/verify' : '/admin/mfa/enroll',
+      });
     }
     return NextResponse.json({
       authenticated: true,

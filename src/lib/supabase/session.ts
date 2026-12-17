@@ -26,7 +26,19 @@ export async function clearSupabaseSession() {
   store.delete('needora_auth_persistence');
 }
 
-// Callers verify the token through Auth before inspecting its assurance level.
+export function isAdminMfaVerified(user: User, verifiedToken: string) {
+  const hasVerifiedTotp = Boolean(
+    user.factors?.some((factor) => factor.factor_type === 'totp' && factor.status === 'verified')
+  );
+  if (!hasVerifiedTotp) return false;
+  try {
+    const claims = JSON.parse(Buffer.from(verifiedToken.split('.')[1], 'base64url').toString('utf8'));
+    return claims.aal === 'aal2';
+  } catch {
+    return false;
+  }
+}
+
 export function isMfaComplete(user: User, verifiedToken: string) {
   if (!user.factors?.some(factor => factor.status === 'verified')) return true;
   try {
@@ -39,8 +51,14 @@ export function isMfaComplete(user: User, verifiedToken: string) {
 
 export async function getFullyAuthenticatedIdentity() {
   const user = await getSupabaseIdentity();
-  const token = (await cookies()).get(ACCESS_COOKIE)?.value;
-  return user && token && isMfaComplete(user, token) ? user : null;
+  const store = await cookies();
+  const token = store.get(ACCESS_COOKIE)?.value;
+  if (!user || !token) return null;
+  const activeRole = store.get('needora_active_role')?.value || '';
+  if (['admin', 'super_admin'].includes(activeRole)) {
+    return isAdminMfaVerified(user, token) ? user : null;
+  }
+  return user;
 }
 
 export async function getSupabaseUserClient() {
