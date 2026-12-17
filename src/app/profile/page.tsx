@@ -44,6 +44,8 @@ export default function CustomerProfilePage() {
   const [session, setSession] = useState<TrCustomerSession | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
+  const [hasRetailer, setHasRetailer] = useState(false);
+  const [hasService, setHasService] = useState(false);
   const [dbProfile, setDbProfile] = useState<{
     full_name?: string | null;
     mobile_number?: string | null;
@@ -59,7 +61,12 @@ export default function CustomerProfilePage() {
       fetch('/api/auth/profile', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
     ])
       .then(([sessData, profData]) => {
-        if (sessData?.authenticated) setAuthenticated(true);
+        if (sessData?.authenticated) {
+          setAuthenticated(true);
+          const s = sessData.session;
+          if (s?.retailerStatus && s.retailerStatus !== 'none') setHasRetailer(true);
+          if (s?.serviceStatus && s.serviceStatus !== 'none') setHasService(true);
+        }
         if (profData?.profile) setDbProfile(profData.profile);
       })
       .catch(() => {})
@@ -70,8 +77,9 @@ export default function CustomerProfilePage() {
 
   const displayName = dbProfile?.full_name || session?.fullName || 'Needora Customer';
   const displayMobile =
-    dbProfile?.mobile_number || (session?.mobile ? `+91 ${session.mobile}` : 'Phone not linked');
+    dbProfile?.mobile_number || (session?.mobile ? `+91 ${session.mobile}` : '');
   const displayState = dbProfile?.state || session?.state || 'Andhra Pradesh';
+  const bannerSubtitle = [displayMobile, displayState].filter(Boolean).join(' · ');
 
   return (
     <div className="premium-site min-h-screen flex flex-col bg-white text-[#584632]">
@@ -80,7 +88,7 @@ export default function CustomerProfilePage() {
         <Dashboard3DBanner
           eyebrow="CUSTOMER PORTAL"
           title={displayName}
-          subtitle={`${displayMobile} · ${displayState}`}
+          subtitle={bannerSubtitle}
           badgeText="Needora Member"
           accent="emerald"
           icon={<span className="text-xl font-bold">{displayName.charAt(0).toUpperCase()}</span>}
@@ -105,54 +113,45 @@ export default function CustomerProfilePage() {
           }
         />
 
-        {/* Quick 4-Portal Switcher */}
-        <section className="grid gap-3.5 sm:grid-cols-3">
-          <Link
-            href="/retailer"
-            className="nd-3d-card rounded-2xl p-4 flex items-center justify-between gap-3"
-          >
-            <div className="flex items-center gap-3">
-              <span className="nd-3d-icon-orb h-10 w-10 rounded-xl flex items-center justify-center">
-                <Store className="h-5 w-5" />
-              </span>
-              <div>
-                <p className="text-xs font-bold text-[#584632]">Retailer Portal</p>
-                <p className="text-[11px] text-[#6E5A47]">Manage store, POS &amp; maps</p>
-              </div>
-            </div>
-            <ChevronRight className="h-4 w-4 text-[#584632]" />
-          </Link>
-          <Link
-            href="/service-partner"
-            className="nd-3d-card rounded-2xl p-4 flex items-center justify-between gap-3"
-          >
-            <div className="flex items-center gap-3">
-              <span className="nd-3d-icon-orb h-10 w-10 rounded-xl flex items-center justify-center">
-                <Wrench className="h-5 w-5" />
-              </span>
-              <div>
-                <p className="text-xs font-bold text-[#584632]">Service Partner Portal</p>
-                <p className="text-[11px] text-[#6E5A47]">Bookings, leads &amp; coverage</p>
-              </div>
-            </div>
-            <ChevronRight className="h-4 w-4 text-[#584632]" />
-          </Link>
-          <Link
-            href="/admin"
-            className="nd-3d-card rounded-2xl p-4 flex items-center justify-between gap-3"
-          >
-            <div className="flex items-center gap-3">
-              <span className="nd-3d-icon-orb h-10 w-10 rounded-xl flex items-center justify-center">
-                <ShieldCheck className="h-5 w-5" />
-              </span>
-              <div>
-                <p className="text-xs font-bold text-[#584632]">Admin Console</p>
-                <p className="text-[11px] text-[#6E5A47]">Verification &amp; operations</p>
-              </div>
-            </div>
-            <ChevronRight className="h-4 w-4 text-[#584632]" />
-          </Link>
-        </section>
+        {/* Role-gated Partner Switcher (only shown if user has a Retailer or Service Partner account) */}
+        {(hasRetailer || hasService) && (
+          <section className="grid gap-3.5 sm:grid-cols-2">
+            {hasRetailer && (
+              <Link
+                href="/retailer"
+                className="nd-3d-card rounded-2xl p-4 flex items-center justify-between gap-3"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="nd-3d-icon-orb h-10 w-10 rounded-xl flex items-center justify-center">
+                    <Store className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-bold text-[#584632]">Retailer Portal</p>
+                    <p className="text-[11px] text-[#6E5A47]">Manage store, POS &amp; maps</p>
+                  </div>
+                </div>
+                <ChevronRight className="h-4 w-4 text-[#584632]" />
+              </Link>
+            )}
+            {hasService && (
+              <Link
+                href="/service-partner"
+                className="nd-3d-card rounded-2xl p-4 flex items-center justify-between gap-3"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="nd-3d-icon-orb h-10 w-10 rounded-xl flex items-center justify-center">
+                    <Wrench className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-bold text-[#584632]">Service Partner Portal</p>
+                    <p className="text-[11px] text-[#6E5A47]">Bookings, leads &amp; coverage</p>
+                  </div>
+                </div>
+                <ChevronRight className="h-4 w-4 text-[#584632]" />
+              </Link>
+            )}
+          </section>
+        )}
 
         {/* Exact 12-Item Profile Navigation */}
         <section className="nd-3d-surface rounded-3xl overflow-hidden p-5 sm:p-6 space-y-4">
