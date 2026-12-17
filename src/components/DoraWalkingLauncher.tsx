@@ -12,7 +12,7 @@ export default function DoraWalkingLauncher({
   onOpen: () => void;
   onQuickAsk?: (query: string) => void;
 }) {
-  const [expandedCard, setExpandedCard] = useState(true);
+  const [expandedCard, setExpandedCard] = useState(false);
   const [promptInput, setPromptInput] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -27,7 +27,7 @@ export default function DoraWalkingLauncher({
   };
 
   return (
-    <div className={`${styles.wrapper} ${expandedCard ? '' : styles.wrapperCompact}`}>
+    <div className={styles.wrapper}>
       {expandedCard ? (
         <div className="relative pointer-events-auto">
           {/* Hovering Dora Robot peeking cleanly above the top edge of the card */}
@@ -308,9 +308,10 @@ export default function DoraWalkingLauncher({
           type="button"
           onClick={() => setExpandedCard(true)}
           aria-label="Ask Dora AI"
-          className={styles.pill}
+          className="pointer-events-auto group flex h-16 w-16 flex-col items-center justify-center rounded-full border-2 border-[#F4D9A0] bg-gradient-to-br from-[#584632] via-[#4A3A29] to-[#C8792C] text-white shadow-[0_16px_34px_-10px_rgba(88,70,50,0.6)] transition-transform duration-200 hover:scale-105 cursor-pointer"
         >
-          <span>Ask Dora</span>
+          <Sparkles size={16} className="text-[#F4D9A0] mb-0.5 transition-transform group-hover:rotate-12" />
+          <span className="text-[10px] font-extrabold tracking-tight leading-none">Ask Dora</span>
         </button>
       )}
     </div>
