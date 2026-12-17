@@ -70,17 +70,17 @@ export default function LatestMoviesSection() {
 
                 <Link
                   href={`/movies?movie=${movie.slug}`}
-                  className="mt-2.5 inline-flex h-9 w-full items-center justify-center rounded-xl border border-[#584632]/35 bg-white text-xs font-bold text-[#584632] transition-colors hover:border-[#C8792C] hover:bg-[#584632] hover:text-white"
+                  className="mt-2.5 inline-flex h-9 w-full items-center justify-center rounded-xl border border-[#F4D9A0]/50 bg-[#C8792C] text-xs font-bold text-white transition-colors hover:bg-[#F4D9A0] hover:text-[#2D2116]"
                 >
                   Book Now
                 </Link>
 
-                <h3 className="mt-2.5 text-sm font-bold leading-snug text-[#2D2116] line-clamp-2">
-                  <Link href={`/movies?movie=${movie.slug}`} className="hover:text-[#C8792C]">
+                <h3 className="mt-2.5 text-sm font-bold leading-snug text-white line-clamp-2">
+                  <Link href={`/movies?movie=${movie.slug}`} className="text-white hover:text-[#F4D9A0]">
                     {movie.title}
                   </Link>
                 </h3>
-                <p className="mt-1 text-xs font-medium text-[#6E5A47]">
+                <p className="mt-1 text-xs font-medium text-[#F4D9A0]/85">
                   {movie.language} · {movie.format}
                 </p>
               </article>
