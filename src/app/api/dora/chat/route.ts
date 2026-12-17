@@ -16,6 +16,17 @@ const STOP_WORDS = new Set([
   'have', 'available', 'book', 'order', 'check', 'around', 'here', 'today',
 ]);
 
+const GENERIC_MODIFIERS = new Set([
+  'repair', 'repairs', 'service', 'services', 'servicing', 'fix', 'fixing',
+  'maintenance', 'install', 'installation', 'checkup', 'inspection', 'visit',
+  'shop', 'shops', 'store', 'stores', 'center', 'centre', 'mart', 'bazaar',
+  'care', 'home', 'local', 'near', 'online', 'item', 'items', 'product', 'products',
+  'work', 'works', 'technician', 'technicians', 'expert', 'experts', 'specialist',
+  'helper', 'provider', 'providers', 'delivery', 'booking', 'set', 'kit', 'pack',
+  'new', 'fresh', 'quality', 'smart', 'pro', 'plus', 'mini', 'max', 'standard',
+  'full', 'doorstep', 'emergency',
+]);
+
 const GREETING_WORDS = new Set([
   'hi', 'hii', 'hiii', 'hello', 'hey', 'heyy', 'hlo', 'namaste', 'namaskaram',
   'hola', 'yo', 'ok', 'okay', 'thanks', 'thank', 'bye', 'goodbye', 'morning',
@@ -47,7 +58,7 @@ function isSmallTalk(raw: string): boolean {
   const n = normalize(raw);
   if (!n) return true;
   if (
-    /^(hi+|hello+|hey+|hlo+|namaste|namaskaram|good\s+(morning|afternoon|evening|night)|how\s+are\s+you|who\s+are\s+you|what\s+is\s+your\s+name|what\s+can\s+you\s+do|thank\s*you|thanks|ok+|okay|bye+)$/i.test(
+    /^(hi+|hello+|hey+|hlo+|namaste|namaskaram|good\s+(morning|afternoon|evening|night)|how\s+are\s+you|who\s+are\s+you|what\s+is\s+your\s+name|thank\s*you|thanks|ok+|okay|bye+)$/i.test(
       n
     )
   ) {
@@ -55,6 +66,28 @@ function isSmallTalk(raw: string): boolean {
   }
   const words = n.split(' ').filter(Boolean);
   return words.length <= 3 && words.every((w) => GREETING_WORDS.has(w));
+}
+
+function getPlatformQuestionReply(raw: string, language: 'en' | 'te' | 'hi'): string | null {
+  const n = normalize(raw);
+  if (!n) return null;
+  const asksAboutNeedora =
+    /\b(about needora|what is needora|who are you|what can you do|how does needora|how needora works|about dora|what is dora|tell me about)\b/i.test(
+      n
+    ) ||
+    (n.includes('needora') &&
+      /\b(what|how|about|tell|explain|fee|commission|portal|partner|help)\b/i.test(n) &&
+      !/\b(buy|order|book|shop|product|service|repair|plumber|ac|kurta|price)\b/i.test(n));
+
+  if (!asksAboutNeedora) return null;
+
+  if (language === 'te') {
+    return 'Needora (నీడోరా) అనేది మీ సమీప దుకాణాలు, ఉత్పత్తులు మరియు గృహ సేవల నిపుణులను ₹0 కస్టమర్ ప్లాట్‌ఫారమ్ ఫీజుతో కనెక్ట్ చేసే హైపర్‌లోకల్ మార్కెట్‌ప్లేస్. నేను Dora AI — ఉత్పత్తులు, షాపులు లేదా టెక్నీషియన్లను వెతకడంలో మీకు సహాయం చేస్తాను!';
+  }
+  if (language === 'hi') {
+    return 'Needora आपका हाइपरलोकल शॉपिंग और होम सर्विसेज़ प्लेटफॉर्म है, जहाँ ₹0 ग्राहक प्लेटफॉर्म शुल्क के साथ सत्यापित नजदीकी दुकानें, उत्पाद और तकनीशियन मिलते हैं। मैं Dora AI हूँ — आप जो खोज रहे हैं, बस मुझे बताएं!';
+  }
+  return 'Needora is a hyperlocal discovery platform connecting you with verified neighbourhood shops, products, and home service technicians with ₹0 customer platform fee. Ask me for any product, shop, or local service (like AC repair, plumbers, groceries, or fashion) and I’ll find matching listings nearby!';
 }
 
 function extractBudgetFromQuery(raw: string): number | null {
@@ -74,34 +107,81 @@ function wordSetFor(text: string): Set<string> {
   return set;
 }
 
-function termMatchesField(term: string, normalizedField: string, fieldWords: Set<string>): boolean {
-  const t = normalize(term);
-  if (!t) return false;
-  if (t.includes(' ')) {
-    // Multi-word phrase: require all words present in field or exact substring phrase
-    const escaped = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    if (new RegExp(`\\b${escaped}\\b`).test(normalizedField)) return true;
-    const parts = t.split(' ').filter(Boolean);
-    return parts.length > 0 && parts.every((p) => fieldWords.has(p) || fieldWords.has(singularize(p)));
-  }
-  const ts = singularize(t);
-  if (fieldWords.has(t) || fieldWords.has(ts)) return true;
-  // For longer keywords (>= 4 chars), allow prefix match on words (e.g. "plumb" matches "plumber"/"plumbing")
-  if (t.length >= 4) {
+function singleWordMatchesField(word: string, fieldWords: Set<string>): boolean {
+  const w = singularize(word);
+  if (fieldWords.has(word) || fieldWords.has(w)) return true;
+  if (word.length >= 4) {
     for (const fw of fieldWords) {
-      if (fw.startsWith(t) || fw.startsWith(ts)) return true;
+      if (fw.startsWith(word) || fw.startsWith(w)) return true;
     }
   }
   return false;
 }
 
+function phraseMatchesField(phrase: string, normalizedField: string, fieldWords: Set<string>): 'exact' | 'all' | null {
+  const p = normalize(phrase);
+  if (!p) return null;
+  const escaped = p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (new RegExp(`\\b${escaped}\\b`).test(normalizedField)) return 'exact';
+  const parts = p.split(' ').filter((part) => part.length > 1 && !STOP_WORDS.has(part));
+  if (parts.length > 0 && parts.every((part) => singleWordMatchesField(part, fieldWords))) {
+    return 'all';
+  }
+  return null;
+}
+
+type ParsedTerms = {
+  phrases: string[];
+  subjectWords: string[];
+  modifierWords: string[];
+};
+
+function buildSearchTerms(rawWords: string[], terms: string[]): ParsedTerms {
+  const phrases = new Set<string>();
+  const subjectWords = new Set<string>();
+  const modifierWords = new Set<string>();
+
+  for (const w of rawWords) {
+    const nw = normalize(w);
+    if (!nw || STOP_WORDS.has(nw) || GREETING_WORDS.has(nw)) continue;
+    if (GENERIC_MODIFIERS.has(nw)) modifierWords.add(nw);
+    else subjectWords.add(nw);
+  }
+
+  for (const term of terms) {
+    const nt = normalize(term);
+    if (!nt) continue;
+    const parts = nt.split(' ').filter((p) => p.length > 1 && !STOP_WORDS.has(p) && !GREETING_WORDS.has(p));
+    if (parts.length === 0) continue;
+    if (parts.length > 1) {
+      phrases.add(parts.join(' '));
+      // Record modifier parts as secondary signals; only add single-word subject if query had none
+      for (const p of parts) {
+        if (GENERIC_MODIFIERS.has(p)) modifierWords.add(p);
+      }
+    } else {
+      const p = parts[0];
+      if (GENERIC_MODIFIERS.has(p)) modifierWords.add(p);
+      else subjectWords.add(p);
+    }
+  }
+
+  return {
+    phrases: [...phrases],
+    subjectWords: [...subjectWords],
+    modifierWords: [...modifierWords],
+  };
+}
+
 function scoreListing(
-  terms: string[],
+  parsed: ParsedTerms,
   primaryTitle: string,
   categoryOrBrand: string,
   description: string
 ): number {
-  if (!terms.length) return 0;
+  const { phrases, subjectWords, modifierWords } = parsed;
+  if (!phrases.length && !subjectWords.length && !modifierWords.length) return 0;
+
   const nTitle = normalize(primaryTitle);
   const wTitle = wordSetFor(primaryTitle);
   const nCat = normalize(categoryOrBrand);
@@ -110,22 +190,59 @@ function scoreListing(
   const wDesc = wordSetFor(description);
 
   let total = 0;
-  let matchedTerms = 0;
+  let subjectHits = 0;
+  let modifierHits = 0;
 
-  for (const term of terms) {
-    let termScore = 0;
-    if (termMatchesField(term, nTitle, wTitle)) termScore += 5;
-    else if (termMatchesField(term, nCat, wCat)) termScore += 3;
-    else if (termMatchesField(term, nDesc, wDesc)) termScore += 1;
-
-    if (termScore > 0) {
-      matchedTerms += 1;
-      total += termScore;
+  for (const phrase of phrases) {
+    const tMatch = phraseMatchesField(phrase, nTitle, wTitle);
+    const cMatch = phraseMatchesField(phrase, nCat, wCat);
+    const dMatch = phraseMatchesField(phrase, nDesc, wDesc);
+    if (tMatch === 'exact') {
+      total += 14;
+      subjectHits++;
+    } else if (tMatch === 'all') {
+      total += 10;
+      subjectHits++;
+    } else if (cMatch === 'exact') {
+      total += 9;
+      subjectHits++;
+    } else if (cMatch === 'all') {
+      total += 6;
+      subjectHits++;
+    } else if (dMatch) {
+      total += dMatch === 'exact' ? 4 : 2;
+      subjectHits++;
     }
   }
 
-  // Boost listings that satisfy more distinct query terms
-  return matchedTerms > 0 ? total + matchedTerms * 4 : 0;
+  for (const word of subjectWords) {
+    let sc = 0;
+    if (singleWordMatchesField(word, wTitle)) sc += 9;
+    else if (singleWordMatchesField(word, wCat)) sc += 5;
+    else if (singleWordMatchesField(word, wDesc)) sc += 2;
+    if (sc > 0) {
+      subjectHits++;
+      total += sc;
+    }
+  }
+
+  // Require at least one real subject match whenever the user asked for a specific subject/phrase
+  if ((subjectWords.length > 0 || phrases.length > 0) && subjectHits === 0) {
+    return 0;
+  }
+
+  for (const mod of modifierWords) {
+    let sc = 0;
+    if (singleWordMatchesField(mod, wTitle)) sc += 3;
+    else if (singleWordMatchesField(mod, wCat)) sc += 2;
+    else if (singleWordMatchesField(mod, wDesc)) sc += 1;
+    if (sc > 0) {
+      modifierHits++;
+      total += sc;
+    }
+  }
+
+  return total > 0 ? total + subjectHits * 4 + modifierHits : 0;
 }
 
 export async function POST(request: NextRequest) {
@@ -179,19 +296,25 @@ export async function POST(request: NextRequest) {
   }
 
   const cityWords = new Set(city ? normalize(city).split(' ').filter(Boolean) : []);
-  let terms = normalize(body.message)
+  const rawWords = normalize(body.message)
     .split(' ')
     .filter((word) => word.length > 1 && !STOP_WORDS.has(word) && !GREETING_WORDS.has(word) && !cityWords.has(word));
+  let terms = [...rawWords];
   let mode: 'products' | 'services' | 'shops' = 'products';
   let budget: number | null = extractBudgetFromQuery(body.message);
   let wrapperStatus = 'fallback';
   let providerError: string | null = null;
-  let intentType: 'greeting' | 'question' | 'search' = isSmallTalk(body.message) ? 'greeting' : 'search';
-  let customReply: string | null = null;
+  const platformReply = getPlatformQuestionReply(body.message, body.language);
+  let intentType: 'greeting' | 'question' | 'search' = isSmallTalk(body.message)
+    ? 'greeting'
+    : platformReply
+      ? 'question'
+      : 'search';
+  let customReply: string | null = platformReply;
   const started = Date.now();
 
   const groqKey = process.env.GROQ_API_KEY;
-  if (intentType !== 'greeting' && groqKey && !groqKey.includes('your_groq_api_key')) {
+  if (intentType === 'search' && groqKey && !groqKey.includes('your_groq_api_key')) {
     try {
       const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
@@ -203,7 +326,7 @@ export async function POST(request: NextRequest) {
           model: process.env.GROQ_MODEL || 'openai/gpt-oss-120b',
           temperature: 0,
           reasoning_effort: 'low',
-          max_completion_tokens: 700,
+          max_completion_tokens: 1200,
           response_format: { type: 'json_object' },
           messages: [
             {
@@ -227,7 +350,8 @@ export async function POST(request: NextRequest) {
       if (!response.ok) throw new Error('Groq HTTP ' + response.status);
       const data = await response.json();
       const rawContent = data.choices?.[0]?.message?.content || '{}';
-      const value = JSON.parse(rawContent);
+      const jsonMatch = rawContent.match(/\{[\s\S]*\}/);
+      const value = JSON.parse(jsonMatch ? jsonMatch[0] : rawContent);
       const intentSchema = z.object({
         intentType: z.enum(['greeting', 'question', 'search']).default('search'),
         reply: z.string().nullable().optional(),
@@ -254,8 +378,9 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  const parsedTerms = buildSearchTerms(rawWords, terms);
   let results: any[] = [];
-  if (intentType === 'search' && terms.length > 0) {
+  if (intentType === 'search' && (parsedTerms.phrases.length > 0 || parsedTerms.subjectWords.length > 0 || parsedTerms.modifierWords.length > 0)) {
     const response = await discover(new NextRequest(new URL('/api/sync/discovery', request.url)));
     const catalog = await response.json();
     if (!response.ok || !catalog.dbConnected) {
@@ -287,10 +412,11 @@ export async function POST(request: NextRequest) {
         if (!owner) continue;
         if (enforceCity && !nearby(owner.city)) continue;
         if (budget !== null && Number(row.price_inr) > budget) continue;
+        // Score strictly against this service's own fields so multi-category provider names/skills don't leak across categories
         const sc = scoreListing(
-          terms,
+          parsedTerms,
           row.service_name || '',
-          `${row.category || ''} ${owner.provider_name || ''} ${(owner.skills || []).join(' ')}`,
+          row.category || '',
           row.description || ''
         );
         if (sc > 0) {
@@ -314,10 +440,11 @@ export async function POST(request: NextRequest) {
         if (!owner) continue;
         if (enforceCity && !nearby(owner.city)) continue;
         if (budget !== null && Number(row.base_price) > budget) continue;
+        // Score strictly against product attributes to prevent store-name pollution
         const sc = scoreListing(
-          terms,
+          parsedTerms,
           row.product_name || '',
-          `${row.brand || ''} ${row.category || ''} ${row.sub_category || ''} ${owner.business_name || ''}`,
+          `${row.brand || ''} ${row.category || ''} ${row.sub_category || ''}`,
           row.description || ''
         );
         if (sc > 0) {
@@ -339,7 +466,7 @@ export async function POST(request: NextRequest) {
       for (const row of catalog.retailers || []) {
         if (enforceCity && !nearby(row.city)) continue;
         const sc = scoreListing(
-          terms,
+          parsedTerms,
           row.business_name || '',
           row.primary_category || '',
           row.description || ''
@@ -373,7 +500,8 @@ export async function POST(request: NextRequest) {
     const desiredType = mode === 'services' ? 'service' : mode === 'shops' ? 'shop' : 'product';
     recommendations.sort(
       (a, b) =>
-        b._score - a._score ||
+        (b._score + (b.type === desiredType ? 5 : 0)) -
+          (a._score + (a.type === desiredType ? 5 : 0)) ||
         Number(b.type === desiredType) - Number(a.type === desiredType)
     );
     results = recommendations.slice(0, 8).map(({ _score, ...rest }) => rest);
