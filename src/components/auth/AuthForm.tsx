@@ -10,7 +10,8 @@ type Mode='login'|'signup'|'forgot';
 export default function AuthForm({mode='login',adminOnly=false,embedded=false,onAuthenticated}:{mode?:Mode;adminOnly?:boolean;embedded?:boolean;onAuthenticated?:(session:any)=>void}){
  const[email,setEmail]=useState('');const[password,setPassword]=useState('');const[name,setName]=useState('');const[show,setShow]=useState(false);const[remember,setRemember]=useState(true);const[busy,setBusy]=useState(false);const[error,setError]=useState('');const[accountExists,setAccountExists]=useState(false);const[waiting,setWaiting]=useState(false);const[notice,setNotice]=useState('');
  useEffect(()=>{try{const params=new URLSearchParams(window.location.search);const q=params.get('email');if(q)setEmail(q);if(params.get('registered')==='1')setNotice('Account created! Please sign in with your email and password.');}catch{}},[]);
- const finish=(session:any)=>{clearCachedAccount();window.dispatchEvent(new Event('needora_auth_update'));if(onAuthenticated){onAuthenticated(session);return;}const rawNext=new URL(window.location.href).searchParams.get('next');const next=rawNext&&rawNext!=='/'?rawNext:null;const fallback=accountDestination(session);const ignorePartnerOnboarding=(session.retailerStatus==='approved'&&/^\/(partner\/retailer|profile\/become-merchant)/.test(next||''))||(session.serviceStatus==='approved'&&/^\/(partner\/service|profile\/become-merchant)/.test(next||''));window.location.assign(adminOnly?'/admin':ignorePartnerOnboarding?fallback:safeReturnPath(next,fallback));};
+ const getLoginBoard=()=>{if(adminOnly)return 'admin' as const;try{const n=new URL(window.location.href).searchParams.get('next')||'';if(n.startsWith('/admin'))return 'admin' as const;if(n.startsWith('/retailer')||n.startsWith('/partner/retailer'))return 'retailer' as const;if(n.startsWith('/service-partner')||n.startsWith('/provider')||n.startsWith('/partner/service'))return 'service' as const;}catch{}return 'customer' as const;};
+ const finish=(session:any,redirectTo?:string)=>{clearCachedAccount();window.dispatchEvent(new Event('needora_auth_update'));if(onAuthenticated){onAuthenticated(session);return;}const rawNext=new URL(window.location.href).searchParams.get('next');const next=rawNext&&rawNext!=='/'?rawNext:null;const board=getLoginBoard();const fallback=board==='admin'?'/admin':board==='retailer'?'/retailer':board==='service'?'/service-partner':redirectTo||'/';window.location.assign(adminOnly?'/admin':safeReturnPath(next,fallback));};
  useEffect(()=>{
   if(!waiting||mode==='forgot')return;
   let disposed=false;
@@ -26,7 +27,7 @@ export default function AuthForm({mode='login',adminOnly=false,embedded=false,on
     if(result.error)throw result.error;setWaiting(true);return;
    }
    const path=adminOnly?'/api/admin/auth':mode==='signup'&&!waiting?'/api/auth/register':'/api/auth/login';
-   const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.trim().toLowerCase(),password,name:name.trim()||undefined,rememberMe:remember})});
+   const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.trim().toLowerCase(),password,name:name.trim()||undefined,rememberMe:remember,loginBoard:getLoginBoard()})});
    const data=await response.json();
    if(data.mfaRequired){window.location.assign('/auth/mfa-verify');return;}
    if(data.confirmationRequired){setWaiting(true);if(!response.ok)setError(data.error||'Please open the latest confirmation email.');return;}
@@ -40,7 +41,7 @@ export default function AuthForm({mode='login',adminOnly=false,embedded=false,on
    if(data.accountExists||response.status===409){setAccountExists(true);setError(data.error||`This user already exists with the email ${email.trim().toLowerCase()}. Please sign in instead.`);return;}
    if(!response.ok)throw new Error(data.error||'Unable to sign in. Please try again.');
    if(!data.authenticated||!data.session)throw new Error('Unable to finish signing in. Please try again.');
-   finish(data.session);
+   finish(data.session,data.redirectTo);
   }catch(error){setError(error instanceof Error?error.message:'Unable to complete this request.');}finally{setBusy(false);}
  };
  const resend=async()=>{if(busy)return;setBusy(true);setError('');try{const response=await fetch('/api/auth/resend',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})});const data=await response.json();if(!response.ok)throw new Error(data.error);setNotice('A fresh confirmation email has been requested. Use the newest link in your inbox.');}catch(error){setError(error instanceof Error?error.message:'Unable to resend confirmation.');}finally{setBusy(false);}};

@@ -10,6 +10,7 @@ export const dynamic = 'force-dynamic';
 
 const credentialsSchema = z.object({
   mode: z.enum(['login', 'signup']).default('login'),
+  loginBoard: z.enum(['customer', 'retailer', 'service', 'admin']).optional(),
   email: z.string().trim().email().optional(),
   phone: z.string().regex(/^\+?[0-9]{10,15}$/).optional(),
   rememberMe: z.boolean().optional(),
@@ -198,11 +199,65 @@ export async function POST(request: Request) {
     const payload = await resolveSupabaseUser(user);
     if (!payload) return NextResponse.json({ error: 'Account is inactive or suspended.' }, { status: 403 });
 
+    const board = (['customer', 'retailer', 'service', 'admin'].includes(String(body?.loginBoard || ''))
+      ? String(body.loginBoard)
+      : 'customer') as 'customer' | 'retailer' | 'service' | 'admin';
+
+    const activeRole =
+      board === 'retailer'
+        ? 'retailer_partner'
+        : board === 'service'
+          ? 'service_partner'
+          : board === 'admin'
+            ? 'admin'
+            : 'customer';
+
+    const roleToPersist =
+      board === 'admin'
+        ? payload.roles.find((r) => ['super_admin', 'admin', 'moderator', 'content_manager', 'verification_manager'].includes(r)) || 'customer'
+        : activeRole;
+
+    await database.from('user_roles').upsert(
+      {
+        user_id: user.id,
+        mobile_number: user.phone || null,
+        role: roleToPersist,
+        status: 'active',
+        notes: `Last login via ${board} board (${new Date().toISOString()})`,
+      },
+      { onConflict: 'user_id,role' }
+    );
+
+    const store = await cookies();
+    store.set('needora_active_role', activeRole, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      path: '/',
+      maxAge: 60 * 60 * 24 * 7,
+    });
+
+    const redirectTo =
+      board === 'retailer'
+        ? '/retailer'
+        : board === 'service'
+          ? '/service-partner'
+          : board === 'admin'
+            ? '/admin'
+            : '/';
+
     await saveSupabaseSession(session, typeof body.rememberMe === 'boolean' ? body.rememberMe : undefined);
     if (!isMfaComplete(user, session.access_token)) {
       return NextResponse.json({ authenticated: false, mfaRequired: true });
     }
-    return NextResponse.json({ authenticated: true, dbConnected: true, session: payload });
+    return NextResponse.json({
+      authenticated: true,
+      dbConnected: true,
+      activeRole,
+      loginBoard: board,
+      redirectTo,
+      session: payload,
+    });
   } catch {
     return NextResponse.json({ error: 'Unable to establish your account session.' }, { status: 503 });
   }
