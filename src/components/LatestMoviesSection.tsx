@@ -21,22 +21,22 @@ export default function LatestMoviesSection() {
   return (
     <section
       aria-label="Latest Movies and Review"
-      className="border-b border-[#584632]/12 bg-white py-12 sm:py-14"
+      className="border-b border-[#F4D9A0]/20 bg-gradient-to-b from-[#4A3A29] to-[#3E3021] py-12 sm:py-14 text-white"
     >
       <div className="premium-container">
         <div className="mb-6 flex items-center justify-between gap-4">
           <div>
-            <span className="block text-[11px] font-bold uppercase tracking-[0.2em] text-[#C8792C]">
+            <span className="block text-[11px] font-bold uppercase tracking-[0.2em] text-[#F4D9A0]">
               NOW SHOWING NEARBY
             </span>
-            <h2 className="mt-1 font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-[#2D2116]">
+            <h2 className="mt-1 font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-white">
               Latest Movies &amp; Review
             </h2>
           </div>
           <Link
             href="/movies"
             aria-label="View all movies and showtimes"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#584632]/25 bg-white text-[#584632] transition hover:border-[#C8792C] hover:bg-[#FAF3E3] hover:text-[#C8792C]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#F4D9A0]/40 bg-white/10 text-[#F4D9A0] transition hover:border-[#F4D9A0] hover:bg-[#C8792C] hover:text-white"
           >
             <ChevronRight size={18} />
           </Link>

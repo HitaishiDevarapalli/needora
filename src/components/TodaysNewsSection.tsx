@@ -39,7 +39,7 @@ export default function TodaysNewsSection() {
   return (
     <section
       aria-label="Today's News"
-      className="border-b border-[#584632]/12 bg-white py-12 sm:py-14"
+      className="border-b border-[#584632]/12 bg-[#FFFDF9] py-12 sm:py-14"
     >
       <div className="premium-container">
         <div className="mb-6 flex items-center justify-between gap-4">

@@ -68,8 +68,8 @@ body {
 
 body {
   color: var(--nd-ink);
-  background: #FFFFFF;
-  background-color: #FFFFFF;
+  background: #FFFDF9;
+  background-color: #FFFDF9;
   font-family: var(--font-sans);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
@@ -283,16 +283,16 @@ h1, h2, h3, h4, h5, h6, .font-display {
 }
 
 .nd-3d-icon-orb {
-  background: #FDFBF7;
+  background: #FAF3E3;
   color: #584632;
-  border: 1px solid rgba(91, 70, 50, 0.14);
+  border: 1px solid rgba(91, 70, 50, 0.16);
 }
 
 .nd-3d-sidebar {
-  background: #FFFFFF;
+  background: linear-gradient(180deg, #FAF3E3 0%, #FFFDF9 100%);
   color: #584632;
   border-right: 1px solid rgba(88, 70, 50, 0.16);
-  box-shadow: 4px 0 24px -18px rgba(17, 24, 39, 0.08);
+  box-shadow: 4px 0 24px -18px rgba(88, 70, 50, 0.12);
 }
 
 @keyframes floatSlow {

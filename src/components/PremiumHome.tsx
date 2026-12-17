@@ -79,10 +79,10 @@ export default function PremiumHome() {
       <main>
         <DiscoveryHero city={city} categoriesEnabled={enabled('explore_categories')} />
 
-        {/* Clean Pure White Trust & Value Strip */}
+        {/* Deep Mocha Luxury Trust & Value Strip */}
         <section
           aria-label="Why shop with Needora"
-          className="border-y border-[rgba(88,70,50,0.16)] bg-white py-10"
+          className="border-y border-[#F4D9A0]/25 bg-gradient-to-r from-[#584632] via-[#4A3A29] to-[#584632] py-10 text-white"
         >
           <div className="premium-container">
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -91,16 +91,16 @@ export default function PremiumHome() {
                 return (
                   <div
                     key={pillar.title}
-                    className="flex items-start gap-4 rounded-2xl border border-[rgba(88,70,50,0.16)] bg-white p-4 transition duration-300 hover:-translate-y-1 hover:border-[#C8792C]/45 hover:shadow-[0_14px_30px_-20px_rgba(88,70,50,0.3)]"
+                    className="flex items-start gap-4 rounded-2xl border border-[#F4D9A0]/25 bg-white/10 p-4 transition duration-300 hover:-translate-y-1 hover:border-[#F4D9A0]/60 hover:bg-white/15"
                   >
-                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FAF3E3] text-[#584632]">
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4D9A0] text-[#584632]">
                       <Icon size={19} strokeWidth={1.8} />
                     </span>
                     <div>
-                      <h3 className="font-serif text-[17px] font-semibold text-[#584632]">
+                      <h3 className="font-serif text-[17px] font-semibold text-white">
                         {pillar.title}
                       </h3>
-                      <p className="mt-1 text-xs leading-relaxed text-[#6E5A47]">
+                      <p className="mt-1 text-xs leading-relaxed text-[#F4D9A0]/90">
                         {pillar.detail}
                       </p>
                     </div>

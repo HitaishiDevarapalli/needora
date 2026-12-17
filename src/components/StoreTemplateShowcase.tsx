@@ -254,14 +254,14 @@ export default function StoreTemplateShowcase() {
   return (
     <section
       aria-label="Launch Your Own Online Store on Needora"
-      className="border-y border-[rgba(88,70,50,0.16)] bg-white py-16 sm:py-20"
+      className="border-y border-[rgba(88,70,50,0.16)] bg-gradient-to-b from-[#FAF3E3] to-[#F4D9A0]/35 py-16 sm:py-20"
     >
       <div className="premium-container">
         {/* Top 2-Column Editorial Showcase */}
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left Copy + #584632 CTAs */}
           <div className="lg:col-span-5 space-y-5">
-            <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-[#584632]">
+            <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-[#C8792C]">
               NEEDORA STOREFRONT STUDIO
             </span>
 

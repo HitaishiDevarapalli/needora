@@ -244,7 +244,7 @@ export default function TrendingPicksAndStorefronts() {
       >
         <div className="premium-container">
           <div className="mb-8 space-y-1.5">
-            <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-[#584632]">
+            <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-[#C8792C]">
               TRENDING CATEGORIES
             </span>
             <h2 className="font-serif text-3xl sm:text-[38px] font-semibold leading-tight tracking-tight text-[#584632]">
@@ -284,12 +284,12 @@ export default function TrendingPicksAndStorefronts() {
       {/* PART B: SELLER STOREFRONTS — Turning Ideas Into Branded Stores */}
       <section
         aria-label="Turning Ideas Into Branded Stores"
-        className="py-14 sm:py-16 border-b border-[rgba(88,70,50,0.16)] bg-white"
+        className="py-14 sm:py-16 border-b border-[rgba(88,70,50,0.16)] bg-[#FAF3E3]/75"
       >
         <div className="premium-container">
           <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="space-y-1.5">
-              <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-[#584632]">
+              <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-[#C8792C]">
                 SELLER STOREFRONTS
               </span>
               <h2 className="font-serif text-3xl sm:text-[38px] font-semibold leading-tight tracking-tight text-[#584632]">
