@@ -112,6 +112,49 @@ export default function PremiumHome() {
         </section>
 
         <LuxuryReveal><NeedoraReelSlide /></LuxuryReveal>
+
+        {/* Meet Dora AI — Champagne Discovery Banner */}
+        <LuxuryReveal>
+          <section className="bg-[#FBF7F0] py-8 border-b border-[rgba(200,121,44,0.18)]">
+            <div className="premium-container">
+              <div className="flex flex-col lg:flex-row items-center justify-between gap-6 rounded-3xl border border-[#C8792C]/25 bg-gradient-to-r from-[#FAF1DF] via-[#F4D9A0]/55 to-[#FAF1DF] px-6 py-6 sm:px-9 shadow-[0_14px_34px_-24px_rgba(88,70,50,0.28)]">
+                <div className="space-y-1 text-center lg:text-left">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#C8792C]">
+                    ✦ MEET DORA AI
+                  </span>
+                  <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#584632]">
+                    Your smart local discovery assistant
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[#6E5A47]">
+                    Ask in English, తెలుగు, or हिंदी for nearby shops, prices &amp; trusted technicians.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                  {[
+                    { label: 'Find restaurants', q: 'best restaurants near me' },
+                    { label: 'Book a service', q: 'home electrician or plumber near me' },
+                    { label: 'Show me shops', q: 'popular local shops near me' },
+                  ].map((chip) => (
+                    <Link
+                      key={chip.label}
+                      href={`/dora?q=${encodeURIComponent(chip.q)}`}
+                      className="rounded-full border border-[#584632]/20 bg-white px-4 py-2 text-xs font-semibold text-[#584632] shadow-xs transition hover:border-[#C8792C] hover:bg-[#584632] hover:text-white"
+                    >
+                      ✦ {chip.label}
+                    </Link>
+                  ))}
+                  <Link
+                    href="/dora"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#584632] px-5 py-2 text-xs font-bold text-white transition hover:bg-[#C8792C]"
+                  >
+                    Ask Dora <ArrowRight size={14} />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </section>
+        </LuxuryReveal>
+
         <LuxuryReveal><RegionalHeritageShowcase /></LuxuryReveal>
         <LuxuryReveal><TrendingPicksAndStorefronts /></LuxuryReveal>
         <LuxuryReveal><LatestMoviesSection /></LuxuryReveal>
