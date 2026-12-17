@@ -135,10 +135,10 @@ export async function GET(req: NextRequest) {
       if (photonRes?.ok) {
         const photonJson = await photonRes.json().catch(() => null);
         const features = Array.isArray(photonJson?.features) ? photonJson.features : [];
-        const mapped = features
+        const mapped: GeocodeResultItem[] = features
           .map((f: any) => mapPhotonFeature(f, q))
           .filter((item: GeocodeResultItem | null): item is GeocodeResultItem => Boolean(item));
-        const indianOnly = mapped.filter((m) => m.country.toLowerCase() === 'india');
+        const indianOnly = mapped.filter((m: GeocodeResultItem) => m.country.toLowerCase() === 'india');
         const preferred = (indianOnly.length > 0 ? indianOnly : mapped).slice(0, 5);
         if (preferred.length > 0 && indianOnly.length > 0) {
           setCachedMapValue(cacheKey, preferred);
