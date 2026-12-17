@@ -140,9 +140,11 @@ export default function ProfileAddressesPage() {
         const res = await fetch(`/api/maps/geocode?q=${q}`, { cache: 'no-store' });
         const json = await res.json();
         const hit = json.results?.[0];
-        if (hit && hit.lat >= 12.6 && hit.lat <= 19.95 && hit.lng >= 76.7 && hit.lng <= 84.85) {
-          finalLat = hit.lat;
-          finalLng = hit.lng;
+        const hitLat = Number(hit?.latitude ?? hit?.lat);
+        const hitLng = Number(hit?.longitude ?? hit?.lng);
+        if (hit && Number.isFinite(hitLat) && Number.isFinite(hitLng) && hitLat !== 0 && hitLng !== 0) {
+          finalLat = hitLat;
+          finalLng = hitLng;
         }
       } catch {
         // Coordinates stay null safely when unavailable

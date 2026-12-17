@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   MapPin,
@@ -149,20 +149,24 @@ export default function NearbyDiscoverySection() {
 
   const categories = ['All', ...Array.from(new Set(items.map((s) => s.category))).slice(0, 6)];
 
-  const mapMarkers: MapMarkerItem[] = items.map((s) => ({
-    id: s.id,
-    name: s.name,
-    category: s.category,
-    address: s.address,
-    locality: s.locality,
-    city: s.city,
-    latitude: s.latitude,
-    longitude: s.longitude,
-    distanceKm: s.distanceKm,
-    businessType: s.merchantKind,
-    verified: s.verified,
-    href: s.href,
-  }));
+  const mapMarkers: MapMarkerItem[] = useMemo(
+    () =>
+      items.map((s) => ({
+        id: s.id,
+        name: s.name,
+        category: s.category,
+        address: s.address,
+        locality: s.locality,
+        city: s.city,
+        latitude: s.latitude,
+        longitude: s.longitude,
+        distanceKm: s.distanceKm,
+        businessType: s.merchantKind,
+        verified: s.verified,
+        href: s.href,
+      })),
+    [items]
+  );
 
   return (
     <section id="nearby-discovery" className="py-12 bg-slate-50/70 border-b border-slate-100">

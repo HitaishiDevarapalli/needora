@@ -12,8 +12,10 @@ import {
   Store,
   Wrench,
 } from 'lucide-react';
+import 'leaflet/dist/leaflet.css';
 import PlacesAutocompleteInput, { type PlaceSelection } from './PlacesAutocompleteInput';
 import { MAP_CONFIG } from '@/lib/maps/config';
+import { encodeGeohash, isValidCoordinatePair } from '@/lib/maps/geohash';
 
 export interface MapMarkerItem {
   id: string;
@@ -35,6 +37,7 @@ export interface MapMarkerItem {
 export interface PickedLocation {
   latitude: number;
   longitude: number;
+  geohash?: string;
   address: string;
   locality: string;
   city: string;
@@ -109,21 +112,34 @@ export default function GoogleMapsView({
   const mapInstanceRef = useRef<any>(null);
   const layerGroupRef = useRef<any>(null);
   const routeLayerRef = useRef<any>(null);
+  const onLocationChangeRef = useRef(onLocationChange);
+  const lastDirectoryViewRef = useRef<string>('');
+  const fittedDirectoryBoundsRef = useRef<string>('');
 
-  const initialLat =
-    selectedLocation?.latitude && Number.isFinite(Number(selectedLocation.latitude))
-      ? Number(selectedLocation.latitude)
-      : customerPosition?.latitude || DEFAULT_CENTER[0];
-  const initialLng =
-    selectedLocation?.longitude && Number.isFinite(Number(selectedLocation.longitude))
-      ? Number(selectedLocation.longitude)
-      : customerPosition?.longitude || DEFAULT_CENTER[1];
+  useEffect(() => {
+    onLocationChangeRef.current = onLocationChange;
+  }, [onLocationChange]);
+
+  const rawSelLat = Number(selectedLocation?.latitude);
+  const rawSelLng = Number(selectedLocation?.longitude);
+  const hasValidSelected =
+    selectedLocation?.latitude != null &&
+    selectedLocation?.longitude != null &&
+    isValidCoordinatePair(rawSelLat, rawSelLng);
+
+  const initialLat = hasValidSelected
+    ? rawSelLat
+    : customerPosition?.latitude || DEFAULT_CENTER[0];
+  const initialLng = hasValidSelected
+    ? rawSelLng
+    : customerPosition?.longitude || DEFAULT_CENTER[1];
 
   const [pinPos, setPinPos] = useState<[number, number]>([initialLat, initialLng]);
   const [searchText, setSearchText] = useState(selectedLocation?.address || '');
   const [locInfo, setLocInfo] = useState<PickedLocation>({
     latitude: initialLat,
     longitude: initialLng,
+    geohash: encodeGeohash(initialLat, initialLng, 7),
     address: selectedLocation?.address || '',
     locality: selectedLocation?.locality || '',
     city: selectedLocation?.city || 'Nidamanuru',
@@ -144,29 +160,30 @@ export default function GoogleMapsView({
   const validMarkers = useMemo(
     () =>
       markers.filter(
-        (m) =>
-          Number.isFinite(Number(m.latitude)) &&
-          Number.isFinite(Number(m.longitude)) &&
-          Number(m.latitude) !== 0 &&
-          Number(m.longitude) !== 0
+        (m) => isValidCoordinatePair(Number(m.latitude), Number(m.longitude))
       ),
     [markers]
   );
 
+  const markersSignature = useMemo(
+    () => validMarkers.map((m) => `${m.id}:${Number(m.latitude).toFixed(5)},${Number(m.longitude).toFixed(5)}`).join('|'),
+    [validMarkers]
+  );
+
   useEffect(() => {
+    const lat = Number(selectedLocation?.latitude);
+    const lng = Number(selectedLocation?.longitude);
     if (
       selectedLocation?.latitude != null &&
       selectedLocation?.longitude != null &&
-      Number.isFinite(Number(selectedLocation.latitude)) &&
-      Number.isFinite(Number(selectedLocation.longitude))
+      isValidCoordinatePair(lat, lng)
     ) {
-      const lat = Number(selectedLocation.latitude);
-      const lng = Number(selectedLocation.longitude);
-      setPinPos([lat, lng]);
+      setPinPos((prev) => (Math.abs(prev[0] - lat) < 1e-6 && Math.abs(prev[1] - lng) < 1e-6 ? prev : [lat, lng]));
       setLocInfo((prev) => ({
         ...prev,
         latitude: lat,
         longitude: lng,
+        geohash: encodeGeohash(lat, lng, 7),
         address: selectedLocation.address ?? prev.address,
         locality: selectedLocation.locality ?? prev.locality,
         city: selectedLocation.city ?? prev.city,
@@ -181,43 +198,43 @@ export default function GoogleMapsView({
     selectedLocation?.city,
   ]);
 
-  const reverseGeocode = useCallback(
-    async (lat: number, lng: number) => {
-      setGeocoding(true);
-      try {
-        const res = await fetch(`/api/maps/geocode?lat=${lat}&lng=${lng}`, { cache: 'no-store' });
-        const json = await res.json().catch(() => ({}));
-        const hit = json?.results?.[0];
-        const next: PickedLocation = {
-          latitude: lat,
-          longitude: lng,
-          address: hit?.formattedAddress || `${lat.toFixed(5)}, ${lng.toFixed(5)}`,
-          locality: hit?.locality || '',
-          city: hit?.city || 'Nidamanuru',
-          state: hit?.state || 'Andhra Pradesh',
-          postalCode: hit?.postalCode || '',
-          placeId: hit?.placeId,
-        };
-        setLocInfo(next);
-        setSearchText(next.address);
-        onLocationChange?.(next);
-      } catch {
-        const fallback: PickedLocation = {
-          latitude: lat,
-          longitude: lng,
-          address: `${lat.toFixed(5)}, ${lng.toFixed(5)}`,
-          locality: '',
-          city: 'Nidamanuru',
-          state: 'Andhra Pradesh',
-        };
-        setLocInfo(fallback);
-        onLocationChange?.(fallback);
-      } finally {
-        setGeocoding(false);
-      }
-    },
-    [onLocationChange]
-  );
+  const reverseGeocode = useCallback(async (lat: number, lng: number) => {
+    setGeocoding(true);
+    const gh = encodeGeohash(lat, lng, 7);
+    try {
+      const res = await fetch(`/api/maps/geocode?lat=${lat}&lng=${lng}`, { cache: 'no-store' });
+      const json = await res.json().catch(() => ({}));
+      const hit = json?.results?.[0];
+      const next: PickedLocation = {
+        latitude: lat,
+        longitude: lng,
+        geohash: hit?.geohash || gh,
+        address: hit?.formattedAddress || `${lat.toFixed(5)}, ${lng.toFixed(5)}`,
+        locality: hit?.locality || hit?.city || '',
+        city: hit?.city || hit?.locality || 'Nidamanuru',
+        state: hit?.state || 'Andhra Pradesh',
+        postalCode: hit?.postalCode || '',
+        placeId: hit?.placeId,
+      };
+      setLocInfo(next);
+      setSearchText(next.address);
+      onLocationChangeRef.current?.(next);
+    } catch {
+      const fallback: PickedLocation = {
+        latitude: lat,
+        longitude: lng,
+        geohash: gh,
+        address: `${lat.toFixed(5)}, ${lng.toFixed(5)}`,
+        locality: '',
+        city: 'Nidamanuru',
+        state: 'Andhra Pradesh',
+      };
+      setLocInfo(fallback);
+      onLocationChangeRef.current?.(fallback);
+    } finally {
+      setGeocoding(false);
+    }
+  }, []);
 
   // Initialize Leaflet Map with OpenStreetMap Tiles
   useEffect(() => {
@@ -227,14 +244,6 @@ export default function GoogleMapsView({
 
     (async () => {
       const L = (await import('leaflet')).default;
-      // Inject Leaflet CSS once
-      if (!document.getElementById('needora-leaflet-css')) {
-        const link = document.createElement('link');
-        link.id = 'needora-leaflet-css';
-        link.rel = 'stylesheet';
-        link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
-        document.head.appendChild(link);
-      }
       if (disposed || !container) return;
 
       leafletRef.current = L;
@@ -332,7 +341,8 @@ export default function GoogleMapsView({
       });
     });
 
-    if (validMarkers.length > 0 && !activeMarker) {
+    if (validMarkers.length > 0 && !activeMarker && fittedDirectoryBoundsRef.current !== markersSignature) {
+      fittedDirectoryBoundsRef.current = markersSignature;
       const boundsPoints: [number, number][] = validMarkers.map((m) => [
         Number(m.latitude),
         Number(m.longitude),
@@ -346,7 +356,26 @@ export default function GoogleMapsView({
         map.setView(boundsPoints[0], 14);
       }
     }
-  }, [mapReady, mode, pinPos, validMarkers, customerPosition, reverseGeocode, activeMarker]);
+  }, [mapReady, mode, pinPos, validMarkers, markersSignature, customerPosition, reverseGeocode, activeMarker]);
+
+  // Smoothly focus directory map when an external selectedLocation changes (e.g., neighbourhood hub click)
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!mapReady || !map || mode !== 'directory') return;
+    const lat = Number(selectedLocation?.latitude);
+    const lng = Number(selectedLocation?.longitude);
+    if (
+      selectedLocation?.latitude != null &&
+      selectedLocation?.longitude != null &&
+      isValidCoordinatePair(lat, lng)
+    ) {
+      const sig = `${lat.toFixed(5)},${lng.toFixed(5)}`;
+      if (lastDirectoryViewRef.current !== sig) {
+        lastDirectoryViewRef.current = sig;
+        map.setView([lat, lng], 14, { animate: true });
+      }
+    }
+  }, [mapReady, mode, selectedLocation?.latitude, selectedLocation?.longitude]);
 
   const detectCurrentLocation = () => {
     if (!navigator.geolocation) return;
@@ -367,11 +396,13 @@ export default function GoogleMapsView({
   const handlePlaceSelect = (place: PlaceSelection) => {
     const lat = place.latitude;
     const lng = place.longitude;
+    const gh = place.geohash || encodeGeohash(lat, lng, 7);
     setPinPos([lat, lng]);
     mapInstanceRef.current?.setView([lat, lng], 16, { animate: true });
     const next: PickedLocation = {
       latitude: lat,
       longitude: lng,
+      geohash: gh,
       address: place.formattedAddress,
       locality: place.locality,
       city: place.city,
@@ -380,7 +411,7 @@ export default function GoogleMapsView({
       placeId: place.placeId,
     };
     setLocInfo(next);
-    onLocationChange?.(next);
+    onLocationChangeRef.current?.(next);
   };
 
   const calculateOsrmRoute = async (dest: MapMarkerItem) => {
@@ -476,7 +507,8 @@ export default function GoogleMapsView({
               {locInfo.address || 'Drag the Mocha pin or click on the map to set exact coordinates'}
             </p>
             <p className="text-[11px] text-[#6E5A47]">
-              Lat: {pinPos[0].toFixed(5)}, Lng: {pinPos[1].toFixed(5)} · {locInfo.city}
+              Lat: {pinPos[0].toFixed(5)}, Lng: {pinPos[1].toFixed(5)} · Geohash: {locInfo.geohash || encodeGeohash(pinPos[0], pinPos[1], 7)}
+              {locInfo.city ? ` · ${locInfo.city}` : ''}
             </p>
           </div>
           {onConfirmSave && (

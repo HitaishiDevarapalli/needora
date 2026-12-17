@@ -73,34 +73,37 @@ export default function OwnerProfile({ kind }: { kind: 'retailer' | 'provider' }
       .finally(() => setLoading(false));
   }, [kind]);
 
+  const mergeLocationFields = (prev: typeof form, loc: PickedLocationPayload) => ({
+    ...prev,
+    address: loc.address || prev.address,
+    locality: loc.locality || prev.locality,
+    city: loc.city || prev.city,
+    state: loc.state?.includes('Telangana') ? 'Andhra Pradesh' : 'Andhra Pradesh',
+    pincode: loc.postalCode && /^[1-9][0-9]{5}$/.test(loc.postalCode) ? loc.postalCode : prev.pincode,
+    latitude: loc.latitude,
+    longitude: loc.longitude,
+  });
+
   const handleMapPick = (loc: PickedLocationPayload) => {
-    setForm((prev) => ({
-      ...prev,
-      address: loc.address || prev.address,
-      locality: loc.locality || prev.locality,
-      city: loc.city || prev.city,
-      state: loc.state?.includes('Telangana') ? 'Andhra Pradesh' : 'Andhra Pradesh',
-      pincode: loc.postalCode && /^[1-9][0-9]{5}$/.test(loc.postalCode) ? loc.postalCode : prev.pincode,
-      latitude: loc.latitude,
-      longitude: loc.longitude,
-    }));
+    setForm((prev) => mergeLocationFields(prev, loc));
   };
 
-  const save = async (event?: React.FormEvent) => {
+  const save = async (event?: React.FormEvent, nextOverride?: Partial<typeof form>) => {
     event?.preventDefault();
+    const payload = nextOverride ? { ...form, ...nextOverride } : form;
     setBusy(true);
     try {
       const response = await fetch('/api/partners/profile', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          ...form,
+          ...payload,
           kind,
-          latitude: Number(form.latitude),
-          longitude: Number(form.longitude),
-          skills: form.skills.split(',').map((x) => x.trim()).filter(Boolean),
-          areas: form.areas.split(',').map((x) => x.trim()).filter(Boolean),
-          radius: Number(form.radius),
+          latitude: Number(payload.latitude),
+          longitude: Number(payload.longitude),
+          skills: payload.skills.split(',').map((x) => x.trim()).filter(Boolean),
+          areas: payload.areas.split(',').map((x) => x.trim()).filter(Boolean),
+          radius: Number(payload.radius),
         }),
       });
       const data = await response.json();
@@ -185,8 +188,9 @@ export default function OwnerProfile({ kind }: { kind: 'retailer' | 'provider' }
               }}
               onLocationChange={handleMapPick}
               onConfirmSave={async (loc) => {
-                handleMapPick(loc);
-                await save();
+                const updated = mergeLocationFields(form, loc);
+                setForm(updated);
+                await save(undefined, updated);
               }}
               savingLocation={busy}
             />

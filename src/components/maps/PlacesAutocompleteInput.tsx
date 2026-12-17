@@ -13,6 +13,7 @@ export interface PlaceSelection {
   postalCode: string;
   latitude: number;
   longitude: number;
+  geohash?: string;
 }
 
 interface Suggestion {
@@ -28,6 +29,7 @@ interface Suggestion {
   postalCode?: string;
   latitude?: number;
   longitude?: number;
+  geohash?: string;
 }
 
 export default function PlacesAutocompleteInput({
@@ -88,12 +90,13 @@ export default function PlacesAutocompleteInput({
         placeId: item.placeId,
         formattedAddress: item.formattedAddress || item.description,
         locality: item.locality || item.mainText || '',
-        city: item.city || 'Nidamanuru',
-        state: item.state || 'Andhra Pradesh',
+        city: item.city || item.locality || item.mainText || '',
+        state: item.state || '',
         country: item.country || 'India',
         postalCode: item.postalCode || '',
         latitude: Number(item.latitude),
         longitude: Number(item.longitude),
+        geohash: item.geohash,
       });
       return;
     }
@@ -109,16 +112,52 @@ export default function PlacesAutocompleteInput({
           placeId: item.placeId,
           formattedAddress: json.place.formattedAddress || item.description,
           locality: json.place.locality || item.mainText || '',
-          city: json.place.city || 'Nidamanuru',
-          state: json.place.state || 'Andhra Pradesh',
+          city: json.place.city || json.place.locality || item.mainText || '',
+          state: json.place.state || '',
           country: json.place.country || 'India',
           postalCode: json.place.postalCode || '',
           latitude: Number(json.place.latitude),
           longitude: Number(json.place.longitude),
+          geohash: json.place.geohash,
         });
       }
     } catch {
       // Ignore transient place lookup error
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleEnterSearch = async () => {
+    const q = value.trim();
+    if (q.length < 2) return;
+    if (suggestions.length > 0 && open) {
+      await choose(suggestions[0]);
+      return;
+    }
+    setOpen(false);
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/maps/geocode?q=${encodeURIComponent(q)}`, { cache: 'no-store' });
+      const json = await res.json().catch(() => ({}));
+      const hit = json?.results?.[0];
+      if (hit && hit.latitude != null && hit.longitude != null) {
+        onChange(hit.formattedAddress || q);
+        onSelect({
+          placeId: hit.placeId,
+          formattedAddress: hit.formattedAddress || q,
+          locality: hit.locality || hit.city || '',
+          city: hit.city || hit.locality || '',
+          state: hit.state || '',
+          country: hit.country || 'India',
+          postalCode: hit.postalCode || '',
+          latitude: Number(hit.latitude),
+          longitude: Number(hit.longitude),
+          geohash: hit.geohash,
+        });
+      }
+    } catch {
+      // Ignore transient geocode error
     } finally {
       setLoading(false);
     }
@@ -132,6 +171,12 @@ export default function PlacesAutocompleteInput({
           type="text"
           value={value}
           onFocus={() => setOpen(true)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              void handleEnterSearch();
+            }
+          }}
           onChange={(e) => {
             onChange(e.target.value);
             setOpen(true);
