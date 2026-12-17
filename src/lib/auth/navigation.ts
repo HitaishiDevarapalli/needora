@@ -23,5 +23,5 @@ export function accountDestination(session: UnifiedUserSession) {
   }
   if (session.retailerStatus !== 'none') return '/retailer';
   if (session.serviceStatus !== 'none') return '/service-partner';
-  return session.isProfileCompleted ? '/' : '/customer/onboard-profile';
+  return '/';
 }

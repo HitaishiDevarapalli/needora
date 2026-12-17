@@ -34,6 +34,7 @@ import {
 export default function VideosPage() {
   const [videos, setVideos] = useState<StoredVideo[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [reelFeed, setReelFeed] = useState<'all' | 'product' | 'service'>('all');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [currentUser, setCurrentUser] = useState(getCurrentUser());
   const [commentsModalOpen, setCommentsModalOpen] = useState(false);
@@ -67,6 +68,12 @@ export default function VideosPage() {
   }, []);
 
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const typeParam = new URLSearchParams(window.location.search).get('type');
+      if (typeParam === 'product' || typeParam === 'service') {
+        setReelFeed(typeParam);
+      }
+    }
     loadVideos();
     window.addEventListener('needora_storage_update', loadVideos);
     return () => window.removeEventListener('needora_storage_update', loadVideos);
@@ -78,13 +85,26 @@ export default function VideosPage() {
     onSync: loadVideos,
   });
 
-  const filteredVideos = selectedCategory === 'All'
-    ? videos
-    : videos.filter(v => {
-        const cat = (v.category || '').toLowerCase();
-        const sel = selectedCategory.toLowerCase();
-        return cat.includes(sel) || sel.includes(cat);
-      });
+  const feedFilteredVideos =
+    reelFeed === 'all'
+      ? videos
+      : videos.filter((v: any) => {
+          const rType = String(v.reelType || v.reel_type || v.type || '').toLowerCase();
+          const cat = String(v.category || '').toLowerCase();
+          const isService =
+            rType.includes('service') ||
+            /clean|salon|repair|plumb|electric|health|ac|service/i.test(cat);
+          return reelFeed === 'service' ? isService : !isService;
+        });
+
+  const filteredVideos =
+    selectedCategory === 'All'
+      ? feedFilteredVideos
+      : feedFilteredVideos.filter((v) => {
+          const cat = (v.category || '').toLowerCase();
+          const sel = selectedCategory.toLowerCase();
+          return cat.includes(sel) || sel.includes(cat);
+        });
 
   const currentVideo = filteredVideos[currentIndex] || filteredVideos[0];
 
@@ -115,22 +135,47 @@ export default function VideosPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white flex flex-col font-sans">
+    <div className="min-h-screen bg-white text-[#2D2116] flex flex-col font-sans">
       <Header />
       {actionError && <p role="alert" className="bg-red-50 p-4 text-sm text-red-700">{actionError}</p>}
 
-      <main className="flex-1 flex flex-col items-center justify-center p-4 relative">
+      <main className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 relative bg-white">
         {/* Top Back Navigation */}
         <div className="w-full max-w-lg flex items-center justify-between py-2 mb-2">
-          <Link href="/explore" className="text-xs text-slate-400 hover:text-white flex items-center gap-1.5 transition-colors">
+          <Link href="/explore" className="text-xs font-semibold text-[#6E5A47] hover:text-[#584632] flex items-center gap-1.5 transition-colors">
             <ArrowLeft className="w-4 h-4" /> Back to Explore
           </Link>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-slate-300">Needora Reels</span>
+            <span className="text-xs font-bold text-[#584632]">Needora Reels</span>
           </div>
         </div>
 
-        {/* Category Discovery Pills (Requirement 1) */}
+        {/* Separate Product Reels & Service Reels Feed Switcher */}
+        <div className="w-full max-w-lg flex items-center gap-2 mb-3">
+          {([
+            { id: 'all', label: 'All Reels' },
+            { id: 'product', label: 'Product Reels' },
+            { id: 'service', label: 'Service Reels' },
+          ] as const).map((feed) => (
+            <button
+              key={feed.id}
+              type="button"
+              onClick={() => {
+                setReelFeed(feed.id);
+                setCurrentIndex(0);
+              }}
+              className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
+                reelFeed === feed.id
+                  ? 'bg-[#584632] text-white border-[#584632] shadow-sm'
+                  : 'bg-[#FAF3E3]/50 text-[#584632] border-[#584632]/15 hover:border-[#C8792C]'
+              }`}
+            >
+              {feed.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Category Discovery Pills */}
         <div className="w-full max-w-lg flex items-center gap-2 overflow-x-auto pb-3 mb-2 no-scrollbar">
           {REEL_CATEGORIES.map((cat) => (
             <button
@@ -142,8 +187,8 @@ export default function VideosPage() {
               }}
               className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                 selectedCategory === cat
-                  ? 'bg-rose-600 text-white shadow-md shadow-rose-900/40'
-                  : 'bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800'
+                  ? 'bg-[#C8792C] text-white shadow-sm'
+                  : 'bg-white hover:bg-[#FAF3E3] text-[#584632] border border-[#584632]/20'
               }`}
             >
               {cat}
@@ -153,23 +198,25 @@ export default function VideosPage() {
 
         {/* Empty State */}
         {filteredVideos.length === 0 ? (
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-10 max-w-md w-full text-center my-12 shadow-2xl">
-            <div className="w-16 h-16 rounded-2xl bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto mb-4 border border-rose-500/20">
+          <div className="bg-white border border-[#584632]/15 rounded-3xl p-10 max-w-md w-full text-center my-12 shadow-sm">
+            <div className="w-16 h-16 rounded-2xl bg-[#FAF3E3] text-[#C8792C] flex items-center justify-center mx-auto mb-4 border border-[#F4D9A0]">
               <PlusCircle className="w-8 h-8" />
             </div>
-            <h2 className="text-xl font-bold text-white mb-2">No {selectedCategory !== 'All' ? selectedCategory : ''} reels yet</h2>
-            <p className="text-xs text-slate-400 mb-6 leading-relaxed">
-              Verified local retailers and service partners publish product walkthroughs and seasonal showcases here.
+            <h2 className="font-serif text-xl font-bold text-[#2D2116] mb-2">
+              No {reelFeed !== 'all' ? `${reelFeed} ` : ''}{selectedCategory !== 'All' ? selectedCategory : ''} reels yet
+            </h2>
+            <p className="text-xs text-[#6E5A47] mb-6 leading-relaxed">
+              Verified local retailers and service partners publish product walkthroughs and service showcases here.
             </p>
             <Link
-              href="/shops"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#183f36] hover:bg-[#102c25] text-white text-sm font-bold rounded-xl transition-all"
+              href={reelFeed === 'service' ? '/services' : '/shops'}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#584632] hover:bg-[#C8792C] text-white text-sm font-bold rounded-full transition-all"
             >
-              Browse Local Shops
+              {reelFeed === 'service' ? 'Browse Services' : 'Browse Local Shops'}
             </Link>
           </div>
         ) : (
-          <div className="relative w-full max-w-[420px] aspect-[9/16] max-h-[80vh] bg-black rounded-3xl overflow-hidden shadow-2xl border border-slate-800 flex flex-col justify-end">
+          <div className="relative w-full max-w-[420px] aspect-[9/16] max-h-[80vh] bg-[#2D2116] rounded-3xl overflow-hidden shadow-xl border border-[#584632]/20 flex flex-col justify-end">
             {/* Real HTML5 Video Player with thumbnail fallback */}
             {currentVideo.videoUrl && !/\.(jpg|jpeg|png|webp)$/i.test(currentVideo.videoUrl) ? (
               <video

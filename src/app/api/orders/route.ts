@@ -41,8 +41,10 @@ export async function GET(request: Request) {
 }
 
 const orderSchema = z.object({
-  customerName: z.string().trim().min(2).max(100), customerPhone: z.string().min(8).max(30),
-  deliveryAddress: z.string().trim().min(4), city: z.string().trim().min(2),
+  customerName: z.string().trim().min(2, 'Name must be at least 2 characters.').max(100).refine(v => /[a-zA-Z]/.test(v), 'Enter a valid name.'),
+  customerPhone: z.string().trim().transform(v => v.replace(/[\s\-()]/g, '')).refine(v => /^(?:\+91)?[6-9]\d{9}$|^\+?[1-9]\d{9,14}$/.test(v), 'Enter a valid 10-digit phone number.'),
+  deliveryAddress: z.string().trim().min(5, 'Address must be at least 5 characters.').max(300).refine(v => /[a-zA-Z]{2,}/.test(v), 'Enter a valid street/area address.'),
+  city: z.string().trim().min(2).max(80).refine(v => /^[a-zA-Z\s.\-]{2,80}$/.test(v), 'Enter a valid city name.'),
   paymentMethod: z.enum(['cod', 'in_store_pickup','card']).default('in_store_pickup'),
   couponCode: z.string().trim().max(40).default(''),
   idempotencyKey: z.string().uuid().optional(),

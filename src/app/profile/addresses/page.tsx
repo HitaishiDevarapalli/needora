@@ -198,16 +198,16 @@ export default function ProfileAddressesPage() {
           <div
             key={a.id}
             className={`rounded-xl border p-4 flex flex-wrap items-center justify-between gap-3 ${
-              a.is_default ? 'border-[#183f36] bg-[#f5f4ec]' : 'border-[#e5e7df] bg-white'
+              a.is_default ? 'border-[#584632] bg-[#f5f4ec]' : 'border-[#e5e7df] bg-white'
             }`}
           >
             <div>
               <div className="flex items-center gap-2">
-                <span className="rounded bg-[#183f36] px-2 py-0.5 text-[10px] font-bold uppercase text-white">
+                <span className="rounded bg-[#584632] px-2 py-0.5 text-[10px] font-bold uppercase text-white">
                   {a.label}
                 </span>
                 {a.is_default && (
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#183f36]">
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#584632]">
                     <CheckCircle2 className="h-3.5 w-3.5 text-[#496d3b]" /> Default Address
                   </span>
                 )}
@@ -239,7 +239,7 @@ export default function ProfileAddressesPage() {
                 <button
                   type="button"
                   onClick={() => setDefault(a.id)}
-                  className="rounded-lg border border-[#dce1d2] bg-white px-3 py-1.5 text-xs font-bold text-[#183f36] hover:bg-[#edf0e8] cursor-pointer"
+                  className="rounded-lg border border-[#dce1d2] bg-white px-3 py-1.5 text-xs font-bold text-[#584632] hover:bg-[#edf0e8] cursor-pointer"
                 >
                   Set Default
                 </button>
@@ -267,7 +267,7 @@ export default function ProfileAddressesPage() {
             type="button"
             onClick={handleAutoDetect}
             disabled={detecting}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#dce1d2] bg-white px-3 py-1.5 text-xs font-semibold text-[#183f36] hover:bg-[#edf0e8] cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#dce1d2] bg-white px-3 py-1.5 text-xs font-semibold text-[#584632] hover:bg-[#edf0e8] cursor-pointer disabled:opacity-50"
           >
             {detecting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Compass className="h-3.5 w-3.5 text-[#ed6c37]" />}
             <span>{detecting ? 'Detecting location…' : 'Auto-Detect Location'}</span>
@@ -366,7 +366,7 @@ export default function ProfileAddressesPage() {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#183f36] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#285747] cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#584632] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#433425] cursor-pointer disabled:opacity-50"
           >
             <MapPin className="h-4 w-4" />
             <span>{saving ? 'Saving Address…' : editingId ? 'Update Address' : 'Save Address'}</span>

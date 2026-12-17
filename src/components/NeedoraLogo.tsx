@@ -28,8 +28,8 @@ interface NeedoraLogoProps {
 
 /** Custom Needora Royal Gold Location Pin integrated seamlessly into the letter O */
 function NeedoraPinMark({
-  pinColor = '#C69A3D',
-  holeColor = '#000080',
+  pinColor = '#C8792C',
+  holeColor = '#584632',
   className = 'w-7 h-7',
   animate = false,
 }: {
@@ -79,13 +79,13 @@ export default function NeedoraLogo({
   const isMonochrome = variant === 'monochrome';
 
   const textColor = isMonochrome
-    ? '#000080'
+    ? '#584632'
     : isDarkSurface
       ? '#FFFFFF'
-      : '#000080';
+      : '#584632';
 
-  const pinColor = isMonochrome ? '#000080' : isDarkSurface ? '#E6C270' : '#C69A3D';
-  const holeColor = isDarkSurface ? '#000080' : '#FFFFFF';
+  const pinColor = isMonochrome ? '#584632' : isDarkSurface ? '#E6C270' : '#C8792C';
+  const holeColor = isDarkSurface ? '#584632' : '#FFFFFF';
 
   const sizeScale =
     size === 'sm'
@@ -135,11 +135,11 @@ export default function NeedoraLogo({
     return (
       <span
         {...interactivePinProps}
-        className={`inline-flex items-center justify-center bg-[#000080] border border-[#C69A3D]/50 shadow-sm select-none ${
+        className={`inline-flex items-center justify-center bg-[#584632] border border-[#C8792C]/50 shadow-sm select-none ${
           mapClickEnabled ? 'cursor-pointer transition-transform duration-200 hover:scale-105' : ''
         } ${sizeScale.badge} ${className}`}
       >
-        <NeedoraPinMark pinColor="#E6C270" holeColor="#000080" className="w-[62%] h-[68%]" />
+        <NeedoraPinMark pinColor="#E6C270" holeColor="#584632" className="w-[62%] h-[68%]" />
       </span>
     );
   }
@@ -170,7 +170,7 @@ export default function NeedoraLogo({
         {...interactivePinProps}
         className={`inline-flex items-center justify-center mx-[0.5px] translate-y-[2px] rounded-full ${
           mapClickEnabled
-            ? 'cursor-pointer transition-transform duration-200 hover:scale-110 focus-visible:outline-2 focus-visible:outline-[#C69A3D]'
+            ? 'cursor-pointer transition-transform duration-200 hover:scale-110 focus-visible:outline-2 focus-visible:outline-[#C8792C]'
             : ''
         }`}
       >
@@ -184,7 +184,7 @@ export default function NeedoraLogo({
       <span style={{ color: textColor }}>ra</span>
 
       {variant === 'partner' && (
-        <span className="ml-2 rounded-md bg-[#F7E8BF] border border-[#C69A3D]/45 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#000080]">
+        <span className="ml-2 rounded-md bg-[#F7E8BF] border border-[#C8792C]/45 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#584632]">
           {partnerLabel}
         </span>
       )}

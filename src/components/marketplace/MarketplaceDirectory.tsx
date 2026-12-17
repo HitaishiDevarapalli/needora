@@ -213,7 +213,7 @@ export default function MarketplaceDirectory({
       <main className="directory-page">
         <div className="premium-container">
           <nav className="directory-breadcrumb">
-            <Link href="/" className="font-semibold text-[#102347] hover:underline">← Back to Storefront</Link>
+            <Link href="/" className="font-semibold text-[#584632] hover:underline">← Back to Storefront</Link>
             <ArrowRight size={11} />
             <span>{kind === 'all' ? 'Discover' : kind}</span>
           </nav>
@@ -294,16 +294,16 @@ export default function MarketplaceDirectory({
                 onClick={toggleGoldBadge}
                 className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold tracking-wide transition-all cursor-pointer border ${
                   goldBadgeOnly
-                    ? 'border-[#c69a3d] bg-gradient-to-r from-[#f3d586] via-[#e8c574] to-[#c69a3d] text-[#1b130e] shadow-[0_3px_0_#7a5615,0_8px_20px_-4px_rgba(198,154,61,0.45)]'
-                    : 'border-[#c69a3d]/55 bg-white text-[#8c6419] hover:border-[#c69a3d] hover:bg-[#faf4e6]'
+                    ? 'border-[#C8792C] bg-gradient-to-r from-[#F4D9A0] via-[#F4D9A0] to-[#C8792C] text-[#1b130e] shadow-[0_3px_0_#7a5615,0_8px_20px_-4px_rgba(198,154,61,0.45)]'
+                    : 'border-[#C8792C]/55 bg-white text-[#8c6419] hover:border-[#C8792C] hover:bg-[#faf4e6]'
                 }`}
               >
-                <Award size={14} className={goldBadgeOnly ? 'text-[#1b130e]' : 'text-[#c69a3d]'} />
+                <Award size={14} className={goldBadgeOnly ? 'text-[#1b130e]' : 'text-[#C8792C]'} />
                 <span>Needora Gold Badge</span>
                 {goldBadgeOnly ? (
                   <Check size={13} className="text-[#1b130e]" />
                 ) : (
-                  <span className="rounded-full bg-[#faf4e6] border border-[#c69a3d]/35 px-1.5 py-0.5 text-[10px] font-bold text-[#8c6419]">
+                  <span className="rounded-full bg-[#faf4e6] border border-[#C8792C]/35 px-1.5 py-0.5 text-[10px] font-bold text-[#8c6419]">
                     {goldVerifiedCount}
                   </span>
                 )}
@@ -313,7 +313,7 @@ export default function MarketplaceDirectory({
               <button
                 type="button"
                 onClick={() => setViewMode((m) => (m === 'list' ? 'map' : 'list'))}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#5c3e2e]/20 bg-white px-3.5 py-2 text-xs font-semibold text-[#102347] hover:border-[#c69a3d] hover:bg-[#faf4e6] cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#584632]/20 bg-white px-3.5 py-2 text-xs font-semibold text-[#584632] hover:border-[#C8792C] hover:bg-[#faf4e6] cursor-pointer transition-colors"
               >
                 {viewMode === 'list' ? <MapIcon size={14} /> : <LayoutGrid size={14} />}
                 <span>{viewMode === 'list' ? 'Map View' : 'Grid View'}</span>
@@ -372,7 +372,7 @@ export default function MarketplaceDirectory({
                     ) && <option value={category}>{category}</option>}
                 </select>
               </label>
-              <div className="rounded-2xl border border-[#c69a3d]/45 bg-[#faf4e6] p-3.5">
+              <div className="rounded-2xl border border-[#C8792C]/45 bg-[#faf4e6] p-3.5">
                 <button
                   type="button"
                   role="switch"
@@ -380,13 +380,13 @@ export default function MarketplaceDirectory({
                   onClick={toggleGoldBadge}
                   className="flex w-full items-center justify-between gap-2 text-left cursor-pointer"
                 >
-                  <span className="flex items-center gap-2 text-xs font-bold text-[#102347]">
-                    <Award size={15} className="text-[#c69a3d]" />
+                  <span className="flex items-center gap-2 text-xs font-bold text-[#584632]">
+                    <Award size={15} className="text-[#C8792C]" />
                     Needora Gold Badge
                   </span>
                   <span
                     className={`inline-flex h-5 w-9 items-center rounded-full p-0.5 transition-colors ${
-                      goldBadgeOnly ? 'bg-[#c69a3d]' : 'bg-[#d9ccba]'
+                      goldBadgeOnly ? 'bg-[#C8792C]' : 'bg-[#d9ccba]'
                     }`}
                   >
                     <span
@@ -396,7 +396,7 @@ export default function MarketplaceDirectory({
                     />
                   </span>
                 </button>
-                <p className="mt-1.5 text-[11px] leading-relaxed text-[#5a4538]">
+                <p className="mt-1.5 text-[11px] leading-relaxed text-[#6E5A47]">
                   Show only KYC, GSTIN &amp; address-audited Needora Gold Badge merchants.
                 </p>
               </div>
@@ -431,8 +431,8 @@ export default function MarketplaceDirectory({
               {viewMode === 'map' && (
                 <div className="mb-6 space-y-2">
                   {mapLoading ? (
-                    <div className="h-96 rounded-2xl border border-[#5c3e2e]/15 bg-[#f4ede2] flex items-center justify-center text-xs font-semibold text-[#5a4538]">
-                      Loading nearby shops &amp; service partners on Google Maps…
+                    <div className="h-96 rounded-2xl border border-[#584632]/15 bg-[#FAF3E3] flex items-center justify-center text-xs font-semibold text-[#6E5A47]">
+                      Loading nearby shops &amp; service partners on OpenStreetMap…
                     </div>
                   ) : (
                     <GoogleMapsView

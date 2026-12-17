@@ -4,18 +4,43 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
+  Armchair,
   ArrowRight,
   ArrowUpRight,
-  ChevronRight,
+  BedDouble,
+  Bot,
+  Building2,
+  Car,
+  Cross,
+  Dumbbell,
+  GraduationCap,
+  HardHat,
+  Heart,
+  Home,
+  KeyRound,
+  Landmark,
+  LayoutGrid,
   MapPin,
+  PartyPopper,
+  PawPrint,
   Play,
   Search,
+  Sparkles,
+  Stethoscope,
   Store,
+  Truck,
+  Users,
+  UtensilsCrossed,
   Wrench,
+  Zap,
 } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import { useLanguage, type SupportedLang } from '@/context/LanguageContext';
 import { NEEDORA_CATEGORIES } from '@/data/needoraCategories';
-import DoraMascot3D from '@/components/three/DoraMascot3D';
+
+const DoraMascot3D = dynamic(() => import('@/components/three/DoraMascot3D'), {
+  ssr: false,
+});
 import styles from './DiscoveryHero.module.css';
 
 interface HeroTaglineSlide {
@@ -324,6 +349,40 @@ interface DiscoveryHeroProps {
   categoriesEnabled: boolean;
 }
 
+interface LandingIconCategory {
+  label: string;
+  href?: string;
+  action?: 'dora';
+  badge?: string;
+  popular?: boolean;
+  color: string;
+  bg: string;
+  icon: React.ComponentType<{ size?: number; strokeWidth?: number; className?: string }>;
+}
+
+const LANDING_ICON_CATEGORIES: LandingIconCategory[] = [
+  { label: 'Restaurants', href: '/search?category=restaurants', color: '#D97706', bg: '#FEF3C7', icon: UtensilsCrossed },
+  { label: 'Hotels', href: '/search?q=hotels', color: '#584632', bg: '#FAF3E3', icon: Building2 },
+  { label: 'Beauty Spa', href: '/search?q=beauty%20spa', color: '#DB2777', bg: '#FCE7F3', icon: Sparkles },
+  { label: 'Home Decor', href: '/search?q=home%20decor', color: '#2563EB', bg: '#DBEAFE', icon: Armchair },
+  { label: 'Ask Dora', action: 'dora', badge: 'Live', color: '#B45309', bg: '#FEF3C7', icon: Bot },
+  { label: 'Wedding Planning', href: '/search?q=wedding%20planning', color: '#C026D3', bg: '#FAE8FF', icon: Heart },
+  { label: 'Education', href: '/search?q=education', color: '#059669', bg: '#D1FAE5', icon: GraduationCap },
+  { label: 'Rent & Hire', href: '/search?q=rent%20hire', color: '#0284C7', bg: '#E0F2FE', icon: KeyRound },
+  { label: 'Hospitals', href: '/search?q=hospitals', color: '#DC2626', bg: '#FEE2E2', icon: Cross },
+  { label: 'Contractors', href: '/search?q=contractors', color: '#EA580C', bg: '#FFEDD5', icon: HardHat },
+  { label: 'Pet Shops', href: '/search?q=pet%20shops', color: '#0D9488', bg: '#CCFBF1', icon: PawPrint },
+  { label: 'PG/Hostels', href: '/search?q=pg%20hostels', color: '#4F46E5', bg: '#E0E7FF', icon: BedDouble },
+  { label: 'Estate Agent', href: '/search?q=real%20estate', color: '#584632', bg: '#FAF3E3', icon: Home },
+  { label: 'Dentists', href: '/search?q=dentists', color: '#0891B2', bg: '#CFFAFE', icon: Stethoscope },
+  { label: 'Gym', href: '/search?q=gym', color: '#16A34A', bg: '#DCFCE7', icon: Dumbbell },
+  { label: 'Loans', href: '/search?q=loans', color: '#0F766E', bg: '#CCFBF1', icon: Landmark },
+  { label: 'Event Organisers', href: '/events', color: '#7C3AED', bg: '#EDE9FE', icon: PartyPopper },
+  { label: 'Driving Schools', href: '/search?q=driving%20schools', color: '#1D4ED8', bg: '#DBEAFE', icon: Car },
+  { label: 'Packers & Movers', href: '/search?q=packers%20movers', color: '#584632', bg: '#FAF3E3', icon: Truck },
+  { label: 'Popular Categories', href: '/categories', popular: true, color: '#FFFFFF', bg: '#584632', icon: LayoutGrid },
+];
+
 export default function DiscoveryHero({ city, categoriesEnabled }: DiscoveryHeroProps) {
   const router = useRouter();
   const { lang, t } = useLanguage();
@@ -565,6 +624,69 @@ export default function DiscoveryHero({ city, categoriesEnabled }: DiscoveryHero
         </div>
       </div>
 
+      {/* Hero Bottom Trust Metrics + Explore Reels Bar (Pure White + Warm Champagne Accent) */}
+      <div className="mx-auto mt-5 w-[min(calc(100%-2*clamp(20px,3.6vw,64px)),1440px)] grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className="lg:col-span-7 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#584632]/15 bg-[#FAF4EA]/70 px-6 py-4">
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white border border-[#584632]/15 text-[#584632]">
+              <Store size={19} />
+            </span>
+            <div>
+              <p className="text-base font-extrabold text-[#2D2116] leading-tight">10K+</p>
+              <p className="text-xs text-[#6E5A47]">Local Businesses</p>
+            </div>
+          </div>
+          <div className="hidden sm:block h-8 w-px bg-[#584632]/15" />
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white border border-[#584632]/15 text-[#584632]">
+              <Users size={19} />
+            </span>
+            <div>
+              <p className="text-base font-extrabold text-[#2D2116] leading-tight">1M+</p>
+              <p className="text-xs text-[#6E5A47]">Happy Users</p>
+            </div>
+          </div>
+          <div className="hidden sm:block h-8 w-px bg-[#584632]/15" />
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white border border-[#584632]/15 text-[#C8792C]">
+              <Zap size={19} />
+            </span>
+            <div>
+              <p className="text-sm font-extrabold text-[#2D2116] leading-tight">Instant Access</p>
+              <p className="text-xs text-[#6E5A47]">Nearby &amp; Trusted</p>
+            </div>
+          </div>
+        </div>
+
+        <Link
+          href="/reels"
+          className="lg:col-span-5 group flex items-center justify-between gap-4 rounded-2xl border border-[#584632]/15 bg-white px-5 py-3.5 transition-all hover:border-[#C8792C] hover:shadow-[0_14px_28px_-20px_rgba(88,70,50,0.28)]"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#584632] text-[#F4D9A0] group-hover:bg-[#C8792C] group-hover:text-white transition-colors">
+              <Play size={16} fill="currentColor" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-[#2D2116] truncate">Explore Reels</p>
+              <p className="text-xs text-[#6E5A47] truncate">Discover products &amp; services</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <img
+              src="/images/catalog/electronics-headphones.jpg"
+              alt="Product reels preview"
+              className="h-11 w-14 rounded-lg object-cover border border-[#584632]/15"
+            />
+            <img
+              src="/images/catalog/service-beauty-salon.jpg"
+              alt="Service reels preview"
+              className="h-11 w-14 rounded-lg object-cover border border-[#584632]/15"
+            />
+            <ArrowRight size={18} className="text-[#584632] group-hover:translate-x-1 group-hover:text-[#C8792C] transition-all" />
+          </div>
+        </Link>
+      </div>
+
       {/* Dedicated Full-Width Meet Dora 3D Showcase on Warm Porcelain Canvas */}
       <div className={styles.panels}>
         <div ref={doraRef} className={styles.dora} role="region" aria-label={copy.dora}>
@@ -619,45 +741,63 @@ export default function DiscoveryHero({ city, categoriesEnabled }: DiscoveryHero
           <div className={styles.categories}>
             <div className={styles.titleRow}>
               <div>
-                <span className={styles.categoriesEyebrow}>CURATED DEPARTMENTS</span>
-                <h2>{copy.categories}</h2>
+                <span className={styles.categoriesEyebrow}>— CURATED DEPARTMENTS</span>
+                <h2>
+                  Explore <em className="italic text-[#C8792C]">Categories</em>
+                </h2>
               </div>
               <Link href="/categories" className={styles.viewAllLink}>
                 {copy.all}
                 <ArrowUpRight size={16} />
               </Link>
             </div>
-            <div className={styles.row}>
-              <div className={styles.rail} ref={railRef}>
-                {NEEDORA_CATEGORIES.map((category, index) => (
-                  <Link key={category.name} href={category.href} className={styles.category}>
-                    <span className={styles.categoryThumb}>
-                      <img
-                        src={CATEGORY_PHOTOS[index % CATEGORY_PHOTOS.length]}
-                        alt={copy.items[index]}
-                        loading="lazy"
-                      />
+            <div className={styles.iconCategoryGrid}>
+              {LANDING_ICON_CATEGORIES.map((cat) => {
+                const Icon = cat.icon;
+                const inner = (
+                  <>
+                    <span
+                      className={`${styles.iconCategoryBox} ${
+                        cat.popular ? styles.iconCategoryBoxPopular : ''
+                      }`}
+                    >
+                      <Icon size={24} strokeWidth={2} />
                     </span>
-                    <span className={styles.categoryName}>{copy.items[index]}</span>
+                    <span className={styles.iconCategoryLabel}>{cat.label}</span>
+                    {cat.badge && (
+                      <span className={styles.iconCategoryBadge}>
+                        <span className={styles.iconCategoryBadgeDot} aria-hidden="true" />
+                        {cat.badge}
+                      </span>
+                    )}
+                  </>
+                );
+
+                if (cat.action === 'dora') {
+                  return (
+                    <button
+                      key={cat.label}
+                      type="button"
+                      onClick={() =>
+                        window.dispatchEvent(new CustomEvent('needora_open_dora', { detail: {} }))
+                      }
+                      className={`group ${styles.iconCategoryTile}`}
+                    >
+                      {inner}
+                    </button>
+                  );
+                }
+
+                return (
+                  <Link
+                    key={cat.label}
+                    href={cat.href || '/categories'}
+                    className={`group ${styles.iconCategoryTile}`}
+                  >
+                    {inner}
                   </Link>
-                ))}
-              </div>
-              <button
-                type="button"
-                className={styles.railNextBtn}
-                onClick={() => {
-                  const rail = railRef.current;
-                  if (!rail) return;
-                  const atEnd = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 2;
-                  rail.scrollTo({
-                    left: atEnd ? 0 : rail.scrollLeft + 0.8 * rail.clientWidth,
-                    behavior: 'smooth',
-                  });
-                }}
-                aria-label={copy.more}
-              >
-                <ChevronRight size={19} />
-              </button>
+                );
+              })}
             </div>
           </div>
         </div>

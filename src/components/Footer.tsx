@@ -59,7 +59,7 @@ export default function Footer() {
               <NeedoraLogo variant="horizontal" />
             </Link>
             <p key={taglineIndex} className="min-h-[3.5rem]">
-              <span className="font-semibold text-[#000080]">{taglineLead}</span>
+              <span className="font-semibold text-[#584632]">{taglineLead}</span>
               <br />
               {taglineSub}
             </p>
@@ -70,7 +70,7 @@ export default function Footer() {
               <Link href="/shops">Local shops</Link>
               <Link href="/products">Everyday finds</Link>
               <Link href="/services">Local experts</Link>
-              <Link href="/locations">Google Maps hub</Link>
+              <Link href="/locations">OpenStreetMap hub</Link>
               <Link href="/events">What’s happening</Link>
             </nav>
           </div>
@@ -88,7 +88,7 @@ export default function Footer() {
             <h3>The good things, in your inbox.</h3>
             <p>Curated neighbourhood arrivals, local artisan stories, and member offers.</p>
             {saved ? (
-              <p role="status" className="inline-flex items-center gap-2 text-[#000080] font-semibold">
+              <p role="status" className="inline-flex items-center gap-2 text-[#584632] font-semibold">
                 <Check size={16} /> You’re on the list. Thank you.
               </p>
             ) : (
@@ -122,33 +122,23 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Seamlessly Submerged Watercolor & Ink Panoramic Footer Drawing on Pure White — Zero Links */}
+      {/* Seamlessly Submerged Watercolor & Ink Panoramic Footer Drawing — 100% Full Width, Zero Links */}
       <div
         aria-label="Needora neighbourhood commerce watercolor illustration"
         className="relative w-full overflow-hidden bg-white"
       >
-        <div className="relative mx-auto w-full max-w-[1260px] overflow-hidden bg-white">
-          {/* Top, left, and right pure white fades to submerge seamlessly into #FFFFFF */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 z-10 h-6 bg-gradient-to-b from-white to-transparent"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 bg-gradient-to-r from-white to-transparent"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 bg-gradient-to-l from-white to-transparent"
-          />
-          <img
-            src="/images/needora-footer-watercolor.jpg"
-            alt="Needora connected neighbourhood watercolor sketch featuring café, boutique, Indian skyline, hospital, auto service, and golden location pin"
-            referrerPolicy="no-referrer"
-            loading="lazy"
-            className="block w-full h-[165px] sm:h-[225px] lg:h-[288px] object-cover object-[50%_65%] brightness-[1.03] contrast-[1.04] mix-blend-multiply select-none pointer-events-none"
-          />
-        </div>
+        {/* Top subtle white fade to blend seamlessly */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-10 h-6 bg-gradient-to-b from-white to-transparent"
+        />
+        <img
+          src="/images/needora-footer-watercolor.jpg"
+          alt="Needora connected neighbourhood watercolor sketch featuring café, boutique, Indian skyline, hospital, auto service, and golden location pin"
+          referrerPolicy="no-referrer"
+          loading="lazy"
+          className="block w-full h-[180px] sm:h-[240px] lg:h-[310px] object-cover object-[50%_65%] brightness-[1.03] contrast-[1.04] mix-blend-multiply select-none pointer-events-none"
+        />
       </div>
     </footer>
   );

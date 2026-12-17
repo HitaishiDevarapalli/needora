@@ -19,7 +19,20 @@ export default function AuthCallbackPage(){
       const allowed=['signup','invite','recovery','magiclink','email','email_change'] as const;
       if(!allowed.some(value=>value===type))throw new Error('This email link is invalid. Please request a new link.');
       result=await client.auth.verifyOtp({token_hash:url.searchParams.get('token_hash')!,type:type as typeof allowed[number]});
-    }else if(url.searchParams.has('code'))result=await client.auth.exchangeCodeForSession(url.searchParams.get('code')!);
+    }else if(url.searchParams.has('code')){
+      const googlePending=sessionStorage.getItem('needora_google_pending');
+      if(googlePending){
+        sessionStorage.removeItem('needora_google_pending');
+        const gRes=await fetch('/api/auth/google',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'finish',code:url.searchParams.get('code')!})});
+        const gData=await gRes.json();
+        window.history.replaceState(null,'','/auth/callback');
+        if(!gRes.ok)throw new Error(gData.error||'Unable to complete Google sign-in.');
+        setComplete(true);
+        window.location.replace(gData.redirectTo||'/customer');
+        return;
+      }
+      result=await client.auth.exchangeCodeForSession(url.searchParams.get('code')!);
+    }
     else if(hash.get('access_token')&&hash.get('refresh_token'))result=await client.auth.setSession({access_token:hash.get('access_token')!,refresh_token:hash.get('refresh_token')!});
     else result=await client.auth.getSession();
     if(result.error)throw new Error('We couldn’t complete this email link. It may have expired or already been used. Sign in or request a fresh link.');

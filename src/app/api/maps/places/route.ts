@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerGoogleMapsKey, isQuotaExceededPayload } from '@/lib/maps/config';
+import { MAP_CONFIG, getCachedMapValue, setCachedMapValue } from '@/lib/maps/config';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,10 +9,12 @@ const PRESET_PLACES = [
     description: 'Nidamanuru, Vijayawada, Andhra Pradesh, 521104',
     mainText: 'Nidamanuru',
     secondaryText: 'Vijayawada, Andhra Pradesh',
+    locality: 'Nidamanuru',
     latitude: 16.5262,
     longitude: 80.7066,
     city: 'Nidamanuru',
     state: 'Andhra Pradesh',
+    country: 'India',
     postalCode: '521104',
   },
   {
@@ -20,10 +22,12 @@ const PRESET_PLACES = [
     description: 'Vijayawada, Andhra Pradesh, India',
     mainText: 'Vijayawada',
     secondaryText: 'Andhra Pradesh, India',
+    locality: 'Vijayawada',
     latitude: 16.5062,
     longitude: 80.648,
     city: 'Vijayawada',
     state: 'Andhra Pradesh',
+    country: 'India',
     postalCode: '520001',
   },
   {
@@ -31,10 +35,12 @@ const PRESET_PLACES = [
     description: 'Ramavarapadu, Vijayawada, Andhra Pradesh, 521108',
     mainText: 'Ramavarapadu',
     secondaryText: 'Vijayawada, Andhra Pradesh',
+    locality: 'Ramavarapadu',
     latitude: 16.5215,
     longitude: 80.6744,
     city: 'Ramavarapadu',
     state: 'Andhra Pradesh',
+    country: 'India',
     postalCode: '521108',
   },
   {
@@ -42,10 +48,12 @@ const PRESET_PLACES = [
     description: 'Benz Circle, Vijayawada, Andhra Pradesh, 520010',
     mainText: 'Benz Circle',
     secondaryText: 'Vijayawada, Andhra Pradesh',
+    locality: 'Benz Circle',
     latitude: 16.4971,
     longitude: 80.6562,
     city: 'Vijayawada',
     state: 'Andhra Pradesh',
+    country: 'India',
     postalCode: '520010',
   },
   {
@@ -53,10 +61,12 @@ const PRESET_PLACES = [
     description: 'Patamata, Vijayawada, Andhra Pradesh, 520010',
     mainText: 'Patamata',
     secondaryText: 'Vijayawada, Andhra Pradesh',
+    locality: 'Patamata',
     latitude: 16.4945,
     longitude: 80.6625,
     city: 'Vijayawada',
     state: 'Andhra Pradesh',
+    country: 'India',
     postalCode: '520010',
   },
   {
@@ -64,10 +74,12 @@ const PRESET_PLACES = [
     description: 'Poranki, Vijayawada, Andhra Pradesh, 521137',
     mainText: 'Poranki',
     secondaryText: 'Vijayawada, Andhra Pradesh',
+    locality: 'Poranki',
     latitude: 16.4801,
     longitude: 80.7037,
     city: 'Poranki',
     state: 'Andhra Pradesh',
+    country: 'India',
     postalCode: '521137',
   },
   {
@@ -75,263 +87,124 @@ const PRESET_PLACES = [
     description: 'Gannavaram, Andhra Pradesh, 521101',
     mainText: 'Gannavaram',
     secondaryText: 'Krishna District, Andhra Pradesh',
+    locality: 'Gannavaram',
     latitude: 16.5414,
     longitude: 80.805,
     city: 'Gannavaram',
     state: 'Andhra Pradesh',
+    country: 'India',
     postalCode: '521101',
   },
 ];
 
-function extractFromV1Components(components: any[] = []) {
-  const find = (type: string) =>
-    components.find((c) => Array.isArray(c.types) && c.types.includes(type))?.longText || '';
-  return {
-    locality:
-      find('sublocality_level_1') ||
-      find('sublocality') ||
-      find('neighborhood') ||
-      find('locality'),
-    city: find('locality') || find('administrative_area_level_2') || 'Nidamanuru',
-    state: find('administrative_area_level_1') || 'Andhra Pradesh',
-    country: find('country') || 'India',
-    postalCode: find('postal_code') || '',
-  };
-}
+function formatPhotonFeature(feature: any) {
+  const props = feature?.properties || {};
+  const coords = feature?.geometry?.coordinates || [80.648, 16.5062];
+  const lon = Number(coords[0]);
+  const lat = Number(coords[1]);
+  const mainText =
+    props.name || props.street || props.district || props.locality || props.city || 'Selected Location';
+  const city = props.city || props.town || props.county || props.state_district || 'Nidamanuru';
+  const state = props.state || 'Andhra Pradesh';
+  const country = props.country || 'India';
+  const postalCode = props.postcode || '';
+  const secondaryParts = [props.district || props.locality, city, state, postalCode].filter(Boolean);
+  const secondaryText = [...new Set(secondaryParts)].join(', ');
+  const description = [mainText, secondaryText].filter(Boolean).join(', ');
+  const placeId = `photon:${lat.toFixed(6)},${lon.toFixed(6)}`;
 
-function extractFromLegacyComponents(components: any[] = []) {
-  const find = (type: string) =>
-    components.find((c) => Array.isArray(c.types) && c.types.includes(type))?.long_name || '';
   return {
-    locality:
-      find('sublocality_level_1') ||
-      find('sublocality') ||
-      find('neighborhood') ||
-      find('locality'),
-    city: find('locality') || find('administrative_area_level_2') || 'Nidamanuru',
-    state: find('administrative_area_level_1') || 'Andhra Pradesh',
-    country: find('country') || 'India',
-    postalCode: find('postal_code') || '',
+    placeId,
+    description,
+    mainText,
+    secondaryText,
+    formattedAddress: description,
+    locality: props.district || props.locality || props.suburb || mainText,
+    city,
+    state,
+    country,
+    postalCode,
+    latitude: lat,
+    longitude: lon,
   };
 }
 
 export async function GET(req: NextRequest) {
-  const input = req.nextUrl.searchParams.get('input')?.trim() || '';
-  const placeId = req.nextUrl.searchParams.get('placeId')?.trim() || '';
-  const key = getServerGoogleMapsKey();
+  const input = (req.nextUrl.searchParams.get('input') || '').trim();
+  const placeId = (req.nextUrl.searchParams.get('placeId') || '').trim();
 
-  // 1. Place Details lookup
   if (placeId) {
     const preset = PRESET_PLACES.find((p) => p.placeId === placeId);
     if (preset) {
-      return NextResponse.json({
-        configured: Boolean(key),
-        provider: 'preset',
-        place: {
-          placeId: preset.placeId,
-          formattedAddress: preset.description,
-          locality: preset.mainText,
-          city: preset.city,
-          state: preset.state,
-          country: 'India',
-          postalCode: preset.postalCode,
-          latitude: preset.latitude,
-          longitude: preset.longitude,
-        },
-      });
+      return NextResponse.json({ provider: 'needora-presets', place: preset });
     }
-
-    if (key) {
-      try {
-        // Try Places API (New) first
-        const v1Res = await fetch(
-          `https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}?languageCode=en`,
-          {
-            headers: {
-              'X-Goog-Api-Key': key,
-              'X-Goog-FieldMask': 'id,displayName,formattedAddress,location,addressComponents',
-            },
-            cache: 'no-store',
-          }
-        );
-        const v1Json = await v1Res.json().catch(() => ({}));
-
-        if (isQuotaExceededPayload(v1Res.status, v1Json)) {
-          return NextResponse.json(
-            {
-              configured: true,
-              error: {
-                status: 'RESOURCE_EXHAUSTED',
-                message: v1Json.error?.message || 'Google Places API quota exceeded.',
-              },
-            },
-            { status: 429 }
-          );
-        }
-
-        if (v1Res.ok && v1Json.location) {
-          return NextResponse.json({
-            configured: true,
-            provider: 'google-places-v1',
-            place: {
-              placeId: v1Json.id || placeId,
-              formattedAddress: v1Json.formattedAddress || v1Json.displayName?.text || '',
-              latitude: v1Json.location.latitude,
-              longitude: v1Json.location.longitude,
-              ...extractFromV1Components(v1Json.addressComponents || []),
-            },
-          });
-        }
-
-        // Fallback to Legacy Place Details REST if enabled on key
-        const legacyRes = await fetch(
-          `https://maps.googleapis.com/maps/api/place/details/json?place_id=${encodeURIComponent(placeId)}&fields=place_id,formatted_address,geometry,address_component&language=en&key=${encodeURIComponent(key)}`,
-          { cache: 'no-store' }
-        );
-        const legacyJson = await legacyRes.json().catch(() => ({}));
-        if (isQuotaExceededPayload(legacyRes.status, legacyJson)) {
-          return NextResponse.json(
-            {
-              configured: true,
-              error: {
-                status: 'RESOURCE_EXHAUSTED',
-                message: legacyJson.error_message || 'Google Places API quota exceeded.',
-              },
-            },
-            { status: 429 }
-          );
-        }
-        if (legacyRes.ok && legacyJson.status === 'OK' && legacyJson.result) {
-          const r = legacyJson.result;
-          return NextResponse.json({
-            configured: true,
-            provider: 'google-places',
-            place: {
-              placeId: r.place_id,
-              formattedAddress: r.formatted_address,
-              latitude: r.geometry?.location?.lat,
-              longitude: r.geometry?.location?.lng,
-              ...extractFromLegacyComponents(r.address_components),
-            },
-          });
-        }
-      } catch {
-        // fall through to geocode fallback
-      }
+    const cachedPlace = getCachedMapValue<any>(`place:${placeId}`);
+    if (cachedPlace) {
+      return NextResponse.json({ provider: 'photon-cache', place: cachedPlace });
     }
-
-    return NextResponse.json({ error: 'Place details not found' }, { status: 404 });
-  }
-
-  // 2. Autocomplete predictions
-  if (!input) {
-    return NextResponse.json({
-      configured: Boolean(key),
-      provider: 'preset',
-      suggestions: PRESET_PLACES,
-    });
-  }
-
-  if (key) {
-    try {
-      // Places API (New) Autocomplete
-      const v1Res = await fetch('https://places.googleapis.com/v1/places:autocomplete', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Goog-Api-Key': key,
-        },
-        body: JSON.stringify({
-          input,
-          includedRegionCodes: ['in'],
-          languageCode: 'en',
-          locationBias: {
-            circle: {
-              center: { latitude: 16.515, longitude: 80.68 },
-              radius: 45000,
-            },
-          },
-        }),
-        cache: 'no-store',
-      });
-      const v1Json = await v1Res.json().catch(() => ({}));
-
-      if (isQuotaExceededPayload(v1Res.status, v1Json)) {
-        return NextResponse.json(
-          {
-            configured: true,
-            error: {
-              status: 'RESOURCE_EXHAUSTED',
-              message: v1Json.error?.message || 'Google Places Autocomplete quota exceeded.',
-            },
-            suggestions: [],
-          },
-          { status: 429 }
-        );
-      }
-
-      if (v1Res.ok && Array.isArray(v1Json.suggestions) && v1Json.suggestions.length > 0) {
-        const suggestions = v1Json.suggestions
-          .map((item: any) => item.placePrediction)
-          .filter(Boolean)
-          .slice(0, 6)
-          .map((p: any) => ({
-            placeId: p.placeId,
-            description: p.text?.text || '',
-            mainText: p.structuredFormat?.mainText?.text || p.text?.text || '',
-            secondaryText: p.structuredFormat?.secondaryText?.text || '',
-          }));
-        if (suggestions.length > 0) {
-          return NextResponse.json({
-            configured: true,
-            provider: 'google-places-v1',
-            suggestions,
-          });
-        }
-      }
-
-      // Fallback to Legacy Places Autocomplete REST
-      const url = `https://maps.googleapis.com/maps/api/place/autocomplete/json?input=${encodeURIComponent(input)}&components=country:in&language=en&key=${encodeURIComponent(key)}`;
-      const res = await fetch(url, { cache: 'no-store' });
-      const json = await res.json().catch(() => ({}));
-
-      if (isQuotaExceededPayload(res.status, json)) {
-        return NextResponse.json(
-          {
-            configured: true,
-            error: {
-              status: 'RESOURCE_EXHAUSTED',
-              message: json.error_message || 'Google Places Autocomplete quota exceeded.',
-            },
-            suggestions: [],
-          },
-          { status: 429 }
-        );
-      }
-
-      if (res.ok && json.status === 'OK' && Array.isArray(json.predictions)) {
-        const suggestions = json.predictions.slice(0, 6).map((p: any) => ({
-          placeId: p.place_id,
-          description: p.description,
-          mainText: p.structured_formatting?.main_text || p.description,
-          secondaryText: p.structured_formatting?.secondary_text || '',
-        }));
+    if (placeId.startsWith('photon:')) {
+      const [latStr, lonStr] = placeId.replace('photon:', '').split(',');
+      const lat = Number(latStr);
+      const lon = Number(lonStr);
+      if (Number.isFinite(lat) && Number.isFinite(lon)) {
         return NextResponse.json({
-          configured: true,
-          provider: 'google-places',
-          suggestions,
+          provider: 'photon-coords',
+          place: {
+            placeId,
+            formattedAddress: `${lat.toFixed(5)}, ${lon.toFixed(5)}`,
+            locality: '',
+            city: 'Nidamanuru',
+            state: 'Andhra Pradesh',
+            country: 'India',
+            postalCode: '',
+            latitude: lat,
+            longitude: lon,
+          },
         });
       }
-    } catch {
-      // fall through to local matches
     }
+    return NextResponse.json({ error: 'Place not found' }, { status: 404 });
   }
 
-  const lower = input.toLowerCase();
-  const filtered = PRESET_PLACES.filter((p) => p.description.toLowerCase().includes(lower));
+  if (input.length < 2) {
+    return NextResponse.json({ suggestions: PRESET_PLACES, provider: 'needora-presets' });
+  }
+
+  const cacheKey = `places:${input.toLowerCase()}`;
+  const cached = getCachedMapValue<any[]>(cacheKey);
+  if (cached) {
+    return NextResponse.json({ suggestions: cached, provider: 'photon-cache' });
+  }
+
+  const presetMatches = PRESET_PLACES.filter(
+    (p) =>
+      p.description.toLowerCase().includes(input.toLowerCase()) ||
+      p.mainText.toLowerCase().includes(input.toLowerCase())
+  );
+
+  try {
+    const photonUrl = `${MAP_CONFIG.photonBaseUrl}/api/?q=${encodeURIComponent(input)}&limit=6&lat=16.5062&lon=80.6480&lang=en`;
+    const res = await fetch(photonUrl, {
+      headers: { 'User-Agent': MAP_CONFIG.userAgent },
+      cache: 'no-store',
+    });
+    if (res.ok) {
+      const json = await res.json();
+      const features = Array.isArray(json?.features) ? json.features : [];
+      const photonSuggestions = features.map(formatPhotonFeature);
+      photonSuggestions.forEach((s: any) => {
+        setCachedMapValue(`place:${s.placeId}`, s, 30 * 60 * 1000);
+      });
+      const combined = [...presetMatches, ...photonSuggestions].slice(0, 7);
+      setCachedMapValue(cacheKey, combined, 15 * 60 * 1000);
+      return NextResponse.json({ suggestions: combined, provider: 'photon' });
+    }
+  } catch {
+    // Fall back to preset places when Photon is unreachable
+  }
+
   return NextResponse.json({
-    configured: Boolean(key),
-    provider: 'preset-fallback',
-    suggestions: filtered.length > 0 ? filtered : PRESET_PLACES,
+    suggestions: presetMatches.length > 0 ? presetMatches : PRESET_PLACES.slice(0, 5),
+    provider: 'needora-presets',
   });
 }

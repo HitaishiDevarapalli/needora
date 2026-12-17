@@ -127,7 +127,7 @@ export const SHOP_CATEGORIES: ShopCategoryItem[] = [
     name: 'Pharmacies',
     slug: 'pharmacies',
     subtitle: '24/7 medicines',
-    tileBg: 'from-[#ECFDF5] to-[#DCFCE7]',
+    tileBg: 'from-[#584632] to-[#DCFCE7]',
     iconBg: 'bg-emerald-100/80',
     iconColor: '#059669',
     emoji: '💊',

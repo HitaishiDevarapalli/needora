@@ -23,7 +23,7 @@ export default function BecomeMerchantPage() {
       <div className="grid gap-5 md:grid-cols-2">
         <div className="rounded-2xl border border-[#e5e7df] bg-[#f5f4ec] p-6 flex flex-col justify-between">
           <div>
-            <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#edf0e8] text-[#183f36]">
+            <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#edf0e8] text-[#584632]">
               <Store className="h-6 w-6" />
             </div>
             <h2 className="mt-4 text-lg font-bold text-[#182b2a]">Retailer Partner</h2>

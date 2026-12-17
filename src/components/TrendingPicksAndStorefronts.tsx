@@ -240,17 +240,17 @@ export default function TrendingPicksAndStorefronts() {
       {/* PART A: TRENDING CATEGORIES — Hot Picks Across Every Category */}
       <section
         aria-label="Hot Picks Across Every Category"
-        className="py-14 sm:py-16 border-b border-[#E5E7EB] bg-white"
+        className="py-14 sm:py-16 border-b border-[rgba(88, 70, 50, 0.16)] bg-white"
       >
         <div className="premium-container">
           <div className="mb-8 space-y-1.5">
-            <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-[#000080]">
+            <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-[#584632]">
               TRENDING CATEGORIES
             </span>
-            <h2 className="font-serif text-3xl sm:text-[38px] font-semibold leading-tight tracking-tight text-[#111827]">
+            <h2 className="font-serif text-3xl sm:text-[38px] font-semibold leading-tight tracking-tight text-[#584632]">
               Hot Picks Across Every Category
             </h2>
-            <p className="text-sm sm:text-[15px] text-[#525B6B]">
+            <p className="text-sm sm:text-[15px] text-[#6E5A47]">
               Explore bestselling and most-searched categories across trusted local boutiques and
               verified marketplaces.
             </p>
@@ -263,8 +263,8 @@ export default function TrendingPicksAndStorefronts() {
                 href={pick.href}
                 className="group flex flex-col items-center gap-3 text-center"
               >
-                <div className="relative flex h-28 w-28 sm:h-[124px] sm:w-[124px] items-center justify-center rounded-full border-2 border-dashed border-[#D1D5DB] bg-white p-2 shadow-[0_10px_24px_-16px_rgba(17,24,39,0.16)] transition-all duration-300 group-hover:-translate-y-1 group-hover:border-[#000080] group-hover:shadow-[0_16px_30px_-14px_rgba(0,0,128,0.22)]">
-                  <div className="h-full w-full overflow-hidden rounded-full border border-[#E5E7EB] bg-white">
+                <div className="relative flex h-28 w-28 sm:h-[124px] sm:w-[124px] items-center justify-center rounded-full border-2 border-dashed border-[rgba(88, 70, 50, 0.25)] bg-white p-2 shadow-[0_10px_24px_-16px_rgba(17,24,39,0.16)] transition-all duration-300 group-hover:-translate-y-1 group-hover:border-[#584632] group-hover:shadow-[0_16px_30px_-14px_rgba(91, 70, 50,0.22)]">
+                  <div className="h-full w-full overflow-hidden rounded-full border border-[rgba(88, 70, 50, 0.16)] bg-white">
                     <img
                       src={pick.image}
                       alt={pick.label}
@@ -272,7 +272,7 @@ export default function TrendingPicksAndStorefronts() {
                     />
                   </div>
                 </div>
-                <span className="text-xs sm:text-[13px] font-bold text-[#111827] transition-colors group-hover:text-[#000080]">
+                <span className="text-xs sm:text-[13px] font-bold text-[#584632] transition-colors group-hover:text-[#584632]">
                   {pick.label}
                 </span>
               </Link>
@@ -284,18 +284,18 @@ export default function TrendingPicksAndStorefronts() {
       {/* PART B: SELLER STOREFRONTS — Turning Ideas Into Branded Stores */}
       <section
         aria-label="Turning Ideas Into Branded Stores"
-        className="py-14 sm:py-16 border-b border-[#E5E7EB] bg-white"
+        className="py-14 sm:py-16 border-b border-[rgba(88, 70, 50, 0.16)] bg-white"
       >
         <div className="premium-container">
           <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="space-y-1.5">
-              <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-[#000080]">
+              <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-[#584632]">
                 SELLER STOREFRONTS
               </span>
-              <h2 className="font-serif text-3xl sm:text-[38px] font-semibold leading-tight tracking-tight text-[#111827]">
+              <h2 className="font-serif text-3xl sm:text-[38px] font-semibold leading-tight tracking-tight text-[#584632]">
                 Turning Ideas Into Branded Stores
               </h2>
-              <p className="text-sm sm:text-[15px] text-[#525B6B]">
+              <p className="text-sm sm:text-[15px] text-[#6E5A47]">
                 Explore live neighbourhood storefronts from across India, built in minutes with
                 Needora Storefront Studio.
               </p>
@@ -306,7 +306,7 @@ export default function TrendingPicksAndStorefronts() {
                 type="button"
                 onClick={() => scrollStorefronts(-1)}
                 aria-label="Previous branded store"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#000080]/30 bg-white text-[#000080] shadow-sm transition-colors hover:bg-[#000080] hover:text-white cursor-pointer"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#584632]/30 bg-white text-[#584632] shadow-sm transition-colors hover:bg-[#584632] hover:text-white cursor-pointer"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -314,7 +314,7 @@ export default function TrendingPicksAndStorefronts() {
                 type="button"
                 onClick={() => scrollStorefronts(1)}
                 aria-label="Next branded store"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#000080]/30 bg-white text-[#000080] shadow-sm transition-colors hover:bg-[#000080] hover:text-white cursor-pointer"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#584632]/30 bg-white text-[#584632] shadow-sm transition-colors hover:bg-[#584632] hover:text-white cursor-pointer"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -330,14 +330,14 @@ export default function TrendingPicksAndStorefronts() {
               <Link
                 key={store.id}
                 href={store.href}
-                className="group flex w-[296px] sm:w-[322px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-[0_14px_34px_-24px_rgba(17,24,39,0.16)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#000080]/45 hover:shadow-[0_24px_48px_-22px_rgba(0,0,128,0.18)]"
+                className="group flex w-[296px] sm:w-[322px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-[rgba(88, 70, 50, 0.16)] bg-white shadow-[0_14px_34px_-24px_rgba(17,24,39,0.16)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#584632]/45 hover:shadow-[0_24px_48px_-22px_rgba(91, 70, 50,0.18)]"
               >
                 {/* Mini Storefront Top Header */}
-                <div className="flex items-center justify-between border-b border-[#E5E7EB] bg-white px-3.5 py-2.5">
-                  <span className="font-serif text-xs font-bold text-[#111827] truncate">
+                <div className="flex items-center justify-between border-b border-[rgba(88, 70, 50, 0.16)] bg-white px-3.5 py-2.5">
+                  <span className="font-serif text-xs font-bold text-[#584632] truncate">
                     {store.brand}
                   </span>
-                  <div className="flex items-center gap-2 text-[#525B6B]">
+                  <div className="flex items-center gap-2 text-[#6E5A47]">
                     <Search className="h-3 w-3" />
                     <Heart className="h-3 w-3" />
                     <ShoppingBag className="h-3 w-3" />
@@ -346,7 +346,7 @@ export default function TrendingPicksAndStorefronts() {
                 </div>
 
                 {/* Mini Storefront Nav Links */}
-                <div className="flex items-center justify-center gap-4 border-b border-[#E5E7EB] bg-[#F8F9FB] py-1.5 text-[9px] font-semibold uppercase tracking-wider text-[#525B6B]">
+                <div className="flex items-center justify-center gap-4 border-b border-[rgba(88, 70, 50, 0.16)] bg-[#FAF3E3] py-1.5 text-[9px] font-semibold uppercase tracking-wider text-[#6E5A47]">
                   {store.navItems.map((n) => (
                     <span key={n}>{n}</span>
                   ))}
@@ -372,7 +372,7 @@ export default function TrendingPicksAndStorefronts() {
                     <p className="mt-1 text-[10px] leading-snug text-white/90 max-w-[175px]">
                       {store.heroSub}
                     </p>
-                    <span className="mt-2.5 inline-flex w-fit rounded-md bg-[#000080] px-2.5 py-1 text-[9px] font-bold text-white">
+                    <span className="mt-2.5 inline-flex w-fit rounded-md bg-[#584632] px-2.5 py-1 text-[9px] font-bold text-white">
                       Shop Now
                     </span>
                   </div>
@@ -380,20 +380,20 @@ export default function TrendingPicksAndStorefronts() {
 
                 {/* Mini Storefront Trending Categories Row */}
                 <div className="px-3.5 pt-3.5 pb-2">
-                  <p className="text-center text-[10px] font-bold text-[#111827] mb-2">
+                  <p className="text-center text-[10px] font-bold text-[#584632] mb-2">
                     {store.categoryLabel}
                   </p>
                   <div className="grid grid-cols-3 gap-2">
                     {store.miniCats.map((cat) => (
                       <div key={cat.name} className="text-center">
-                        <div className="h-14 w-full overflow-hidden rounded-lg border border-[#E5E7EB] bg-white">
+                        <div className="h-14 w-full overflow-hidden rounded-lg border border-[rgba(88, 70, 50, 0.16)] bg-white">
                           <img
                             src={cat.image}
                             alt={cat.name}
                             className="h-full w-full object-cover"
                           />
                         </div>
-                        <span className="mt-1 block truncate text-[9px] font-semibold text-[#525B6B]">
+                        <span className="mt-1 block truncate text-[9px] font-semibold text-[#6E5A47]">
                           {cat.name}
                         </span>
                       </div>
@@ -403,14 +403,14 @@ export default function TrendingPicksAndStorefronts() {
 
                 {/* Mini Storefront Best Selling Collection */}
                 <div className="mt-auto px-3.5 pt-2 pb-3.5">
-                  <p className="text-center text-[10px] font-bold text-[#111827] mb-2">
+                  <p className="text-center text-[10px] font-bold text-[#584632] mb-2">
                     Best Selling Collection
                   </p>
                   <div className="grid grid-cols-2 gap-2">
                     {store.bestSellers.map((prod) => (
                       <div
                         key={prod.title}
-                        className="rounded-xl border border-[#E5E7EB] bg-[#F8F9FB] p-2"
+                        className="rounded-xl border border-[rgba(88, 70, 50, 0.16)] bg-[#FAF3E3] p-2"
                       >
                         <div className="h-16 w-full overflow-hidden rounded-lg bg-white">
                           <img
@@ -419,18 +419,18 @@ export default function TrendingPicksAndStorefronts() {
                             className="h-full w-full object-cover"
                           />
                         </div>
-                        <p className="mt-1.5 truncate text-[10px] font-bold text-[#111827]">
+                        <p className="mt-1.5 truncate text-[10px] font-bold text-[#584632]">
                           {prod.title}
                         </p>
                         <div className="mt-0.5 flex items-baseline gap-1.5">
-                          <span className="text-[10px] font-extrabold text-[#111827]">
+                          <span className="text-[10px] font-extrabold text-[#584632]">
                             {prod.price}
                           </span>
-                          <span className="text-[9px] text-[#6B7280] line-through">
+                          <span className="text-[9px] text-[#6E5A47] line-through">
                             {prod.mrp}
                           </span>
                         </div>
-                        <span className="mt-1.5 block rounded-md bg-[#000080] py-1 text-center text-[9px] font-bold text-white">
+                        <span className="mt-1.5 block rounded-md bg-[#584632] py-1 text-center text-[9px] font-bold text-white">
                           Visit Store
                         </span>
                       </div>

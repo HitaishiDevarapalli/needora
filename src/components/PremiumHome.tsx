@@ -20,6 +20,8 @@ import NeedoraReelSlide from '@/components/NeedoraReelSlide';
 import StoreTemplateShowcase from '@/components/StoreTemplateShowcase';
 import RegionalHeritageShowcase from '@/components/RegionalHeritageShowcase';
 import TrendingPicksAndStorefronts from '@/components/TrendingPicksAndStorefronts';
+import LatestMoviesSection from '@/components/LatestMoviesSection';
+import TodaysNewsSection from '@/components/TodaysNewsSection';
 import AiStorefrontThreeSteps from '@/components/AiStorefrontThreeSteps';
 import PublishedPromotions from '@/components/PublishedPromotions';
 import Footer from '@/components/Footer';
@@ -79,7 +81,7 @@ export default function PremiumHome() {
         {/* Clean Pure White Trust & Value Strip */}
         <section
           aria-label="Why shop with Needora"
-          className="border-y border-[#E5E7EB] bg-white py-10"
+          className="border-y border-[rgba(88, 70, 50, 0.16)] bg-white py-10"
         >
           <div className="premium-container">
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -88,16 +90,16 @@ export default function PremiumHome() {
                 return (
                   <div
                     key={pillar.title}
-                    className="flex items-start gap-4 rounded-2xl border border-[#E5E7EB] bg-white p-4"
+                    className="flex items-start gap-4 rounded-2xl border border-[rgba(88, 70, 50, 0.16)] bg-white p-4"
                   >
-                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF0FA] text-[#000080]">
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FAF3E3] text-[#584632]">
                       <Icon size={19} strokeWidth={1.8} />
                     </span>
                     <div>
-                      <h3 className="font-serif text-[17px] font-semibold text-[#111827]">
+                      <h3 className="font-serif text-[17px] font-semibold text-[#584632]">
                         {pillar.title}
                       </h3>
-                      <p className="mt-1 text-xs leading-relaxed text-[#525B6B]">
+                      <p className="mt-1 text-xs leading-relaxed text-[#6E5A47]">
                         {pillar.detail}
                       </p>
                     </div>
@@ -111,6 +113,8 @@ export default function PremiumHome() {
         <NeedoraReelSlide />
         <RegionalHeritageShowcase />
         <TrendingPicksAndStorefronts />
+        <LatestMoviesSection />
+        <TodaysNewsSection />
         <StoreTemplateShowcase />
         <AiStorefrontThreeSteps />
 
@@ -202,9 +206,10 @@ export default function PremiumHome() {
           <div className="premium-container">
             <Link href="/shops" className="story-tile story-large">
               <img
-                src="/images/pillar-products.jpg"
+                src="/images/catalog/fashion-ethnic-wardrobe.jpg"
                 alt="Find something special from local businesses"
                 loading="lazy"
+                className="object-cover object-center"
               />
               <div>
                 <span className="eyebrow light">THE EVERYDAY, REIMAGINED</span>
@@ -220,9 +225,10 @@ export default function PremiumHome() {
             </Link>
             <Link href="/services" className="story-tile story-small">
               <img
-                src="/images/pillar-services.jpg"
+                src="/images/catalog/service-beauty-salon.jpg"
                 alt="Discover skilled local service professionals"
                 loading="lazy"
+                className="object-cover object-top"
               />
               <div>
                 <span className="eyebrow light">GOOD PEOPLE. GREAT AT WHAT THEY DO.</span>

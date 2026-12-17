@@ -131,7 +131,7 @@ export function CmsDiscoveryExtensionSections() {
                   {cms.heroHeadline}
                 </h2>
                 <p className="text-xs md:text-sm text-slate-300">{cms.heroDescription}</p>
-                <div className="flex flex-wrap gap-4 pt-1 text-xs font-semibold text-emerald-300">
+                <div className="flex flex-wrap gap-4 pt-1 text-xs font-semibold text-[#C8792C]">
                   <span className="inline-flex items-center gap-1.5">
                     <CheckCircle2 className="h-4 w-4" /> Verified Shops
                   </span>

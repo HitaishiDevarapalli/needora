@@ -85,6 +85,7 @@ export async function GET(request: NextRequest) {
       id: profile.id, name: profile.business_name, slug: profile.id,
       description: profile.description, category: profile.primary_category,
       logo: profile.logo_url, coverImage: profile.cover_image_url, gstin: profile.gstin,
+      websiteUrl: (profile as Record<string, any>).website_url || '',
       verified: profile.kyc_status === 'approved', status: profile.is_active ? 'active' : 'suspended',
       kycStatus: profile.kyc_status,
       branch: { address: profile.address_line, city: profile.city, pincode: profile.pincode, latitude: profile.latitude, longitude: profile.longitude },
@@ -117,11 +118,23 @@ export async function POST(request: NextRequest) {
   const payload = body.payload || {};
   let result;
   if (body.action === 'update_shop_profile') {
-    result = await database.from('retailer_profiles').update({
+    const baseUpdate = {
       business_name: payload.name || profile.business_name,
       description: payload.description ?? profile.description,
-      logo_url: payload.logo ?? profile.logo_url, cover_image_url: payload.coverImage ?? profile.cover_image_url,
-    }).eq('id', profile.id);
+      logo_url: payload.logo ?? profile.logo_url,
+      cover_image_url: payload.coverImage ?? profile.cover_image_url,
+    };
+    if (payload.websiteUrl !== undefined) {
+      result = await database
+        .from('retailer_profiles')
+        .update({ ...baseUpdate, website_url: payload.websiteUrl || null })
+        .eq('id', profile.id);
+      if (result.error) {
+        result = await database.from('retailer_profiles').update(baseUpdate).eq('id', profile.id);
+      }
+    } else {
+      result = await database.from('retailer_profiles').update(baseUpdate).eq('id', profile.id);
+    }
   } else if (body.action === 'update_shop_location') {
     const latitude = Number(payload.latitude ?? profile.latitude);
     const longitude = Number(payload.longitude ?? profile.longitude);

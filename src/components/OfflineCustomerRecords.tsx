@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Calendar, Plus, Receipt, Search, ShieldCheck, Trash2, Users } from 'lucide-react';
+import { Calendar, Download, FileSpreadsheet, Plus, Receipt, Search, ShieldCheck, Trash2, Users } from 'lucide-react';
 import { PRODUCT_CATEGORIES } from '@/data/futuristicCatalog';
+import { downloadSpreadsheet } from '@/lib/exportSpreadsheet';
 
 interface OfflineSaleRow {
   id: string;
@@ -137,7 +138,7 @@ export default function OfflineCustomerRecords() {
       <div className="rounded-2xl border border-[#e5e7df] bg-white p-6 space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#eef3e8] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#183f36]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#eef3e8] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#584632]">
               <Users className="w-3.5 h-3.5" /> Offline Walk-in &amp; POS Records
             </span>
             <h2 className="mt-2 font-display text-lg font-bold text-[#182b2a]">
@@ -149,7 +150,7 @@ export default function OfflineCustomerRecords() {
           </div>
           <div className="rounded-xl bg-[#f5f4ec] border border-[#dce1d2] px-4 py-2 text-right">
             <div className="text-[10px] uppercase tracking-wider text-[#687761]">Saved Records</div>
-            <div className="font-display text-lg font-bold text-[#183f36]">{sales.length}</div>
+            <div className="font-display text-lg font-bold text-[#584632]">{sales.length}</div>
           </div>
         </div>
 
@@ -159,7 +160,7 @@ export default function OfflineCustomerRecords() {
           </div>
         )}
         {notice && (
-          <div role="status" className="rounded-xl border border-[#c7d6c0] bg-[#eef5ea] px-4 py-3 text-[#183f36] font-medium">
+          <div role="status" className="rounded-xl border border-[#c7d6c0] bg-[#eef5ea] px-4 py-3 text-[#584632] font-medium">
             {notice}
           </div>
         )}
@@ -173,7 +174,7 @@ export default function OfflineCustomerRecords() {
               placeholder="e.g. Ramesh Kumar"
               value={form.customer_name}
               onChange={(e) => setForm((prev) => ({ ...prev, customer_name: e.target.value }))}
-              className="w-full rounded-lg border border-[#dce1d2] bg-white px-3 py-2 text-xs focus:outline-none focus:border-[#183f36]"
+              className="w-full rounded-lg border border-[#dce1d2] bg-white px-3 py-2 text-xs focus:outline-none focus:border-[#584632]"
             />
           </label>
 
@@ -185,7 +186,7 @@ export default function OfflineCustomerRecords() {
               placeholder="10-digit mobile number"
               value={form.customer_mobile}
               onChange={(e) => setForm((prev) => ({ ...prev, customer_mobile: e.target.value }))}
-              className="w-full rounded-lg border border-[#dce1d2] bg-white px-3 py-2 text-xs focus:outline-none focus:border-[#183f36]"
+              className="w-full rounded-lg border border-[#dce1d2] bg-white px-3 py-2 text-xs focus:outline-none focus:border-[#584632]"
             />
           </label>
 
@@ -194,7 +195,7 @@ export default function OfflineCustomerRecords() {
             <select
               value={form.product_category}
               onChange={(e) => setForm((prev) => ({ ...prev, product_category: e.target.value }))}
-              className="w-full rounded-lg border border-[#dce1d2] bg-white px-3 py-2 text-xs focus:outline-none focus:border-[#183f36]"
+              className="w-full rounded-lg border border-[#dce1d2] bg-white px-3 py-2 text-xs focus:outline-none focus:border-[#584632]"
             >
               {PRODUCT_CATEGORIES.map((cat) => (
                 <option key={cat.slug} value={cat.name}>
@@ -215,7 +216,7 @@ export default function OfflineCustomerRecords() {
               placeholder="e.g. LG 1.5T Dual Inverter AC"
               value={form.brand_model}
               onChange={(e) => setForm((prev) => ({ ...prev, brand_model: e.target.value }))}
-              className="w-full rounded-lg border border-[#dce1d2] bg-white px-3 py-2 text-xs focus:outline-none focus:border-[#183f36]"
+              className="w-full rounded-lg border border-[#dce1d2] bg-white px-3 py-2 text-xs focus:outline-none focus:border-[#584632]"
             />
           </label>
 
@@ -227,7 +228,7 @@ export default function OfflineCustomerRecords() {
               placeholder="e.g. INV-2026-0042"
               value={form.invoice_number}
               onChange={(e) => setForm((prev) => ({ ...prev, invoice_number: e.target.value }))}
-              className="w-full rounded-lg border border-[#dce1d2] bg-white px-3 py-2 text-xs focus:outline-none focus:border-[#183f36]"
+              className="w-full rounded-lg border border-[#dce1d2] bg-white px-3 py-2 text-xs focus:outline-none focus:border-[#584632]"
             />
           </label>
 
@@ -239,7 +240,7 @@ export default function OfflineCustomerRecords() {
                 type="date"
                 value={form.purchase_date}
                 onChange={(e) => setForm((prev) => ({ ...prev, purchase_date: e.target.value }))}
-                className="w-full rounded-lg border border-[#dce1d2] bg-white px-2.5 py-2 text-xs focus:outline-none focus:border-[#183f36]"
+                className="w-full rounded-lg border border-[#dce1d2] bg-white px-2.5 py-2 text-xs focus:outline-none focus:border-[#584632]"
               />
             </label>
             <label className="space-y-1">
@@ -251,19 +252,19 @@ export default function OfflineCustomerRecords() {
                 max={120}
                 value={form.warranty_months}
                 onChange={(e) => setForm((prev) => ({ ...prev, warranty_months: e.target.value }))}
-                className="w-full rounded-lg border border-[#dce1d2] bg-white px-2.5 py-2 text-xs focus:outline-none focus:border-[#183f36]"
+                className="w-full rounded-lg border border-[#dce1d2] bg-white px-2.5 py-2 text-xs focus:outline-none focus:border-[#584632]"
               />
             </label>
           </div>
 
           <div className="sm:col-span-2 lg:col-span-3 flex items-center justify-between pt-1">
             <span className="inline-flex items-center gap-1.5 text-[11px] text-[#687761]">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#183f36]" /> Stored permanently in your Needora store database
+              <ShieldCheck className="w-3.5 h-3.5 text-[#584632]" /> Stored permanently in your Needora store database
             </span>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#183f36] hover:bg-[#102c25] px-5 py-2.5 text-xs font-semibold text-white cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#584632] hover:bg-[#433425] px-5 py-2.5 text-xs font-semibold text-white cursor-pointer disabled:opacity-50"
             >
               <Plus className="w-3.5 h-3.5" />
               {saving ? 'Saving Customer…' : 'Save Offline Customer'}
@@ -274,19 +275,69 @@ export default function OfflineCustomerRecords() {
 
       <div className="rounded-2xl border border-[#e5e7df] bg-white p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="font-display text-base font-bold text-[#182b2a] flex items-center gap-2">
-            <Receipt className="w-4 h-4 text-[#183f36]" /> Walk-in Customer Directory
+          <h3 className="font-display text-base font-bold text-[#584632] flex items-center gap-2">
+            <Receipt className="w-4 h-4 text-[#584632]" /> Walk-in Customer Directory
           </h3>
-          <label className="relative w-full sm:w-64">
-            <Search className="w-3.5 h-3.5 text-[#687761] absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search name, invoice, product…"
-              className="w-full rounded-xl border border-[#dce1d2] bg-[#faf9f5] pl-8 pr-3 py-2 text-xs focus:outline-none focus:border-[#183f36]"
-            />
-          </label>
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            {filtered.length > 0 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() =>
+                    downloadSpreadsheet(
+                      `needora-offline-customers-${today}`,
+                      ['Customer Name', 'Mobile Ref', 'Product Category', 'Brand & Model', 'Invoice Number', 'Purchase Date', 'Warranty (Months)'],
+                      filtered.map((r) => [
+                        r.customer_name,
+                        maskMobileRef(r.customer_mobile_hash),
+                        r.product_category,
+                        r.brand_model,
+                        r.invoice_number,
+                        r.purchase_date,
+                        r.warranty_months,
+                      ]),
+                      'csv'
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#584632]/25 bg-[#FAF3E3] px-3 py-2 text-xs font-semibold text-[#584632] hover:bg-[#584632] hover:text-white transition cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" /> CSV
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    downloadSpreadsheet(
+                      `needora-offline-customers-${today}`,
+                      ['Customer Name', 'Mobile Ref', 'Product Category', 'Brand & Model', 'Invoice Number', 'Purchase Date', 'Warranty (Months)'],
+                      filtered.map((r) => [
+                        r.customer_name,
+                        maskMobileRef(r.customer_mobile_hash),
+                        r.product_category,
+                        r.brand_model,
+                        r.invoice_number,
+                        r.purchase_date,
+                        r.warranty_months,
+                      ]),
+                      'excel'
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#584632] px-3 py-2 text-xs font-semibold text-white hover:bg-[#433425] transition cursor-pointer"
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5" /> Excel
+                </button>
+              </>
+            )}
+            <label className="relative flex-1 sm:w-64">
+              <Search className="w-3.5 h-3.5 text-[#6E5A47] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search name, invoice, product…"
+                className="w-full rounded-xl border border-[#584632]/20 bg-[#faf9f5] pl-8 pr-3 py-2 text-xs text-[#584632] focus:outline-none focus:border-[#584632]"
+              />
+            </label>
+          </div>
         </div>
 
         {loading ? (
@@ -318,14 +369,14 @@ export default function OfflineCustomerRecords() {
                       <div className="font-medium text-[#182b2a]">{row.brand_model}</div>
                       <div className="text-[11px] text-[#687761]">{row.product_category}</div>
                     </td>
-                    <td className="py-3 pr-4 font-mono text-[11px] text-[#183f36]">{row.invoice_number}</td>
+                    <td className="py-3 pr-4 font-mono text-[11px] text-[#584632]">{row.invoice_number}</td>
                     <td className="py-3 pr-4 text-[#687761]">
                       <span className="inline-flex items-center gap-1">
                         <Calendar className="w-3 h-3" /> {row.purchase_date}
                       </span>
                     </td>
                     <td className="py-3 pr-4">
-                      <span className="rounded-full bg-[#eef3e8] px-2.5 py-0.5 text-[11px] font-semibold text-[#183f36]">
+                      <span className="rounded-full bg-[#eef3e8] px-2.5 py-0.5 text-[11px] font-semibold text-[#584632]">
                         {row.warranty_months} mo
                       </span>
                     </td>
@@ -357,7 +408,7 @@ export default function OfflineCustomerRecords() {
             {referrals.map((row) => (
               <div key={row.id} className="flex items-center justify-between rounded-xl border border-[#e5e7df] bg-[#faf9f5] px-4 py-2.5">
                 <span className="font-semibold text-[#182b2a]">{row.product_name || 'Referred Product'}</span>
-                <span className="rounded-full bg-[#eef3e8] px-2.5 py-0.5 text-[11px] font-semibold text-[#183f36] capitalize">
+                <span className="rounded-full bg-[#eef3e8] px-2.5 py-0.5 text-[11px] font-semibold text-[#584632] capitalize">
                   {row.referral_status || 'pending'}
                 </span>
               </div>

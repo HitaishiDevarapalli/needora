@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ArrowUpRight, X } from 'lucide-react';
 import NEEDORA_REELS, { type NeedoraReelItem, type NeedoraReelSprite } from '@/data/needoraReels';
 import ReelSpritePlayer from './ReelSpritePlayer';
 import styles from './NeedoraReelSlide.module.css';
@@ -21,6 +21,7 @@ export default function NeedoraReelSlide() {
   const frontRef = useRef<HTMLDivElement | null>(null);
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
   const closeTouchRef = useRef<{ x: number; y: number } | null>(null);
+  const lastCursorStepRef = useRef<{ x: number; time: number } | null>(null);
   const originRectRef = useRef<{ left: number; top: number; width: number; height: number } | null>(
     null
   );
@@ -183,7 +184,37 @@ export default function NeedoraReelSlide() {
               </button>
             </div>
 
-            <div className={styles.deck}>
+            <div
+              className={styles.deck}
+              onPointerMove={(event) => {
+                if (event.pointerType === 'touch') return;
+                const now = performance.now();
+                const prev = lastCursorStepRef.current;
+                if (!prev) {
+                  lastCursorStepRef.current = { x: event.clientX, time: now };
+                  return;
+                }
+                const dx = event.clientX - prev.x;
+                if (Math.abs(dx) >= 64 && now - prev.time >= 240) {
+                  lastCursorStepRef.current = { x: event.clientX, time: now };
+                  stepReel(dx > 0 ? 1 : -1);
+                }
+              }}
+              onPointerLeave={() => {
+                lastCursorStepRef.current = null;
+              }}
+              onWheel={(event) => {
+                const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+                if (Math.abs(delta) > 12) {
+                  const now = performance.now();
+                  const prev = lastCursorStepRef.current;
+                  if (!prev || now - prev.time >= 220) {
+                    lastCursorStepRef.current = { x: event.clientX, time: now };
+                    stepReel(delta > 0 ? 1 : -1);
+                  }
+                }
+              }}
+            >
               {[-2, -1, 1, 2].map((offset) => {
                 const reel = SPRITE_REELS[wrapIndex(activeIndex + offset)];
                 const { sprite } = reel;
@@ -243,23 +274,9 @@ export default function NeedoraReelSlide() {
             </div>
 
             <div className={styles.controls}>
-              <button
-                type="button"
-                aria-label="Previous reel"
-                onClick={() => stepReel(-1)}
-              >
-                <ChevronLeft />
-              </button>
               <span>
-                {String(activeIndex + 1).padStart(2, '0')} / {SPRITE_REELS.length}
+                {String(activeIndex + 1).padStart(2, '0')} / {SPRITE_REELS.length} · Move cursor to browse
               </span>
-              <button
-                type="button"
-                aria-label="Next reel"
-                onClick={() => stepReel(1)}
-              >
-                <ChevronRight />
-              </button>
             </div>
           </>
         )}

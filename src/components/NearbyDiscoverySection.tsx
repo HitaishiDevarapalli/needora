@@ -170,7 +170,7 @@ export default function NearbyDiscoverySection() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <h2 className="font-display text-2xl font-bold text-navy-900">
-              Nearby Verified Shops &amp; Services (PostGIS + Google Maps)
+              Nearby Verified Shops &amp; Services (PostGIS + OpenStreetMap)
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
               Live radius search around {customerPos.label || city.split(',')[0]}
@@ -303,7 +303,7 @@ export default function NearbyDiscoverySection() {
                       </span>
                       <div className="flex items-center gap-2">
                         <a
-                          href={`https://www.google.com/maps/dir/?api=1&destination=${biz.latitude},${biz.longitude}`}
+                          href={`https://www.openstreetmap.org/search?query=${biz.latitude},${biz.longitude}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="font-semibold text-navy-900 hover:text-brand-600 inline-flex items-center gap-0.5"

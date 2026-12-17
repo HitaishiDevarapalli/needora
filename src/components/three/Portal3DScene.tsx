@@ -92,7 +92,7 @@ export default function Portal3DScene({ accent = 'emerald', className = '' }: Po
       accent === 'mint'
         ? { main: '#f2d58a', glow: '#d9a441', rim: '#f7e8bf' }
         : accent === 'teal'
-          ? { main: '#e8c574', glow: '#c69a3d', rim: '#f4dfaa' }
+          ? { main: '#F4D9A0', glow: '#C8792C', rim: '#f4dfaa' }
           : { main: '#edd082', glow: '#cf9e3c', rim: '#faecc8' };
 
     scene.add(new THREE.AmbientLight('#f7e8bf', 0.5));

@@ -26,7 +26,7 @@ export default function PartnerSection() {
               </span>
             </div>
             <h3 className="font-display text-lg font-bold text-navy-900">
-              Showcase your shop, Google Maps pin, product catalog &amp; orders.
+              Showcase your shop, OpenStreetMap pin, product catalog &amp; orders.
             </h3>
             <ul className="space-y-1.5 text-xs text-slate-600">
               <li className="flex items-center gap-2">

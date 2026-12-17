@@ -101,13 +101,19 @@ export async function POST(request: Request) {
         if (created.error) {
           const msg = (created.error.message || '').toLowerCase();
           const alreadyExists = msg.includes('already') || msg.includes('exists') || msg.includes('registered');
+          if (alreadyExists) {
+            return NextResponse.json(
+              {
+                error: 'An account with this email already exists. Please sign in instead.',
+                code: 'account_already_exists',
+                accountExists: true,
+              },
+              { status: 409 }
+            );
+          }
           return NextResponse.json(
-            {
-              error: alreadyExists
-                ? 'An account with this email already exists. Please sign in instead.'
-                : created.error.message || 'Unable to create account.',
-            },
-            { status: alreadyExists ? 409 : 400 }
+            { error: created.error.message || 'Unable to create account.' },
+            { status: 400 }
           );
         }
       }

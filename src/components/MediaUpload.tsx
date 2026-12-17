@@ -58,9 +58,9 @@ export default function MediaUpload({
     <div className="space-y-1.5">
       <div className="text-xs font-semibold text-[#182b2a] flex items-center gap-1.5">
         {purpose === 'kyc' ? (
-          <ShieldCheck className="w-3.5 h-3.5 text-[#183f36]" />
+          <ShieldCheck className="w-3.5 h-3.5 text-[#584632]" />
         ) : (
-          <ImageIcon className="w-3.5 h-3.5 text-[#183f36]" />
+          <ImageIcon className="w-3.5 h-3.5 text-[#584632]" />
         )}
         <span>{title}</span>
       </div>
@@ -69,12 +69,12 @@ export default function MediaUpload({
         htmlFor={inputId}
         className={`flex items-center justify-between gap-3 rounded-xl border border-dashed px-3.5 py-2.5 text-xs transition cursor-pointer ${
           busy
-            ? 'border-[#183f36]/40 bg-[#f5f4ec] opacity-80'
+            ? 'border-[#584632]/40 bg-[#f5f4ec] opacity-80'
             : error
               ? 'border-[#d6a496] bg-[#fdf4f1] hover:bg-[#faf0ec]'
               : success
                 ? 'border-[#96b89e] bg-[#eef5ea] hover:bg-[#e5efe0]'
-                : 'border-[#cbd3c1] bg-white hover:border-[#183f36] hover:bg-[#faf9f5]'
+                : 'border-[#cbd3c1] bg-white hover:border-[#584632] hover:bg-[#faf9f5]'
         }`}
       >
         <input
@@ -92,9 +92,9 @@ export default function MediaUpload({
 
         <div className="flex items-center gap-2.5 min-w-0">
           {busy ? (
-            <Loader2 className="w-4 h-4 animate-spin text-[#183f36] shrink-0" />
+            <Loader2 className="w-4 h-4 animate-spin text-[#584632] shrink-0" />
           ) : success ? (
-            <CheckCircle2 className="w-4 h-4 text-[#183f36] shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-[#584632] shrink-0" />
           ) : error ? (
             <XCircle className="w-4 h-4 text-[#a24a35] shrink-0" />
           ) : purpose === 'kyc' ? (
@@ -117,13 +117,13 @@ export default function MediaUpload({
           </div>
         </div>
 
-        <span className="shrink-0 rounded-lg bg-[#183f36] px-2.5 py-1 text-[11px] font-semibold text-white">
+        <span className="shrink-0 rounded-lg bg-[#584632] px-2.5 py-1 text-[11px] font-semibold text-white">
           {success ? 'Replace' : 'Browse'}
         </span>
       </label>
 
       {success && (
-        <div role="status" className="flex items-center justify-between gap-2 text-[11px] font-medium text-[#183f36]">
+        <div role="status" className="flex items-center justify-between gap-2 text-[11px] font-medium text-[#584632]">
           <span>
             {purpose === 'kyc'
               ? 'Saved privately. Only you and authorized reviewers can open it.'

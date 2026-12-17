@@ -43,7 +43,7 @@ export default function PublishedPromotions() {
   if (!data.banners.length && !data.offers.length) return null;
 
   return (
-    <section className="border-y border-[#E5E7EB] bg-white py-14 md:py-20">
+    <section className="border-y border-[rgba(88, 70, 50, 0.16)] bg-white py-14 md:py-20">
       <div className="premium-container">
         <div className="section-heading">
           <div>
@@ -60,7 +60,7 @@ export default function PublishedPromotions() {
             {data.banners.map((row) => (
               <article
                 key={row.id}
-                className="overflow-hidden rounded-3xl border border-[#E5E7EB] bg-white shadow-sm transition hover:border-[#000080]/40"
+                className="overflow-hidden rounded-3xl border border-[rgba(88, 70, 50, 0.16)] bg-white shadow-sm transition hover:border-[#584632]/40"
               >
                 {row.image_url && (
                   <img
@@ -71,11 +71,11 @@ export default function PublishedPromotions() {
                   />
                 )}
                 <div className="p-6 md:p-8">
-                  <h3 className="font-serif text-2xl font-semibold text-[#111827]">
+                  <h3 className="font-serif text-2xl font-semibold text-[#584632]">
                     {row.headline}
                   </h3>
                   {row.subtext && (
-                    <p className="mt-3 text-sm leading-relaxed text-[#525B6B]">{row.subtext}</p>
+                    <p className="mt-3 text-sm leading-relaxed text-[#6E5A47]">{row.subtext}</p>
                   )}
                   {row.cta_href && (
                     <Link className="text-arrow mt-5" href={row.cta_href}>
@@ -93,24 +93,24 @@ export default function PublishedPromotions() {
             {data.offers.map((row) => (
               <article
                 key={row.id}
-                className="rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-sm transition hover:border-[#000080]/40"
+                className="rounded-2xl border border-[rgba(88, 70, 50, 0.16)] bg-white p-6 shadow-sm transition hover:border-[#584632]/40"
               >
-                <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#EEF0FA] text-[#000080]">
+                <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#FAF3E3] text-[#584632]">
                   <TicketPercent size={22} />
                 </div>
-                <h3 className="mt-4 font-serif text-xl font-semibold text-[#111827]">
+                <h3 className="mt-4 font-serif text-xl font-semibold text-[#584632]">
                   {row.title}
                 </h3>
-                <p className="mt-2 text-sm text-[#525B6B] tabular-nums">
+                <p className="mt-2 text-sm text-[#6E5A47] tabular-nums">
                   {row.discount_type === 'percentage'
                     ? `${row.discount_value}%`
                     : `₹${row.discount_value}`}{' '}
                   off · minimum ₹{row.min_order_inr}
                 </p>
-                <p className="mt-3 inline-block rounded-lg border border-[#000080]/20 bg-[#EEF0FA] px-3 py-1 font-mono text-xs font-bold tracking-widest text-[#000080]">
+                <p className="mt-3 inline-block rounded-lg border border-[#584632]/20 bg-[#FAF3E3] px-3 py-1 font-mono text-xs font-bold tracking-widest text-[#584632]">
                   {row.code}
                 </p>
-                <p className="mt-3 text-xs text-[#6B7280]">
+                <p className="mt-3 text-xs text-[#6E5A47]">
                   {row.retailer_id ? 'Selected store only. ' : ''}
                   {row.valid_until
                     ? `Valid until ${new Date(row.valid_until).toLocaleDateString('en-IN')}. `

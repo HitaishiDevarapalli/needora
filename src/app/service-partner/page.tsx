@@ -124,8 +124,8 @@ export default function ServicePartnerDashboard() {
 
   if (loading) {
     return (
-      <div className="premium-site min-h-screen bg-white flex items-center justify-center text-xs text-[#111827] font-semibold gap-2">
-        <Loader2 className="w-4 h-4 animate-spin text-[#000080]" /> Loading Service Partner Dashboard...
+      <div className="premium-site min-h-screen bg-white flex items-center justify-center text-xs text-[#584632] font-semibold gap-2">
+        <Loader2 className="w-4 h-4 animate-spin text-[#584632]" /> Loading Service Partner Dashboard...
       </div>
     );
   }
@@ -135,15 +135,15 @@ export default function ServicePartnerDashboard() {
       <div className="premium-site min-h-screen bg-white flex items-center justify-center p-4">
         <div className="nd-3d-surface rounded-2xl max-w-md w-full p-7 text-center space-y-4">
           <NeedoraLogo variant="horizontal" size="md" className="mx-auto" />
-          <h1 className="font-serif text-xl font-semibold text-[#111827]">Service Partner Dashboard</h1>
-          <p className="text-xs text-[#525B6B]">
+          <h1 className="font-serif text-xl font-semibold text-[#584632]">Service Partner Dashboard</h1>
+          <p className="text-xs text-[#6E5A47]">
             {authError || 'Register your service profile and upload KYC details to open your Service Partner workspace.'}
           </p>
           <div className="flex flex-col gap-2.5 pt-2">
             <Link href="/partner/service" className="premium-button w-full">
               Apply / Manage Service Registration
             </Link>
-            <Link href="/profile" className="py-2.5 rounded-xl border border-[#000080] bg-white text-xs font-semibold text-[#000080] hover:bg-[#000080] hover:text-white transition">
+            <Link href="/profile" className="py-2.5 rounded-xl border border-[#584632] bg-white text-xs font-semibold text-[#584632] hover:bg-[#584632] hover:text-white transition">
               Back to Customer Account
             </Link>
             <button
@@ -182,21 +182,21 @@ export default function ServicePartnerDashboard() {
   ];
 
   return (
-    <div className="premium-site min-h-screen bg-white text-[#111827] flex flex-col lg:flex-row">
+    <div className="premium-site min-h-screen bg-white text-[#584632] flex flex-col lg:flex-row">
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-[#000080] text-white text-xs font-semibold shadow-2xl">
+        <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-[#584632] text-white text-xs font-semibold shadow-2xl">
           {toast}
         </div>
       )}
 
       {/* Service Partner Sidebar — Pure White with Royal Blue Active Navigation */}
-      <aside className="nd-3d-sidebar lg:w-64 flex flex-col justify-between shrink-0 text-[#111827]">
+      <aside className="nd-3d-sidebar lg:w-64 flex flex-col justify-between shrink-0 text-[#584632]">
         <div>
-          <div className="h-16 px-4 border-b border-[#E5E7EB] flex items-center justify-between">
+          <div className="h-16 px-4 border-b border-[rgba(88, 70, 50, 0.16)] flex items-center justify-between">
             <Link href="/">
               <NeedoraLogo variant="horizontal" size="sm" />
             </Link>
-            <span className="px-2 py-0.5 rounded-md bg-[#EEF0FA] text-[#000080] text-[10px] font-bold tracking-wider">
+            <span className="px-2 py-0.5 rounded-md bg-[#FAF3E3] text-[#584632] text-[10px] font-bold tracking-wider">
               SERVICE PRO
             </span>
           </div>
@@ -211,18 +211,18 @@ export default function ServicePartnerDashboard() {
                   onClick={() => setTab(item.id)}
                   className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold cursor-pointer transition-all ${
                     active
-                      ? 'bg-[#000080] text-white shadow-sm'
-                      : 'text-[#374151] hover:bg-[#F3F4F8] hover:text-[#000080]'
+                      ? 'bg-[#584632] text-white shadow-sm'
+                      : 'text-[#584632] hover:bg-[#FAF3E3] hover:text-[#584632]'
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
-                    <Icon className={`w-4 h-4 ${active ? 'text-white' : 'text-[#000080]'}`} />
+                    <Icon className={`w-4 h-4 ${active ? 'text-white' : 'text-[#584632]'}`} />
                     <span>{item.label}</span>
                   </span>
                   {Number(countsMap[item.id] || 0) > 0 && (
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums ${
-                        active ? 'bg-white/20 text-white' : 'bg-[#EEF0FA] text-[#000080]'
+                        active ? 'bg-white/20 text-white' : 'bg-[#FAF3E3] text-[#584632]'
                       }`}
                     >
                       {countsMap[item.id]}
@@ -234,10 +234,10 @@ export default function ServicePartnerDashboard() {
           </nav>
         </div>
 
-        <div className="p-3 border-t border-[#E5E7EB] space-y-2">
+        <div className="p-3 border-t border-[rgba(88, 70, 50, 0.16)] space-y-2">
           <Link
             href="/profile"
-            className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-[#000080] bg-white text-xs font-semibold text-[#000080] hover:bg-[#000080] hover:text-white transition"
+            className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-[#584632] bg-white text-xs font-semibold text-[#584632] hover:bg-[#584632] hover:text-white transition"
           >
             <ArrowRightLeft className="w-3.5 h-3.5" />
             <span>Switch to Customer</span>
@@ -254,7 +254,7 @@ export default function ServicePartnerDashboard() {
         </div>
       </aside>
 
-      <main className="nd-perspective flex-1 p-5 sm:p-8 max-w-6xl w-full mx-auto space-y-6">
+      <main className="nd-perspective flex-1 min-w-0 p-4 sm:p-8 max-w-6xl w-full mx-auto space-y-6">
         <Dashboard3DBanner
           eyebrow={data?.profile?.verified ? 'APPROVED SERVICE PARTNER WORKSPACE' : 'REGISTERED SERVICE WORKSPACE'}
           title={data?.profile?.name || 'Service Partner'}
@@ -267,8 +267,8 @@ export default function ServicePartnerDashboard() {
 
         {!data?.profile?.verified && (
           <div className="nd-3d-surface rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div className="text-[#5a4538]">
-              <strong className="text-[#102347]">Approval Status: {data?.profile?.status || 'pending'}.</strong>{' '}
+            <div className="text-[#6E5A47]">
+              <strong className="text-[#584632]">Approval Status: {data?.profile?.status || 'pending'}.</strong>{' '}
               Admin verification is required before customers can book your services publicly. You can review or update your application &amp; KYC anytime.
             </div>
             <Link
@@ -295,12 +295,12 @@ export default function ServicePartnerDashboard() {
 
         {tab === 'locations' && (
           <div className="nd-3d-surface rounded-2xl p-6 space-y-4 text-xs">
-            <h2 className="font-serif text-lg font-semibold text-[#102347]">
-              Service Base &amp; Multi-Locality Coverage (Google Maps)
+            <h2 className="font-serif text-lg font-semibold text-[#584632]">
+              Service Base &amp; Multi-Locality Coverage (OpenStreetMap)
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input type="text" placeholder="Base Address" value={locForm.address} onChange={(e) => setLocForm({ ...locForm, address: e.target.value })} className="px-3 py-2.5 rounded-xl border border-[#5c3e2e]/20 bg-white text-[#241a14]" />
-              <input type="text" placeholder="Accepted Localities (comma-separated)" value={locForm.localitiesText} onChange={(e) => setLocForm({ ...locForm, localitiesText: e.target.value })} className="px-3 py-2.5 rounded-xl border border-[#5c3e2e]/20 bg-white text-[#241a14]" />
+              <input type="text" placeholder="Base Address" value={locForm.address} onChange={(e) => setLocForm({ ...locForm, address: e.target.value })} className="px-3 py-2.5 rounded-xl border border-[#584632]/20 bg-white text-[#2D2116]" />
+              <input type="text" placeholder="Accepted Localities (comma-separated)" value={locForm.localitiesText} onChange={(e) => setLocForm({ ...locForm, localitiesText: e.target.value })} className="px-3 py-2.5 rounded-xl border border-[#584632]/20 bg-white text-[#2D2116]" />
             </div>
             <GoogleMapsView
               mode="picker"
@@ -335,25 +335,25 @@ export default function ServicePartnerDashboard() {
           <div className="space-y-4">
             <div className="nd-3d-surface rounded-2xl p-6 space-y-3 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-serif text-lg font-semibold text-[#102347]">
+                <h2 className="font-serif text-lg font-semibold text-[#584632]">
                   Incoming Customer Service Requests ({(data?.matches || []).length + (data?.appointments || []).length + (data?.enquiries || []).length})
                 </h2>
                 <div className="flex gap-2">
-                  <button type="button" onClick={() => setTab('appointments')} className="rounded-lg border border-[#5c3e2e]/20 bg-[#f4ede2] px-3 py-1 font-semibold text-[#102347] hover:bg-[#ebe1d0] cursor-pointer">Open Bookings ({(data?.appointments || []).length})</button>
-                  <button type="button" onClick={() => setTab('enquiries')} className="rounded-lg border border-[#5c3e2e]/20 bg-[#f4ede2] px-3 py-1 font-semibold text-[#102347] hover:bg-[#ebe1d0] cursor-pointer">Open Enquiries ({(data?.enquiries || []).length})</button>
+                  <button type="button" onClick={() => setTab('appointments')} className="rounded-lg border border-[#584632]/20 bg-[#FAF3E3] px-3 py-1 font-semibold text-[#584632] hover:bg-[#ebe1d0] cursor-pointer">Open Bookings ({(data?.appointments || []).length})</button>
+                  <button type="button" onClick={() => setTab('enquiries')} className="rounded-lg border border-[#584632]/20 bg-[#FAF3E3] px-3 py-1 font-semibold text-[#584632] hover:bg-[#ebe1d0] cursor-pointer">Open Enquiries ({(data?.enquiries || []).length})</button>
                 </div>
               </div>
               {(data?.matches || []).length === 0 && (data?.appointments || []).length === 0 && (data?.enquiries || []).length === 0 ? (
-                <div className="py-8 text-center text-[#5a4538]">No customer service requests yet.</div>
+                <div className="py-8 text-center text-[#6E5A47]">No customer service requests yet.</div>
               ) : (
-                <div className="divide-y divide-[#5c3e2e]/12">
+                <div className="divide-y divide-[#584632]/12">
                   {(data?.enquiries || []).map((enq: any) => (
                     <div key={'enq-' + enq.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <div className="font-bold text-[#102347]">{enq.customerName || 'Customer'} &bull; Enquiry</div>
-                        <div className="text-[#5a4538]">{enq.requirement}</div>
+                        <div className="font-bold text-[#584632]">{enq.customerName || 'Customer'} &bull; Enquiry</div>
+                        <div className="text-[#6E5A47]">{enq.requirement}</div>
                       </div>
-                      <button type="button" onClick={() => setTab('enquiries')} className="px-3 py-1 rounded-lg bg-[#f4ede2] text-[#102347] border border-[#c69a3d]/45 font-semibold cursor-pointer">
+                      <button type="button" onClick={() => setTab('enquiries')} className="px-3 py-1 rounded-lg bg-[#FAF3E3] text-[#584632] border border-[#C8792C]/45 font-semibold cursor-pointer">
                         Respond to Enquiry
                       </button>
                     </div>
@@ -361,10 +361,10 @@ export default function ServicePartnerDashboard() {
                   {(data?.appointments || []).map((apt: any) => (
                     <div key={'apt-' + apt.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <div className="font-bold text-[#102347]">{apt.customer_name} &bull; {apt.appointment_date} ({apt.time_slot})</div>
-                        <div className="text-[#5a4538]">{apt.service_address} {apt.customer_notes ? '— ' + apt.customer_notes : ''}</div>
+                        <div className="font-bold text-[#584632]">{apt.customer_name} &bull; {apt.appointment_date} ({apt.time_slot})</div>
+                        <div className="text-[#6E5A47]">{apt.service_address} {apt.customer_notes ? '— ' + apt.customer_notes : ''}</div>
                       </div>
-                      <button type="button" onClick={() => setTab('appointments')} className="px-3 py-1 rounded-lg bg-[#f4ede2] text-[#102347] border border-[#c69a3d]/45 font-semibold cursor-pointer">
+                      <button type="button" onClick={() => setTab('appointments')} className="px-3 py-1 rounded-lg bg-[#FAF3E3] text-[#584632] border border-[#C8792C]/45 font-semibold cursor-pointer">
                         Manage Booking ({apt.status})
                       </button>
                     </div>
@@ -372,12 +372,12 @@ export default function ServicePartnerDashboard() {
                   {(data?.matches || []).map((m: any) => (
                     <div key={m.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <div className="font-bold text-[#102347]">{m.customerName} &bull; {m.categorySlug}</div>
-                        <div className="text-[#5a4538]">{m.requirement}</div>
+                        <div className="font-bold text-[#584632]">{m.customerName} &bull; {m.categorySlug}</div>
+                        <div className="text-[#6E5A47]">{m.requirement}</div>
                       </div>
                       <div className="flex items-center gap-2">
                         <StatusBadge status={m.matchStatus} />
-                        <button type="button" onClick={() => runAction('respond_match', m.id, { matchStatus: 'accepted' })} className="px-3 py-1 rounded-lg bg-[#102347] text-[#faf7f2] font-bold cursor-pointer">
+                        <button type="button" onClick={() => runAction('respond_match', m.id, { matchStatus: 'accepted' })} className="px-3 py-1 rounded-lg bg-[#584632] text-[#FFFFFF] font-bold cursor-pointer">
                           Accept Match
                         </button>
                       </div>
@@ -391,16 +391,16 @@ export default function ServicePartnerDashboard() {
 
         {tab === 'agreements' && (
           <div className="nd-3d-surface rounded-2xl p-6 space-y-3 text-xs">
-            <h2 className="font-serif text-lg font-semibold text-[#102347]">Service Agreements</h2>
+            <h2 className="font-serif text-lg font-semibold text-[#584632]">Service Agreements</h2>
             {(data?.agreements || []).length === 0 ? (
-              <div className="py-8 text-center text-[#5a4538]">No service agreements yet.</div>
+              <div className="py-8 text-center text-[#6E5A47]">No service agreements yet.</div>
             ) : (
-              <div className="divide-y divide-[#5c3e2e]/12">
+              <div className="divide-y divide-[#584632]/12">
                 {data.agreements.map((a: any) => (
                   <div key={a.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <div className="font-bold text-[#102347]">{a.serviceTitle} ({a.customerName})</div>
-                      <div className="text-[#5a4538]">{a.scopeSummary}</div>
+                      <div className="font-bold text-[#584632]">{a.serviceTitle} ({a.customerName})</div>
+                      <div className="text-[#6E5A47]">{a.scopeSummary}</div>
                     </div>
                     <div className="flex items-center gap-2">
                       <StatusBadge status={a.agreementStatus} />
@@ -419,17 +419,17 @@ export default function ServicePartnerDashboard() {
 
         {tab === 'reviews' && (
           <div className="nd-3d-surface rounded-2xl p-6 space-y-3 text-xs">
-            <h2 className="font-serif text-lg font-semibold text-[#102347]">Customer Reviews</h2>
+            <h2 className="font-serif text-lg font-semibold text-[#584632]">Customer Reviews</h2>
             {(data?.reviews || []).length === 0 ? (
-              <div className="py-8 text-center text-[#5a4538]">No customer reviews yet.</div>
+              <div className="py-8 text-center text-[#6E5A47]">No customer reviews yet.</div>
             ) : (
-              <div className="divide-y divide-[#5c3e2e]/12">
+              <div className="divide-y divide-[#584632]/12">
                 {data.reviews.map((rv: any) => (
                   <div key={rv.id} className="py-3">
-                    <div className="font-bold text-[#102347]">
+                    <div className="font-bold text-[#584632]">
                       {rv.customer?.name || 'Customer'} &bull; <span className="text-[#8c6419]">{rv.rating}/5 ★</span>
                     </div>
-                    <p className="text-[#5a4538] mt-0.5">{rv.reviewText}</p>
+                    <p className="text-[#6E5A47] mt-0.5">{rv.reviewText}</p>
                   </div>
                 ))}
               </div>

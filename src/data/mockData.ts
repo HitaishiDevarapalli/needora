@@ -23,7 +23,7 @@ export const CATEGORIES: Category[] = [
     name: 'Real Estate',
     slug: 'real-estate',
     iconName: 'Building',
-    bgColor: '#ECFDF5',
+    bgColor: '#584632',
     color: '#059669',
     count: '3,120+ Agents',
     description: 'Trusted estate agents for commercial plots, residential flats, farm lands, and rental leases.',

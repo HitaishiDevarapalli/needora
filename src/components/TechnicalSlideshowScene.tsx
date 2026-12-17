@@ -399,7 +399,7 @@ function PhoneScreen({ stage, query }: { stage: number; query: string }) {
       x: number,
       y: number,
       size: number,
-      color = '#08482D',
+      color = '#584632',
       weight = 500
     ) => {
       ctx.fillStyle = color;
@@ -414,7 +414,7 @@ function PhoneScreen({ stage, query }: { stage: number; query: string }) {
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, 540, 1100);
 
-    ctx.fillStyle = '#08482D';
+    ctx.fillStyle = '#584632';
     ctx.beginPath();
     ctx.arc(65, 130, 13, 0, 2 * Math.PI);
     ctx.fill();
@@ -428,19 +428,19 @@ function PhoneScreen({ stage, query }: { stage: number; query: string }) {
     ctx.arc(65, 128, 5, 0, 2 * Math.PI);
     ctx.fill();
 
-    drawText('needora', 90, 145, 44, '#08482D', 700);
+    drawText('needora', 90, 145, 44, '#584632', 700);
     drawText('YOUR NEIGHBOURHOOD, CONNECTED', 50, 250, 12, '#4e6b52', 600);
 
     if (stage === 5) {
-      drawText('A local connection.', 48, 330, 53, '#08482D', 600);
-      drawText('Ready for you.', 48, 390, 53, '#08482D', 600);
+      drawText('A local connection.', 48, 330, 53, '#584632', 600);
+      drawText('Ready for you.', 48, 390, 53, '#584632', 600);
       roundBox(38, 480, 464, 205, 28, '#ffffff');
-      drawText('A local match to explore', 65, 535, 25, '#08482D', 700);
+      drawText('A local match to explore', 65, 535, 25, '#584632', 700);
       drawText('AC repair service near you', 65, 585, 24);
       drawText('Compare details. Connect directly.', 65, 635, 18, '#4e6b52');
     } else {
-      drawText('What do you', 48, 330, 59, '#08482D', 600);
-      drawText('need today?', 48, 395, 59, '#08482D', 600);
+      drawText('What do you', 48, 330, 59, '#584632', 600);
+      drawText('need today?', 48, 395, 59, '#584632', 600);
       roundBox(38, 470, 464, 104, 23, '#ffffff');
       drawText(query + (query.length < 9 ? '|' : ''), 70, 532, 29);
       drawText('→', 435, 532, 30);

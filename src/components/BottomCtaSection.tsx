@@ -28,31 +28,31 @@ export default function BottomCtaSection({ onOpenAuth }: BottomCtaSectionProps) 
   }, []);
 
   return (
-    <section className="bg-white text-[#111827] py-12 border-t border-[#E5E7EB]">
+    <section className="bg-white text-[#584632] py-12 border-t border-[rgba(88, 70, 50, 0.16)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-8 pb-10 border-b border-[#E5E7EB]">
+        <div className="flex flex-col lg:flex-row items-center justify-between gap-8 pb-10 border-b border-[rgba(88, 70, 50, 0.16)]">
           <div className="flex flex-col items-start gap-1.5">
             <NeedoraLogo variant="horizontal" size="md" />
-            <span className="text-xs font-medium text-[#525B6B] min-h-[1.25rem]">
+            <span className="text-xs font-medium text-[#6E5A47] min-h-[1.25rem]">
               {CTA_TAGLINES[taglineIdx]}
             </span>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
-            <span className="text-sm text-[#4B5563] font-medium max-w-md">
+            <span className="text-sm text-[#6E5A47] font-medium max-w-md">
               Own a boutique, retail store, or local service? List free in 2 minutes with zero consumer commission.
             </span>
             <div className="flex items-center gap-3 shrink-0">
               <Link
                 href="/listing"
-                className="px-5 py-2.5 rounded-full bg-[#000080] hover:bg-[#000060] text-white font-bold text-xs sm:text-sm transition-colors shadow-sm"
+                className="px-5 py-2.5 rounded-full bg-[#584632] hover:bg-[#C8792C] text-white font-bold text-xs sm:text-sm transition-colors shadow-sm"
               >
                 Free Listing
               </Link>
               <button
                 type="button"
                 onClick={() => onOpenAuth && onOpenAuth('signup')}
-                className="px-5 py-2.5 rounded-full border border-[#000080] bg-white hover:bg-[#000080] text-[#000080] hover:text-white font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
+                className="px-5 py-2.5 rounded-full border border-[#584632] bg-white hover:bg-[#584632] text-[#584632] hover:text-white font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
               >
                 Sign Up
               </button>
@@ -60,13 +60,13 @@ export default function BottomCtaSection({ onOpenAuth }: BottomCtaSectionProps) 
           </div>
 
           <div className="flex items-center gap-4">
-            <span className="text-xs text-[#6B7280] font-medium">Follow Us</span>
-            <div className="flex items-center gap-3 text-[#4B5563]">
+            <span className="text-xs text-[#6E5A47] font-medium">Follow Us</span>
+            <div className="flex items-center gap-3 text-[#6E5A47]">
               <a
                 href="https://www.instagram.com/needora.in"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-[#000080] transition-colors"
+                className="hover:text-[#584632] transition-colors"
                 aria-label="Instagram"
               >
                 <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -77,7 +77,7 @@ export default function BottomCtaSection({ onOpenAuth }: BottomCtaSectionProps) 
                 href="https://www.facebook.com/needora.in"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-[#000080] transition-colors"
+                className="hover:text-[#584632] transition-colors"
                 aria-label="Facebook"
               >
                 <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -88,7 +88,7 @@ export default function BottomCtaSection({ onOpenAuth }: BottomCtaSectionProps) 
                 href="https://x.com/needora_in"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-[#000080] transition-colors"
+                className="hover:text-[#584632] transition-colors"
                 aria-label="X"
               >
                 <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -99,7 +99,7 @@ export default function BottomCtaSection({ onOpenAuth }: BottomCtaSectionProps) 
                 href="https://www.youtube.com/@needora"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-[#000080] transition-colors"
+                className="hover:text-[#584632] transition-colors"
                 aria-label="YouTube"
               >
                 <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -110,7 +110,7 @@ export default function BottomCtaSection({ onOpenAuth }: BottomCtaSectionProps) 
                 href="https://www.linkedin.com/company/needora"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-[#000080] transition-colors"
+                className="hover:text-[#584632] transition-colors"
                 aria-label="LinkedIn"
               >
                 <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -121,21 +121,21 @@ export default function BottomCtaSection({ onOpenAuth }: BottomCtaSectionProps) 
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-center justify-between pt-6 text-xs text-[#6B7280] gap-4">
+        <div className="flex flex-col sm:flex-row items-center justify-between pt-6 text-xs text-[#6E5A47] gap-4">
           <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-            <Link href="/about" className="hover:text-[#000080] transition-colors">
+            <Link href="/about" className="hover:text-[#584632] transition-colors">
               About Us
             </Link>
-            <span className="text-[#D1D5DB]">|</span>
-            <Link href="/contact" className="hover:text-[#000080] transition-colors">
+            <span className="text-[rgba(88, 70, 50, 0.25)]">|</span>
+            <Link href="/contact" className="hover:text-[#584632] transition-colors">
               Help &amp; Support
             </Link>
-            <span className="text-[#D1D5DB]">|</span>
-            <Link href="/services" className="hover:text-[#000080] transition-colors">
+            <span className="text-[rgba(88, 70, 50, 0.25)]">|</span>
+            <Link href="/services" className="hover:text-[#584632] transition-colors">
               Services
             </Link>
-            <span className="text-[#D1D5DB]">|</span>
-            <Link href="/listing" className="hover:text-[#000080] transition-colors">
+            <span className="text-[rgba(88, 70, 50, 0.25)]">|</span>
+            <Link href="/listing" className="hover:text-[#584632] transition-colors">
               Free Listing
             </Link>
           </div>

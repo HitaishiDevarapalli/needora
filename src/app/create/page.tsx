@@ -176,7 +176,7 @@ export default function CreateHubPage() {
       <main className="flex-1 max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-xs text-[#687761] mb-4">
-          <Link href="/explore" className="hover:text-[#183f36] flex items-center gap-1">
+          <Link href="/explore" className="hover:text-[#584632] flex items-center gap-1">
             <ArrowLeft className="w-3.5 h-3.5" /> Back to Discover
           </Link>
           <span>/</span>
@@ -196,7 +196,7 @@ export default function CreateHubPage() {
         {/* Tab Switcher */}
         {isPartner === false ? (
           <div className="rounded-3xl border border-[#e5e7df] bg-white p-8 text-center space-y-4">
-            <div className="mx-auto w-12 h-12 rounded-2xl bg-[#eef3e8] text-[#183f36] flex items-center justify-center">
+            <div className="mx-auto w-12 h-12 rounded-2xl bg-[#eef3e8] text-[#584632] flex items-center justify-center">
               <Store className="w-6 h-6" />
             </div>
             <h2 className="text-xl font-bold text-[#182b2a]">Partner Workspace Only</h2>
@@ -204,7 +204,7 @@ export default function CreateHubPage() {
               Only verified Retailer Partners and Service Partners can upload reels to Needora. Customer accounts can browse, save, and share reels directly on the Reels page.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <Link href="/videos" className="px-5 py-2.5 rounded-xl bg-[#183f36] text-white text-sm font-semibold">
+              <Link href="/videos" className="px-5 py-2.5 rounded-xl bg-[#584632] text-white text-sm font-semibold">
                 Watch Local Reels
               </Link>
               <Link href="/profile/become-merchant" className="px-5 py-2.5 rounded-xl border border-[#dce1d2] text-sm font-semibold text-[#182b2a]">
@@ -220,7 +220,7 @@ export default function CreateHubPage() {
             onClick={() => setActiveTab('video')}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
               activeTab === 'video'
-                ? 'bg-[#183f36] text-white shadow-xs'
+                ? 'bg-[#584632] text-white shadow-xs'
                 : 'bg-white text-[#182b2a] hover:bg-[#f5f4ec] border border-[#e5e7df]'
             }`}
           >
@@ -233,7 +233,7 @@ export default function CreateHubPage() {
             onClick={() => setActiveTab('post')}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
               activeTab === 'post'
-                ? 'bg-[#183f36] text-white shadow-xs'
+                ? 'bg-[#584632] text-white shadow-xs'
                 : 'bg-white text-[#182b2a] hover:bg-[#f5f4ec] border border-[#e5e7df]'
             }`}
           >
@@ -243,7 +243,7 @@ export default function CreateHubPage() {
 
           <Link
             href="/profile/become-merchant"
-            className="ml-auto hidden sm:flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-[#183f36] hover:bg-[#edf0e8] rounded-xl transition-colors"
+            className="ml-auto hidden sm:flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-[#584632] hover:bg-[#edf0e8] rounded-xl transition-colors"
           >
             <Store className="w-4 h-4" />
             <span>Partner Onboarding &rarr;</span>
@@ -255,7 +255,7 @@ export default function CreateHubPage() {
           <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs">
             {videoSuccess ? (
               <div className="py-12 text-center">
-                <CheckCircle className="w-16 h-16 text-emerald-500 mx-auto mb-4 animate-bounce" />
+                <CheckCircle className="w-16 h-16 text-[#584632]0 mx-auto mb-4 animate-bounce" />
                 <h2 className="text-xl font-bold text-slate-900 mb-2">Video Uploaded Successfully!</h2>
                 <p className="text-xs text-slate-500">Redirecting to Needora Video Reels player...</p>
               </div>
@@ -373,7 +373,7 @@ export default function CreateHubPage() {
           <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs">
             {postSuccess ? (
               <div className="py-12 text-center">
-                <CheckCircle className="w-16 h-16 text-emerald-500 mx-auto mb-4 animate-bounce" />
+                <CheckCircle className="w-16 h-16 text-[#584632]0 mx-auto mb-4 animate-bounce" />
                 <h2 className="text-xl font-bold text-slate-900 mb-2">Update Published Successfully!</h2>
                 <p className="text-xs text-slate-500">Redirecting to Needora Community Feed...</p>
               </div>

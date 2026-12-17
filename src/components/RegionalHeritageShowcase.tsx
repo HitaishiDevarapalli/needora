@@ -126,18 +126,18 @@ export default function RegionalHeritageShowcase() {
   return (
     <section
       aria-label="Explore India's Heritage Through Local Stores"
-      className="bg-white py-14 sm:py-16 border-b border-[#E5E7EB]"
+      className="bg-white py-14 sm:py-16 border-b border-[rgba(88, 70, 50, 0.16)]"
     >
       <div className="premium-container">
         <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-1.5">
-            <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-[#000080]">
+            <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-[#584632]">
               DISCOVER INDIA, STATE BY STATE
             </span>
-            <h2 className="font-serif text-3xl sm:text-[38px] font-semibold leading-tight tracking-tight text-[#111827]">
+            <h2 className="font-serif text-3xl sm:text-[38px] font-semibold leading-tight tracking-tight text-[#584632]">
               Explore India&apos;s Heritage Through Local Stores
             </h2>
-            <p className="text-sm sm:text-[15px] text-[#525B6B] max-w-2xl">
+            <p className="text-sm sm:text-[15px] text-[#6E5A47] max-w-2xl">
               Find India&apos;s regional heritage, crafts, and authentic products through curated
               state-wise marketplaces on Needora.
             </p>
@@ -148,7 +148,7 @@ export default function RegionalHeritageShowcase() {
               type="button"
               onClick={() => scrollRail(-1)}
               aria-label="Previous state showcase"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#000080]/30 bg-white text-[#000080] shadow-sm transition-colors hover:bg-[#000080] hover:text-white cursor-pointer"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#584632]/30 bg-white text-[#584632] shadow-sm transition-colors hover:bg-[#584632] hover:text-white cursor-pointer"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -156,7 +156,7 @@ export default function RegionalHeritageShowcase() {
               type="button"
               onClick={() => scrollRail(1)}
               aria-label="Next state showcase"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#000080]/30 bg-white text-[#000080] shadow-sm transition-colors hover:bg-[#000080] hover:text-white cursor-pointer"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#584632]/30 bg-white text-[#584632] shadow-sm transition-colors hover:bg-[#584632] hover:text-white cursor-pointer"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -172,34 +172,34 @@ export default function RegionalHeritageShowcase() {
             {STATE_HERITAGE_CARDS.map((card) => (
               <article
                 key={card.id}
-                className="group relative flex w-[340px] sm:w-[410px] lg:w-[432px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[26px] border border-[#E5E7EB] bg-white p-6 shadow-[0_14px_34px_-24px_rgba(17,24,39,0.16)] transition-all duration-300 hover:-translate-y-1 hover:border-[#000080]/40 hover:shadow-[0_22px_46px_-22px_rgba(0,0,128,0.18)]"
+                className="group relative flex w-[340px] sm:w-[410px] lg:w-[432px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[26px] border border-[rgba(88, 70, 50, 0.16)] bg-white p-6 shadow-[0_14px_34px_-24px_rgba(17,24,39,0.16)] transition-all duration-300 hover:-translate-y-1 hover:border-[#584632]/40 hover:shadow-[0_22px_46px_-22px_rgba(91, 70, 50,0.18)]"
               >
                 <div className="grid grid-cols-12 items-center gap-3 min-h-[248px]">
                   {/* Left Editorial Column */}
                   <div className="col-span-6 flex h-full flex-col justify-between gap-4 z-10">
                     <div className="space-y-3">
-                      <span className="inline-flex items-center rounded-full border border-[#E5E7EB] bg-[#F8F9FB] px-3 py-1 text-[10px] font-extrabold tracking-[0.14em] text-[#000080]">
+                      <span className="inline-flex items-center rounded-full border border-[rgba(88, 70, 50, 0.16)] bg-[#FAF3E3] px-3 py-1 text-[10px] font-extrabold tracking-[0.14em] text-[#584632]">
                         {card.state}
                       </span>
 
-                      <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#111827]">
-                        <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-[#EEF0FA] text-[#000080]">
+                      <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#584632]">
+                        <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-[#FAF3E3] text-[#584632]">
                           <MapPin className="h-3 w-3" />
                         </span>
                         <span>Needora</span>
                       </div>
 
-                      <h3 className="font-serif text-[22px] sm:text-[24px] font-bold leading-[1.15] text-[#111827]">
+                      <h3 className="font-serif text-[22px] sm:text-[24px] font-bold leading-[1.15] text-[#584632]">
                         {card.title}
                       </h3>
-                      <p className="text-xs leading-relaxed text-[#525B6B]">
+                      <p className="text-xs leading-relaxed text-[#6E5A47]">
                         {card.subtitle}
                       </p>
                     </div>
 
                     <Link
                       href={card.href}
-                      className="inline-flex w-fit items-center justify-center rounded-full bg-[#000080] px-5 py-2 text-xs font-bold text-white shadow-sm transition-all hover:bg-[#000060]"
+                      className="inline-flex w-fit items-center justify-center rounded-full bg-[#584632] px-5 py-2 text-xs font-bold text-white shadow-sm transition-all hover:bg-[#C8792C]"
                     >
                       Shop Now
                     </Link>
@@ -216,7 +216,7 @@ export default function RegionalHeritageShowcase() {
                             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                           />
                         </div>
-                        <div className="absolute -right-3 top-14 h-[80px] w-[80px] overflow-hidden rounded-full border-2 border-[#E8C574] shadow-md">
+                        <div className="absolute -right-3 top-14 h-[80px] w-[80px] overflow-hidden rounded-full border-2 border-[#F4D9A0] shadow-md">
                           <img
                             src={card.images[1]}
                             alt={card.alts[1]}
@@ -230,7 +230,7 @@ export default function RegionalHeritageShowcase() {
                             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                           />
                         </div>
-                        <div className="absolute right-0 bottom-0 h-[104px] w-[104px] overflow-hidden rounded-full border-2 border-[#E8C574]/90 shadow-lg">
+                        <div className="absolute right-0 bottom-0 h-[104px] w-[104px] overflow-hidden rounded-full border-2 border-[#F4D9A0]/90 shadow-lg">
                           <img
                             src={card.images[3]}
                             alt={card.alts[3]}
@@ -246,7 +246,7 @@ export default function RegionalHeritageShowcase() {
                           <div
                             key={`${card.id}-m-${i}`}
                             className={`overflow-hidden rounded-2xl border-2 shadow-md ${
-                              i % 2 === 0 ? 'border-white' : 'border-[#E8C574]/80'
+                              i % 2 === 0 ? 'border-white' : 'border-[#F4D9A0]/80'
                             }`}
                           >
                             <img
@@ -268,7 +268,7 @@ export default function RegionalHeritageShowcase() {
                             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                           />
                         </div>
-                        <div className="col-span-5 row-span-5 overflow-hidden rounded-2xl border-2 border-[#E8C574]/85 shadow-md">
+                        <div className="col-span-5 row-span-5 overflow-hidden rounded-2xl border-2 border-[#F4D9A0]/85 shadow-md">
                           <img
                             src={card.images[1]}
                             alt={card.alts[1]}
@@ -282,7 +282,7 @@ export default function RegionalHeritageShowcase() {
                             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                           />
                         </div>
-                        <div className="col-span-7 row-span-4 overflow-hidden rounded-2xl border-2 border-[#E8C574]/75 shadow-md">
+                        <div className="col-span-7 row-span-4 overflow-hidden rounded-2xl border-2 border-[#F4D9A0]/75 shadow-md">
                           <img
                             src={card.images[2]}
                             alt={card.alts[2]}

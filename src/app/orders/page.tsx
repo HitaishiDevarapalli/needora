@@ -30,35 +30,35 @@ export default function OrdersHistoryPage() {
   }, []);
 
   return (
-    <div className="premium-site min-h-screen text-[#ecfdf5] flex flex-col">
+    <div className="premium-site min-h-screen text-[#584632] flex flex-col">
       <Header />
       <main className="nd-perspective mx-auto w-full max-w-5xl flex-1 space-y-5 px-4 py-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-4 text-xs font-semibold">
-            <Link href="/profile" className="text-[#84d8ae] hover:text-[#ecfdf5]">← Back to Account</Link>
-            <Link href="/shops" className="text-[#34d399] hover:underline">Browse Stores</Link>
+            <Link href="/profile" className="text-[#584632] hover:text-[#584632]">← Back to Account</Link>
+            <Link href="/shops" className="text-[#C8792C] hover:underline">Browse Stores</Link>
           </div>
-          <Link href="/products" className="text-xs font-semibold text-[#34d399] underline">Browse products</Link>
+          <Link href="/products" className="text-xs font-semibold text-[#C8792C] underline">Browse products</Link>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#ecfdf5]">My orders</h1>
-        {error && <p role="alert" className="rounded-xl border border-rose-400/30 bg-rose-500/15 p-3 text-rose-200">{error}</p>}
-        {loading ? <p className="text-[#9ecbb5]">Loading orders…</p> : !error && orders.length === 0 && (
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#584632]">My orders</h1>
+        {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-rose-800">{error}</p>}
+        {loading ? <p className="text-[#6E5A47]">Loading orders…</p> : !error && orders.length === 0 && (
           <div className="nd-3d-surface rounded-2xl p-8 text-center space-y-3">
-            <p className="text-[#c8e7d7]">You have no saved orders yet.</p>
+            <p className="text-[#584632]">You have no saved orders yet.</p>
             <Link href="/products" className="premium-button inline-flex">Browse local products</Link>
           </div>
         )}
         {orders.map(order => (
           <article key={order.id} className="nd-3d-card flex flex-wrap justify-between gap-5 rounded-2xl p-6">
             <div>
-              <h2 className="font-bold text-[#ecfdf5] text-lg">{order.orderNumber}</h2>
-              <p className="text-sm text-[#9ecbb5]">{new Date(order.createdAt).toLocaleString()}</p>
-              <p className="mt-2 text-sm text-[#d9fceb]">{order.items.map(item => item.title + ' × ' + item.quantity).join(', ')}</p>
-              <p className="mt-2 text-xs uppercase tracking-wide text-[#34d399] font-semibold">{order.orderStatus.replaceAll('_', ' ')} · Payment {order.paymentStatus.replaceAll('_', ' ')}</p>
+              <h2 className="font-bold text-[#584632] text-lg">{order.orderNumber}</h2>
+              <p className="text-sm text-[#6E5A47]">{new Date(order.createdAt).toLocaleString()}</p>
+              <p className="mt-2 text-sm text-[#584632]">{order.items.map(item => item.title + ' × ' + item.quantity).join(', ')}</p>
+              <p className="mt-2 text-xs uppercase tracking-wide text-[#C8792C] font-semibold">{order.orderStatus.replaceAll('_', ' ')} · Payment {order.paymentStatus.replaceAll('_', ' ')}</p>
             </div>
             <div className="space-y-2 text-right">
-              <p className="font-bold text-lg text-[#34d399]">₹{order.totalInr.toLocaleString('en-IN')}</p>
-              <Link href={'/orders/' + order.orderNumber} className="inline-block rounded-lg border border-emerald-400/30 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-[#ecfdf5] hover:bg-emerald-500/25">View order →</Link>
+              <p className="font-bold text-lg text-[#C8792C]">₹{order.totalInr.toLocaleString('en-IN')}</p>
+              <Link href={'/orders/' + order.orderNumber} className="inline-block rounded-lg border border-[#584632]/20 bg-[#FAF3E3] px-3 py-1.5 text-xs font-semibold text-[#584632] hover:bg-[#F4D9A0]/60">View order →</Link>
             </div>
           </article>
         ))}

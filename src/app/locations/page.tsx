@@ -107,27 +107,25 @@ export default function LocationsPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#000080] hover:text-[#000060] transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#584632] hover:text-[#C8792C] transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Storefront
           </Link>
           <div className="flex flex-wrap items-center gap-2.5">
             <a
-              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                `${chosen.city}, ${chosen.state}`
-              )}`}
+              href={`https://www.openstreetmap.org/?mlat=${chosen.lat}&mlon=${chosen.lng}#map=15/${chosen.lat}/${chosen.lng}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#000080] bg-white px-4 py-2 text-xs font-bold text-[#000080] transition-colors hover:bg-[#000080] hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#584632] bg-white px-4 py-2 text-xs font-bold text-[#584632] transition-colors hover:bg-[#584632] hover:text-white"
             >
               <MapPin className="h-3.5 w-3.5" />
-              <span>Open in Google Maps</span>
+              <span>Open in OpenStreetMap</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
             <button
               type="button"
               onClick={() => selectCity(chosen, true)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#000080] px-4 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#000060] cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#584632] px-4 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#C8792C] cursor-pointer"
             >
               <Navigation className="h-3.5 w-3.5" />
               <span>Explore {chosen.city} Now</span>
@@ -137,18 +135,18 @@ export default function LocationsPage() {
         </div>
 
         <div className="space-y-2">
-          <span className="eyebrow">GOOGLE MAPS NEIGHBOURHOOD EXPLORER</span>
-          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#111827] tracking-tight">
+          <span className="eyebrow">OPENSTREETMAP NEIGHBOURHOOD EXPLORER</span>
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#584632] tracking-tight">
             Choose Your Neighbourhood
           </h1>
-          <p className="text-sm text-[#525B6B] max-w-2xl">
-            Explore Nidamanuru, Vijayawada &amp; Ramavarapadu on interactive Google Maps, check
-            live driving routes, or pin your exact area to filter nearby verified shops and service
-            experts.
+          <p className="text-sm text-[#6E5A47] max-w-2xl">
+            Explore Nidamanuru, Vijayawada &amp; Ramavarapadu on interactive OpenStreetMap with
+            Leaflet, check live OSRM driving routes, or pin your exact area to filter nearby verified
+            shops and service experts.
           </p>
         </div>
 
-        {/* Live Interactive Google Maps View */}
+        {/* Live Interactive OpenStreetMap View */}
         <GoogleMapsView
           mode="directory"
           heightClass="h-[380px] sm:h-[420px]"
@@ -178,18 +176,18 @@ export default function LocationsPage() {
                 onClick={() => selectCity(c, false)}
                 onDoubleClick={() => selectCity(c, true)}
                 className={`nd-3d-card rounded-2xl p-5 text-left cursor-pointer transition-all ${
-                  active ? 'ring-2 ring-[#000080] bg-white' : 'bg-white'
+                  active ? 'ring-2 ring-[#584632] bg-white' : 'bg-white'
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <span className="nd-3d-icon-orb w-9 h-9 rounded-xl flex items-center justify-center">
                     <MapPin className="h-4 w-4" />
                   </span>
-                  {active && <CheckCircle2 className="h-4 w-4 text-[#000080]" />}
+                  {active && <CheckCircle2 className="h-4 w-4 text-[#584632]" />}
                 </div>
-                <h2 className="mt-3.5 font-serif text-base font-bold text-[#111827]">{c.city}</h2>
-                <p className="text-xs text-[#525B6B]">{c.state}</p>
-                <p className="mt-2.5 text-[11px] font-bold text-[#000080]">{c.stores}</p>
+                <h2 className="mt-3.5 font-serif text-base font-bold text-[#584632]">{c.city}</h2>
+                <p className="text-xs text-[#6E5A47]">{c.state}</p>
+                <p className="mt-2.5 text-[11px] font-bold text-[#584632]">{c.stores}</p>
               </button>
             );
           })}

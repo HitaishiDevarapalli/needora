@@ -199,7 +199,7 @@ export default function ServicesDirectoryClient() {
                   <div className="min-w-0">
                     <div className="flex items-center gap-1">
                       <h3 className="text-sm font-bold text-navy-900 truncate">{expert.name}</h3>
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#584632]0 shrink-0" />
                     </div>
                     <p className="text-[11px] font-medium text-brand-600 truncate">{expert.role}</p>
                     <div className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1">

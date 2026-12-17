@@ -172,7 +172,7 @@ export default function OwnerProfile({ kind }: { kind: 'retailer' | 'provider' }
 
           <div className="sm:col-span-2 space-y-2">
             <label className="text-xs font-semibold block">
-              Pin {kind === 'provider' ? 'Service Workshop Location' : 'Retail Store Location'} on Google Maps
+              Pin {kind === 'provider' ? 'Service Workshop Location' : 'Retail Store Location'} on OpenStreetMap
             </label>
             <GoogleMapsView
               mode="picker"
@@ -247,7 +247,7 @@ export default function OwnerProfile({ kind }: { kind: 'retailer' | 'provider' }
           {notice && <p role="status" className="text-sm text-emerald-800 sm:col-span-2">{notice}</p>}
           <button
             disabled={busy}
-            className="rounded-lg bg-[#183f36] px-5 py-3 text-sm text-white disabled:opacity-50"
+            className="rounded-lg bg-[#584632] px-5 py-3 text-sm text-white disabled:opacity-50"
           >
             {busy ? 'Saving…' : 'Save profile & location'}
           </button>

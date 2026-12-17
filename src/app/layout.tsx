@@ -4,7 +4,7 @@ import './globals.css';
 import './premium.css';
 import AuthLinkHandler from '@/components/auth/AuthLinkHandler';
 import DoraAIWidget from '@/components/DoraAIWidget';
-import MapsQuotaBanner from '@/components/maps/MapsQuotaBanner';
+import NeedoraIntroSplash from '@/components/NeedoraIntroSplash';
 import { CmsProvider } from '@/context/CmsContext';
 import { LanguageProvider } from '@/context/LanguageContext';
 
@@ -40,11 +40,11 @@ export default function RootLayout({
       className={`scroll-smooth ${playfair.variable} ${jakarta.variable}`}
       data-scroll-behavior="smooth"
     >
-      <body className="min-h-screen bg-white text-[#111827] font-sans antialiased selection:bg-[#000080] selection:text-white">
+      <body className="min-h-screen bg-white text-[#584632] font-sans antialiased selection:bg-[#584632] selection:text-white">
         <LanguageProvider>
           <CmsProvider>
-            <MapsQuotaBanner />
             <AuthLinkHandler />
+            <NeedoraIntroSplash />
             {children}
             <DoraAIWidget />
           </CmsProvider>

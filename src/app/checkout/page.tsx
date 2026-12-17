@@ -58,6 +58,26 @@ export default function CheckoutPage() {
   const placeOrder = async (event: React.FormEvent) => {
     event.preventDefault();
     if (placing) return;
+    const trimmedName = name.trim();
+    const cleanedPhone = phone.replace(/[\s\-()]/g, '');
+    const trimmedAddress = address.trim();
+    const trimmedCity = city.trim();
+    if (trimmedName.length < 2 || !/[a-zA-Z]/.test(trimmedName)) {
+      setError('Please enter a valid recipient name (at least 2 letters).');
+      return;
+    }
+    if (!/^(?:\+91)?[6-9]\d{9}$|^\+?[1-9]\d{9,14}$/.test(cleanedPhone)) {
+      setError('Please enter a valid 10-digit mobile number (numbers only, e.g. 9876543210 or +919876543210).');
+      return;
+    }
+    if (trimmedAddress.length < 5 || !/[a-zA-Z]{2,}/.test(trimmedAddress)) {
+      setError('Please enter a complete delivery address (at least 5 characters with street/area name).');
+      return;
+    }
+    if (!/^[a-zA-Z\s.\-]{2,80}$/.test(trimmedCity)) {
+      setError('Please enter a valid city name (letters only).');
+      return;
+    }
     setPlacing(true);
     setError('');
     checkoutKey.current ||= crypto.randomUUID();
@@ -65,8 +85,8 @@ export default function CheckoutPage() {
       const response = await fetch('/api/orders', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          customerName: name, customerPhone: phone, deliveryAddress: address, city,
-          paymentMethod: payment, couponCode: coupon, idempotencyKey: checkoutKey.current,
+          customerName: trimmedName, customerPhone: cleanedPhone, deliveryAddress: trimmedAddress, city: trimmedCity,
+          paymentMethod: payment, couponCode: coupon.trim(), idempotencyKey: checkoutKey.current,
           items: items.map(item => ({ productId: item.productId, variantId: item.variantId || undefined, quantity: item.quantity })),
         }),
       });
@@ -82,62 +102,67 @@ export default function CheckoutPage() {
     }
   };
 
-  if(pendingOrders.length)return <div className="premium-site min-h-screen text-[#ecfdf5] flex flex-col"><Header/><main className="premium-container flex-1 py-16"><h1 className="text-3xl font-semibold text-[#ecfdf5]">Complete your payment</h1><p className="my-6 text-sm text-[#9ecbb5]">Your order is reserved. Payment is confirmed only after secure server verification.{paymentReady?.mode==='test'?' This is a Razorpay test payment.':''}</p><PayOrdersButton orderIds={pendingOrders.map(row=>row.id)} requestKey={checkoutKey.current||undefined} name={name} phone={phone} onPaid={()=>router.push('/orders')}/><Link href="/orders" className="mt-8 inline-block text-sm text-[#34d399] underline">View pending orders</Link></main><Footer/></div>;
+  if(pendingOrders.length)return <div className="premium-site min-h-screen text-[#584632] flex flex-col"><Header/><main className="premium-container flex-1 py-16"><h1 className="text-3xl font-semibold text-[#584632]">Complete your payment</h1><p className="my-6 text-sm text-[#6E5A47]">Your order is reserved. Payment is confirmed only after secure server verification.{paymentReady?.mode==='test'?' This is a Razorpay test payment.':''}</p><PayOrdersButton orderIds={pendingOrders.map(row=>row.id)} requestKey={checkoutKey.current||undefined} name={name} phone={phone} onPaid={()=>router.push('/orders')}/><Link href="/orders" className="mt-8 inline-block text-sm text-[#C8792C] underline">View pending orders</Link></main><Footer/></div>;
   return (
-    <div className="premium-site min-h-screen text-[#ecfdf5] flex flex-col">
+    <div className="premium-site min-h-screen text-[#584632] flex flex-col">
       <Header />
       <main className="nd-perspective mx-auto w-full max-w-5xl flex-1 px-4 py-10">
         <div className="mb-4 flex items-center gap-4 text-xs font-semibold">
-          <Link href="/cart" className="text-[#84d8ae] hover:text-[#ecfdf5]">← Back to Shopping Bag</Link>
-          <Link href="/shops" className="text-[#34d399] hover:underline">Browse Stores</Link>
+          <Link href="/cart" className="text-[#584632] hover:text-[#584632]">← Back to Shopping Bag</Link>
+          <Link href="/shops" className="text-[#C8792C] hover:underline">Browse Stores</Link>
         </div>
-        <h1 className="mb-6 text-2xl sm:text-3xl font-extrabold text-[#ecfdf5]">Reserve for delivery or pickup</h1>
-        {error && <p role="alert" className="mb-5 rounded-xl border border-rose-400/30 bg-rose-500/15 p-4 text-sm text-rose-200">{error}</p>}
-        {loading ? <p className="text-[#9ecbb5]">Loading your basket…</p> : items.length === 0 ? (
+        <h1 className="mb-6 text-2xl sm:text-3xl font-extrabold text-[#584632]">Reserve for delivery or pickup</h1>
+        {error && <p role="alert" className="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">{error}</p>}
+        {loading ? <p className="text-[#6E5A47]">Loading your basket…</p> : items.length === 0 ? (
           <div className="nd-3d-surface rounded-2xl p-8">
-            <p className="text-[#c8e7d7]">Your basket is empty.</p>
-            <Link href="/products" className="mt-4 inline-block font-bold text-[#34d399] underline">Browse products</Link>
+            <p className="text-[#584632]">Your basket is empty.</p>
+            <Link href="/products" className="mt-4 inline-block font-bold text-[#C8792C] underline">Browse products</Link>
           </div>
         ) : (
           <form onSubmit={placeOrder} className="grid gap-6 md:grid-cols-2">
             <section className="nd-3d-surface space-y-4 rounded-2xl p-6">
-              <h2 className="font-bold text-[#ecfdf5]">Contact and delivery details</h2>
-              <label className="block text-sm text-[#c8e7d7]">Recipient name
-                <input required minLength={2} value={name} onChange={event => setName(event.target.value)}
-                  className="mt-1 w-full rounded-xl border border-emerald-400/25 bg-[#041d15]/85 p-3 text-[#ecfdf5] outline-none focus:border-[#34d399]" autoComplete="name" />
+              <h2 className="font-bold text-[#584632]">Contact and delivery details</h2>
+              <label className="block text-sm font-medium text-[#584632]">Recipient name
+                <input required minLength={2} maxLength={100} value={name} onChange={event => setName(event.target.value)}
+                  placeholder="Full name"
+                  className="mt-1 w-full rounded-xl border border-[#584632]/25 bg-white p-3 text-[#2D2116] placeholder:text-[#6E5A47]/60 outline-none focus:border-[#C8792C]" autoComplete="name" />
               </label>
-              <label className="block text-sm text-[#c8e7d7]">Contact number
-                <input required minLength={8} type="tel" value={phone} onChange={event => setPhone(event.target.value)}
-                  className="mt-1 w-full rounded-xl border border-emerald-400/25 bg-[#041d15]/85 p-3 text-[#ecfdf5] outline-none focus:border-[#34d399]" autoComplete="tel" />
+              <label className="block text-sm font-medium text-[#584632]">Contact number
+                <input required minLength={10} maxLength={16} type="tel" inputMode="tel" value={phone}
+                  onChange={event => setPhone(event.target.value.replace(/[^\d+\s\-()]/g, ''))}
+                  placeholder="10-digit mobile number (e.g. 9876543210)"
+                  className="mt-1 w-full rounded-xl border border-[#584632]/25 bg-white p-3 text-[#2D2116] placeholder:text-[#6E5A47]/60 outline-none focus:border-[#C8792C]" autoComplete="tel" />
               </label>
-              <label className="block text-sm text-[#c8e7d7]">Address
-                <textarea required minLength={4} value={address} onChange={event => setAddress(event.target.value)}
-                  className="mt-1 w-full rounded-xl border border-emerald-400/25 bg-[#041d15]/85 p-3 text-[#ecfdf5] outline-none focus:border-[#34d399]" autoComplete="street-address" />
+              <label className="block text-sm font-medium text-[#584632]">Address
+                <textarea required minLength={5} maxLength={300} value={address} onChange={event => setAddress(event.target.value)}
+                  placeholder="House/Flat no., street, landmark, area"
+                  className="mt-1 w-full rounded-xl border border-[#584632]/25 bg-white p-3 text-[#2D2116] placeholder:text-[#6E5A47]/60 outline-none focus:border-[#C8792C]" autoComplete="street-address" />
               </label>
-              <label className="block text-sm text-[#c8e7d7]">City
-                <input required minLength={2} value={city} onChange={event => setCity(event.target.value)}
-                  className="mt-1 w-full rounded-xl border border-emerald-400/25 bg-[#041d15]/85 p-3 text-[#ecfdf5] outline-none focus:border-[#34d399]" autoComplete="address-level2" />
+              <label className="block text-sm font-medium text-[#584632]">City
+                <input required minLength={2} maxLength={80} value={city} onChange={event => setCity(event.target.value)}
+                  placeholder="e.g. Vijayawada"
+                  className="mt-1 w-full rounded-xl border border-[#584632]/25 bg-white p-3 text-[#2D2116] placeholder:text-[#6E5A47]/60 outline-none focus:border-[#C8792C]" autoComplete="address-level2" />
               </label>
-              <label className="block text-sm text-[#c8e7d7]">Payment
-                <select value={payment} onChange={event => setPayment(event.target.value)} className="mt-1 w-full rounded-xl border border-emerald-400/25 bg-[#041d15]/85 p-3 text-[#ecfdf5] outline-none focus:border-[#34d399]">
+              <label className="block text-sm font-medium text-[#584632]">Payment
+                <select value={payment} onChange={event => setPayment(event.target.value)} className="mt-1 w-full rounded-xl border border-[#584632]/25 bg-white p-3 text-[#2D2116] outline-none focus:border-[#C8792C]">
                   <option value="in_store_pickup">Pay at the store</option>
                   {paymentReady?.configured&&<option value="card">Pay online with Razorpay{paymentReady.mode==='test'?' (test mode)':''}</option>}<option value="cod">Pay on delivery</option>
                 </select>
               </label>
             </section>
             <section className="nd-3d-surface space-y-4 rounded-2xl p-6">
-              <h2 className="font-bold text-[#ecfdf5]">Your items</h2>
+              <h2 className="font-bold text-[#584632]">Your items</h2>
               {items.map(item => (
-                <div key={item.id} className="flex justify-between gap-4 border-b border-emerald-400/20 pb-4 text-sm">
-                  <div><p className="font-semibold text-[#ecfdf5]">{item.product.name}</p><p className="text-[#9ecbb5]">{item.product.business.name} · Qty {item.quantity}</p></div>
-                  <p className="font-semibold text-[#34d399]">₹{((item.variant?.priceInr ?? item.product.indicativePrice) * item.quantity).toLocaleString('en-IN')}</p>
+                <div key={item.id} className="flex justify-between gap-4 border-b border-[#584632]/20 pb-4 text-sm">
+                  <div><p className="font-semibold text-[#584632]">{item.product.name}</p><p className="text-[#6E5A47]">{item.product.business.name} · Qty {item.quantity}</p></div>
+                  <p className="font-semibold text-[#C8792C]">₹{((item.variant?.priceInr ?? item.product.indicativePrice) * item.quantity).toLocaleString('en-IN')}</p>
                 </div>
               ))}
-              <label className="block text-sm text-[#c8e7d7]">Coupon code, optional
-                <input value={coupon} onChange={event => setCoupon(event.target.value)} placeholder="e.g. LOCAL25" className="mt-1 w-full rounded-xl border border-emerald-400/25 bg-[#041d15]/85 p-3 text-[#ecfdf5] outline-none focus:border-[#34d399]" />
+              <label className="block text-sm text-[#584632]">Coupon code, optional
+                <input value={coupon} onChange={event => setCoupon(event.target.value)} placeholder="e.g. LOCAL25" className="mt-1 w-full rounded-xl border border-[#584632]/20 bg-white p-3 text-[#584632] outline-none focus:border-[#C8792C]" />
               </label>
-              <p className="flex justify-between font-bold text-base"><span>Subtotal</span><span className="text-[#34d399]">₹{subtotal.toLocaleString('en-IN')}</span></p>
-              <p className="text-xs text-[#9ecbb5]">Availability, prices and any coupon discount are verified when you reserve.</p>
+              <p className="flex justify-between font-bold text-base"><span>Subtotal</span><span className="text-[#C8792C]">₹{subtotal.toLocaleString('en-IN')}</span></p>
+              <p className="text-xs text-[#6E5A47]">Availability, prices and any coupon discount are verified when you reserve.</p>
               <button disabled={placing} className="nd-3d-btn w-full rounded-xl p-3.5 font-bold disabled:opacity-50 cursor-pointer">
                 {placing ? 'Saving reservation…' : 'Place reservation (₹0 Platform Fee)'}
               </button>

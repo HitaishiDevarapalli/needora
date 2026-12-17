@@ -1,0 +1,100 @@
+/* Dashboard surfaces share the landing page's light, typography and forest palette. */
+.nd-workspace {
+  --premium-ink:#101410; --premium-paper:#f5f8ef; --premium-green:#584632;
+  --premium-line:#d3e3d9; --premium-muted:#466555; --premium-sage:#dae7c7;
+  --premium-orange:#584632; --premium-cream:#f5f8ef;
+  background:radial-gradient(ellipse at 80% 0%,#dfefe1,transparent 55%),#f5f8ef;
+  color:#101410;
+}
+.nd-workspace .nd-perspective {perspective:none}
+.nd-workspace main {min-width:0;padding-bottom:100px}
+.nd-workspace .workspace-scene {
+  position:relative;isolation:isolate;overflow:hidden;
+  border-radius:26px;border:1px solid #315a46;
+  padding:clamp(24px,3vw,42px);display:flex;align-items:center;min-height:238px;
+  color:white;background:#041a12;
+  box-shadow:0 18px 42px -28px #5846326b,inset 0 1px #b9ffcc38;
+}
+.workspace-scene::before {
+  content:'';position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(90deg,#041a12 0%,#041a12 34%,#041a12dd 47%,#041a120a 78%),
+    url('/images/needora-city.webp') right center / auto 100% no-repeat;
+}
+.workspace-identity {display:flex;align-items:flex-start;gap:18px;width:57%}
+.workspace-emblem {display:grid;place-items:center;flex:none;width:48px;height:48px;
+  border-radius:16px;color:#9df6bf;background:linear-gradient(135deg,#bcffda3b,#8fffc708);
+  border:1px solid #afffd654;box-shadow:inset 0 1px 2px #fff4,0 10px 18px #0002}
+.workspace-label {color:#8af1b5;letter-spacing:.14em;font-size:10px;font-weight:650;line-height:1.55}
+.workspace-scene .workspace-identity h1 {margin:9px 0;font-size:clamp(28px,3.1vw,46px);font-weight:650;color:#fff;letter-spacing:-.045em;line-height:1.08;overflow-wrap:anywhere}
+.workspace-scene .workspace-identity p {color:#d8e9dd;font-size:14px;line-height:1.6;margin:0;overflow-wrap:anywhere}
+.workspace-actions {display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:19px}
+.workspace-tag {border:1px solid #ceffdf52;padding:7px 13px;border-radius:40px;font-size:12px;background:#e7fff417;color:#ecfff5}
+.nd-workspace :is(.nd-3d-sidebar,.admin-sidebar,.site-utility) {
+  background:linear-gradient(155deg,#0f3d2e,#051d16 69%);color:#f5f8ef;
+  border-color:#ffffff29;box-shadow:none;
+}
+.nd-workspace .admin-sidebar :is(.admin-group-toggle,.admin-workspace-label) {color:#a0d4b5}
+.nd-workspace .admin-nav-item {color:#e3f6e9}
+.nd-workspace :is(.admin-nav-item,.nd-3d-sidebar nav a):hover {background:#edfff41c;color:white}
+.nd-workspace :is(.admin-nav-item,.nd-3d-sidebar nav a)[aria-current=page] {
+  background:linear-gradient(120deg,#bdf6d4,#dae7c7);color:#584632;box-shadow:0 3px 14px #0002;
+}
+.nd-workspace :is(.admin-nav-item,.nd-3d-sidebar nav a)[aria-current=page] svg {color:#584632}
+.nd-workspace :is(.admin-sidebar,.nd-3d-sidebar,.premium-header) .needora-pin-body>path {fill:#78edb0}
+.nd-workspace :is(.admin-brand,.nd-3d-sidebar,.brand-link) span[style] {color:white!important}
+.nd-workspace :is(.nd-3d-sidebar,.admin-brand,.premium-header) .needora-pin-body>circle {fill:#584632}
+.nd-workspace .nd-3d-sidebar [class*="bg-[#C49A55]"] {background:#a9ebc1;color:#584632}
+.nd-workspace .nd-3d-sidebar [class*="text-[#C49A55]"] {color:#92e9b5}
+.nd-workspace .nd-3d-sidebar nav a {font-size:13px;box-shadow:none}
+.nd-workspace :is(.admin-frame,.admin-main,.admin-overview) {background:transparent;min-width:0}
+.nd-workspace .admin-topbar {background:#f5f8eff2;border-color:#58463220;}
+.nd-workspace :is(.nd-3d-card,.nd-3d-surface,.admin-stat-grid>button,.admin-panel) {
+  background:linear-gradient(145deg,#fff,#fafffb);border:1px solid #58463222;
+  box-shadow:0 12px 30px -24px #58463252,inset 0 1px white;color:#101410;
+}
+.nd-workspace :is(.nd-3d-card,.admin-stat-grid>button):hover {
+  border-color:#30a36d8c;box-shadow:0 16px 26px -19px #58463245;transform:translateY(-2px);
+}
+.nd-workspace .nd-3d-card [class*="text-[#87966A]"],.nd-workspace main [class*="text-[#87966A]"] {color:#496754}
+.nd-workspace .nd-3d-card [class*="text-[#B99B7B]"] {color:#397655}
+.nd-workspace .nd-3d-card [class*="bg-[#DDE8DC]"] {background:#e3f5e8;color:#584632}
+.nd-workspace .nd-3d-gold-btn,.nd-workspace .nd-3d-btn {background:#584632;color:white;border-color:#584632;box-shadow:none}
+.workspace-scene .workspace-actions .nd-3d-gold-btn {background:#d6f9e3;color:#584632;border-radius:24px}
+.nd-workspace :focus-visible {outline:3px solid #3bac7a;outline-offset:3px}
+.nd-workspace .premium-header {background:#061f17;color:white;border:0}
+.nd-workspace .premium-header :is(.desktop-navigation a,.header-location,.header-location strong,.header-icon,.header-sign-in,.header-account) {color:#f5f8ef}
+.nd-workspace .premium-header .header-location small {color:#9fefbf}
+.nd-workspace .premium-header .account-menu {color:#101410}
+.nd-workspace .premium-footer {background:#dae7c7}
+.nd-workspace .nd-3d-sidebar nav {scrollbar-width:thin;scrollbar-color:#89bb9866 transparent}
+@media (min-width:1024px) {
+ .nd-partner .nd-3d-sidebar {height:100dvh;position:sticky;top:0;overflow-y:auto;padding-bottom:18px}
+}
+@media (max-width:1023px) {
+ .nd-partner .nd-3d-sidebar {display:block;width:100%;position:relative}
+ .nd-partner .nd-3d-sidebar nav {display:flex;overflow-x:auto;gap:6px;scroll-snap-type:x proximity}
+ .nd-partner .nd-3d-sidebar nav a {flex:none;width:auto;white-space:nowrap;scroll-snap-align:center;margin:0}
+ .nd-partner .nd-3d-sidebar>div:last-child {display:flex;gap:8px;padding:8px 14px}
+ .nd-partner .nd-3d-sidebar>div:last-child>* {margin:0}
+}
+@media(max-width:800px) {
+ .workspace-identity {width:72%;gap:12px}
+ .workspace-scene::before {background-position:right center,calc(100% + 85px) center}
+ .workspace-emblem {width:39px;height:39px;border-radius:13px}
+}
+@media(max-width:620px) {
+ .nd-workspace .workspace-scene {padding:23px 20px 42%;border-radius:22px}
+ .workspace-scene::before {background:linear-gradient(0deg,transparent 0%,#041a12 39%),url('/images/needora-city.webp') 95% bottom / 126% auto no-repeat}
+ .workspace-identity {width:100%;display:block}
+ .workspace-emblem {display:none}
+ .workspace-actions {margin-top:12px}
+ .workspace-scene .workspace-identity p {font-size:13px}
+ .nd-partner main {padding:16px 14px 96px}
+ .nd-workspace .nd-3d-surface {max-width:100%;overflow-x:auto}
+}
+@media(prefers-reduced-motion:no-preference) {
+ .workspace-identity {animation:workspace-enter .55s ease-out both}
+ .workspace-emblem {animation:workspace-hover 5s ease-in-out infinite}
+}
+@keyframes workspace-enter {from {opacity:0;transform:translateY(10px)}}
+@keyframes workspace-hover {50% {transform:perspective(280px) translateY(-3px) rotateY(12deg)}}

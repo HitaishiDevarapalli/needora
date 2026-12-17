@@ -67,7 +67,7 @@ export default function PendingKycPage() {
               className="rounded-2xl border border-[#e5e7df] bg-[#f5f4ec] p-5 flex flex-wrap items-center justify-between gap-4"
             >
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-xl bg-white border border-[#e5e7df] flex items-center justify-center text-[#183f36] shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-white border border-[#e5e7df] flex items-center justify-center text-[#584632] shrink-0">
                   {row.kind === 'retailer' ? <Store className="w-5 h-5" /> : <Wrench className="w-5 h-5" />}
                 </div>
                 <div>
@@ -99,7 +99,7 @@ export default function PendingKycPage() {
                 ) : (
                   <Link
                     href={editHref}
-                    className="rounded-lg border border-[#dce1d2] bg-white px-4 py-2.5 text-xs font-bold text-[#183f36] hover:bg-[#edf0e8]"
+                    className="rounded-lg border border-[#dce1d2] bg-white px-4 py-2.5 text-xs font-bold text-[#584632] hover:bg-[#edf0e8]"
                   >
                     View / Update Application &amp; KYC
                   </Link>
@@ -118,7 +118,7 @@ export default function PendingKycPage() {
               </Link>
               <Link
                 href="/partner/service"
-                className="rounded-lg border border-[#dce1d2] bg-white px-4 py-3 text-xs font-bold text-[#183f36] hover:bg-[#edf0e8]"
+                className="rounded-lg border border-[#dce1d2] bg-white px-4 py-3 text-xs font-bold text-[#584632] hover:bg-[#edf0e8]"
               >
                 Apply as Service Provider
               </Link>

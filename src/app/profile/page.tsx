@@ -74,7 +74,7 @@ export default function CustomerProfilePage() {
   const displayState = dbProfile?.state || session?.state || 'Andhra Pradesh';
 
   return (
-    <div className="premium-site min-h-screen flex flex-col bg-white text-[#111827]">
+    <div className="premium-site min-h-screen flex flex-col bg-white text-[#584632]">
       <Header />
       <main className="nd-perspective mx-auto w-full max-w-5xl flex-1 px-4 py-8 space-y-6">
         <Dashboard3DBanner
@@ -96,7 +96,7 @@ export default function CustomerProfilePage() {
               {!authLoading && !authenticated && !session && !dbProfile && (
                 <Link
                   href="/login"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#000080] bg-white px-4 py-2 text-xs font-bold text-[#000080] hover:bg-[#000080] hover:text-white transition"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#584632] bg-white px-4 py-2 text-xs font-bold text-[#584632] hover:bg-[#584632] hover:text-white transition"
                 >
                   Sign In
                 </Link>
@@ -116,11 +116,11 @@ export default function CustomerProfilePage() {
                 <Store className="h-5 w-5" />
               </span>
               <div>
-                <p className="text-xs font-bold text-[#111827]">Retailer Portal</p>
-                <p className="text-[11px] text-[#525B6B]">Manage store, POS &amp; maps</p>
+                <p className="text-xs font-bold text-[#584632]">Retailer Portal</p>
+                <p className="text-[11px] text-[#6E5A47]">Manage store, POS &amp; maps</p>
               </div>
             </div>
-            <ChevronRight className="h-4 w-4 text-[#000080]" />
+            <ChevronRight className="h-4 w-4 text-[#584632]" />
           </Link>
           <Link
             href="/service-partner"
@@ -131,11 +131,11 @@ export default function CustomerProfilePage() {
                 <Wrench className="h-5 w-5" />
               </span>
               <div>
-                <p className="text-xs font-bold text-[#111827]">Service Partner Portal</p>
-                <p className="text-[11px] text-[#525B6B]">Bookings, leads &amp; coverage</p>
+                <p className="text-xs font-bold text-[#584632]">Service Partner Portal</p>
+                <p className="text-[11px] text-[#6E5A47]">Bookings, leads &amp; coverage</p>
               </div>
             </div>
-            <ChevronRight className="h-4 w-4 text-[#000080]" />
+            <ChevronRight className="h-4 w-4 text-[#584632]" />
           </Link>
           <Link
             href="/admin"
@@ -146,21 +146,21 @@ export default function CustomerProfilePage() {
                 <ShieldCheck className="h-5 w-5" />
               </span>
               <div>
-                <p className="text-xs font-bold text-[#111827]">Admin Console</p>
-                <p className="text-[11px] text-[#525B6B]">Verification &amp; operations</p>
+                <p className="text-xs font-bold text-[#584632]">Admin Console</p>
+                <p className="text-[11px] text-[#6E5A47]">Verification &amp; operations</p>
               </div>
             </div>
-            <ChevronRight className="h-4 w-4 text-[#000080]" />
+            <ChevronRight className="h-4 w-4 text-[#584632]" />
           </Link>
         </section>
 
         {/* Exact 12-Item Profile Navigation */}
         <section className="nd-3d-surface rounded-3xl overflow-hidden p-5 sm:p-6 space-y-4">
-          <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3.5">
-            <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#000080]">
+          <div className="flex items-center justify-between border-b border-[rgba(88, 70, 50, 0.16)] pb-3.5">
+            <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#584632]">
               Customer Account &amp; Partner Controls (12 Modules)
             </h2>
-            <span className="text-[11px] font-semibold text-[#525B6B]">Member Workspace</span>
+            <span className="text-[11px] font-semibold text-[#6E5A47]">Member Workspace</span>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {PROFILE_MENU_ITEMS.map((item) => {
@@ -184,15 +184,15 @@ export default function CustomerProfilePage() {
                     <div className="min-w-0">
                       <p
                         className={`text-sm font-bold truncate ${
-                          item.destructive ? 'text-rose-700' : 'text-[#111827]'
+                          item.destructive ? 'text-rose-700' : 'text-[#584632]'
                         }`}
                       >
                         {item.label}
                       </p>
-                      <p className="text-xs text-[#525B6B] line-clamp-1">{item.desc}</p>
+                      <p className="text-xs text-[#6E5A47] line-clamp-1">{item.desc}</p>
                     </div>
                   </div>
-                  <ChevronRight className="h-4 w-4 text-[#000080]/75 shrink-0" />
+                  <ChevronRight className="h-4 w-4 text-[#584632]/75 shrink-0" />
                 </Link>
               );
             })}

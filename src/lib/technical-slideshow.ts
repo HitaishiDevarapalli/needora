@@ -1,0 +1,13 @@
+export const TECHNICAL_SLIDES = [
+  { id:'search', label:'The need', chapter:'A QUESTION WORTH ASKING', title:'A local need.\nOne clear search.', description:'A simple “AC repair” search is the beginning of a more considered local discovery experience.', detail:'01 / SEARCH INTENT', duration:8, signals:['Natural-language search','Your neighbourhood','One starting point'] },
+  { id:'activation', label:'Activation', chapter:'FROM INTENT TO EXPLORATION', title:'A small pin.\nA bigger possibility.', description:'The Needora location pin steps into the scene as a visual guide, bringing the search and its local context together.', detail:'02 / LOCAL CONTEXT', duration:9, signals:['Understand the request','Locate the area','Explore nearby options'] },
+  { id:'paths', label:'Two paths', chapter:'MORE THAN ONE WAY TO FIND IT', title:'Two paths.\nA wider perspective.', description:'Follow two illustrative routes: affordable local services and premium providers. Explore the trade-offs before choosing.', detail:'03 / PARALLEL DISCOVERY', duration:15, signals:['Affordable services','Premium providers','A clearer comparison'] },
+  { id:'feedback', label:'The signals', chapter:'LOOK BEYOND THE PRICE', title:'Every signal\ntells a story.', description:'Price is only one part of the picture. Customer feedback, distance and availability all deserve a closer look.', detail:'04 / DECISION SIGNALS', duration:11, signals:['Customer feedback','Price and distance','Availability'] },
+  { id:'selection', label:'The connection', chapter:'FROM POSSIBILITIES TO A PLACE', title:'A better fit.\nRight around you.', description:'The journey focuses on a local service, with a precise location pin keeping the next step easy to understand.', detail:'05 / A LOCAL CONNECTION', duration:11, signals:['A considered choice','A clear location','Ready to explore'] },
+  { id:'notification', label:'The handoff', chapter:'BACK IN YOUR HANDS', title:'Less searching.\nMore getting on.', description:'Return to the phone and discover how a local result can become your next conversation, enquiry or service booking.', detail:'06 / YOUR NEXT STEP', duration:11, signals:['Explore the profile','Check current details','Connect directly'] },
+  { id:'brand', label:'Needora', chapter:'YOUR LOCAL WORLD, CONNECTED', title:'Your local needs.\nIntelligently connected.', description:'Discover shops, products and service providers around you. Explore real Needora listings when you are ready.', detail:'07 / NEEDORA', duration:10, signals:['AI-powered local discovery','Smarter decisions','Better connections'] },
+] as const;
+
+export function clampTechnicalSlide(value:number) {
+  return Math.max(0, Math.min(TECHNICAL_SLIDES.length-1, Number.isFinite(value) ? Math.trunc(value) : 0));
+}

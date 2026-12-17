@@ -1,27 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerGoogleMapsKey, isQuotaExceededPayload } from '@/lib/maps/config';
+import { MAP_CONFIG, getCachedMapValue, setCachedMapValue } from '@/lib/maps/config';
 
 export const dynamic = 'force-dynamic';
 
-function parseAddressComponents(components: any[] = []) {
-  const find = (type: string) =>
-    components.find((c) => Array.isArray(c.types) && c.types.includes(type))?.long_name || '';
-
-  return {
-    locality:
-      find('sublocality_level_1') ||
-      find('sublocality') ||
-      find('neighborhood') ||
-      find('locality'),
-    city: find('locality') || find('administrative_area_level_2') || 'Nidamanuru',
-    state: find('administrative_area_level_1') || 'Andhra Pradesh',
-    country: find('country') || 'India',
-    postalCode: find('postal_code') || '',
-  };
-}
-
 export async function GET(req: NextRequest) {
-  const q = (req.nextUrl.searchParams.get('q') || req.nextUrl.searchParams.get('address') || '').trim();
+  const q = (
+    req.nextUrl.searchParams.get('q') ||
+    req.nextUrl.searchParams.get('address') ||
+    ''
+  ).trim();
   const lat = req.nextUrl.searchParams.get('lat')?.trim();
   const lng = req.nextUrl.searchParams.get('lng')?.trim();
 
@@ -32,55 +19,65 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const key = getServerGoogleMapsKey();
+  const cacheKey = q ? `geo:q:${q.toLowerCase()}` : `geo:rev:${Number(lat).toFixed(4)},${Number(lng).toFixed(4)}`;
+  const cached = getCachedMapValue<any[]>(cacheKey);
+  if (cached) {
+    return NextResponse.json({
+      configured: true,
+      provider: 'osm-cache',
+      status: 'OK',
+      results: cached,
+    });
+  }
 
   try {
-    if (key) {
-      const url = q
-        ? `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(q)}&region=in&language=en&key=${encodeURIComponent(key)}`
-        : `https://maps.googleapis.com/maps/api/geocode/json?latlng=${encodeURIComponent(`${lat},${lng}`)}&language=en&key=${encodeURIComponent(key)}`;
+    // Forward geocoding via Photon first
+    if (q) {
+      const photonRes = await fetch(
+        `${MAP_CONFIG.photonBaseUrl}/api/?q=${encodeURIComponent(q)}&limit=5&lat=16.5062&lon=80.6480&lang=en`,
+        { headers: { 'User-Agent': MAP_CONFIG.userAgent }, cache: 'no-store' }
+      ).catch(() => null);
 
-      const res = await fetch(url, { cache: 'no-store' });
-      const json = await res.json().catch(() => ({}));
-
-      if (isQuotaExceededPayload(res.status, json)) {
-        return NextResponse.json(
-          {
+      if (photonRes?.ok) {
+        const photonJson = await photonRes.json().catch(() => null);
+        const features = Array.isArray(photonJson?.features) ? photonJson.features : [];
+        if (features.length > 0) {
+          const results = features.map((f: any) => {
+            const p = f.properties || {};
+            const coords = f.geometry?.coordinates || [80.648, 16.5062];
+            const formatted = [p.name, p.street, p.district || p.locality, p.city, p.state, p.postcode]
+              .filter(Boolean)
+              .join(', ');
+            return {
+              placeId: `photon:${Number(coords[1]).toFixed(6)},${Number(coords[0]).toFixed(6)}`,
+              formattedAddress: formatted || q,
+              latitude: Number(coords[1]),
+              longitude: Number(coords[0]),
+              locality: p.district || p.locality || p.suburb || '',
+              city: p.city || p.town || p.county || 'Nidamanuru',
+              state: p.state || 'Andhra Pradesh',
+              country: p.country || 'India',
+              postalCode: p.postcode || '',
+            };
+          });
+          setCachedMapValue(cacheKey, results);
+          return NextResponse.json({
             configured: true,
-            error: {
-              status: 'RESOURCE_EXHAUSTED',
-              message: json.error_message || 'Google Maps Geocoding quota exceeded.',
-            },
-            results: [],
-          },
-          { status: 429 }
-        );
-      }
-
-      if (res.ok && json.status === 'OK' && Array.isArray(json.results) && json.results.length > 0) {
-        const results = json.results.slice(0, 5).map((r: any) => ({
-          placeId: r.place_id,
-          formattedAddress: r.formatted_address,
-          latitude: r.geometry?.location?.lat,
-          longitude: r.geometry?.location?.lng,
-          ...parseAddressComponents(r.address_components),
-        }));
-        return NextResponse.json({
-          configured: true,
-          provider: 'google-geocode',
-          status: 'OK',
-          results,
-        });
+            provider: 'photon',
+            status: 'OK',
+            results,
+          });
+        }
       }
     }
 
-    // Graceful fallback when key is unavailable or returns ZERO_RESULTS
+    // Reverse geocoding (or forward fallback) via Nominatim
     const nomUrl = q
-      ? `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&countrycodes=in&q=${encodeURIComponent(q)}`
-      : `https://nominatim.openstreetmap.org/reverse?format=json&addressdetails=1&lat=${encodeURIComponent(lat!)}&lon=${encodeURIComponent(lng!)}`;
+      ? `${MAP_CONFIG.nominatimBaseUrl}/search?format=json&addressdetails=1&limit=5&countrycodes=in&q=${encodeURIComponent(q)}`
+      : `${MAP_CONFIG.nominatimBaseUrl}/reverse?format=json&addressdetails=1&lat=${encodeURIComponent(lat!)}&lon=${encodeURIComponent(lng!)}`;
 
     const nomRes = await fetch(nomUrl, {
-      headers: { 'User-Agent': 'NeedoraHyperlocal/2.0 (support@needora.in)' },
+      headers: { 'User-Agent': MAP_CONFIG.userAgent },
       cache: 'no-store',
     });
     const nomJson = await nomRes.json();
@@ -89,7 +86,7 @@ export async function GET(req: NextRequest) {
       const addr = item.address || {};
       return {
         placeId: String(item.place_id || ''),
-        formattedAddress: item.display_name || q,
+        formattedAddress: item.display_name || q || `${lat}, ${lng}`,
         latitude: Number(item.lat),
         longitude: Number(item.lon),
         locality: addr.suburb || addr.neighbourhood || addr.village || addr.town || '',
@@ -100,9 +97,13 @@ export async function GET(req: NextRequest) {
       };
     });
 
+    if (results.length > 0) {
+      setCachedMapValue(cacheKey, results);
+    }
+
     return NextResponse.json({
-      configured: Boolean(key),
-      provider: 'nominatim-fallback',
+      configured: true,
+      provider: 'nominatim-osm',
       status: results.length > 0 ? 'OK' : 'ZERO_RESULTS',
       results,
     });

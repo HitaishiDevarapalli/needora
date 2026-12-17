@@ -774,7 +774,7 @@ export default function OperationsAndSecurityModules({
     );
   }
 
-  // F1. LOCATIONS & GOOGLE MAPS
+  // F1. LOCATIONS & OpenStreetMap
   if (activeModule === 'locations') {
     const cols: DataColumn<any>[] = [
       { key: 'city', label: 'City', sortable: true, sortValue: (r) => r.city, render: (r) => <span className="font-bold">{r.city}</span> },
@@ -786,7 +786,7 @@ export default function OperationsAndSecurityModules({
         <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-3">
           <div>
             <h3 className="font-display text-base font-bold text-navy-900">
-              Registered Shops &amp; Service Providers Map (Google Maps)
+              Registered Shops &amp; Service Providers Map (OpenStreetMap)
             </h3>
             <p className="text-xs text-slate-500">
               Inspect geospatial pins submitted by partners and identify overlapping or suspicious addresses.
@@ -936,7 +936,7 @@ export default function OperationsAndSecurityModules({
             <div className="font-bold text-[#292D29]">{r.subject}</div>
             <div className="text-xs text-[#292D29]/75 mt-0.5 line-clamp-2">{r.description}</div>
             {r.adminResolutionNotes && (
-              <div className="text-[11px] text-[#102347] mt-1 font-medium">
+              <div className="text-[11px] text-[#584632] mt-1 font-medium">
                 Admin Note: {r.adminResolutionNotes}
               </div>
             )}
@@ -948,8 +948,8 @@ export default function OperationsAndSecurityModules({
         label: 'Customer',
         render: (r) => (
           <div>
-            <div className="font-semibold text-[#241a14]">{r.customerName}</div>
-            <div className="text-[11px] text-[#5a4538]">{r.customerEmail || r.customerPhone || r.customerId}</div>
+            <div className="font-semibold text-[#2D2116]">{r.customerName}</div>
+            <div className="text-[11px] text-[#6E5A47]">{r.customerEmail || r.customerPhone || r.customerId}</div>
           </div>
         ),
       },
@@ -971,7 +971,7 @@ export default function OperationsAndSecurityModules({
                   adminResolutionNotes: 'Assigned to Needora Support Desk for verification.',
                 })
               }
-              className="px-2.5 py-1 rounded-lg bg-[#faf4e6] border border-[#c69a3d]/55 text-[#8c6419] text-xs font-semibold cursor-pointer hover:bg-[#f4e8cc]"
+              className="px-2.5 py-1 rounded-lg bg-[#faf4e6] border border-[#C8792C]/55 text-[#8c6419] text-xs font-semibold cursor-pointer hover:bg-[#f4e8cc]"
             >
               In Review
             </button>
@@ -983,7 +983,7 @@ export default function OperationsAndSecurityModules({
                   adminResolutionNotes: 'Resolved by Needora Admin.',
                 })
               }
-              className="px-2.5 py-1 rounded-lg bg-[#102347] text-[#faf7f2] text-xs font-semibold cursor-pointer hover:bg-[#1a3666]"
+              className="px-2.5 py-1 rounded-lg bg-[#584632] text-[#FFFFFF] text-xs font-semibold cursor-pointer hover:bg-[#1a3666]"
             >
               Resolve
             </button>
@@ -1012,8 +1012,8 @@ export default function OperationsAndSecurityModules({
         label: 'Walk-in Customer',
         render: (r) => (
           <div>
-            <div className="font-bold text-[#102347]">{r.customerName}</div>
-            <div className="text-[11px] text-[#5a4538]">{r.shopName}</div>
+            <div className="font-bold text-[#584632]">{r.customerName}</div>
+            <div className="text-[11px] text-[#6E5A47]">{r.shopName}</div>
           </div>
         ),
       },
@@ -1022,8 +1022,8 @@ export default function OperationsAndSecurityModules({
         label: 'Product & Brand',
         render: (r) => (
           <div>
-            <div className="font-semibold text-[#241a14]">{r.brandModel}</div>
-            <div className="text-[11px] text-[#5a4538]">{r.productCategory}</div>
+            <div className="font-semibold text-[#2D2116]">{r.brandModel}</div>
+            <div className="text-[11px] text-[#6E5A47]">{r.productCategory}</div>
           </div>
         ),
       },
@@ -1033,7 +1033,7 @@ export default function OperationsAndSecurityModules({
         render: (r) => (
           <div>
             <div className="font-mono text-xs text-[#8c6419] font-semibold">{r.invoiceNumber}</div>
-            <div className="text-[11px] text-[#5a4538]">
+            <div className="text-[11px] text-[#6E5A47]">
               {r.purchaseDate} &bull; {r.warrantyMonths} mo warranty
             </div>
           </div>

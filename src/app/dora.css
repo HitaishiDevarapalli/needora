@@ -1,0 +1,124 @@
+/* Dora visual refresh. Import AFTER your existing Dora stylesheet. Styling only. */
+.dora-root{
+  --dora-green:#584632;--dora-deep:#35271B;--dora-mint:#F4D9A0;--dora-paper:#FBF6EC;--dora-ink:#241A12;
+  --dora-amber:#C8792C;--dora-line:#58463220;--dora-soft:#F5EBDA;
+  --dora-raise:0 1px 2px #35271b14,0 8px 20px -10px #35271b40;
+}
+.dora-root :focus-visible{outline-color:var(--dora-amber)}
+.dora-root button,.dora-root a{transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease}
+
+/* Launcher: a raised, tactile pill with a soft floor shadow under Dora */
+.dora-launcher{filter:drop-shadow(0 12px 18px #35271b33)}
+.dora-launcher>.dora-label{background:linear-gradient(180deg,#705840,#4a3827);border-color:#f4d9a080;box-shadow:inset 0 1px #ffffff40,0 4px 0 #2b1f15;padding-inline:22px}
+.dora-launcher:hover>.dora-label{transform:translateY(-2px);box-shadow:inset 0 1px #ffffff40,0 6px 0 #2b1f15}
+.dora-launcher:active>.dora-label{transform:translateY(3px);box-shadow:inset 0 1px #ffffff40,0 1px 0 #2b1f15}
+.dora-perch::after{content:"";position:absolute;left:22%;right:22%;bottom:0;height:7px;border-radius:50%;background:radial-gradient(closest-side,#35271b55,transparent)}
+
+/* Shell and header: header flows into the chat on a curve */
+.dora-shell{border:1px solid #ffffffb0;border-radius:30px;box-shadow:0 0 0 1px var(--dora-line),0 40px 90px -20px #35271b66}
+.dora-heading{padding:14px 14px 18px;border:0;border-radius:0 0 26px 26px;background:radial-gradient(120% 160% at 0 0,#8a6a48,#584632 45%,#35271B);box-shadow:0 10px 24px -14px #35271b}
+.dora-heading .dora-avatar{filter:drop-shadow(0 4px 6px #0006)}
+.dora-heading strong{font-size:16px}
+.dora-heading small{color:var(--dora-mint);font-size:11px}
+.dora-toolbar button{border-radius:50%}
+.dora-toolbar button:hover{background:#ffffff26}
+
+/* Intro and suggestions */
+.dora-content{scrollbar-color:#58463240 transparent}
+.dora-intro{gap:14px}
+.dora-intro-figure,.dora-intro .dora-avatar-large{filter:drop-shadow(0 16px 14px #35271b30)}
+.dora-intro h2{font-size:30px;line-height:1.15;text-wrap:balance}
+.dora-intro>p,.dora-intro>small{color:#6a5542}
+.dora-popular button{background:#fff;border:0;border-radius:22px;padding:14px 16px;font-size:13px;box-shadow:var(--dora-raise)}
+.dora-popular button:hover{transform:translateY(-2px);background:#fff8e8}
+.dora-primary{background:linear-gradient(180deg,#705840,#4a3827);box-shadow:var(--dora-raise)}
+.dora-primary:hover{transform:translateY(-2px)}
+
+/* Conversation: bubbles without outlines */
+.dora-greeting p,.dora-message>div:first-child{background:#fff;border:0;box-shadow:var(--dora-raise);color:var(--dora-ink)}
+.dora-greeting p{border-radius:6px 20px 20px 20px}
+.dora-message>div:first-child{border-radius:6px 20px 20px 20px}
+.dora-message.customer>div:first-child{background:linear-gradient(135deg,#6f563d,#46341f);color:#fff;border-radius:20px 20px 6px 20px}
+.dora-message p,.dora-greeting p{font-size:13.5px}
+.dora-message .dora-result-count{color:var(--dora-green);font-size:12px}
+.dora-loading{color:var(--dora-green)}
+.dora-loading span{width:7px;height:7px;background:var(--dora-amber)}
+
+/* Result cards */
+.dora-results>section{border:0;border-radius:22px;padding:16px;gap:7px;box-shadow:var(--dora-raise)}
+.dora-results>section>span{justify-self:start;background:var(--dora-mint);color:var(--dora-deep);padding:3px 10px;border-radius:20px;font-size:11px}
+.dora-results h3{font-size:15px}
+.dora-results p,.dora-results small{color:#6a5542;font-size:12px}
+.dora-results>section>div{border-top:1px dashed var(--dora-line);margin-top:4px}
+.dora-results a{background:var(--dora-soft);border-radius:18px;padding:7px 12px;font-size:12px}
+.dora-results a:hover{background:var(--dora-mint)}
+
+/* Composer: a floating dock */
+.dora-composer{background:transparent;border:0;padding:8px 12px 12px}
+.dora-composer form{border:0;padding:6px;box-shadow:0 0 0 1px var(--dora-line),0 14px 28px -14px #35271b66}
+.dora-composer form:focus-within{box-shadow:0 0 0 2px var(--dora-amber),0 14px 28px -14px #35271b66}
+.dora-composer form>button{width:38px;height:38px}
+.dora-composer form>button:hover:not(:disabled){background:var(--dora-soft)}
+.dora-composer form>.dora-send,.dora-composer form>.dora-send:hover:not(:disabled){background:linear-gradient(180deg,#705840,#4a3827)}
+.dora-composer input{font-size:13px}
+.dora-composer input::placeholder{color:#7a6653}
+.dora-composer nav a,.dora-composer nav button{font-size:11px;padding:5px 8px;border-radius:14px}
+.dora-composer nav a:hover,.dora-composer nav button:hover{background:var(--dora-soft)}
+.dora-chips button{font-size:11.5px;padding:7px 13px;border:0;border-radius:18px;background:var(--dora-soft);color:var(--dora-green)}
+.dora-chips button:hover{background:var(--dora-mint)}
+
+/* Settings, history, links, voice */
+.dora-settings{background:var(--dora-soft);border:0}
+.dora-settings select{border-color:var(--dora-line);border-radius:14px;padding:10px}
+.dora-history>div{border:0;background:#fff;border-radius:18px;padding:12px 14px;margin-bottom:10px;box-shadow:var(--dora-raise)}
+.dora-links{background:var(--dora-soft)}
+.dora-links a{border-color:var(--dora-line)}
+.dora-big-mic{background:radial-gradient(circle at 35% 30%,#8a6a48,#35271B 75%);border-color:var(--dora-mint);box-shadow:0 0 0 14px #c8792c1f,0 18px 30px -8px #35271b80}
+.dora-speaking{background:var(--dora-mint)}
+.is-listening{animation-name:dora-listen-warm!important}
+@keyframes dora-listen-warm{50%{box-shadow:0 0 0 14px #c8792c40}}
+
+/* Layout variants: retint the original green surfaces */
+.dora-overlay[data-layout="bottom-sheet"],.dora-overlay[data-layout="voice"]{background:#35271b55}
+.dora-overlay[data-layout="glass"],.dora-overlay[data-layout="search"],.dora-overlay[data-layout="card"]{background:#35271b40;backdrop-filter:blur(6px)}
+.dora-overlay[data-layout="fullscreen"]{background:linear-gradient(135deg,#35271B,#584632)}
+.dora-overlay[data-layout="fullscreen"] .dora-shell{background:radial-gradient(ellipse at 50% 0,#f7e4bd,#FBF6EC 65%)}
+.dora-overlay[data-layout="glass"] .dora-shell{background:#fbf6ece0}
+.dora-overlay[data-layout="glass"] .dora-heading{background:#4a3827ee}
+.dora-overlay[data-layout="voice"] .dora-shell{background:radial-gradient(ellipse at 50% 30%,#f8e6c0,#FBF6EC 70%)}
+.dora-overlay:is([data-layout="fullscreen"],[data-layout="voice"]) .dora-heading{background:transparent;box-shadow:none;color:var(--dora-green)}
+.dora-overlay:is([data-layout="fullscreen"],[data-layout="voice"]) :is(.dora-heading small,.dora-toolbar button){color:var(--dora-green)}
+
+@media(max-width:640px){
+  .dora-shell{border-radius:26px}
+  .dora-heading{padding:11px 10px 14px}
+  .dora-composer nav a,.dora-composer nav button{font-size:10px;padding:4px}
+}
+@media(prefers-reduced-motion:reduce){.dora-root *{transition:none!important}}
+
+
+/* ===== Orbit: moves the robot's wrapper (any launcher child except the label) ===== */
+.dora-launcher{right:56px;bottom:72px}
+.dora-launcher>:not(.dora-label){position:absolute;right:auto;bottom:auto;width:var(--bot,78px);height:var(--bot,78px);margin:0;overflow:visible;transform:scale(.72);left:calc(50% - var(--bot,78px)/2);top:calc(50% - 52px - var(--bot,78px)/2);pointer-events:none}
+.dora-launcher .dora-perch::before,.dora-launcher .dora-perch::after{content:none}
+.dora-launcher .dora-perch .dora-figure{left:0;top:0;animation:none;transform:none;filter:drop-shadow(0 6px 5px #35271b45)}
+@media(prefers-reduced-motion:no-preference){
+  .dora-launcher>:not(.dora-label){animation:dora-orbit 8s linear infinite}
+  .dora-launcher:is(:hover,:focus-visible)>:not(.dora-label){animation-play-state:paused}
+}
+@keyframes dora-orbit{
+  0.0%{left:calc(100% + 20px - var(--bot,78px)/2);top:calc(50% + 0px - var(--bot,78px)/2);transform:rotate(8deg) scale(0.9);z-index:2}
+  8.33%{left:calc(93.3% + 17.3px - var(--bot,78px)/2);top:calc(50% + 26.0px - var(--bot,78px)/2);transform:rotate(7deg) scale(0.97);z-index:2}
+  16.67%{left:calc(75.0% + 10.0px - var(--bot,78px)/2);top:calc(50% + 45.0px - var(--bot,78px)/2);transform:rotate(4deg) scale(1.02);z-index:2}
+  25.0%{left:calc(50% + 0px - var(--bot,78px)/2);top:calc(50% + 52px - var(--bot,78px)/2);transform:rotate(0deg) scale(1.05);z-index:2}
+  33.33%{left:calc(25.0% + -10.0px - var(--bot,78px)/2);top:calc(50% + 45.0px - var(--bot,78px)/2);transform:rotate(-4deg) scale(1.02);z-index:2}
+  41.67%{left:calc(6.7% + -17.3px - var(--bot,78px)/2);top:calc(50% + 26.0px - var(--bot,78px)/2);transform:rotate(-7deg) scale(0.97);z-index:2}
+  50.0%{left:calc(0% + -20px - var(--bot,78px)/2);top:calc(50% + 0px - var(--bot,78px)/2);transform:rotate(-8deg) scale(0.9);z-index:0}
+  58.33%{left:calc(6.7% + -17.3px - var(--bot,78px)/2);top:calc(50% + -26.0px - var(--bot,78px)/2);transform:rotate(-7deg) scale(0.8);z-index:0}
+  66.67%{left:calc(25.0% + -10.0px - var(--bot,78px)/2);top:calc(50% + -45.0px - var(--bot,78px)/2);transform:rotate(-4deg) scale(0.74);z-index:0}
+  75.0%{left:calc(50% + 0px - var(--bot,78px)/2);top:calc(50% + -52px - var(--bot,78px)/2);transform:rotate(0deg) scale(0.72);z-index:0}
+  83.33%{left:calc(75.0% + 10.0px - var(--bot,78px)/2);top:calc(50% + -45.0px - var(--bot,78px)/2);transform:rotate(4deg) scale(0.74);z-index:0}
+  91.67%{left:calc(93.3% + 17.3px - var(--bot,78px)/2);top:calc(50% + -26.0px - var(--bot,78px)/2);transform:rotate(7deg) scale(0.8);z-index:0}
+  100.0%{left:calc(100% + 20px - var(--bot,78px)/2);top:calc(50% + 0px - var(--bot,78px)/2);transform:rotate(8deg) scale(0.9);z-index:2}
+}
+@media(max-width:640px){.dora-launcher{right:44px;bottom:max(68px,env(safe-area-inset-bottom))}}

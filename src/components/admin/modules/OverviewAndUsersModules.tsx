@@ -180,14 +180,14 @@ export default function OverviewAndUsersModules({
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={growthSeries}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E6DCD0" />
-                    <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#5A4538' }} />
-                    <YAxis tick={{ fontSize: 11, fill: '#5A4538' }} />
+                    <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#6E5A47' }} />
+                    <YAxis tick={{ fontSize: 11, fill: '#6E5A47' }} />
                     <Tooltip />
                     <Area
                       type="monotone"
                       dataKey="customers"
                       name="Customers"
-                      stroke="#102347"
+                      stroke="#584632"
                       fill="#DCE4F2"
                       strokeWidth={2}
                     />
@@ -195,7 +195,7 @@ export default function OverviewAndUsersModules({
                       type="monotone"
                       dataKey="retailers"
                       name="Retailers"
-                      stroke="#C69A3D"
+                      stroke="#C8792C"
                       fill="#FAF0D7"
                       strokeWidth={2}
                     />
@@ -203,7 +203,7 @@ export default function OverviewAndUsersModules({
                       type="monotone"
                       dataKey="providers"
                       name="Service Providers"
-                      stroke="#5C3E2E"
+                      stroke="#584632"
                       fill="#EFE3D6"
                       strokeWidth={2}
                     />
@@ -213,15 +213,15 @@ export default function OverviewAndUsersModules({
             )}
           </div>
 
-          <div className="lg:col-span-5 bg-white rounded-2xl border border-[#5c3e2e]/16 p-5 shadow-xs">
+          <div className="lg:col-span-5 bg-white rounded-2xl border border-[#584632]/16 p-5 shadow-xs">
             <div className="mb-4">
-              <h3 className="font-display text-base font-bold text-[#102347]">
+              <h3 className="font-display text-base font-bold text-[#584632]">
                 Popular Service Categories
               </h3>
-              <p className="text-xs text-[#5a4538]">Enquiries &amp; businesses per category</p>
+              <p className="text-xs text-[#6E5A47]">Enquiries &amp; businesses per category</p>
             </div>
             {popularCats.length === 0 ? (
-              <div className="h-60 flex items-center justify-center text-xs text-[#7c6658] border border-dashed border-[#5c3e2e]/20 rounded-xl">
+              <div className="h-60 flex items-center justify-center text-xs text-[#7c6658] border border-dashed border-[#584632]/20 rounded-xl">
                 No category engagement data recorded yet.
               </div>
             ) : (
@@ -229,11 +229,11 @@ export default function OverviewAndUsersModules({
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={popularCats}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E6DCD0" />
-                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#5A4538' }} />
-                    <YAxis tick={{ fontSize: 11, fill: '#5A4538' }} />
+                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#6E5A47' }} />
+                    <YAxis tick={{ fontSize: 11, fill: '#6E5A47' }} />
                     <Tooltip />
-                    <Bar dataKey="enquiries" name="Enquiries" fill="#C69A3D" radius={[6, 6, 0, 0]} />
-                    <Bar dataKey="businesses" name="Businesses" fill="#102347" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="enquiries" name="Enquiries" fill="#C8792C" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="businesses" name="Businesses" fill="#584632" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
