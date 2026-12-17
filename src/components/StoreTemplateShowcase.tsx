@@ -254,7 +254,7 @@ export default function StoreTemplateShowcase() {
   return (
     <section
       aria-label="Launch Your Own Online Store on Needora"
-      className="border-y border-[rgba(88, 70, 50, 0.16)] bg-white py-16 sm:py-20"
+      className="border-y border-[rgba(88,70,50,0.16)] bg-white py-16 sm:py-20"
     >
       <div className="premium-container">
         {/* Top 2-Column Editorial Showcase */}
@@ -296,9 +296,9 @@ export default function StoreTemplateShowcase() {
 
           {/* Right Live Storefront Browser Preview */}
           <div className="lg:col-span-7">
-            <div className="overflow-hidden rounded-2xl border border-[rgba(88, 70, 50, 0.16)] bg-white shadow-[0_24px_60px_-28px_rgba(17,24,39,0.18)]">
+            <div className="overflow-hidden rounded-2xl border border-[rgba(88,70,50,0.16)] bg-white shadow-[0_24px_60px_-28px_rgba(17,24,39,0.18)]">
               {/* Announcement Top Bar — Pure White Hairline Strip */}
-              <div className="flex items-center justify-between border-b border-[rgba(88, 70, 50, 0.16)] bg-white px-4 py-2 text-[9px] sm:text-[10px] font-semibold tracking-[0.14em] text-[#584632]">
+              <div className="flex items-center justify-between border-b border-[rgba(88,70,50,0.16)] bg-white px-4 py-2 text-[9px] sm:text-[10px] font-semibold tracking-[0.14em] text-[#584632]">
                 <span className="truncate">{active.announcement}</span>
                 <span className="hidden sm:inline-block shrink-0 text-[9px] font-bold text-[#584632]">
                   INR ₹
@@ -368,11 +368,11 @@ export default function StoreTemplateShowcase() {
               </div>
 
               {/* Storefront Bottom Product Preview Strip */}
-              <div className="grid grid-cols-3 gap-2.5 bg-white p-3 sm:p-3.5 border-t border-[rgba(88, 70, 50, 0.16)]">
+              <div className="grid grid-cols-3 gap-2.5 bg-white p-3 sm:p-3.5 border-t border-[rgba(88,70,50,0.16)]">
                 {active.cardImages.map((imgSrc, i) => (
                   <div
                     key={`${active.id}-card-${i}`}
-                    className="group relative overflow-hidden rounded-xl border border-[rgba(88, 70, 50, 0.16)] bg-white"
+                    className="group relative overflow-hidden rounded-xl border border-[rgba(88,70,50,0.16)] bg-white"
                   >
                     <div className="h-16 sm:h-20 w-full overflow-hidden">
                       <img
@@ -439,7 +439,7 @@ export default function StoreTemplateShowcase() {
                     className={`relative h-[116px] w-full overflow-hidden rounded-xl border transition-all duration-300 bg-white ${
                       isSelected
                         ? 'border-[#584632] ring-2 ring-[#584632] shadow-[0_12px_24px_-12px_rgba(91, 70, 50,0.3)]'
-                        : 'border-[rgba(88, 70, 50, 0.16)] hover:border-[#584632]/55'
+                        : 'border-[rgba(88,70,50,0.16)] hover:border-[#584632]/55'
                     }`}
                   >
                     {/* Mini top bar */}
@@ -447,7 +447,7 @@ export default function StoreTemplateShowcase() {
                       className={`flex h-3.5 items-center justify-between px-2 border-b ${
                         isSelected
                           ? 'bg-[#584632] border-[#584632]'
-                          : 'bg-[#FAF3E3] border-[rgba(88, 70, 50, 0.16)]'
+                          : 'bg-[#FAF3E3] border-[rgba(88,70,50,0.16)]'
                       }`}
                     >
                       <span

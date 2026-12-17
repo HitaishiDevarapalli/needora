@@ -28,9 +28,9 @@ export default function BottomCtaSection({ onOpenAuth }: BottomCtaSectionProps) 
   }, []);
 
   return (
-    <section className="bg-white text-[#584632] py-12 border-t border-[rgba(88, 70, 50, 0.16)]">
+    <section className="bg-white text-[#584632] py-12 border-t border-[rgba(88,70,50,0.16)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-8 pb-10 border-b border-[rgba(88, 70, 50, 0.16)]">
+        <div className="flex flex-col lg:flex-row items-center justify-between gap-8 pb-10 border-b border-[rgba(88,70,50,0.16)]">
           <div className="flex flex-col items-start gap-1.5">
             <NeedoraLogo variant="horizontal" size="md" />
             <span className="text-xs font-medium text-[#6E5A47] min-h-[1.25rem]">
@@ -126,15 +126,15 @@ export default function BottomCtaSection({ onOpenAuth }: BottomCtaSectionProps) 
             <Link href="/about" className="hover:text-[#584632] transition-colors">
               About Us
             </Link>
-            <span className="text-[rgba(88, 70, 50, 0.25)]">|</span>
+            <span className="text-[rgba(88,70,50,0.25)]">|</span>
             <Link href="/contact" className="hover:text-[#584632] transition-colors">
               Help &amp; Support
             </Link>
-            <span className="text-[rgba(88, 70, 50, 0.25)]">|</span>
+            <span className="text-[rgba(88,70,50,0.25)]">|</span>
             <Link href="/services" className="hover:text-[#584632] transition-colors">
               Services
             </Link>
-            <span className="text-[rgba(88, 70, 50, 0.25)]">|</span>
+            <span className="text-[rgba(88,70,50,0.25)]">|</span>
             <Link href="/listing" className="hover:text-[#584632] transition-colors">
               Free Listing
             </Link>

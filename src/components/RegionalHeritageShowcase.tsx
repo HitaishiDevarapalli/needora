@@ -126,7 +126,7 @@ export default function RegionalHeritageShowcase() {
   return (
     <section
       aria-label="Explore India's Heritage Through Local Stores"
-      className="bg-white py-14 sm:py-16 border-b border-[rgba(88, 70, 50, 0.16)]"
+      className="bg-white py-14 sm:py-16 border-b border-[rgba(88,70,50,0.16)]"
     >
       <div className="premium-container">
         <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -172,13 +172,13 @@ export default function RegionalHeritageShowcase() {
             {STATE_HERITAGE_CARDS.map((card) => (
               <article
                 key={card.id}
-                className="group relative flex w-[340px] sm:w-[410px] lg:w-[432px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[26px] border border-[rgba(88, 70, 50, 0.16)] bg-white p-6 shadow-[0_14px_34px_-24px_rgba(17,24,39,0.16)] transition-all duration-300 hover:-translate-y-1 hover:border-[#584632]/40 hover:shadow-[0_22px_46px_-22px_rgba(91, 70, 50,0.18)]"
+                className="group relative flex w-[340px] sm:w-[410px] lg:w-[432px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[26px] border border-[rgba(88,70,50,0.16)] bg-white p-6 shadow-[0_14px_34px_-24px_rgba(17,24,39,0.16)] transition-all duration-300 hover:-translate-y-1 hover:border-[#584632]/40 hover:shadow-[0_22px_46px_-22px_rgba(91, 70, 50,0.18)]"
               >
                 <div className="grid grid-cols-12 items-center gap-3 min-h-[248px]">
                   {/* Left Editorial Column */}
                   <div className="col-span-6 flex h-full flex-col justify-between gap-4 z-10">
                     <div className="space-y-3">
-                      <span className="inline-flex items-center rounded-full border border-[rgba(88, 70, 50, 0.16)] bg-[#FAF3E3] px-3 py-1 text-[10px] font-extrabold tracking-[0.14em] text-[#584632]">
+                      <span className="inline-flex items-center rounded-full border border-[rgba(88,70,50,0.16)] bg-[#FAF3E3] px-3 py-1 text-[10px] font-extrabold tracking-[0.14em] text-[#584632]">
                         {card.state}
                       </span>
 

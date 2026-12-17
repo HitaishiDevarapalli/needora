@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { motion } from 'framer-motion';
 import Interactive3DCard from '@/components/ui/Interactive3DCard';
 import Portal3DScene from '@/components/three/Portal3DScene';
 
@@ -27,8 +28,13 @@ export default function Dashboard3DBanner({
   accent = 'emerald',
 }: Dashboard3DBannerProps) {
   return (
-    <Interactive3DCard intensity={2.2} className="rounded-3xl">
-      <div className="relative overflow-hidden rounded-3xl border border-[rgba(88, 70, 50, 0.16)] bg-white p-5 sm:p-7 text-[#584632] shadow-[0_14px_34px_-24px_rgba(17,24,39,0.14)]">
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <Interactive3DCard intensity={2.2} className="rounded-3xl">
+        <div className="relative overflow-hidden rounded-3xl border border-[rgba(88,70,50,0.16)] border-t-2 border-t-[#C8792C]/45 bg-white p-5 sm:p-7 text-[#584632] shadow-[0_14px_34px_-24px_rgba(88,70,50,0.22)]">
         {/* Subtle 3D WebGL accent on right */}
         <div
           aria-hidden="true"
@@ -78,5 +84,6 @@ export default function Dashboard3DBanner({
         </div>
       </div>
     </Interactive3DCard>
+    </motion.div>
   );
 }

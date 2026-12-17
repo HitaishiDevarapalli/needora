@@ -156,7 +156,7 @@ export default function CustomerProfilePage() {
 
         {/* Exact 12-Item Profile Navigation */}
         <section className="nd-3d-surface rounded-3xl overflow-hidden p-5 sm:p-6 space-y-4">
-          <div className="flex items-center justify-between border-b border-[rgba(88, 70, 50, 0.16)] pb-3.5">
+          <div className="flex items-center justify-between border-b border-[rgba(88,70,50,0.16)] pb-3.5">
             <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#584632]">
               Customer Account &amp; Partner Controls (12 Modules)
             </h2>

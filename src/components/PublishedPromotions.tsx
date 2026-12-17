@@ -43,7 +43,7 @@ export default function PublishedPromotions() {
   if (!data.banners.length && !data.offers.length) return null;
 
   return (
-    <section className="border-y border-[rgba(88, 70, 50, 0.16)] bg-white py-14 md:py-20">
+    <section className="border-y border-[rgba(88,70,50,0.16)] bg-white py-14 md:py-20">
       <div className="premium-container">
         <div className="section-heading">
           <div>
@@ -60,7 +60,7 @@ export default function PublishedPromotions() {
             {data.banners.map((row) => (
               <article
                 key={row.id}
-                className="overflow-hidden rounded-3xl border border-[rgba(88, 70, 50, 0.16)] bg-white shadow-sm transition hover:border-[#584632]/40"
+                className="overflow-hidden rounded-3xl border border-[rgba(88,70,50,0.16)] bg-white shadow-sm transition hover:border-[#584632]/40"
               >
                 {row.image_url && (
                   <img
@@ -93,7 +93,7 @@ export default function PublishedPromotions() {
             {data.offers.map((row) => (
               <article
                 key={row.id}
-                className="rounded-2xl border border-[rgba(88, 70, 50, 0.16)] bg-white p-6 shadow-sm transition hover:border-[#584632]/40"
+                className="rounded-2xl border border-[rgba(88,70,50,0.16)] bg-white p-6 shadow-sm transition hover:border-[#584632]/40"
               >
                 <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#FAF3E3] text-[#584632]">
                   <TicketPercent size={22} />

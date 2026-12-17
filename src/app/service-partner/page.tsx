@@ -192,7 +192,7 @@ export default function ServicePartnerDashboard() {
       {/* Service Partner Sidebar — Pure White with Royal Blue Active Navigation */}
       <aside className="nd-3d-sidebar lg:w-64 flex flex-col justify-between shrink-0 text-[#584632]">
         <div>
-          <div className="h-16 px-4 border-b border-[rgba(88, 70, 50, 0.16)] flex items-center justify-between">
+          <div className="h-16 px-4 border-b border-[rgba(88,70,50,0.16)] flex items-center justify-between">
             <Link href="/">
               <NeedoraLogo variant="horizontal" size="sm" />
             </Link>
@@ -234,7 +234,7 @@ export default function ServicePartnerDashboard() {
           </nav>
         </div>
 
-        <div className="p-3 border-t border-[rgba(88, 70, 50, 0.16)] space-y-2">
+        <div className="p-3 border-t border-[rgba(88,70,50,0.16)] space-y-2">
           <Link
             href="/profile"
             className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-[#584632] bg-white text-xs font-semibold text-[#584632] hover:bg-[#584632] hover:text-white transition"

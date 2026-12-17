@@ -250,8 +250,8 @@ export default function AiStorefrontThreeSteps({
       aria-label="Launch Your AI Storefront With Just Three Inputs"
       className={
         embedded
-          ? 'relative overflow-hidden rounded-2xl border border-[rgba(88, 70, 50, 0.16)] bg-white p-6 sm:p-8'
-          : 'relative overflow-hidden border-b border-[rgba(88, 70, 50, 0.16)] bg-white py-16 sm:py-20'
+          ? 'relative overflow-hidden rounded-2xl border border-[rgba(88,70,50,0.16)] bg-white p-6 sm:p-8'
+          : 'relative overflow-hidden border-b border-[rgba(88,70,50,0.16)] bg-white py-16 sm:py-20'
       }
     >
       <div className={embedded ? '' : 'premium-container'}>
@@ -274,7 +274,7 @@ export default function AiStorefrontThreeSteps({
           {/* LEFT: Interactive 3 Input Cards */}
           <div className="lg:col-span-6 space-y-5 relative z-10">
             {/* STEP 1: Upload Your Logo */}
-            <div className="rounded-2xl border border-[rgba(88, 70, 50, 0.16)] bg-white p-5 shadow-[0_10px_28px_-22px_rgba(17,24,39,0.12)] transition-all hover:border-[#584632]/40">
+            <div className="rounded-2xl border border-[rgba(88,70,50,0.16)] bg-white p-5 shadow-[0_10px_28px_-22px_rgba(17,24,39,0.12)] transition-all hover:border-[#584632]/40">
               <div className="flex items-center justify-between gap-4">
                 <div className="space-y-1">
                   <span className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#584632]">
@@ -297,7 +297,7 @@ export default function AiStorefrontThreeSteps({
                         <button
                           type="button"
                           onClick={() => setCustomLogoUrl(partnerStore.logoUrl || null)}
-                          className="rounded-full border border-[rgba(88, 70, 50, 0.16)] bg-white px-2.5 py-1 text-[10px] font-bold text-[#6E5A47] hover:border-[#584632] hover:text-[#584632] cursor-pointer"
+                          className="rounded-full border border-[rgba(88,70,50,0.16)] bg-white px-2.5 py-1 text-[10px] font-bold text-[#6E5A47] hover:border-[#584632] hover:text-[#584632] cursor-pointer"
                         >
                           Reset Logo
                         </button>
@@ -318,7 +318,7 @@ export default function AiStorefrontThreeSteps({
                           className={`rounded-full px-2.5 py-1 text-[10px] font-bold transition-colors cursor-pointer ${
                             brandIdx === idx && !customLogoUrl
                               ? 'bg-[#584632] text-white'
-                              : 'border border-[rgba(88, 70, 50, 0.16)] bg-white text-[#6E5A47] hover:border-[#584632] hover:text-[#584632]'
+                              : 'border border-[rgba(88,70,50,0.16)] bg-white text-[#6E5A47] hover:border-[#584632] hover:text-[#584632]'
                           }`}
                         >
                           {b.name}
@@ -365,7 +365,7 @@ export default function AiStorefrontThreeSteps({
             </div>
 
             {/* STEP 2: Add Product Photos */}
-            <div className="rounded-2xl border border-[rgba(88, 70, 50, 0.16)] bg-white p-5 shadow-[0_10px_28px_-22px_rgba(17,24,39,0.12)] transition-all hover:border-[#584632]/40 sm:ml-4">
+            <div className="rounded-2xl border border-[rgba(88,70,50,0.16)] bg-white p-5 shadow-[0_10px_28px_-22px_rgba(17,24,39,0.12)] transition-all hover:border-[#584632]/40 sm:ml-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1">
                   <span className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#584632]">
@@ -403,7 +403,7 @@ export default function AiStorefrontThreeSteps({
                   {displayProducts.slice(0, 3).map((item, idx) => (
                     <div
                       key={`${item.name}-${idx}`}
-                      className="h-14 w-14 overflow-hidden rounded-xl border border-[rgba(88, 70, 50, 0.16)] bg-white shadow-sm"
+                      className="h-14 w-14 overflow-hidden rounded-xl border border-[rgba(88,70,50,0.16)] bg-white shadow-sm"
                     >
                       <img
                         src={item.image}
@@ -425,7 +425,7 @@ export default function AiStorefrontThreeSteps({
             </div>
 
             {/* STEP 3: Short Description */}
-            <div className="rounded-2xl border border-[rgba(88, 70, 50, 0.16)] bg-white p-5 shadow-[0_10px_28px_-22px_rgba(17,24,39,0.12)] transition-all hover:border-[#584632]/40">
+            <div className="rounded-2xl border border-[rgba(88,70,50,0.16)] bg-white p-5 shadow-[0_10px_28px_-22px_rgba(17,24,39,0.12)] transition-all hover:border-[#584632]/40">
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <div>
@@ -449,7 +449,7 @@ export default function AiStorefrontThreeSteps({
                   onChange={(e) => setCustomDesc(e.target.value)}
                   placeholder={preset.tagline}
                   maxLength={42}
-                  className="w-full rounded-xl border border-[rgba(88, 70, 50, 0.25)] bg-white px-3.5 py-2.5 text-xs font-medium text-[#584632] placeholder:text-[#8C7560] focus:border-[#584632] focus:outline-none"
+                  className="w-full rounded-xl border border-[rgba(88,70,50,0.25)] bg-white px-3.5 py-2.5 text-xs font-medium text-[#584632] placeholder:text-[#8C7560] focus:border-[#584632] focus:outline-none"
                 />
                 <div className="relative pt-1">
                   <Globe className="pointer-events-none absolute left-3 top-[17px] h-3.5 w-3.5 text-[#6E5A47]" />
@@ -458,7 +458,7 @@ export default function AiStorefrontThreeSteps({
                     value={customWebsite}
                     onChange={(e) => setCustomWebsite(e.target.value)}
                     placeholder="Store Website URL (optional, e.g. https://yourstore.com)"
-                    className="w-full rounded-xl border border-[rgba(88, 70, 50, 0.25)] bg-white pl-8 pr-3.5 py-2 text-xs font-medium text-[#584632] placeholder:text-[#8C7560] focus:border-[#584632] focus:outline-none"
+                    className="w-full rounded-xl border border-[rgba(88,70,50,0.25)] bg-white pl-8 pr-3.5 py-2 text-xs font-medium text-[#584632] placeholder:text-[#8C7560] focus:border-[#584632] focus:outline-none"
                   />
                 </div>
               </div>
@@ -540,19 +540,19 @@ export default function AiStorefrontThreeSteps({
                     {preset.name}
                   </span>
                 </div>
-                <span className="relative inline-flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#584632] border border-[rgba(88, 70, 50, 0.16)]">
+                <span className="relative inline-flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#584632] border border-[rgba(88,70,50,0.16)]">
                   <Bell className="h-3.5 w-3.5" />
                 </span>
               </div>
 
               {/* Phone Search Bar */}
-              <div className="mb-3 flex items-center gap-2 rounded-full border border-[rgba(88, 70, 50, 0.16)] bg-[#FAF3E3] px-3 py-1.5 text-[10px] text-[#6E5A47]">
+              <div className="mb-3 flex items-center gap-2 rounded-full border border-[rgba(88,70,50,0.16)] bg-[#FAF3E3] px-3 py-1.5 text-[10px] text-[#6E5A47]">
                 <Search className="h-3 w-3" />
                 <span>Search products...</span>
               </div>
 
               {/* Phone Clean White Hero Card + Blue Explore Button */}
-              <div className="relative overflow-hidden rounded-2xl border border-[rgba(88, 70, 50, 0.16)] bg-[#FAF3E3] p-3.5 text-[#584632]">
+              <div className="relative overflow-hidden rounded-2xl border border-[rgba(88,70,50,0.16)] bg-[#FAF3E3] p-3.5 text-[#584632]">
                 <div className="grid grid-cols-12 items-center gap-2">
                   <div className="col-span-7 space-y-2">
                     <p className="font-serif text-[14px] font-bold leading-tight text-[#584632]">
@@ -575,7 +575,7 @@ export default function AiStorefrontThreeSteps({
                       )}
                     </div>
                   </div>
-                  <div className="col-span-5 h-20 overflow-hidden rounded-xl border border-[rgba(88, 70, 50, 0.16)]">
+                  <div className="col-span-5 h-20 overflow-hidden rounded-xl border border-[rgba(88,70,50,0.16)]">
                     <img
                       src={displayProducts[0]?.image || preset.bannerPhoto}
                       alt={preset.name}
@@ -599,7 +599,7 @@ export default function AiStorefrontThreeSteps({
                     const Icon = cat.icon;
                     return (
                       <div key={cat.label} className="flex flex-col items-center gap-1">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[rgba(88, 70, 50, 0.16)] bg-white text-[#584632]">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[rgba(88,70,50,0.16)] bg-white text-[#584632]">
                           <Icon className="h-3.5 w-3.5" />
                         </span>
                         <span className="text-[8.5px] font-semibold text-[#6E5A47]">
@@ -617,15 +617,15 @@ export default function AiStorefrontThreeSteps({
                   <p className="text-[10px] font-bold text-[#584632]">Hot sales</p>
                   <span className="flex items-center gap-1">
                     <span className="h-1 w-3 rounded-full bg-[#584632]" />
-                    <span className="h-1 w-1 rounded-full bg-[rgba(88, 70, 50, 0.25)]" />
-                    <span className="h-1 w-1 rounded-full bg-[rgba(88, 70, 50, 0.25)]" />
+                    <span className="h-1 w-1 rounded-full bg-[rgba(88,70,50,0.25)]" />
+                    <span className="h-1 w-1 rounded-full bg-[rgba(88,70,50,0.25)]" />
                   </span>
                 </div>
                 <div className="grid grid-cols-3 gap-1.5">
                   {displayProducts.map((prod, idx) => (
                     <div
                       key={`${prod.name}-${idx}`}
-                      className="rounded-xl border border-[rgba(88, 70, 50, 0.16)] bg-white p-1.5"
+                      className="rounded-xl border border-[rgba(88,70,50,0.16)] bg-white p-1.5"
                     >
                       <div className="h-12 w-full overflow-hidden rounded-lg bg-[#FAF3E3]">
                         <img
@@ -644,7 +644,7 @@ export default function AiStorefrontThreeSteps({
               </div>
 
               {/* Phone Bottom Nav Bar */}
-              <div className="mt-3 flex items-center justify-around rounded-2xl border border-[rgba(88, 70, 50, 0.16)] bg-white py-2 text-[#6E5A47]">
+              <div className="mt-3 flex items-center justify-around rounded-2xl border border-[rgba(88,70,50,0.16)] bg-white py-2 text-[#6E5A47]">
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#584632] px-2.5 py-1 text-[9px] font-bold text-white">
                   <Home className="h-3 w-3" /> Home
                 </span>
