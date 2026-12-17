@@ -391,6 +391,7 @@ export default function DoraAIWidget() {
           const blob = new Blob(chunks, { type: 'audio/webm' });
           const fd = new FormData();
           fd.append('audio', blob, 'voice.webm');
+          fd.append('language', language);
           const r = await fetch('/api/voice/transcribe', { method: 'POST', body: fd });
           const d = await r.json();
           if (d.transcript) void sendMessage(d.transcript);
@@ -424,7 +425,7 @@ export default function DoraAIWidget() {
           }}
           onVoiceAsk={() => {
             setIsOpen(true);
-            void handleVoiceInput();
+            void handleVoiceSearch();
           }}
           onQuickAsk={(q) => {
             setIsOpen(true);
