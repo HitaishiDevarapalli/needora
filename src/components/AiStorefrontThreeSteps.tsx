@@ -5,34 +5,44 @@ import Link from 'next/link';
 import {
   ArrowRight,
   Bell,
+  CheckCircle2,
   Globe,
   Heart,
   Home,
-  Laptop,
+  LayoutTemplate,
   Loader2,
   Plus,
   Search,
   ShoppingBag,
-  Smartphone,
   Sparkles,
+  Store,
   Upload,
   User,
-  Watch,
-  Zap,
+  X,
 } from 'lucide-react';
+import {
+  getStorefrontTemplate,
+  saveLocalPublishedStorefront,
+  STOREFRONT_TEMPLATES,
+  type BuilderProductItem,
+  type PublishedAiStorefront,
+} from '@/lib/storefrontTemplates';
 
 export interface PartnerStoreBuilderProps {
   shopName: string;
   logoUrl?: string;
   description?: string;
   websiteUrl?: string;
-  products?: { name: string; price: string; image: string }[];
+  templateId?: string;
+  products?: BuilderProductItem[];
   saving?: boolean;
   onPublishStorefront?: (payload: {
+    shopName: string;
     logoUrl: string | null;
     description: string;
     websiteUrl: string;
-    addedProducts: { name: string; price: string; image: string }[];
+    templateId: string;
+    addedProducts: BuilderProductItem[];
   }) => Promise<void> | void;
 }
 
@@ -40,100 +50,6 @@ interface AiStorefrontThreeStepsProps {
   partnerStore?: PartnerStoreBuilderProps;
   embedded?: boolean;
 }
-
-interface PresetStoreBrand {
-  id: string;
-  name: string;
-  monogram: string;
-  tagline: string;
-  shortDesc: string;
-  bannerPhoto: string;
-  products: { name: string; price: string; image: string }[];
-}
-
-const PRESET_BRANDS: PresetStoreBrand[] = [
-  {
-    id: 'vijay-electronix',
-    name: 'Vijay Digitals',
-    monogram: 'VD',
-    tagline: 'Crafted for Performance',
-    shortDesc: 'Flagship 4K TVs, studio audio & verified same-day home setup.',
-    bannerPhoto: '/images/catalog/electronics-headphones.jpg',
-    products: [
-      {
-        name: '4K OLED Smart TV',
-        price: '₹44,990',
-        image: '/images/catalog/electronics-smart-tv.jpg',
-      },
-      {
-        name: 'Studio ANC Audio',
-        price: '₹6,499',
-        image: '/images/catalog/electronics-headphones.jpg',
-      },
-      {
-        name: 'Daikin Inverter AC',
-        price: '₹36,900',
-        image: '/images/catalog/electronics-daikin-ac.jpg',
-      },
-    ],
-  },
-  {
-    id: 'vastra-house',
-    name: 'Vastra Atelier',
-    monogram: 'VA',
-    tagline: 'Tailored Royal Heritage',
-    shortDesc: 'Handloom kurtas, festive silks & boutique local styling.',
-    bannerPhoto: '/images/catalog/fashion-ethnic-wardrobe.jpg',
-    products: [
-      {
-        name: 'Festive Silk Edit',
-        price: '₹4,890',
-        image: '/images/catalog/fashion-ethnic-wardrobe.jpg',
-      },
-      {
-        name: 'Linen Studio Kurta',
-        price: '₹2,450',
-        image: '/images/catalog/fashion-kurta-sneakers.jpg',
-      },
-      {
-        name: 'Runner Sneakers',
-        price: '₹3,299',
-        image: '/images/catalog/fashion-running-sneakers.jpg',
-      },
-    ],
-  },
-  {
-    id: 'aurelia-botanics',
-    name: 'Aurelia Care',
-    monogram: 'AC',
-    tagline: 'Pure Daily Rituals',
-    shortDesc: 'Botanical serums, salon essentials & dermatologist picks.',
-    bannerPhoto: '/images/catalog/service-beauty-serum.jpg',
-    products: [
-      {
-        name: 'Glow Vitamin Serum',
-        price: '₹1,290',
-        image: '/images/catalog/service-beauty-serum.jpg',
-      },
-      {
-        name: 'Barrier Care Kit',
-        price: '₹1,850',
-        image: '/images/catalog/pharmacy-skincare-care.jpg',
-      },
-      {
-        name: 'Daily Wellness Pack',
-        price: '₹940',
-        image: '/images/catalog/pharmacy-vitamins.jpg',
-      },
-    ],
-  },
-];
-
-const EXTRA_CATALOG_PHOTOS = [
-  { name: 'Brass Studio Lamp', price: '₹3,299', image: '/images/catalog/homedecor-warm-lamp.jpg' },
-  { name: 'Artisan Filter Roast', price: '₹420', image: '/images/catalog/dining-artisan-coffee.jpg' },
-  { name: 'Organic Spice Reserve', price: '₹790', image: '/images/catalog/grocery-spices-grains.jpg' },
-];
 
 function getMonogram(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
@@ -152,7 +68,7 @@ async function uploadMediaOrDataUrl(file: File): Promise<string | null> {
       if (data?.url) return String(data.url);
     }
   } catch {
-    // Fallback to local data URL preview when offline or in preview mode
+    // Fallback to local data URL preview when offline or unauthenticated
   }
   return new Promise((resolve) => {
     const reader = new FileReader();
@@ -166,50 +82,53 @@ export default function AiStorefrontThreeSteps({
   partnerStore,
   embedded = false,
 }: AiStorefrontThreeStepsProps = {}) {
-  const isPartnerMode = Boolean(partnerStore);
-  const [brandIdx, setBrandIdx] = useState(0);
+  const [shopName, setShopName] = useState(partnerStore?.shopName || '');
   const [customLogoUrl, setCustomLogoUrl] = useState<string | null>(partnerStore?.logoUrl || null);
-  const [customProducts, setCustomProducts] = useState<
-    { name: string; price: string; image: string }[]
-  >([]);
-  const [extraIdx, setExtraIdx] = useState(0);
+  const [customProducts, setCustomProducts] = useState<BuilderProductItem[]>([]);
+  const [itemTitle, setItemTitle] = useState('');
+  const [itemPrice, setItemPrice] = useState('');
   const [customDesc, setCustomDesc] = useState(partnerStore?.description || '');
   const [customWebsite, setCustomWebsite] = useState(partnerStore?.websiteUrl || '');
+  const [selectedTemplateId, setSelectedTemplateId] = useState(
+    partnerStore?.templateId || STOREFRONT_TEMPLATES[0].id
+  );
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [publishingLocal, setPublishingLocal] = useState(false);
+  const [publishNotice, setPublishNotice] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
 
   useEffect(() => {
     if (!partnerStore) return;
+    setShopName(partnerStore.shopName || '');
     setCustomLogoUrl(partnerStore.logoUrl || null);
     setCustomDesc(partnerStore.description || '');
     setCustomWebsite(partnerStore.websiteUrl || '');
-  }, [partnerStore?.logoUrl, partnerStore?.description, partnerStore?.websiteUrl]);
+    if (partnerStore.templateId) {
+      setSelectedTemplateId(partnerStore.templateId);
+    }
+  }, [
+    partnerStore?.shopName,
+    partnerStore?.logoUrl,
+    partnerStore?.description,
+    partnerStore?.websiteUrl,
+    partnerStore?.templateId,
+  ]);
 
   const logoInputRef = useRef<HTMLInputElement | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
 
-  const fallbackPreset = PRESET_BRANDS[brandIdx] ?? PRESET_BRANDS[0];
-  const preset: PresetStoreBrand = partnerStore
-    ? {
-        id: 'partner-store',
-        name: partnerStore.shopName || 'Your Store',
-        monogram: getMonogram(partnerStore.shopName || 'Your Store'),
-        tagline: partnerStore.description?.trim() || 'Crafted for Your Neighbourhood',
-        shortDesc:
-          customDesc.trim() ||
-          partnerStore.description?.trim() ||
-          'Verified local products & same-day neighbourhood fulfilment.',
-        bannerPhoto:
-          partnerStore.products?.[0]?.image || '/images/catalog/electronics-headphones.jpg',
-        products:
-          partnerStore.products && partnerStore.products.length > 0
-            ? partnerStore.products
-            : fallbackPreset.products,
-      }
-    : fallbackPreset;
-
-  const displayProducts = [...customProducts, ...preset.products].slice(0, 3);
-  const activeHeadline = customDesc.trim() ? customDesc.trim() : preset.tagline;
+  const selectedTemplate = getStorefrontTemplate(selectedTemplateId);
+  const activeStoreName = shopName.trim() || partnerStore?.shopName || 'Your Brand Store';
+  const activeMonogram = getMonogram(activeStoreName);
+  const activeHeadline =
+    customDesc.trim() || 'Clean storefront tailored to your neighbourhood.';
+  const partnerRealProducts = (partnerStore?.products || []).filter((p) =>
+    Boolean(p?.name?.trim())
+  );
+  const displayProducts = [...customProducts, ...partnerRealProducts].slice(0, 3);
 
   const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -218,6 +137,7 @@ export default function AiStorefrontThreeSteps({
     const url = await uploadMediaOrDataUrl(file);
     if (url) setCustomLogoUrl(url);
     setUploadingLogo(false);
+    e.target.value = '';
   };
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -226,37 +146,136 @@ export default function AiStorefrontThreeSteps({
     setUploadingPhoto(true);
     const url = await uploadMediaOrDataUrl(file);
     if (url) {
-      const cleanName = file.name.replace(/\.[^/.]+$/, '').slice(0, 18) || 'New Listing';
+      const cleanName =
+        itemTitle.trim() || file.name.replace(/\.[^/.]+$/, '').slice(0, 24) || 'Store Item';
+      const formattedPrice = itemPrice.trim()
+        ? itemPrice.trim().startsWith('₹')
+          ? itemPrice.trim()
+          : `₹${itemPrice.trim()}`
+        : '₹999';
       setCustomProducts((prev) => [
-        { name: cleanName, price: '₹1,499', image: url },
+        { name: cleanName, price: formattedPrice, image: url },
         ...prev,
       ]);
+      setItemTitle('');
+      setItemPrice('');
     }
     setUploadingPhoto(false);
+    e.target.value = '';
   };
 
-  const handleAddSamplePhoto = () => {
-    if (isPartnerMode) {
-      photoInputRef.current?.click();
+  const handleRemoveProduct = (idx: number) => {
+    if (idx < customProducts.length) {
+      setCustomProducts((prev) => prev.filter((_, i) => i !== idx));
+    }
+  };
+
+  const handleLandingPublish = async () => {
+    setPublishNotice(null);
+    if (partnerStore?.onPublishStorefront) {
+      await partnerStore.onPublishStorefront({
+        shopName: activeStoreName,
+        logoUrl: customLogoUrl,
+        description: customDesc.trim() || activeHeadline,
+        websiteUrl: customWebsite.trim(),
+        templateId: selectedTemplate.id,
+        addedProducts: customProducts,
+      });
+      setPublishNotice({
+        type: 'success',
+        text: `Published "${activeStoreName}" with ${selectedTemplate.name} to your storefront and main landing page.`,
+      });
       return;
     }
-    const sample = EXTRA_CATALOG_PHOTOS[extraIdx % EXTRA_CATALOG_PHOTOS.length];
-    setExtraIdx((prev) => prev + 1);
-    setCustomProducts((prev) => [sample, ...prev]);
+
+    const nameToSave = shopName.trim();
+    if (nameToSave.length < 2) {
+      setPublishNotice({
+        type: 'error',
+        text: 'Please enter your Store Name in Step 1 before publishing to the main landing page.',
+      });
+      return;
+    }
+
+    const websiteToSave = customWebsite.trim();
+    if (websiteToSave && !/^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(websiteToSave)) {
+      setPublishNotice({
+        type: 'error',
+        text: 'Store Website URL must start with http:// or https://',
+      });
+      return;
+    }
+
+    setPublishingLocal(true);
+    try {
+      const payload: PublishedAiStorefront = {
+        id: `storefront-${nameToSave.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+        shopName: nameToSave,
+        description: customDesc.trim() || activeHeadline,
+        websiteUrl: websiteToSave || undefined,
+        logoUrl: customLogoUrl,
+        templateId: selectedTemplate.id,
+        products: displayProducts.map((p) => ({
+          name: p.name,
+          price: p.price,
+          image: p.image,
+        })),
+        publishedAt: new Date().toISOString(),
+      };
+
+      const res = await fetch('/api/storefronts/published', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      if (res.ok) {
+        const json = await res.json();
+        saveLocalPublishedStorefront(json.storefront || payload);
+        setPublishNotice({
+          type: 'success',
+          text: `"${nameToSave}" (${selectedTemplate.name}) is now published live on the Needora main landing page!`,
+        });
+      } else {
+        saveLocalPublishedStorefront({ ...payload, localOnly: true });
+        setPublishNotice({
+          type: 'success',
+          text: `"${nameToSave}" (${selectedTemplate.name}) is published on your Needora main landing page below. Sign in to sync it globally.`,
+        });
+      }
+
+      if (typeof document !== 'undefined') {
+        setTimeout(() => {
+          document.getElementById('published-storefronts')?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start',
+          });
+        }, 120);
+      }
+    } catch {
+      setPublishNotice({
+        type: 'error',
+        text: 'Unable to publish storefront right now. Please try again.',
+      });
+    } finally {
+      setPublishingLocal(false);
+    }
   };
+
+  const isBusy = Boolean(partnerStore?.saving || publishingLocal);
 
   return (
     <section
       aria-label="Launch Your AI Storefront With Just Three Inputs"
       className={
         embedded
-          ? 'relative overflow-hidden rounded-2xl border border-[rgba(88,70,50,0.16)] bg-[#FBF7F0] p-6 sm:p-8'
+          ? 'relative overflow-hidden rounded-2xl border border-[rgba(88,70,50,0.16)] bg-[#FBF7F0] p-5 sm:p-8'
           : 'relative overflow-hidden border-b border-[rgba(88,70,50,0.16)] bg-gradient-to-b from-[#FBF7F0] via-[#FAF3E3]/70 to-[#FBF7F0] py-16 sm:py-20'
       }
     >
       <div className={embedded ? '' : 'premium-container'}>
         {/* Centered Header */}
-        <div className="mx-auto max-w-3xl text-center space-y-3 mb-12 sm:mb-14">
+        <div className="mx-auto max-w-3xl text-center space-y-3 mb-10 sm:mb-12">
           <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-[#584632]">
             NEEDORA AI STOREFRONT BUILDER
           </span>
@@ -264,8 +283,8 @@ export default function AiStorefrontThreeSteps({
             Launch Your AI Storefront With Just Three Inputs
           </h2>
           <p className="text-sm sm:text-[15.5px] leading-relaxed text-[#6E5A47] max-w-2xl mx-auto">
-            Upload your logo, product photos, and business details. Needora creates your branded
-            storefront and publishes it across web, mobile, and neighbourhood discovery.
+            Enter your store details, upload your own photos if needed, pick a clean template below,
+            and publish directly onto the Needora main landing page.
           </p>
         </div>
 
@@ -273,59 +292,38 @@ export default function AiStorefrontThreeSteps({
         <div className="relative mx-auto grid max-w-5xl grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-4">
           {/* LEFT: Interactive 3 Input Cards */}
           <div className="lg:col-span-6 space-y-5 relative z-10">
-            {/* STEP 1: Upload Your Logo */}
+            {/* STEP 1: Store Name & Logo */}
             <div className="rounded-2xl border border-[rgba(88,70,50,0.16)] bg-white p-5 shadow-[0_10px_28px_-22px_rgba(17,24,39,0.12)] transition-all hover:border-[#584632]/40">
-              <div className="flex items-center justify-between gap-4">
-                <div className="space-y-1">
+              <div className="flex items-start justify-between gap-4">
+                <div className="space-y-2 flex-1 min-w-0">
                   <span className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#584632]">
                     STEP 1
                   </span>
                   <h3 className="font-serif text-lg sm:text-xl font-bold text-[#584632]">
-                    Upload your Logo
+                    Store Name &amp; Logo
                   </h3>
-                  <p className="text-xs text-[#6E5A47]">
-                    {isPartnerMode
-                      ? 'PNG, JPG, or SVG — updates your live Needora store branding'
-                      : 'PNG or SVG, any size — or try a sample brand below'}
-                  </p>
-                  {isPartnerMode ? (
-                    <div className="flex flex-wrap items-center gap-1.5 pt-2">
-                      <span className="rounded-full bg-[#584632] px-2.5 py-1 text-[10px] font-bold text-white">
-                        {preset.name}
-                      </span>
-                      {customLogoUrl && partnerStore?.logoUrl && customLogoUrl !== partnerStore.logoUrl && (
-                        <button
-                          type="button"
-                          onClick={() => setCustomLogoUrl(partnerStore.logoUrl || null)}
-                          className="rounded-full border border-[rgba(88,70,50,0.16)] bg-white px-2.5 py-1 text-[10px] font-bold text-[#6E5A47] hover:border-[#584632] hover:text-[#584632] cursor-pointer"
-                        >
-                          Reset Logo
-                        </button>
-                      )}
-                    </div>
-                  ) : (
-                    <div className="flex flex-wrap items-center gap-1.5 pt-2">
-                      {PRESET_BRANDS.map((b, idx) => (
-                        <button
-                          key={b.id}
-                          type="button"
-                          onClick={() => {
-                            setBrandIdx(idx);
-                            setCustomLogoUrl(null);
-                            setCustomProducts([]);
-                            setCustomDesc('');
-                          }}
-                          className={`rounded-full px-2.5 py-1 text-[10px] font-bold transition-colors cursor-pointer ${
-                            brandIdx === idx && !customLogoUrl
-                              ? 'bg-[#584632] text-white'
-                              : 'border border-[rgba(88,70,50,0.16)] bg-white text-[#6E5A47] hover:border-[#584632] hover:text-[#584632]'
-                          }`}
-                        >
-                          {b.name}
-                        </button>
-                      ))}
-                    </div>
-                  )}
+                  <input
+                    type="text"
+                    value={shopName}
+                    onChange={(e) => setShopName(e.target.value)}
+                    placeholder="Enter your Store Name (e.g. Zilaniii Kitchen)"
+                    maxLength={80}
+                    className="w-full rounded-xl border border-[rgba(88,70,50,0.25)] bg-white px-3.5 py-2 text-xs font-semibold text-[#584632] placeholder:text-[#8C7560] focus:border-[#584632] focus:outline-none"
+                  />
+                  <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                    <span className="text-[11px] text-[#6E5A47]">
+                      PNG, JPG, or SVG — optional custom logo
+                    </span>
+                    {customLogoUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setCustomLogoUrl(null)}
+                        className="rounded-full border border-[rgba(88,70,50,0.2)] bg-[#FAF3E3] px-2.5 py-0.5 text-[10px] font-bold text-[#584632] hover:bg-[#584632] hover:text-white cursor-pointer"
+                      >
+                        Remove Logo
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 <button
@@ -344,8 +342,14 @@ export default function AiStorefrontThreeSteps({
                     />
                   ) : (
                     <>
-                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#584632] font-serif text-sm font-bold text-white shadow-sm">
-                        {preset.monogram}
+                      <span
+                        style={{
+                          backgroundColor: selectedTemplate.accentColor,
+                          color: selectedTemplate.accentText,
+                        }}
+                        className="flex h-9 w-9 items-center justify-center rounded-xl font-serif text-sm font-bold shadow-sm"
+                      >
+                        {activeMonogram}
                       </span>
                       <span className="inline-flex items-center gap-1 text-[9px] font-bold text-[#584632]">
                         <Upload className="h-2.5 w-2.5" /> Upload
@@ -364,29 +368,51 @@ export default function AiStorefrontThreeSteps({
               </div>
             </div>
 
-            {/* STEP 2: Add Product Photos */}
+            {/* STEP 2: Upload Your Own Photos (Zero Stock Photos) */}
             <div className="rounded-2xl border border-[rgba(88,70,50,0.16)] bg-white p-5 shadow-[0_10px_28px_-22px_rgba(17,24,39,0.12)] transition-all hover:border-[#584632]/40 sm:ml-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="space-y-1">
+                <div className="space-y-2 flex-1 min-w-0">
                   <span className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#584632]">
                     STEP 2
                   </span>
                   <h3 className="font-serif text-lg sm:text-xl font-bold text-[#584632]">
-                    Add Product Photos
+                    Add Your Photos (Optional)
                   </h3>
                   <p className="text-xs text-[#6E5A47]">
-                    Click + to add live catalog items or upload your own
+                    No stock images added — upload only your own product photos if needed.
                   </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      type="text"
+                      value={itemTitle}
+                      onChange={(e) => setItemTitle(e.target.value)}
+                      placeholder="Item name (optional)"
+                      maxLength={40}
+                      className="rounded-lg border border-[rgba(88,70,50,0.2)] px-2.5 py-1.5 text-[11px] text-[#584632] placeholder:text-[#8C7560] focus:border-[#584632] focus:outline-none"
+                    />
+                    <input
+                      type="text"
+                      value={itemPrice}
+                      onChange={(e) => setItemPrice(e.target.value)}
+                      placeholder="Price e.g. 299"
+                      maxLength={15}
+                      className="rounded-lg border border-[rgba(88,70,50,0.2)] px-2.5 py-1.5 text-[11px] text-[#584632] placeholder:text-[#8C7560] focus:border-[#584632] focus:outline-none"
+                    />
+                  </div>
                   <button
                     type="button"
                     onClick={() => photoInputRef.current?.click()}
                     disabled={uploadingPhoto}
-                    className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-bold text-[#584632] hover:underline cursor-pointer disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#584632]/25 bg-[#FAF3E3] px-3 py-1.5 text-[11px] font-bold text-[#584632] hover:bg-[#584632] hover:text-white transition-colors cursor-pointer disabled:opacity-60"
                   >
                     {uploadingPhoto ? (
-                      <><Loader2 className="h-3 w-3 animate-spin" /> Uploading...</>
+                      <>
+                        <Loader2 className="h-3 w-3 animate-spin" /> Uploading...
+                      </>
                     ) : (
-                      <><Upload className="h-3 w-3" /> Upload from device</>
+                      <>
+                        <Upload className="h-3 w-3" /> Upload from device
+                      </>
                     )}
                   </button>
                   <input
@@ -399,23 +425,35 @@ export default function AiStorefrontThreeSteps({
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 shrink-0">
-                  {displayProducts.slice(0, 3).map((item, idx) => (
+                <div className="flex flex-wrap sm:grid sm:grid-cols-2 gap-2 shrink-0">
+                  {customProducts.slice(0, 3).map((item, idx) => (
                     <div
                       key={`${item.name}-${idx}`}
-                      className="h-14 w-14 overflow-hidden rounded-xl border border-[rgba(88,70,50,0.16)] bg-white shadow-sm"
+                      className="relative h-14 w-14 overflow-hidden rounded-xl border border-[rgba(88,70,50,0.2)] bg-white shadow-sm"
                     >
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        className="h-full w-full object-cover"
-                      />
+                      {item.image ? (
+                        <img src={item.image} alt={item.name} className="h-full w-full object-cover" />
+                      ) : (
+                        <span className="flex h-full w-full items-center justify-center text-[10px] font-bold text-[#584632]">
+                          {getMonogram(item.name)}
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveProduct(idx)}
+                        title="Remove photo"
+                        aria-label={`Remove ${item.name}`}
+                        className="absolute top-0.5 right-0.5 h-4 w-4 rounded-full bg-black/70 text-white flex items-center justify-center hover:bg-rose-600 cursor-pointer"
+                      >
+                        <X className="w-2.5 h-2.5" />
+                      </button>
                     </div>
                   ))}
                   <button
                     type="button"
-                    onClick={handleAddSamplePhoto}
-                    title="Add another product photo to live preview"
+                    onClick={() => photoInputRef.current?.click()}
+                    title="Upload your product photo"
+                    aria-label="Add product photo from device"
                     className="flex h-14 w-14 items-center justify-center rounded-xl border-2 border-dashed border-[#584632]/40 bg-white text-[#584632] transition-colors hover:border-[#584632] hover:bg-[#584632] hover:text-white cursor-pointer"
                   >
                     <Plus className="h-5 w-5" />
@@ -424,7 +462,7 @@ export default function AiStorefrontThreeSteps({
               </div>
             </div>
 
-            {/* STEP 3: Short Description */}
+            {/* STEP 3: Short Description & Website */}
             <div className="rounded-2xl border border-[rgba(88,70,50,0.16)] bg-white p-5 shadow-[0_10px_28px_-22px_rgba(17,24,39,0.12)] transition-all hover:border-[#584632]/40">
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
@@ -433,22 +471,22 @@ export default function AiStorefrontThreeSteps({
                       STEP 3
                     </span>
                     <h3 className="font-serif text-lg sm:text-xl font-bold text-[#584632]">
-                      Short Description
+                      Short Description &amp; Website
                     </h3>
                   </div>
-                  <span className="text-[11px] font-semibold text-[#584632]">
+                  <span className="text-[11px] font-semibold text-[#C8792C]">
                     Live Sync
                   </span>
                 </div>
                 <p className="text-xs text-[#6E5A47]">
-                  A line or two is enough — type below to watch your phone storefront update live
+                  A line or two is enough — updates your mobile preview and landing card instantly.
                 </p>
                 <input
                   type="text"
                   value={customDesc}
                   onChange={(e) => setCustomDesc(e.target.value)}
-                  placeholder={preset.tagline}
-                  maxLength={42}
+                  placeholder="Describe your store or specialty (e.g. Fresh homestyle meals & takeaway)"
+                  maxLength={90}
                   className="w-full rounded-xl border border-[rgba(88,70,50,0.25)] bg-white px-3.5 py-2.5 text-xs font-medium text-[#584632] placeholder:text-[#8C7560] focus:border-[#584632] focus:outline-none"
                 />
                 <div className="relative pt-1">
@@ -519,9 +557,15 @@ export default function AiStorefrontThreeSteps({
             </svg>
           </div>
 
-          {/* RIGHT: Live Branded Mobile Storefront Phone Preview */}
+          {/* RIGHT: Live Branded Mobile Storefront Phone Preview (Picture-Free by Default, Template-Styled) */}
           <div className="lg:col-span-4 flex flex-col items-center">
-            <div className="w-full max-w-[308px] rounded-[34px] border-[6px] border-[#584632] bg-white p-3.5 shadow-[0_26px_60px_-24px_rgba(17,24,39,0.22)]">
+            <div
+              style={{
+                backgroundColor: selectedTemplate.surfaceBg,
+                borderColor: selectedTemplate.accentColor,
+              }}
+              className="w-full max-w-[310px] rounded-[34px] border-[6px] p-3.5 shadow-[0_26px_60px_-24px_rgba(17,24,39,0.22)] transition-colors duration-300"
+            >
               {/* Phone Top Brand Row */}
               <div className="flex items-center justify-between pb-2.5">
                 <div className="flex items-center gap-2 min-w-0">
@@ -529,123 +573,223 @@ export default function AiStorefrontThreeSteps({
                     <img
                       src={customLogoUrl}
                       alt="Store logo"
-                      className="h-6 w-6 rounded-md object-contain"
+                      className="h-6 w-6 rounded-md object-contain bg-white"
                     />
                   ) : (
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#584632] font-serif text-[10px] font-bold text-white">
-                      {preset.monogram}
+                    <span
+                      style={{
+                        backgroundColor: selectedTemplate.accentColor,
+                        color: selectedTemplate.accentText,
+                      }}
+                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md font-serif text-[10px] font-bold"
+                    >
+                      {activeMonogram}
                     </span>
                   )}
-                  <span className="truncate font-serif text-sm font-bold text-[#584632]">
-                    {preset.name}
+                  <span
+                    style={{ color: selectedTemplate.textPrimary }}
+                    className="truncate font-serif text-sm font-bold"
+                  >
+                    {activeStoreName}
                   </span>
                 </div>
-                <span className="relative inline-flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#584632] border border-[rgba(88,70,50,0.16)]">
+                <span
+                  style={{
+                    backgroundColor: selectedTemplate.cardBg,
+                    color: selectedTemplate.accentColor,
+                    borderColor: selectedTemplate.borderColor,
+                  }}
+                  className="relative inline-flex h-7 w-7 items-center justify-center rounded-full border"
+                >
                   <Bell className="h-3.5 w-3.5" />
                 </span>
               </div>
 
               {/* Phone Search Bar */}
-              <div className="mb-3 flex items-center gap-2 rounded-full border border-[rgba(88,70,50,0.16)] bg-[#FAF3E3] px-3 py-1.5 text-[10px] text-[#6E5A47]">
+              <div
+                style={{
+                  backgroundColor: selectedTemplate.bannerBg,
+                  borderColor: selectedTemplate.borderColor,
+                  color: selectedTemplate.textMuted,
+                }}
+                className="mb-3 flex items-center gap-2 rounded-full border px-3 py-1.5 text-[10px]"
+              >
                 <Search className="h-3 w-3" />
-                <span>Search products...</span>
+                <span>Search {activeStoreName}...</span>
               </div>
 
-              {/* Phone Clean White Hero Card + Blue Explore Button */}
-              <div className="relative overflow-hidden rounded-2xl border border-[rgba(88,70,50,0.16)] bg-[#FAF3E3] p-3.5 text-[#584632]">
-                <div className="grid grid-cols-12 items-center gap-2">
-                  <div className="col-span-7 space-y-2">
-                    <p className="font-serif text-[14px] font-bold leading-tight text-[#584632]">
-                      {activeHeadline}
-                    </p>
-                    <p className="text-[9px] leading-snug text-[#6E5A47] line-clamp-2">
-                      {preset.shortDesc}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="inline-block rounded-full bg-[#584632] px-3 py-0.5 text-[9px] font-bold text-white">
-                        Explore
-                      </span>
-                      {customWebsite.trim() && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[#584632]/25 bg-white px-2.5 py-0.5 text-[8.5px] font-semibold text-[#584632] max-w-[110px] truncate">
-                          <Globe className="h-2.5 w-2.5 shrink-0 text-[#C8792C]" />
-                          <span className="truncate">
-                            {customWebsite.trim().replace(/^https?:\/\//i, '').replace(/\/$/, '')}
-                          </span>
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <div className="col-span-5 h-20 overflow-hidden rounded-xl border border-[rgba(88,70,50,0.16)]">
-                    <img
-                      src={displayProducts[0]?.image || preset.bannerPhoto}
-                      alt={preset.name}
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Phone Mini Categories */}
-              <div className="mt-3">
-                <p className="text-[10px] font-bold text-[#584632] mb-2">Categories</p>
-                <div className="grid grid-cols-5 gap-1.5 text-center">
-                  {[
-                    { icon: Laptop, label: 'Tech' },
-                    { icon: Smartphone, label: 'Mobile' },
-                    { icon: Watch, label: 'Style' },
-                    { icon: Sparkles, label: 'Care' },
-                    { icon: Zap, label: 'Deals' },
-                  ].map((cat) => {
-                    const Icon = cat.icon;
-                    return (
-                      <div key={cat.label} className="flex flex-col items-center gap-1">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[rgba(88,70,50,0.16)] bg-white text-[#584632]">
-                          <Icon className="h-3.5 w-3.5" />
-                        </span>
-                        <span className="text-[8.5px] font-semibold text-[#6E5A47]">
-                          {cat.label}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Phone Hot Sales Cards */}
-              <div className="mt-3">
-                <div className="flex items-center justify-between mb-1.5">
-                  <p className="text-[10px] font-bold text-[#584632]">Hot sales</p>
-                  <span className="flex items-center gap-1">
-                    <span className="h-1 w-3 rounded-full bg-[#584632]" />
-                    <span className="h-1 w-1 rounded-full bg-[rgba(88,70,50,0.25)]" />
-                    <span className="h-1 w-1 rounded-full bg-[rgba(88,70,50,0.25)]" />
+              {/* Phone Clean Typographic Template Hero Card (No Stock Photos) */}
+              <div
+                style={{
+                  backgroundColor: selectedTemplate.bannerBg,
+                  borderColor: selectedTemplate.borderColor,
+                  color: selectedTemplate.textPrimary,
+                }}
+                className="relative overflow-hidden rounded-2xl border p-3.5 transition-colors duration-300"
+              >
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <span
+                    style={{
+                      backgroundColor: selectedTemplate.badgeBg,
+                      color: selectedTemplate.badgeTextColor,
+                    }}
+                    className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[8px] font-extrabold uppercase tracking-wider"
+                  >
+                    <Sparkles className="h-2.5 w-2.5" /> {selectedTemplate.badgeText} Theme
+                  </span>
+                  <span
+                    style={{ color: selectedTemplate.textMuted }}
+                    className="text-[8.5px] font-semibold"
+                  >
+                    Verified Local
                   </span>
                 </div>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {displayProducts.map((prod, idx) => (
-                    <div
-                      key={`${prod.name}-${idx}`}
-                      className="rounded-xl border border-[rgba(88,70,50,0.16)] bg-white p-1.5"
+
+                <p
+                  style={{ color: selectedTemplate.textPrimary }}
+                  className="font-serif text-[14px] font-bold leading-snug"
+                >
+                  {activeHeadline}
+                </p>
+
+                <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                  <span
+                    style={{
+                      backgroundColor: selectedTemplate.accentColor,
+                      color: selectedTemplate.accentText,
+                    }}
+                    className="inline-block rounded-full px-3 py-0.5 text-[9px] font-bold"
+                  >
+                    Explore Store
+                  </span>
+                  {customWebsite.trim() && (
+                    <span
+                      style={{
+                        backgroundColor: selectedTemplate.cardBg,
+                        color: selectedTemplate.textPrimary,
+                        borderColor: selectedTemplate.borderColor,
+                      }}
+                      className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[8.5px] font-semibold max-w-[125px] truncate"
                     >
-                      <div className="h-12 w-full overflow-hidden rounded-lg bg-[#FAF3E3]">
-                        <img
-                          src={prod.image}
-                          alt={prod.name}
-                          className="h-full w-full object-cover"
-                        />
-                      </div>
-                      <p className="mt-1 truncate text-[8.5px] font-semibold text-[#584632]">
-                        {prod.name}
-                      </p>
-                      <p className="text-[9px] font-extrabold text-[#584632]">{prod.price}</p>
-                    </div>
-                  ))}
+                      <Globe className="h-2.5 w-2.5 shrink-0" />
+                      <span className="truncate">
+                        {customWebsite.trim().replace(/^https?:\/\//i, '').replace(/\/$/, '')}
+                      </span>
+                    </span>
+                  )}
                 </div>
+              </div>
+
+              {/* Phone Featured Items / Clean Template Layout Blocks */}
+              <div className="mt-3">
+                <div className="flex items-center justify-between mb-1.5">
+                  <p style={{ color: selectedTemplate.textPrimary }} className="text-[10px] font-bold">
+                    {displayProducts.length > 0 ? 'Store Catalogue' : 'Template Layout Slots'}
+                  </p>
+                  <span style={{ color: selectedTemplate.textMuted }} className="text-[8.5px] font-semibold">
+                    {selectedTemplate.name.split(' ')[0]}
+                  </span>
+                </div>
+
+                {displayProducts.length > 0 ? (
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {displayProducts.map((prod, idx) => (
+                      <div
+                        key={`${prod.name}-${idx}`}
+                        style={{
+                          backgroundColor: selectedTemplate.cardBg,
+                          borderColor: selectedTemplate.borderColor,
+                        }}
+                        className="rounded-xl border p-1.5"
+                      >
+                        {prod.image ? (
+                          <div
+                            style={{ backgroundColor: selectedTemplate.pillBg }}
+                            className="h-12 w-full overflow-hidden rounded-lg"
+                          >
+                            <img
+                              src={prod.image}
+                              alt={prod.name}
+                              className="h-full w-full object-cover"
+                            />
+                          </div>
+                        ) : (
+                          <div
+                            style={{
+                              backgroundColor: selectedTemplate.pillBg,
+                              color: selectedTemplate.accentColor,
+                            }}
+                            className="h-10 w-full rounded-lg flex items-center justify-center font-serif text-[10px] font-bold"
+                          >
+                            {getMonogram(prod.name)}
+                          </div>
+                        )}
+                        <p
+                          style={{ color: selectedTemplate.textPrimary }}
+                          className="mt-1 truncate text-[8.5px] font-semibold"
+                        >
+                          {prod.name}
+                        </p>
+                        <p
+                          style={{ color: selectedTemplate.accentColor }}
+                          className="text-[9px] font-extrabold"
+                        >
+                          {prod.price}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {['Featured', 'Popular', 'Specials'].map((slot, idx) => (
+                      <div
+                        key={slot}
+                        style={{
+                          backgroundColor: selectedTemplate.cardBg,
+                          borderColor: selectedTemplate.borderColor,
+                        }}
+                        className="rounded-xl border p-2 text-center space-y-1"
+                      >
+                        <div
+                          style={{
+                            backgroundColor: selectedTemplate.pillBg,
+                            color: selectedTemplate.accentColor,
+                          }}
+                          className="h-8 w-full rounded-lg flex items-center justify-center text-[9px] font-bold"
+                        >
+                          0{idx + 1}
+                        </div>
+                        <p
+                          style={{ color: selectedTemplate.textPrimary }}
+                          className="text-[8.5px] font-bold truncate"
+                        >
+                          {slot}
+                        </p>
+                        <p style={{ color: selectedTemplate.textMuted }} className="text-[7.5px]">
+                          Clean Card
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* Phone Bottom Nav Bar */}
-              <div className="mt-3 flex items-center justify-around rounded-2xl border border-[rgba(88,70,50,0.16)] bg-white py-2 text-[#6E5A47]">
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#584632] px-2.5 py-1 text-[9px] font-bold text-white">
+              <div
+                style={{
+                  backgroundColor: selectedTemplate.cardBg,
+                  borderColor: selectedTemplate.borderColor,
+                  color: selectedTemplate.textMuted,
+                }}
+                className="mt-3 flex items-center justify-around rounded-2xl border py-2"
+              >
+                <span
+                  style={{
+                    backgroundColor: selectedTemplate.accentColor,
+                    color: selectedTemplate.accentText,
+                  }}
+                  className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[9px] font-bold"
+                >
                   <Home className="h-3 w-3" /> Home
                 </span>
                 <ShoppingBag className="h-3.5 w-3.5" />
@@ -654,50 +798,182 @@ export default function AiStorefrontThreeSteps({
               </div>
             </div>
 
-            {partnerStore?.onPublishStorefront ? (
-              <button
-                type="button"
-                disabled={partnerStore.saving}
-                onClick={() =>
-                  void partnerStore.onPublishStorefront?.({
-                    logoUrl: customLogoUrl,
-                    description: customDesc,
-                    websiteUrl: customWebsite.trim(),
-                    addedProducts: customProducts,
-                  })
-                }
-                className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#584632] px-6 py-3 text-xs sm:text-sm font-bold text-white shadow-[0_12px_26px_-10px_rgba(91, 70, 50,0.45)] transition-all hover:bg-[#C8792C] hover:-translate-y-0.5 disabled:opacity-60 cursor-pointer"
-              >
-                <span>{partnerStore.saving ? 'Saving Storefront...' : 'Save & Publish to Storefront'}</span>
-                {partnerStore.saving ? (
-                  <Loader2 className="h-4 w-4 animate-spin text-white" />
-                ) : (
-                  <ArrowRight className="h-4 w-4 text-white" />
-                )}
-              </button>
-            ) : (
+            <button
+              type="button"
+              disabled={isBusy}
+              onClick={() => void handleLandingPublish()}
+              style={{
+                backgroundColor: selectedTemplate.accentColor,
+                color: selectedTemplate.accentText,
+              }}
+              className="mt-5 inline-flex items-center gap-2 rounded-full px-6 py-3 text-xs sm:text-sm font-bold shadow-[0_12px_26px_-10px_rgba(88,70,50,0.45)] transition-all hover:opacity-90 hover:-translate-y-0.5 disabled:opacity-60 cursor-pointer"
+            >
+              <span>
+                {isBusy
+                  ? 'Publishing Storefront...'
+                  : partnerStore?.onPublishStorefront
+                    ? 'Save & Publish to Landing Page'
+                    : 'Publish Storefront to Landing Page'}
+              </span>
+              {isBusy ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <ArrowRight className="h-4 w-4" />
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Publish Confirmation Banner */}
+        {publishNotice && (
+          <div
+            role="status"
+            className={`mx-auto mt-6 max-w-4xl rounded-2xl border px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs font-semibold ${
+              publishNotice.type === 'success'
+                ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
+                : 'border-rose-300 bg-rose-50 text-rose-800'
+            }`}
+          >
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>{publishNotice.text}</span>
+            </div>
+            {publishNotice.type === 'success' && (
               <Link
-                href="/partner/retailer"
-                onClick={() => {
-                  try {
-                    sessionStorage.setItem(
-                      'needora_storefront_draft_v1',
-                      JSON.stringify({
-                        brandName: preset.name,
-                        description: customDesc.trim() || preset.tagline,
-                        websiteUrl: customWebsite.trim(),
-                      })
-                    );
-                  } catch {
-                    // Ignore storage errors
-                  }
-                }}
-                className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#584632] px-6 py-3 text-xs sm:text-sm font-bold text-white shadow-[0_12px_26px_-10px_rgba(88,70,50,0.45)] transition-all hover:bg-[#C8792C] hover:-translate-y-0.5"
+                href="/#published-storefronts"
+                className="inline-flex items-center gap-1 rounded-full bg-[#584632] px-3.5 py-1.5 text-[11px] font-bold text-white hover:bg-[#C8792C] transition-colors"
               >
-                <span>Publish Your AI Storefront Free</span>
-                <ArrowRight className="h-4 w-4 text-white" />
+                <Store className="w-3 h-3" />
+                <span>View on Main Landing Page</span>
               </Link>
             )}
+          </div>
+        )}
+
+        {/* BELOW: Selectable Storefront Templates (Clean UI Cards — Zero Stock Photos) */}
+        <div className="mx-auto mt-12 max-w-5xl rounded-3xl border border-[rgba(88,70,50,0.16)] bg-white p-5 sm:p-7 shadow-[0_14px_34px_-24px_rgba(88,70,50,0.16)]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 pb-4 border-b border-[rgba(88,70,50,0.12)]">
+            <div className="space-y-1">
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#C8792C]">
+                <LayoutTemplate className="w-3.5 h-3.5" /> STOREFRONT TEMPLATES
+              </span>
+              <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#584632]">
+                Select a Template to Preview &amp; Publish
+              </h3>
+            </div>
+            <span className="text-xs font-semibold text-[#6E5A47]">
+              Active: <strong className="text-[#584632]">{selectedTemplate.name}</strong>
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {STOREFRONT_TEMPLATES.map((tpl) => {
+              const isSelected = selectedTemplate.id === tpl.id;
+              return (
+                <button
+                  key={tpl.id}
+                  type="button"
+                  onClick={() => setSelectedTemplateId(tpl.id)}
+                  className={`group text-left rounded-2xl border p-3.5 transition-all cursor-pointer ${
+                    isSelected
+                      ? 'border-[#584632] ring-2 ring-[#C8792C]/35 bg-[#FAF4E8]/60 shadow-sm'
+                      : 'border-[rgba(88,70,50,0.16)] bg-[#FFFCF7] hover:border-[#584632]/45'
+                  }`}
+                >
+                  {/* Mini Pure-UI Template Wireframe Preview (No Pictures) */}
+                  <div
+                    style={{
+                      backgroundColor: tpl.surfaceBg,
+                      borderColor: tpl.borderColor,
+                    }}
+                    className="rounded-xl border p-2.5 space-y-2 mb-3"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span
+                          style={{ backgroundColor: tpl.accentColor, color: tpl.accentText }}
+                          className="h-4 w-4 rounded-md text-[8px] font-bold flex items-center justify-center shrink-0"
+                        >
+                          {activeMonogram}
+                        </span>
+                        <span
+                          style={{ color: tpl.textPrimary }}
+                          className="text-[10px] font-bold truncate"
+                        >
+                          {activeStoreName}
+                        </span>
+                      </div>
+                      <span
+                        style={{ backgroundColor: tpl.badgeBg, color: tpl.badgeTextColor }}
+                        className="rounded-full px-1.5 py-0.5 text-[7.5px] font-bold uppercase"
+                      >
+                        {tpl.badgeText}
+                      </span>
+                    </div>
+
+                    <div
+                      style={{
+                        backgroundColor: tpl.bannerBg,
+                        borderColor: tpl.borderColor,
+                      }}
+                      className="rounded-lg border px-2.5 py-2 flex items-center justify-between gap-2"
+                    >
+                      <span
+                        style={{ color: tpl.textPrimary }}
+                        className="text-[9px] font-bold truncate"
+                      >
+                        {customDesc.trim() || 'Headline Banner'}
+                      </span>
+                      <span
+                        style={{ backgroundColor: tpl.accentColor, color: tpl.accentText }}
+                        className="rounded-full px-2 py-0.5 text-[7.5px] font-bold shrink-0"
+                      >
+                        Explore
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {[1, 2, 3].map((slot) => (
+                        <div
+                          key={slot}
+                          style={{
+                            backgroundColor: tpl.cardBg,
+                            borderColor: tpl.borderColor,
+                          }}
+                          className="rounded-md border p-1.5 flex flex-col gap-1"
+                        >
+                          <span
+                            style={{ backgroundColor: tpl.pillBg }}
+                            className="h-2.5 w-full rounded"
+                          />
+                          <span
+                            style={{ backgroundColor: tpl.borderColor }}
+                            className="h-1.5 w-3/4 rounded"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Template Label + Active Indicator */}
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="text-xs font-bold text-[#2F2116]">{tpl.name}</p>
+                      <p className="text-[11px] text-[#6E5A47] mt-0.5">{tpl.subtitle}</p>
+                    </div>
+                    <span
+                      className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        isSelected
+                          ? 'bg-[#584632] text-white'
+                          : 'bg-[#FAF3E3] text-[#6E5A47] group-hover:text-[#584632]'
+                      }`}
+                    >
+                      {isSelected ? 'Selected ✓' : 'Select'}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>

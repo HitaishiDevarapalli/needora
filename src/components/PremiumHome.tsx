@@ -25,6 +25,7 @@ import TrendingPicksAndStorefronts from '@/components/TrendingPicksAndStorefront
 import LatestMoviesSection from '@/components/LatestMoviesSection';
 import TodaysNewsSection from '@/components/TodaysNewsSection';
 import AiStorefrontThreeSteps from '@/components/AiStorefrontThreeSteps';
+import PublishedAiStorefronts from '@/components/PublishedAiStorefronts';
 import PublishedPromotions from '@/components/PublishedPromotions';
 import Footer from '@/components/Footer';
 import NeedoraLogo from '@/components/NeedoraLogo';
@@ -163,6 +164,7 @@ export default function PremiumHome() {
         <LuxuryReveal><TodaysNewsSection /></LuxuryReveal>
         <LuxuryReveal><StoreTemplateShowcase /></LuxuryReveal>
         <LuxuryReveal><AiStorefrontThreeSteps /></LuxuryReveal>
+        <PublishedAiStorefronts />
 
         <section className="local-edit-section">
           <div className="premium-container">

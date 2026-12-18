@@ -12,6 +12,7 @@ import GoogleMapsView from '@/components/maps/GoogleMapsView';
 import MediaUpload from '@/components/MediaUpload';
 import Dashboard3DBanner from '@/components/ui/Dashboard3DBanner';
 import AiStorefrontThreeSteps from '@/components/AiStorefrontThreeSteps';
+import { saveLocalPublishedStorefront, STOREFRONT_TEMPLATES } from '@/lib/storefrontTemplates';
 import {
   KpiStatCard,
   StatusBadge,
@@ -69,7 +70,14 @@ export default function RetailerPartnerDashboard() {
     await performClientSignOut('/login');
   };
 
-  const [shopForm, setShopForm] = useState({ name: '', description: '', logo: '', coverImage: '', websiteUrl: '' });
+  const [shopForm, setShopForm] = useState({
+    name: '',
+    description: '',
+    logo: '',
+    coverImage: '',
+    websiteUrl: '',
+    templateId: STOREFRONT_TEMPLATES[0].id,
+  });
   const [locForm, setLocForm] = useState({ address: '', locality: '', city: 'Nidamanuru', latitude: 16.4326, longitude: 80.6542 });
   const [productForm, setProductForm] = useState({
     name: '',
@@ -95,8 +103,10 @@ export default function RetailerPartnerDashboard() {
         setData(json);
         if (json.shop) {
           let storedSite = '';
+          let storedTpl = STOREFRONT_TEMPLATES[0].id;
           try {
             storedSite = localStorage.getItem(`needora_retailer_website_${json.shop.id}`) || '';
+            storedTpl = localStorage.getItem(`needora_retailer_template_${json.shop.id}`) || STOREFRONT_TEMPLATES[0].id;
           } catch {
             // Ignore storage errors
           }
@@ -106,6 +116,7 @@ export default function RetailerPartnerDashboard() {
             logo: json.shop.logo || '',
             coverImage: json.shop.coverImage || '',
             websiteUrl: json.shop.websiteUrl || storedSite,
+            templateId: storedTpl,
           });
           if (json.shop.branch) {
             setLocForm({
@@ -144,23 +155,27 @@ export default function RetailerPartnerDashboard() {
   };
 
   const publishStorefront = async (payload: {
+    shopName: string;
     logoUrl: string | null;
     description: string;
     websiteUrl: string;
-    addedProducts: { name: string; price: string; image: string }[];
+    templateId: string;
+    addedProducts: { name: string; price: string; image?: string }[];
   }) => {
     setSavingStorefront(true);
     try {
       const updatedProfile = {
         ...shopForm,
-        name: shopForm.name || data?.shop?.name || '',
+        name: payload.shopName?.trim() || shopForm.name || data?.shop?.name || '',
         logo: payload.logoUrl ?? shopForm.logo,
         description: payload.description.trim() || shopForm.description,
         websiteUrl: payload.websiteUrl ?? shopForm.websiteUrl,
+        templateId: payload.templateId || shopForm.templateId || STOREFRONT_TEMPLATES[0].id,
       };
       try {
         if (data?.shop?.id) {
           localStorage.setItem(`needora_retailer_website_${data.shop.id}`, updatedProfile.websiteUrl || '');
+          localStorage.setItem(`needora_retailer_template_${data.shop.id}`, updatedProfile.templateId);
         }
       } catch {
         // Ignore storage errors
@@ -180,7 +195,8 @@ export default function RetailerPartnerDashboard() {
         return;
       }
       for (const prod of payload.addedProducts) {
-        const numericPrice = Number(String(prod.price).replace(/[^0-9.]/g, '')) || 1499;
+        const numericPrice = Number(String(prod.price).replace(/[^0-9.]/g, '')) || 999;
+        const safeImagePath = prod.image && !prod.image.startsWith('data:') ? [prod.image] : [];
         await fetch('/api/retailer/dashboard', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -194,13 +210,47 @@ export default function RetailerPartnerDashboard() {
               sellingPrice: numericPrice,
               originalPrice: numericPrice,
               stockQuantity: 15,
-              imageUrl: prod.image,
+              image_paths: safeImagePath,
             },
           }),
         }).catch(() => null);
       }
+
+      const publishedPayload = {
+        id: data?.shop?.id || `retailer-${updatedProfile.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+        shopName: updatedProfile.name,
+        description: updatedProfile.description,
+        websiteUrl: updatedProfile.websiteUrl || '',
+        logoUrl: updatedProfile.logo || null,
+        templateId: updatedProfile.templateId,
+        city: data?.shop?.branch?.city || 'Nidamanuru',
+        category: data?.shop?.category || 'Local Store',
+        products: [
+          ...payload.addedProducts,
+          ...(data?.products || []).slice(0, 3).map((p: any) => ({
+            name: p.name || p.product_name || 'Product',
+            price: `₹${Number(p.sellingPrice ?? p.base_price ?? 0).toLocaleString('en-IN')}`,
+            image: p.imageUrl || p.image_url || undefined,
+          })),
+        ].slice(0, 6),
+        publishedAt: new Date().toISOString(),
+      };
+
+      const pubRes = await fetch('/api/storefronts/published', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(publishedPayload),
+      }).catch(() => null);
+
+      if (pubRes && pubRes.ok) {
+        const pubJson = await pubRes.json().catch(() => null);
+        saveLocalPublishedStorefront(pubJson?.storefront || publishedPayload);
+      } else {
+        saveLocalPublishedStorefront(publishedPayload);
+      }
+
       setShopForm(updatedProfile);
-      showToast('3-Step AI Storefront saved & published!');
+      showToast('AI Storefront saved & published to the main landing page!');
       await loadData();
     } finally {
       setSavingStorefront(false);
@@ -404,14 +454,15 @@ export default function RetailerPartnerDashboard() {
           <AiStorefrontThreeSteps
             embedded
             partnerStore={{
-              shopName: data?.shop?.name || 'Your Store',
+              shopName: shopForm.name || data?.shop?.name || 'Your Store',
               logoUrl: shopForm.logo || data?.shop?.logo || '',
               description: shopForm.description || data?.shop?.description || '',
               websiteUrl: shopForm.websiteUrl || data?.shop?.websiteUrl || '',
+              templateId: shopForm.templateId || STOREFRONT_TEMPLATES[0].id,
               products: (data?.products || []).slice(0, 3).map((p: any) => ({
                 name: p.name || p.product_name || 'Product',
                 price: `₹${Number(p.sellingPrice ?? p.base_price ?? 0).toLocaleString('en-IN')}`,
-                image: p.imageUrl || p.image_url || '/images/catalog/electronics-headphones.jpg',
+                image: p.imageUrl || p.image_url || undefined,
               })),
               saving: savingStorefront,
               onPublishStorefront: publishStorefront,
