@@ -284,6 +284,24 @@ export default function DoraAIWidget() {
 
     setIsLoading(true);
     try {
+      const historyPayload = (activeConv.messages || [])
+        .slice(-8)
+        .map((m) => {
+          const recSummary =
+            m.recommendations && m.recommendations.length > 0
+              ? '\n[Shown listings: ' +
+                m.recommendations
+                  .slice(0, 5)
+                  .map((r) => `${r.title} (${r.priceLabel})`)
+                  .join('; ') +
+                ']'
+              : '';
+          return {
+            role: m.sender === 'customer' ? ('user' as const) : ('assistant' as const),
+            content: `${m.text}${recSummary}`.slice(0, 800),
+          };
+        });
+
       const res = await fetch('/api/dora/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -292,6 +310,7 @@ export default function DoraAIWidget() {
           conversationId: accountId ? activeConv.serverId : undefined,
           language,
           city: getStoredCity(),
+          history: historyPayload,
         }),
       });
       const data = await res.json();
@@ -618,7 +637,7 @@ export default function DoraAIWidget() {
                     }`}
                   >
                     <div
-                      className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
+                      className={`max-w-[88%] whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
                         msg.sender === 'customer'
                           ? 'bg-[#584632] text-[#FFFFFF] font-medium rounded-br-sm shadow-xs'
                           : 'bg-white border border-[#584632]/15 text-[#2D2116] rounded-bl-sm shadow-xs'
