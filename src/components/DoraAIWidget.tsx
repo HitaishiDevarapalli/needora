@@ -643,7 +643,15 @@ export default function DoraAIWidget() {
                           : 'bg-white border border-[#584632]/15 text-[#2D2116] rounded-bl-sm shadow-xs'
                       }`}
                     >
-                      {msg.text}
+                      {msg.text.split(/(\*\*[^*\n]+\*\*)/g).map((part, idx) =>
+                        part.startsWith('**') && part.endsWith('**') && part.length > 4 ? (
+                          <strong key={idx} className="font-bold">
+                            {part.slice(2, -2)}
+                          </strong>
+                        ) : (
+                          <React.Fragment key={idx}>{part}</React.Fragment>
+                        )
+                      )}
                     </div>
 
                     {msg.recommendations && msg.recommendations.length > 0 && (
