@@ -9,21 +9,17 @@ import ProviderAvailability from '@/components/ProviderAvailability';
 import OwnerEnquiries from '@/components/OwnerEnquiries';
 import OwnerProfile from '@/components/OwnerProfile';
 import NeedoraLogo from '@/components/NeedoraLogo';
-import GoogleMapsView from '@/components/maps/GoogleMapsView';
 import Dashboard3DBanner from '@/components/ui/Dashboard3DBanner';
 import { KpiStatCard, StatusBadge } from '@/components/admin/AdminUiPrimitives';
 import {
   LayoutDashboard,
   Wrench,
-  MapPin,
   MessageSquare,
-  GitMerge,
   FileSignature,
   Clapperboard,
   Star,
   ArrowRightLeft,
   Loader2,
-  Eye,
   CheckCircle2,
   LogOut,
 } from 'lucide-react';
@@ -32,8 +28,6 @@ import { performClientSignOut } from '@/lib/auth/clientSignOut';
 type ServiceTab =
   | 'overview'
   | 'profile'
-  | 'locations'
-  | 'requests'
   | 'agreements'
   | 'reels'
   | 'reviews' | 'services' | 'appointments' | 'availability' | 'enquiries';
@@ -51,22 +45,6 @@ export default function ServicePartnerDashboard() {
     await performClientSignOut('/login');
   };
 
-  const [profileForm, setProfileForm] = useState({
-    name: '',
-    description: '',
-    skillsText: '',
-    workingHours: '08:00 AM - 08:00 PM',
-    serviceStatus: 'active',
-  });
-  const [locForm, setLocForm] = useState({
-    address: '',
-    city: 'Nidamanuru',
-    localitiesText: '',
-    latitude: 16.4326,
-    longitude: 80.6542,
-  });
-  const [reelForm, setReelForm] = useState({ caption: '', videoUrl: '' });
-
   const loadData = useCallback(async () => {
     setLoading(true);
     setAuthError(null);
@@ -77,25 +55,6 @@ export default function ServicePartnerDashboard() {
         setAuthError(json.error || 'Service Partner access restricted.');
       } else {
         setData(json);
-        const firstService = json.services?.[0];
-        if (json.profile) {
-          setProfileForm({
-            name: json.profile.name || '',
-            description: json.profile.description || '',
-            skillsText: (firstService?.skills || []).join(', '),
-            workingHours: firstService?.workingHours || '08:00 AM - 08:00 PM',
-            serviceStatus: firstService?.serviceStatus || 'active',
-          });
-          setLocForm({
-            address: json.profile.branch?.address || '',
-            city: json.profile.branch?.city || 'Nidamanuru',
-            localitiesText: (firstService?.serviceAreas || [])
-              .map((a: any) => a.locality || a.city)
-              .join(', '),
-            latitude: json.profile.branch?.latitude ?? 16.4326,
-            longitude: json.profile.branch?.longitude ?? 80.6542,
-          });
-        }
       }
     } finally {
       setLoading(false);
@@ -165,7 +124,6 @@ export default function ServicePartnerDashboard() {
   const countsMap: Partial<Record<ServiceTab, number>> = {
     enquiries: stats.serviceEnquiries || 0,
     appointments: stats.appointmentsCount || 0,
-    requests: stats.incomingRequirements || 0,
   };
   const sidebarItems: { id: ServiceTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: 'overview', label: 'Dashboard', icon: LayoutDashboard },
@@ -174,8 +132,6 @@ export default function ServicePartnerDashboard() {
     { id: 'availability', label: 'Arrival windows', icon: Wrench },
     { id: 'enquiries', label: 'Customer enquiries', icon: MessageSquare },
     { id: 'profile', label: 'Skills & Availability', icon: Wrench },
-    { id: 'locations', label: 'Service Locations', icon: MapPin },
-    { id: 'requests', label: 'Matched Requests', icon: GitMerge },
     { id: 'agreements', label: 'Service Agreements', icon: FileSignature },
     { id: 'reels', label: 'Service Reels', icon: Clapperboard },
     { id: 'reviews', label: 'Customer Reviews', icon: Star },
@@ -291,7 +247,7 @@ export default function ServicePartnerDashboard() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <KpiStatCard label="Bookings & Visits" value={stats.appointmentsCount || 0} icon={FileSignature} tone="navy" onClick={() => setTab('appointments')} />
             <KpiStatCard label="Customer Enquiries" value={stats.serviceEnquiries || 0} icon={MessageSquare} tone="sky" onClick={() => setTab('enquiries')} />
-            <KpiStatCard label="Pending Service Requests" value={stats.incomingRequirements || 0} icon={GitMerge} tone="orange" onClick={() => setTab('requests')} />
+            <KpiStatCard label="Pending Service Requests" value={stats.incomingRequirements || 0} icon={MessageSquare} tone="orange" onClick={() => setTab('enquiries')} />
             <KpiStatCard label="Successful Matches" value={stats.successfulMatches || 0} icon={CheckCircle2} tone="emerald" />
             <KpiStatCard label="Active Agreements" value={stats.activeAgreements || 0} icon={FileSignature} tone="navy" onClick={() => setTab('agreements')} />
             <KpiStatCard label="Average Customer Rating" value={stats.ratingAverage || '—'} icon={Star} tone="orange" onClick={() => setTab('reviews')} />
@@ -299,102 +255,6 @@ export default function ServicePartnerDashboard() {
         )}
 
         {tab === 'profile' && <OwnerProfile kind="provider"/>}
-
-        {tab === 'locations' && (
-          <div className="nd-3d-surface rounded-2xl p-6 space-y-4 text-xs">
-            <h2 className="font-serif text-lg font-semibold text-[#584632]">
-              Service Base &amp; Multi-Locality Coverage (OpenStreetMap)
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input type="text" placeholder="Base Address" value={locForm.address} onChange={(e) => setLocForm({ ...locForm, address: e.target.value })} className="px-3 py-2.5 rounded-xl border border-[#584632]/20 bg-white text-[#2D2116]" />
-              <input type="text" placeholder="Accepted Localities (comma-separated)" value={locForm.localitiesText} onChange={(e) => setLocForm({ ...locForm, localitiesText: e.target.value })} className="px-3 py-2.5 rounded-xl border border-[#584632]/20 bg-white text-[#2D2116]" />
-            </div>
-            <GoogleMapsView
-              mode="picker"
-              heightClass="h-72"
-              selectedLocation={locForm}
-              onLocationChange={(loc) => setLocForm((prev) => ({ ...prev, ...loc }))}
-              onConfirmSave={(loc) => {
-                const updated = { ...locForm, ...loc };
-                setLocForm(updated);
-                return runAction('update_service_location', undefined, {
-                  ...updated,
-                  localities: updated.localitiesText.split(',').map((l) => l.trim()).filter(Boolean),
-                });
-              }}
-            />
-            <button
-              type="button"
-              onClick={() =>
-                runAction('update_service_location', undefined, {
-                  ...locForm,
-                  localities: locForm.localitiesText.split(',').map((l) => l.trim()).filter(Boolean),
-                })
-              }
-              className="nd-3d-gold-btn px-5 py-2.5 rounded-xl font-bold cursor-pointer"
-            >
-              Update Coverage Locations
-            </button>
-          </div>
-        )}
-
-        {tab === 'requests' && (
-          <div className="space-y-4">
-            <div className="nd-3d-surface rounded-2xl p-6 space-y-3 text-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-serif text-lg font-semibold text-[#584632]">
-                  Incoming Customer Service Requests ({(data?.matches || []).length + (data?.appointments || []).length + (data?.enquiries || []).length})
-                </h2>
-                <div className="flex gap-2">
-                  <button type="button" onClick={() => setTab('appointments')} className="rounded-lg border border-[#584632]/20 bg-[#FAF3E3] px-3 py-1 font-semibold text-[#584632] hover:bg-[#ebe1d0] cursor-pointer">Open Bookings ({(data?.appointments || []).length})</button>
-                  <button type="button" onClick={() => setTab('enquiries')} className="rounded-lg border border-[#584632]/20 bg-[#FAF3E3] px-3 py-1 font-semibold text-[#584632] hover:bg-[#ebe1d0] cursor-pointer">Open Enquiries ({(data?.enquiries || []).length})</button>
-                </div>
-              </div>
-              {(data?.matches || []).length === 0 && (data?.appointments || []).length === 0 && (data?.enquiries || []).length === 0 ? (
-                <div className="py-8 text-center text-[#6E5A47]">No customer service requests yet.</div>
-              ) : (
-                <div className="divide-y divide-[#584632]/12">
-                  {(data?.enquiries || []).map((enq: any) => (
-                    <div key={'enq-' + enq.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <div className="font-bold text-[#584632]">{enq.customerName || 'Customer'} &bull; Enquiry</div>
-                        <div className="text-[#6E5A47]">{enq.requirement}</div>
-                      </div>
-                      <button type="button" onClick={() => setTab('enquiries')} className="px-3 py-1 rounded-lg bg-[#FAF3E3] text-[#584632] border border-[#C8792C]/45 font-semibold cursor-pointer">
-                        Respond to Enquiry
-                      </button>
-                    </div>
-                  ))}
-                  {(data?.appointments || []).map((apt: any) => (
-                    <div key={'apt-' + apt.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <div className="font-bold text-[#584632]">{apt.customer_name} &bull; {apt.appointment_date} ({apt.time_slot})</div>
-                        <div className="text-[#6E5A47]">{apt.service_address} {apt.customer_notes ? '— ' + apt.customer_notes : ''}</div>
-                      </div>
-                      <button type="button" onClick={() => setTab('appointments')} className="px-3 py-1 rounded-lg bg-[#FAF3E3] text-[#584632] border border-[#C8792C]/45 font-semibold cursor-pointer">
-                        Manage Booking ({apt.status})
-                      </button>
-                    </div>
-                  ))}
-                  {(data?.matches || []).map((m: any) => (
-                    <div key={m.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <div className="font-bold text-[#584632]">{m.customerName} &bull; {m.categorySlug}</div>
-                        <div className="text-[#6E5A47]">{m.requirement}</div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <StatusBadge status={m.matchStatus} />
-                        <button type="button" onClick={() => runAction('respond_match', m.id, { matchStatus: 'accepted' })} className="px-3 py-1 rounded-lg bg-[#584632] text-[#FFFFFF] font-bold cursor-pointer">
-                          Accept Match
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        )}
 
         {tab === 'agreements' && (
           <div className="nd-3d-surface rounded-2xl p-6 space-y-3 text-xs">

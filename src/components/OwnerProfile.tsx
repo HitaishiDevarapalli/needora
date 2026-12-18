@@ -3,6 +3,18 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import MediaUpload from './MediaUpload';
 import GoogleMapsView, { type PickedLocationPayload } from './maps/GoogleMapsView';
+import { SERVICE_CATEGORIES } from '@/data/futuristicCatalog';
+import { CATEGORIES } from '@/data/mockData';
+
+const EXTRA_SERVICE_NAMES = [
+  'Appliance Repair',
+  'Carpentry & Woodwork',
+  'Painters & Waterproofing',
+  'Pest Control',
+  'Solar & Inverter Services',
+  'CCTV & Security Systems',
+  'Car & Bike Mechanics',
+];
 
 const initial = {
   name: '',
@@ -27,7 +39,7 @@ const initial = {
 
 export default function OwnerProfile({ kind }: { kind: 'retailer' | 'provider' }) {
   const [form, setForm] = useState(initial);
-  const [categories, setCategories] = useState<Array<{ id: string; name: string; category_type: string }>>([]);
+  const [categories, setCategories] = useState<Array<{ id: string; name: string; category_type?: string; categoryType?: string }>>([]);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(true);
@@ -140,18 +152,29 @@ export default function OwnerProfile({ kind }: { kind: 'retailer' | 'provider' }
                   onChange={(event) => setForm((previous) => ({ ...previous, category: event.target.value }))}
                   className="mt-2 block w-full rounded-lg border p-3"
                 >
-                  {categories
-                    .filter(
-                      (row) =>
-                        row.category_type === (kind === 'provider' ? 'service' : 'shop') ||
-                        (kind === 'retailer' && row.category_type === 'product')
-                    )
-                    .map((row) => (
-                      <option key={row.id}>{row.name}</option>
-                    ))}
-                  {form.category && !categories.some((row) => row.name === form.category) && (
-                    <option>{form.category}</option>
-                  )}
+                  {(() => {
+                    const filteredDb = categories.filter((row) => {
+                      const t = row.category_type ?? row.categoryType ?? '';
+                      return t === (kind === 'provider' ? 'service' : 'shop') || (kind === 'retailer' && t === 'product');
+                    });
+                    const names =
+                      kind === 'provider'
+                        ? Array.from(
+                            new Set([
+                              ...SERVICE_CATEGORIES.map((s) => s.name),
+                              ...EXTRA_SERVICE_NAMES,
+                              ...CATEGORIES.map((c) => c.name),
+                              ...filteredDb.map((row) => row.name),
+                            ])
+                          )
+                        : filteredDb.map((row) => row.name);
+                    const finalNames = form.category && !names.includes(form.category) ? [form.category, ...names] : names;
+                    return finalNames.map((name) => (
+                      <option key={name} value={name}>
+                        {name}
+                      </option>
+                    ));
+                  })()}
                 </select>
               ) : key === 'state' ? (
                 <select

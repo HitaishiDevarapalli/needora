@@ -31,7 +31,7 @@ export async function GET(req: NextRequest) {
   const [catRes, srvRes, leadRes, aptRes, revRes] = await Promise.all([
     supabase.from('categories').select('*').eq('is_active', true).order('display_order', { ascending: true }),
     providerId
-      ? supabase.from('services').select('*').eq('provider_id', providerId)
+      ? supabase.from('services').select('*').eq('provider_id', providerId).eq('is_active', true).order('created_at', { ascending: false })
       : Promise.resolve({ data: [], error: null }),
     providerId
       ? supabase.from('provider_leads').select('*').eq('provider_id', providerId).order('created_at', { ascending: false })
@@ -128,8 +128,13 @@ export async function POST(req: NextRequest) {
       }
       case 'delete_service': {
         const parsed=z.object({id:z.string().uuid()}).safeParse(payload);if(!parsed.success)return NextResponse.json({error:'Select a service.'},{status:400});
+        const refs=await supabase.from('service_appointments').select('id').eq('service_id',parsed.data.id).limit(1);
+        if(!refs.error&&(!refs.data||refs.data.length===0)){
+          const del=await supabase.from('services').delete().eq('id',parsed.data.id).eq('provider_id',targetProviderId).select('id').maybeSingle();
+          if(!del.error&&del.data)return NextResponse.json({ok:true});
+        }
         const result=await supabase.from('services').update({is_active:false,moderation_status:'archived'}).eq('id',parsed.data.id).eq('provider_id',targetProviderId).select('id').single();
-        if(result.error)return NextResponse.json({error:'Unable to archive this service.'},{status:400});return NextResponse.json({ok:true});
+        if(result.error)return NextResponse.json({error:'Unable to remove this service.'},{status:400});return NextResponse.json({ok:true});
       }
 
       case 'upsert_rate_card': {

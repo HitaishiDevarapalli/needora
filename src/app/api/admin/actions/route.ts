@@ -184,8 +184,6 @@ export async function POST(request: Request) {
           result=await update('service_provider_profiles',{approval_status:approved?'active':'under_review',is_active:true,is_online:approved,review_notes:payload.reviewNotes||null});
           if(!result.error&&approved){
             await database.from('user_roles').upsert({user_id:provider.data.customer_id,role:'service_provider'},{onConflict:'user_id,role'});
-            const existingSvc=await database.from('services').select('id').eq('provider_id',provider.data.id).eq('is_active',true).limit(1);
-            if(!existingSvc.data?.length){await database.from('services').insert({provider_id:provider.data.id,service_name:`${provider.data.provider_name} — ${provider.data.primary_category||'Local Service'}`,category:provider.data.primary_category||'Home Repairs',description:provider.data.description||`Verified local ${provider.data.primary_category||'service'} specialist.`,price_inr:299,image_paths:[provider.data.profile_image_url||'/images/catalog/service-ac-technician.jpg'],is_active:true,moderation_status:'published'});}
           }
         }
         break;

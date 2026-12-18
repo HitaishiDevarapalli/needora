@@ -30,7 +30,7 @@ export async function GET(req: NextRequest) {
   const [catRes, prodRes, reelRes, branchRes, referralRes, enqRes] = await Promise.all([
     supabase.from('categories').select('*').eq('is_active', true).order('display_order', { ascending: true }),
     retailerId
-      ? supabase.from('products').select('*').eq('retailer_id', retailerId).order('created_at', { ascending: false })
+      ? supabase.from('products').select('*').eq('retailer_id', retailerId).eq('is_active', true).order('created_at', { ascending: false })
       : Promise.resolve({ data: [], error: null }),
     retailerId
       ? supabase.from('product_reels').select('*').eq('retailer_id', retailerId).order('created_at', { ascending: false })

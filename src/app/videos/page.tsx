@@ -37,6 +37,7 @@ export default function VideosPage() {
   const [reelFeed, setReelFeed] = useState<'all' | 'product' | 'service'>('all');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [currentUser, setCurrentUser] = useState(getCurrentUser());
+  const [sessionUser, setSessionUser] = useState<{ userId: string; name: string } | null>(null);
   const [commentsModalOpen, setCommentsModalOpen] = useState(false);
   const [newComment, setNewComment] = useState('');
   const [commentAuthor, setCommentAuthor] = useState('');
@@ -53,13 +54,27 @@ export default function VideosPage() {
     'Home Cleaning',
     'Beauty & Salon',
     'Repairs & Services',
+    'Electricians',
+    'Plumbers',
+    'AC Services',
     'Real Estate',
     'Healthcare',
   ];
 
   const [actionError, setActionError] = useState('');
+  const [needsSignIn, setNeedsSignIn] = useState(false);
   const loadVideos = useCallback(() => {
     setCurrentUser(getCurrentUser());
+    fetch('/api/auth/session', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (json?.authenticated && json?.session?.userId) {
+          setSessionUser({ userId: json.session.userId, name: json.session.name || 'Customer' });
+        } else {
+          setSessionUser(null);
+        }
+      })
+      .catch(() => {});
     fetch('/api/videos', { cache: 'no-store' }).then(async response => {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Unable to load reels.');
@@ -108,18 +123,46 @@ export default function VideosPage() {
 
   const currentVideo = filteredVideos[currentIndex] || filteredVideos[0];
 
+  const activeUid = sessionUser?.userId || currentUser?.id || '';
+
   const handleLike = async (videoId: string) => {
-    const uid = currentUser?.id || 'guest_user';
-    try { await toggleVideoLike(videoId, uid); loadVideos(); }
-    catch (error) { setActionError(error instanceof Error ? error.message : 'Unable to update like.'); }
+    setActionError('');
+    setNeedsSignIn(false);
+    const uid = activeUid || 'guest_user';
+    try {
+      const liked = await toggleVideoLike(videoId, uid);
+      setVideos((prev) =>
+        prev.map((row) => {
+          if (row.id !== videoId) return row;
+          const nextLikes = liked
+            ? Array.from(new Set([...(row.likes || []), uid]))
+            : (row.likes || []).filter((id) => id !== uid);
+          return { ...row, likes: nextLikes };
+        })
+      );
+      loadVideos();
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : 'Unable to update like.';
+      if (/sign in/i.test(msg)) setNeedsSignIn(true);
+      setActionError(msg);
+    }
   };
 
   const handleAddComment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newComment.trim() || !currentVideo) return;
-    const author = commentAuthor.trim() || currentUser?.name || 'Verified Customer';
-    try { await addVideoComment(currentVideo.id, author, newComment.trim()); setNewComment(''); loadVideos(); }
-    catch (error) { setActionError(error instanceof Error ? error.message : 'Unable to save comment.'); }
+    setActionError('');
+    setNeedsSignIn(false);
+    const author = commentAuthor.trim() || sessionUser?.name || currentUser?.name || 'Verified Customer';
+    try {
+      await addVideoComment(currentVideo.id, author, newComment.trim());
+      setNewComment('');
+      loadVideos();
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : 'Unable to save comment.';
+      if (/sign in/i.test(msg)) setNeedsSignIn(true);
+      setActionError(msg);
+    }
   };
 
   const handleNext = () => {
@@ -137,7 +180,16 @@ export default function VideosPage() {
   return (
     <div className="min-h-screen bg-white text-[#2D2116] flex flex-col font-sans">
       <Header />
-      {actionError && <p role="alert" className="bg-red-50 p-4 text-sm text-red-700">{actionError}</p>}
+      {actionError && (
+        <div role="alert" className="bg-rose-50 border-b border-rose-200 px-4 py-3 text-sm text-rose-800 flex flex-wrap items-center justify-center gap-3">
+          <span>{actionError}</span>
+          {needsSignIn && (
+            <Link href="/login?next=%2Fvideos" className="underline font-bold text-[#584632] hover:text-[#C8792C]">
+              Sign in now →
+            </Link>
+          )}
+        </div>
+      )}
 
       <main className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 relative bg-white">
         {/* Top Back Navigation */}
@@ -271,21 +323,21 @@ export default function VideosPage() {
             </div>
 
             {/* Overlay Action Bar on Right */}
-            <div className="absolute right-3 bottom-24 z-20 flex flex-col items-center gap-5">
+            <div className="absolute right-3 bottom-24 z-20 flex flex-col items-center gap-4">
               {/* Like Button */}
               {(() => {
-                const uid = currentUser?.id || 'guest_user';
-                const isLiked = currentVideo.likes.includes(uid);
+                const isLiked = Boolean(activeUid && (currentVideo.likes || []).includes(activeUid));
                 return (
                   <button
                     type="button"
-                    onClick={() => handleLike(currentVideo.id)}
-                    className="flex flex-col items-center gap-1 group"
+                    onClick={() => void handleLike(currentVideo.id)}
+                    className="flex flex-col items-center gap-1 group cursor-pointer"
+                    aria-label={isLiked ? 'Unlike reel' : 'Like reel'}
                   >
-                    <div className="w-11 h-11 rounded-full bg-black/60 backdrop-blur-md flex items-center justify-center text-white group-hover:scale-110 transition-transform">
+                    <div className="w-11 h-11 rounded-full bg-black/75 border border-white/25 backdrop-blur-md flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-transform">
                       <Heart className={`w-6 h-6 ${isLiked ? 'text-rose-500 fill-rose-500' : 'text-white'}`} />
                     </div>
-                    <span className="text-[11px] font-bold text-white drop-shadow">
+                    <span className="rounded-full bg-black/75 px-2.5 py-0.5 text-[11px] font-bold text-white shadow">
                       {currentVideo.likes.length}
                     </span>
                   </button>
@@ -296,12 +348,13 @@ export default function VideosPage() {
               <button
                 type="button"
                 onClick={() => setCommentsModalOpen(true)}
-                className="flex flex-col items-center gap-1 group"
+                className="flex flex-col items-center gap-1 group cursor-pointer"
+                aria-label="Open reel comments"
               >
-                <div className="w-11 h-11 rounded-full bg-black/60 backdrop-blur-md flex items-center justify-center text-white group-hover:scale-110 transition-transform">
+                <div className="w-11 h-11 rounded-full bg-black/75 border border-white/25 backdrop-blur-md flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-transform">
                   <MessageCircle className="w-6 h-6 text-white" />
                 </div>
-                <span className="text-[11px] font-bold text-white drop-shadow">
+                <span className="rounded-full bg-black/75 px-2.5 py-0.5 text-[11px] font-bold text-white shadow">
                   {currentVideo.comments.length}
                 </span>
               </button>
@@ -321,12 +374,15 @@ export default function VideosPage() {
                     alert('Video link copied to clipboard!');
                   }
                 }}
-                className="flex flex-col items-center gap-1 group"
+                className="flex flex-col items-center gap-1 group cursor-pointer"
+                aria-label="Share reel"
               >
-                <div className="w-11 h-11 rounded-full bg-black/60 backdrop-blur-md flex items-center justify-center text-white group-hover:scale-110 transition-transform">
+                <div className="w-11 h-11 rounded-full bg-black/75 border border-white/25 backdrop-blur-md flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-transform">
                   <Share2 className="w-6 h-6 text-white" />
                 </div>
-                <span className="text-[11px] font-bold text-white drop-shadow">Share</span>
+                <span className="rounded-full bg-black/75 px-2.5 py-0.5 text-[11px] font-bold text-white shadow">
+                  Share
+                </span>
               </button>
             </div>
 
@@ -421,7 +477,13 @@ export default function VideosPage() {
 
               {/* Add Comment Form */}
               <form onSubmit={handleAddComment} className="pt-2 border-t border-slate-800 space-y-2">
-                {!currentUser && (
+                {!activeUid && (
+                  <p className="text-[11px] text-amber-300 flex items-center justify-between">
+                    <span>Sign in to post a comment cleanly.</span>
+                    <Link href="/login?next=%2Fvideos" className="underline font-bold text-white">Sign in →</Link>
+                  </p>
+                )}
+                {!activeUid && (
                   <input
                     type="text"
                     value={commentAuthor}
@@ -457,6 +519,8 @@ export default function VideosPage() {
         <BookingModal
           isOpen={true}
           onClose={() => setSelectedBusinessForEnquiry(null)}
+          businessId={selectedBusinessForEnquiry.id}
+          businessName={selectedBusinessForEnquiry.name}
           serviceName={selectedBusinessForEnquiry.name}
           category={selectedBusinessForEnquiry.category}
           providerName={selectedBusinessForEnquiry.name}

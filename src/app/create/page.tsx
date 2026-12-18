@@ -19,6 +19,23 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { saveVideo, savePost, getCurrentUser } from '@/lib/storage';
 import { CATEGORIES } from '@/data/mockData';
+import { PRODUCT_CATEGORIES, SERVICE_CATEGORIES, SHOP_CATEGORIES } from '@/data/futuristicCatalog';
+
+const CREATE_REEL_CATEGORIES = Array.from(
+  new Set([
+    ...SERVICE_CATEGORIES.map((s) => s.name),
+    'Appliance Repair',
+    'Carpentry & Woodwork',
+    'Painters & Waterproofing',
+    'Pest Control',
+    'Solar & Inverter Services',
+    'CCTV & Security Systems',
+    'Car & Bike Mechanics',
+    ...CATEGORIES.map((c) => c.name),
+    ...SHOP_CATEGORIES.map((s) => s.name),
+    ...PRODUCT_CATEGORIES.map((p) => p.name),
+  ])
+);
 
 export default function CreateHubPage() {
   const router = useRouter();
@@ -29,7 +46,7 @@ export default function CreateHubPage() {
   const [videoTitle, setVideoTitle] = useState('');
   const [videoCaption, setVideoCaption] = useState('');
   const [videoMerchantName, setVideoMerchantName] = useState(currentUser?.name || '');
-  const [videoCategory, setVideoCategory] = useState(CATEGORIES[0]?.name || 'Home Decor');
+  const [videoCategory, setVideoCategory] = useState(CREATE_REEL_CATEGORIES[0] || 'Home Repairs');
   const [videoFile, setVideoFile] = useState<File | null>(null);
   const [videoPreview, setVideoPreview] = useState<string | null>(null);
   const [videoError, setVideoError] = useState('');
@@ -322,10 +339,10 @@ export default function CreateHubPage() {
                     <select
                       value={videoCategory}
                       onChange={(e) => setVideoCategory(e.target.value)}
-                      className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium text-slate-700"
+                      className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#584632] font-medium text-slate-700"
                     >
-                      {CATEGORIES.map(c => (
-                        <option key={c.id} value={c.name}>{c.name}</option>
+                      {CREATE_REEL_CATEGORIES.map((catName) => (
+                        <option key={catName} value={catName}>{catName}</option>
                       ))}
                     </select>
                   </div>
