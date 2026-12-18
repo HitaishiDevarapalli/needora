@@ -87,8 +87,8 @@ async function callGroqChat(
   messages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }>,
   options: { json?: boolean; maxTokens?: number; temperature?: number }
 ): Promise<{ content: string; model: string }> {
-  const primary = (process.env.GROQ_MODEL || 'llama-3.3-70b-versatile').trim();
-  const candidates = primary === 'llama-3.3-70b-versatile' ? [primary] : [primary, 'llama-3.3-70b-versatile'];
+  const primary = (process.env.GROQ_MODEL || 'openai/gpt-oss-120b').trim();
+  const candidates = [...new Set([primary, 'openai/gpt-oss-120b', 'openai/gpt-oss-20b'])];
   let lastError = 'AI request failed';
 
   for (const model of candidates) {
@@ -402,7 +402,7 @@ export async function POST(request: NextRequest) {
           ...chatHistory.map((m) => ({ role: m.role, content: m.content })),
           { role: 'user', content: body.message },
         ],
-        { json: true, maxTokens: 900, temperature: 0.25 }
+        { json: true, maxTokens: 1200, temperature: 0.25 }
       );
       const jsonMatch = rawContent.match(/\{[\s\S]*\}/);
       const value = JSON.parse(jsonMatch ? jsonMatch[0] : rawContent);
@@ -592,7 +592,7 @@ export async function POST(request: NextRequest) {
               }),
             },
           ],
-          { json: false, maxTokens: 350, temperature: 0.5 }
+          { json: false, maxTokens: 650, temperature: 0.5 }
         );
         if (chatReply) customReply = chatReply;
       } catch {
@@ -612,7 +612,7 @@ export async function POST(request: NextRequest) {
             ...chatHistory.map((m) => ({ role: m.role, content: m.content })),
             { role: 'user', content: body.message },
           ],
-          { json: false, maxTokens: 280, temperature: 0.55 }
+          { json: false, maxTokens: 600, temperature: 0.55 }
         );
         if (emptyReply) customReply = emptyReply;
       } catch {
