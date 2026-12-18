@@ -2,10 +2,12 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import MediaUpload from '@/components/MediaUpload';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import GoogleMapsView from '@/components/maps/GoogleMapsView';
+import { navigateBackSafely } from '@/lib/navigation';
 import {
   Store,
   ShieldCheck,
@@ -22,6 +24,7 @@ import type { UnifiedUserSession } from '@/lib/rbac';
 const DRAFT_KEY = 'needora_retailer_apply_draft';
 
 export default function BecomeRetailerPartnerPage() {
+  const router = useRouter();
   const [session, setSession] = useState<UnifiedUserSession | null>(null);
   const [loadingSession, setLoadingSession] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -215,15 +218,22 @@ export default function BecomeRetailerPartnerPage() {
     <div className="premium-site min-h-screen flex flex-col bg-[#faf9f5] text-[#182b2a]">
       <Header />
       <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
-        <div className="flex items-center justify-between">
-          <Link
-            href="/profile"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#687761] hover:text-[#584632]"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" /> Back to Profile
-          </Link>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#e9efe1] text-[#584632] text-xs font-bold">
-            <ShieldCheck className="w-3.5 h-3.5" /> Retailer KYC Verification
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-3 text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => navigateBackSafely(router, '/profile/become-merchant')}
+              className="inline-flex items-center gap-1.5 text-[#584632] hover:text-[#C8792C] transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" /> Back
+            </button>
+            <span className="text-[#6E5A47]/50" aria-hidden="true">·</span>
+            <Link href="/" className="text-[#6E5A47] hover:text-[#584632] transition-colors">
+              Home
+            </Link>
+          </div>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF3E3] text-[#584632] text-xs font-bold">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#C8792C]" /> Retailer KYC Verification
           </span>
         </div>
 

@@ -2,8 +2,10 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { navigateBackSafely } from '@/lib/navigation';
 
 interface OrderSummary {
   id: string; orderNumber: string; createdAt: string; totalInr: number;
@@ -12,6 +14,7 @@ interface OrderSummary {
 }
 
 export default function OrdersHistoryPage() {
+  const router = useRouter();
   const [orders, setOrders] = useState<OrderSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -35,7 +38,14 @@ export default function OrdersHistoryPage() {
       <main className="nd-perspective mx-auto w-full max-w-5xl flex-1 space-y-5 px-4 py-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-4 text-xs font-semibold">
-            <Link href="/profile" className="text-[#584632] hover:text-[#584632]">← Back to Account</Link>
+            <button
+              type="button"
+              onClick={() => navigateBackSafely(router, '/')}
+              className="text-[#584632] hover:text-[#C8792C] transition-colors cursor-pointer"
+            >
+              ← Back
+            </button>
+            <Link href="/profile" className="text-[#6E5A47] hover:text-[#584632]">Customer Account</Link>
             <Link href="/shops" className="text-[#C8792C] hover:underline">Browse Stores</Link>
           </div>
           <Link href="/products" className="text-xs font-semibold text-[#C8792C] underline">Browse products</Link>

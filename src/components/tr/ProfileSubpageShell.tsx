@@ -2,10 +2,18 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import { useLanguage } from '@/context/LanguageContext';
+import { navigateBackSafely } from '@/lib/navigation';
+
+const PUBLIC_ENTRY_SUBPAGES = new Set([
+  '/profile/become-merchant',
+  '/profile/help',
+  '/profile/policy',
+  '/profile/saved',
+]);
 
 export default function ProfileSubpageShell({
   title,
@@ -13,25 +21,42 @@ export default function ProfileSubpageShell({
   children,
   error,
   loading,
+  backHref,
 }: {
   title: string;
   subtitle?: string;
   children: React.ReactNode;
   error?: string | null;
   loading?: boolean;
+  backHref?: string;
 }) {
-  const { t } = useLanguage();
+  const router = useRouter();
+  const pathname = usePathname() || '';
+  const fallbackHref = backHref || (PUBLIC_ENTRY_SUBPAGES.has(pathname) ? '/' : '/profile');
+
   return (
     <div className="premium-site min-h-screen flex flex-col bg-[#FFFFFF] text-[#2D2116]">
       <Header />
       <main className="nd-perspective mx-auto w-full max-w-4xl flex-1 px-4 py-8">
-        <Link
-          href="/profile"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#584632] hover:text-[#8c6419] mb-4 transition-colors"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          {t('profile.back', 'Back to Customer Profile')}
-        </Link>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 text-xs font-bold">
+          <button
+            type="button"
+            onClick={() => navigateBackSafely(router, fallbackHref)}
+            className="inline-flex items-center gap-1.5 text-[#584632] hover:text-[#C8792C] transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back</span>
+          </button>
+          <div className="flex items-center gap-3 font-semibold text-[#6E5A47]">
+            <Link href="/" className="hover:text-[#584632] transition-colors">
+              Home
+            </Link>
+            <span aria-hidden="true">·</span>
+            <Link href="/profile" className="hover:text-[#584632] transition-colors">
+              Customer Account
+            </Link>
+          </div>
+        </div>
         <div className="nd-3d-surface rounded-3xl p-6 md:p-8">
           <h1 className="font-serif text-2xl font-semibold tracking-tight text-[#584632]">
             {title}

@@ -2,7 +2,9 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
+  ArrowLeft,
   Bookmark,
   Heart,
   UserCog,
@@ -23,6 +25,7 @@ import {
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Dashboard3DBanner from '@/components/ui/Dashboard3DBanner';
+import { navigateBackSafely } from '@/lib/navigation';
 import { getTrSession, type TrCustomerSession } from '@/lib/trClientStore';
 
 const PROFILE_MENU_ITEMS = [
@@ -41,6 +44,7 @@ const PROFILE_MENU_ITEMS = [
 ];
 
 export default function CustomerProfilePage() {
+  const router = useRouter();
   const [session, setSession] = useState<TrCustomerSession | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
@@ -85,6 +89,19 @@ export default function CustomerProfilePage() {
     <div className="premium-site min-h-screen flex flex-col bg-white text-[#584632]">
       <Header />
       <main className="nd-perspective mx-auto w-full max-w-5xl flex-1 px-4 py-8 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-bold">
+          <button
+            type="button"
+            onClick={() => navigateBackSafely(router, '/')}
+            className="inline-flex items-center gap-1.5 text-[#584632] hover:text-[#C8792C] transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back</span>
+          </button>
+          <Link href="/" className="font-semibold text-[#6E5A47] hover:text-[#584632] transition-colors">
+            Explore Storefront
+          </Link>
+        </div>
         <Dashboard3DBanner
           eyebrow="CUSTOMER PORTAL"
           title={displayName}

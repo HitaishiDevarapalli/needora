@@ -239,8 +239,8 @@ export default function RetailerPartnerDashboard() {
             <Link href="/partner/retailer" className="premium-button w-full">
               Apply / Manage Retailer Registration
             </Link>
-            <Link href="/profile" className="py-2.5 rounded-xl border border-[#584632] bg-white text-xs font-semibold text-[#584632] hover:bg-[#584632] hover:text-white transition">
-              Back to Customer Account
+            <Link href="/" className="py-2.5 rounded-xl border border-[#584632] bg-white text-xs font-semibold text-[#584632] hover:bg-[#584632] hover:text-white transition">
+              Back to Home
             </Link>
             <button
               type="button"
@@ -303,6 +303,7 @@ export default function RetailerPartnerDashboard() {
                   key={item.id}
                   type="button"
                   onClick={() => setTab(item.id)}
+                  aria-pressed={active}
                   className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold cursor-pointer transition-all ${
                     active
                       ? 'bg-[#584632] text-white shadow-sm'
@@ -329,6 +330,12 @@ export default function RetailerPartnerDashboard() {
         </div>
 
         <div className="p-3 border-t border-[rgba(88,70,50,0.16)] space-y-2">
+          <Link
+            href="/"
+            className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-[#584632]/25 bg-[#FAF3E3] text-xs font-semibold text-[#584632] hover:bg-[#584632] hover:text-white transition"
+          >
+            <span>Back to Storefront</span>
+          </Link>
           <Link
             href="/profile"
             className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-[#584632] bg-white text-xs font-semibold text-[#584632] hover:bg-[#584632] hover:text-white transition"
