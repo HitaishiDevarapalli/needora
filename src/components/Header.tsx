@@ -388,14 +388,16 @@ export default function Header({
             >
               <Search size={19} />
             </button>
-            <Link
-              href="/saved"
-              className="header-icon hover:!bg-[#F4D9A0]/40 !text-[#584632]"
-              aria-label="Saved items"
-              title="Saved"
-            >
-              <Heart size={19} />
-            </Link>
+            {session && (
+              <Link
+                href="/saved"
+                className="header-icon hover:!bg-[#F4D9A0]/40 !text-[#584632]"
+                aria-label="Saved items"
+                title="Saved"
+              >
+                <Heart size={19} />
+              </Link>
+            )}
 
             {session ? (
               <div ref={menuRef} className="account-menu-wrap">
@@ -489,9 +491,11 @@ export default function Header({
                 {item.label} <ArrowUpRight size={18} />
               </Link>
             ))}
-            <Link href="/saved" onClick={() => setMenu(false)}>
-              Saved <ArrowUpRight size={18} />
-            </Link>
+            {session && (
+              <Link href="/saved" onClick={() => setMenu(false)}>
+                Saved <ArrowUpRight size={18} />
+              </Link>
+            )}
             <Link href="/events" onClick={() => setMenu(false)}>
               Local events <ArrowUpRight size={18} />
             </Link>

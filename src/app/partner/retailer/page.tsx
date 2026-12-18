@@ -7,6 +7,7 @@ import MediaUpload from '@/components/MediaUpload';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import GoogleMapsView from '@/components/maps/GoogleMapsView';
+import PartnerApplicationPopup, { ApplicationStatusTimeline } from '@/components/PartnerApplicationPopup';
 import { navigateBackSafely } from '@/lib/navigation';
 import {
   Store,
@@ -32,6 +33,7 @@ export default function BecomeRetailerPartnerPage() {
   const [locNotice, setLocNotice] = useState<string | null>(null);
   const [existingStatus, setExistingStatus] = useState<string | null>(null);
   const [result, setResult] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [popupOpen, setPopupOpen] = useState(false);
 
   const [form, setForm] = useState({
     businessName: '',
@@ -205,6 +207,7 @@ export default function BecomeRetailerPartnerPage() {
       } else {
         setExistingStatus('pending');
         setResult({ type: 'success', text: json.message });
+        setPopupOpen(true);
         window.dispatchEvent(new Event('needora_storage_update'));
       }
     } catch {
@@ -250,12 +253,24 @@ export default function BecomeRetailerPartnerPage() {
                 </p>
               </div>
             </div>
-            {existingStatus && (
+            <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-[#f5f4ec] border border-[#dce1d2] px-3 py-1 text-[11px] font-bold uppercase text-[#584632]">
-                Status: {existingStatus}
+                Status: {existingStatus || 'Drafted'}
               </span>
-            )}
+              {existingStatus && (
+                <Link
+                  href="/merchant/pending-kyc"
+                  className="rounded-full bg-[#584632] px-3 py-1 text-[11px] font-bold text-white hover:bg-[#C8792C] transition-colors"
+                >
+                  Track Application &rarr;
+                </Link>
+              )}
+            </div>
           </div>
+
+          {existingStatus && (
+            <ApplicationStatusTimeline status={existingStatus} />
+          )}
 
           {!loadingSession && !session ? (
             <div className="p-6 rounded-xl bg-[#f5f4ec] border border-[#e5e7df] text-center space-y-3">
@@ -285,12 +300,20 @@ export default function BecomeRetailerPartnerPage() {
                     <span>{result.text}</span>
                   </div>
                   {result.type === 'success' && (
-                    <Link
-                      href="/retailer"
-                      className="rounded-lg bg-[#584632] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#433425]"
-                    >
-                      Open Retailer Dashboard &rarr;
-                    </Link>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link
+                        href="/merchant/pending-kyc"
+                        className="rounded-lg border border-[#584632]/25 bg-white px-3 py-1.5 text-[11px] font-bold text-[#584632] hover:bg-[#FAF3E3]"
+                      >
+                        Track Application &rarr;
+                      </Link>
+                      <Link
+                        href="/retailer"
+                        className="rounded-lg bg-[#584632] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#433425]"
+                      >
+                        Open Retailer Dashboard &rarr;
+                      </Link>
+                    </div>
                   )}
                 </div>
               )}
@@ -560,6 +583,14 @@ export default function BecomeRetailerPartnerPage() {
           )}
         </div>
       </main>
+      <PartnerApplicationPopup
+        open={popupOpen}
+        onClose={() => setPopupOpen(false)}
+        partnerKind="retailer"
+        businessName={form.businessName}
+        status={existingStatus || 'pending'}
+        message={result?.text || 'Your retailer application & KYC document are queued for admin verification.'}
+      />
       <Footer />
     </div>
   );
