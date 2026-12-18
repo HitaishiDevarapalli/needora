@@ -211,7 +211,7 @@ export default function AppointmentForm({
         </div>
       )}
 
-      <p className="my-5 rounded-xl border border-amber-400/25 bg-amber-500/10 p-3.5 text-xs text-amber-200">
+      <p className="my-5 rounded-xl border border-[#C8792C]/35 bg-[#FAF3E3] p-3.5 text-xs font-medium text-[#584632]">
         {MANDATORY_INSPECTION_DISCLOSURE}
       </p>
 
@@ -224,7 +224,7 @@ export default function AppointmentForm({
       {booked ? (
         <div role="status" className="rounded-2xl border border-[#584632]/20 bg-[#FAF3E3] p-5 text-sm font-semibold text-[#584632]">
           Appointment requested! Reference <span className="font-mono text-[#C8792C]">{booked}</span>.{' '}
-          <Link className="underline text-[#5eead4] ml-1" href="/appointments">
+          <Link className="underline text-[#C8792C] hover:text-[#584632] ml-1" href="/appointments">
             View my appointments →
           </Link>
         </div>

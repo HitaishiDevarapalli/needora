@@ -131,11 +131,10 @@ export default function BookingModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div
-          className="flex items-center justify-between p-5 border-b border-[#584632]/20 text-[#584632]"
-          style={{ background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.28) 0%, rgba(5, 36, 25, 0.85) 100%)' }}
+          className="flex items-center justify-between p-5 border-b border-[#584632]/20 text-[#584632] bg-gradient-to-r from-[#FAF3E3] to-white"
         >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-emerald-400/25 border border-emerald-300/35 text-[#6ee7b7] flex items-center justify-center shadow-sm">
+            <div className="w-9 h-9 rounded-xl bg-[#C8792C]/15 border border-[#C8792C]/35 text-[#C8792C] flex items-center justify-center shadow-sm">
               <Send className="w-4 h-4" />
             </div>
             <div>
@@ -155,7 +154,7 @@ export default function BookingModal({
               e.stopPropagation();
               onClose();
             }}
-            className="p-2 text-[#6E5A47] hover:text-white hover:bg-white/10 rounded-full transition-colors cursor-pointer"
+            className="p-2 text-[#6E5A47] hover:text-[#584632] hover:bg-[#FAF3E3] rounded-full transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -179,7 +178,7 @@ export default function BookingModal({
                 <span>Instant Merchant Alert Dispatched</span>
               </div>
               <p className="text-[11px] text-[#584632] leading-relaxed">
-                Your enquiry was sent directly to <strong className="font-semibold text-white">{provider}</strong>:
+                Your enquiry was sent directly to <strong className="font-bold text-[#584632]">{provider}</strong>:
               </p>
               <div className="bg-white p-3 rounded-xl font-mono text-[11px] text-[#584632] border border-[#584632]/20">
                 &ldquo;New Client Enquiry from <span className="font-bold">{fullName}</span> ({phone}). Issue: <span className="font-bold">{clientIssue}</span>. Callback requested: {preferredTime}.&rdquo;
@@ -211,7 +210,7 @@ export default function BookingModal({
                   className="w-14 h-14 rounded-xl object-cover shrink-0 border border-[#584632]/20"
                 />
               ) : (
-                <div className="w-14 h-14 rounded-xl bg-emerald-500/20 border border-[#584632]/20 text-[#6ee7b7] font-bold flex items-center justify-center shrink-0">
+                <div className="w-14 h-14 rounded-xl bg-[#FAF3E3] border border-[#584632]/20 text-[#584632] font-bold flex items-center justify-center shrink-0">
                   {title.slice(0, 2).toUpperCase()}
                 </div>
               )}
@@ -303,7 +302,7 @@ export default function BookingModal({
             </div>
 
             {error && (
-              <p role="alert" className="text-xs font-semibold text-rose-300">
+              <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-2.5 text-xs font-semibold text-rose-800">
                 {error}
               </p>
             )}

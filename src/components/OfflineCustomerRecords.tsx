@@ -183,9 +183,13 @@ export default function OfflineCustomerRecords() {
             <input
               required
               type="tel"
+              inputMode="tel"
+              minLength={10}
+              maxLength={16}
+              pattern="[\+\d\s\-()]{10,16}"
               placeholder="10-digit mobile number"
               value={form.customer_mobile}
-              onChange={(e) => setForm((prev) => ({ ...prev, customer_mobile: e.target.value }))}
+              onChange={(e) => setForm((prev) => ({ ...prev, customer_mobile: e.target.value.replace(/[^\d+\s\-()]/g, '') }))}
               className="w-full rounded-lg border border-[#dce1d2] bg-white px-3 py-2 text-xs focus:outline-none focus:border-[#584632]"
             />
           </label>

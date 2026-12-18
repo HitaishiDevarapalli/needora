@@ -88,7 +88,7 @@ export async function GET(request: NextRequest) {
       websiteUrl: (profile as Record<string, any>).website_url || '',
       verified: profile.kyc_status === 'approved', status: profile.is_active ? 'active' : 'suspended',
       kycStatus: profile.kyc_status,
-      branch: { address: profile.address_line, city: profile.city, pincode: profile.pincode, latitude: profile.latitude, longitude: profile.longitude },
+      branch: { address: profile.address_line, locality: profile.locality, city: profile.city, pincode: profile.pincode, latitude: profile.latitude, longitude: profile.longitude },
       documents: profile.kyc_document_path ? [{ fileUrl: profile.kyc_document_path, reviewStatus: profile.kyc_status }] : [],
     } : null,
     products: (data.products || []).map(mapProduct),
@@ -138,8 +138,11 @@ export async function POST(request: NextRequest) {
   } else if (body.action === 'update_shop_location') {
     const latitude = Number(payload.latitude ?? profile.latitude);
     const longitude = Number(payload.longitude ?? profile.longitude);
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || (latitude === 0 && longitude === 0) || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+      return NextResponse.json({ error: 'Valid non-zero shop coordinates are required.' }, { status: 400 });
+    }
     result = await database.from('retailer_profiles').update({
-      address_line: payload.address || profile.address_line, city: payload.city || profile.city,
+      address_line: payload.address || profile.address_line, locality: payload.locality ?? profile.locality, city: payload.city || profile.city,
       latitude, longitude, location: `SRID=4326;POINT(${longitude} ${latitude})`,
     }).eq('id', profile.id);
   } else if (body.action === 'delete_product') {

@@ -165,8 +165,21 @@ export default function OwnerProfile({ kind }: { kind: 'retailer' | 'provider' }
                 <input
                   required
                   type={key === 'email' ? 'email' : key === 'phone' ? 'tel' : 'text'}
+                  inputMode={key === 'phone' ? 'tel' : key === 'pincode' ? 'numeric' : undefined}
+                  minLength={key === 'phone' ? 10 : key === 'pincode' ? 6 : undefined}
+                  maxLength={key === 'phone' ? 16 : key === 'pincode' ? 6 : undefined}
+                  pattern={key === 'phone' ? '[\\+\\d\\s\\-()]{10,16}' : key === 'pincode' ? '[1-9][0-9]{5}' : undefined}
                   value={form[key]}
-                  onChange={(event) => setForm((previous) => ({ ...previous, [key]: event.target.value }))}
+                  onChange={(event) => {
+                    const raw = event.target.value;
+                    const nextVal =
+                      key === 'phone'
+                        ? raw.replace(/[^\d+\s\-()]/g, '')
+                        : key === 'pincode'
+                          ? raw.replace(/\D/g, '').slice(0, 6)
+                          : raw;
+                    setForm((previous) => ({ ...previous, [key]: nextVal }));
+                  }}
                   className="mt-2 block w-full rounded-lg border p-3"
                 />
               )}

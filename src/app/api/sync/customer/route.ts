@@ -63,9 +63,10 @@ export async function POST(req: NextRequest) {
       case 'book_appointment': {
         const parsed = z.object({
           provider_id: z.string().uuid(), service_id: z.string().uuid(),
-          customer_name: z.string().trim().min(2).max(100), customer_phone: z.string().regex(/^\+?[0-9]{10,15}$/),
+          customer_name: z.string().trim().min(2).max(100),
+          customer_phone: z.string().trim().transform(v => v.replace(/[\s\-()]/g, '')).refine(v => /^\+?[0-9]{10,15}$/.test(v), 'Enter a valid 10 to 15 digit mobile number.'),
           service_address: z.string().trim().min(5).max(2000), appointment_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-          time_slot: z.string(), service_latitude: z.number().min(12.6).max(19.95).nullable().optional(), service_longitude: z.number().min(76.7).max(84.85).nullable().optional(),
+          time_slot: z.string(), service_latitude: z.number().min(-90).max(90).nullable().optional(), service_longitude: z.number().min(-180).max(180).nullable().optional(),
           customer_notes: z.string().max(5000).optional(),
         }).safeParse(payload);
         if (!parsed.success) return NextResponse.json({ error: 'Complete the appointment contact, address and date. Coordinates are optional.' }, { status: 400 });

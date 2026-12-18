@@ -92,8 +92,8 @@ export default function AppointmentsPage() {
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${
                           apt.status === 'cancelled'
-                            ? 'bg-rose-500/20 text-rose-800 border border-rose-200'
-                            : 'bg-emerald-500/20 text-[#6ee7b7] border border-[#584632]/20'
+                            ? 'bg-rose-50 text-rose-800 border border-rose-200'
+                            : 'bg-[#FAF3E3] text-[#584632] border border-[#584632]/20'
                         }`}
                       >
                         {apt.status.replace('_', ' ')}

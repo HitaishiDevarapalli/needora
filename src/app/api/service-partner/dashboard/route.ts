@@ -114,7 +114,7 @@ export async function GET(request: NextRequest) {
     profile: profile ? {
       id: profile.id, name: profile.provider_name, description: profile.description,
       status: profile.approval_status, verified: profile.approval_status === 'active',
-      branch: { address: profile.workshop_address, city: profile.city, latitude: profile.latitude, longitude: profile.longitude },
+      branch: { address: profile.workshop_address, locality: profile.locality, city: profile.city, latitude: profile.latitude, longitude: profile.longitude },
     } : null,
     services: (data.services || []).map((row: Record<string, any>) => ({
       ...row, name: row.service_name, indicativePrice: Number(row.price_inr),
@@ -169,8 +169,12 @@ export async function POST(request: Request) {
     case 'update_service_location': {
       const latitude = Number(payload.latitude ?? profile.latitude);
       const longitude = Number(payload.longitude ?? profile.longitude);
+      if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || (latitude === 0 && longitude === 0) || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+        return NextResponse.json({ error: 'Valid non-zero workshop coordinates are required.' }, { status: 400 });
+      }
       result = await database.from('service_provider_profiles').update({
         workshop_address: payload.address || profile.workshop_address,
+        locality: payload.locality ?? profile.locality,
         city: payload.city || profile.city, service_localities: payload.localities ?? profile.service_localities,
         latitude, longitude, workshop_location: `SRID=4326;POINT(${longitude} ${latitude})`,
       }).eq('id', profile.id);
