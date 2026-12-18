@@ -374,6 +374,12 @@ export default function Header({
           </nav>
 
           <div className="header-actions">
+            <Link
+              className="header-business-link"
+              href="/profile/become-merchant"
+            >
+              List your business <ArrowUpRight size={14} />
+            </Link>
             <button
               className="header-icon header-search hover:!bg-[#F4D9A0]/40 !text-[#584632]"
               aria-label="Search Needora"
@@ -470,6 +476,9 @@ export default function Header({
       {menu && (
         <div className="mobile-navigation">
           <nav aria-label="Mobile navigation">
+            <Link href="/profile/become-merchant" onClick={() => setMenu(false)}>
+              List your business <ArrowUpRight size={18} />
+            </Link>
             {!session && authLoaded && (
               <Link href="/login">
                 Sign in to Needora <ArrowUpRight size={18} />

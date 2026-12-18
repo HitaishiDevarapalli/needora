@@ -879,6 +879,37 @@
   color: #584632;
   border-color: rgba(88, 70, 50, 0.25);
 }
+.header-business-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  padding: 7px 12px;
+  border-radius: 9999px;
+  border: 1px solid rgba(88, 70, 50, 0.22);
+  background: #FAF3E3;
+  color: #584632 !important;
+  font-weight: 700;
+  font-size: 12px;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.header-business-link:hover {
+  background: #F4D9A0;
+  border-color: #C8792C;
+  color: #584632 !important;
+}
+@media (max-width: 1100px) {
+  .header-business-link {
+    padding: 6px 9px;
+    font-size: 11px;
+  }
+}
+@media (max-width: 720px) {
+  .header-business-link {
+    display: none;
+  }
+}
+
 .premium-site :focus-visible,
 .auth-page :focus-visible,
 .premium-admin :focus-visible {
