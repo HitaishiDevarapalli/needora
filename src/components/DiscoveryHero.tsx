@@ -410,16 +410,16 @@ export default function DiscoveryHero({ city, categoriesEnabled }: DiscoveryHero
     if (typeof window === 'undefined') return;
     const backdropTimer = window.setInterval(() => {
       setBackdropIndex((prev) => (prev + 1) % HERO_BACKDROP_PHOTOS.length);
-    }, 4200);
+    }, 3000);
     const primaryTimer = window.setInterval(() => {
       setPrimaryPhotoIndex((prev) => (prev + 1) % GALLERY_PRIMARY_PHOTOS.length);
-    }, 3300);
+    }, 3000);
     const topTimer = window.setInterval(() => {
       setTopPhotoIndex((prev) => (prev + 1) % GALLERY_TOP_PHOTOS.length);
-    }, 3700);
+    }, 3000);
     const bottomTimer = window.setInterval(() => {
       setBottomPhotoIndex((prev) => (prev + 1) % GALLERY_BOTTOM_PHOTOS.length);
-    }, 4100);
+    }, 3000);
 
     return () => {
       window.clearInterval(backdropTimer);

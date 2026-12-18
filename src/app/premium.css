@@ -554,19 +554,27 @@
 }
 .footer-grid h3 {
   color: #584632 !important;
+  font-weight: 700 !important;
 }
 .footer-grid > div > p,
-.footer-grid nav {
+.footer-grid nav,
+.footer-grid nav a {
   color: #6E5A47 !important;
 }
-.footer-grid a:hover {
-  color: #584632 !important;
+.footer-grid a:hover,
+.footer-bottom a:hover {
+  color: #C8792C !important;
+}
+.footer-newsletter p {
+  color: #6E5A47 !important;
 }
 .footer-newsletter form {
   border-color: rgba(88, 70, 50, 0.25) !important;
+  background: #FFFFFF !important;
 }
 .footer-newsletter input {
   color: #584632 !important;
+  background: transparent !important;
 }
 .footer-newsletter input::placeholder {
   color: #6E5A47 !important;
@@ -581,6 +589,10 @@
   border-color: rgba(88, 70, 50, 0.16) !important;
   color: #6E5A47 !important;
   padding-bottom: 16px !important;
+}
+.footer-bottom span,
+.footer-bottom a {
+  color: #6E5A47 !important;
 }
 
 /* Admin Portal (Portal 4) — Pure White Sidebar + Royal Blue Active Controls */
