@@ -4,8 +4,6 @@ import React, { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Check, ChevronLeft, ChevronRight, Truck } from 'lucide-react';
-import { LOCAL_PRODUCTS } from '@/lib/catalog/localCatalog';
-import { publicAssetUrl } from '@/lib/supabase/catalog';
 
 interface DealItem {
   id: string;
@@ -20,25 +18,83 @@ interface DealItem {
   isFoodOrGrocery: boolean;
 }
 
+const FALLBACK_DEALS: DealItem[] = [
+  {
+    id: '33333333-3333-4333-8333-333333333003',
+    slug: 'studio-anc-wireless-headphones',
+    name: 'Acoustic Pro ANC Wireless Headphones',
+    category: 'Electronics',
+    price: 8990,
+    originalPrice: 12990,
+    discountPct: 31,
+    image: '/images/catalog/electronics-headphones.jpg',
+    city: 'Nidamanuru',
+    isFoodOrGrocery: false,
+  },
+  {
+    id: '33333333-3333-4333-8333-333333333001',
+    slug: 'daikin-inverter-split-ac-1-5-ton',
+    name: 'Daikin 1.5 Ton 5-Star Inverter Split AC',
+    category: 'Electronics',
+    price: 42990,
+    originalPrice: 58400,
+    discountPct: 26,
+    image: '/images/catalog/electronics-daikin-ac.jpg',
+    city: 'Nidamanuru',
+    isFoodOrGrocery: false,
+  },
+  {
+    id: '33333333-3333-4333-8333-333333333002',
+    slug: 'sony-55-inch-4k-bravia-smart-tv',
+    name: 'Sony Bravia 55" 4K Ultra HD Google TV',
+    category: 'Electronics',
+    price: 54990,
+    originalPrice: 74900,
+    discountPct: 27,
+    image: '/images/catalog/electronics-smart-tv.jpg',
+    city: 'Nidamanuru',
+    isFoodOrGrocery: false,
+  },
+  {
+    id: '33333333-3333-4333-8333-333333333004',
+    slug: 'nidamanuru-organic-harvest-basket',
+    name: 'Weekly Organic Farm Harvest Basket (6 kg)',
+    category: 'Groceries',
+    price: 590,
+    originalPrice: 720,
+    discountPct: 18,
+    image: '/images/catalog/grocery-organic-basket.jpg',
+    city: 'Nidamanuru',
+    isFoodOrGrocery: true,
+  },
+  {
+    id: '33333333-3333-4333-8333-333333333005',
+    slug: 'guntur-spices-and-millets-combo',
+    name: 'Guntur Spice & Foxtail Millet Pantry Pack',
+    category: 'Groceries',
+    price: 840,
+    originalPrice: 990,
+    discountPct: 15,
+    image: '/images/catalog/grocery-spices-grains.jpg',
+    city: 'Nidamanuru',
+    isFoodOrGrocery: true,
+  },
+  {
+    id: '33333333-3333-4333-8333-333333333006',
+    slug: 'royal-andhra-dum-biryani-family-pack',
+    name: 'Royal Andhra Dum Biryani Family Handi',
+    category: 'Restaurants',
+    price: 780,
+    originalPrice: 880,
+    discountPct: 11,
+    image: '/images/catalog/dining-dum-biryani.jpg',
+    city: 'Vijayawada',
+    isFoodOrGrocery: true,
+  },
+];
+
 function buildFallbackDeals(): DealItem[] {
-  return LOCAL_PRODUCTS.map((row) => {
-    const price = Number(row.base_price) || 0;
-    const mrp = Number(row.mrp) || price;
-    const discountPct = mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
-    const cat = String(row.category || '');
-    return {
-      id: row.id,
-      slug: row.slug,
-      name: row.product_name,
-      category: cat,
-      price,
-      originalPrice: mrp,
-      discountPct,
-      image: row.image_paths?.[0] || '/images/catalog/grocery-spices-grains.jpg',
-      city: 'Nidamanuru',
-      isFoodOrGrocery: /grocer|restaurant|food|spice|coffee/i.test(cat),
-    };
-  });
+  return FALLBACK_DEALS;
 }
 
 export default function HotDealsShowcase({
@@ -62,10 +118,8 @@ export default function HotDealsShowcase({
         const mrp = Number(p.originalPrice ?? p.mrp ?? price);
         const discountPct = mrp > price && price > 0 ? Math.round(((mrp - price) / mrp) * 100) : 0;
         const cat = String(p.category || '');
-        const img =
-          p.image ||
-          publicAssetUrl('product-images', p.image_paths?.[0]) ||
-          '/images/catalog/grocery-spices-grains.jpg';
+        const rawImg = typeof p.image === 'string' && p.image.trim() ? p.image.trim() : '';
+        const img = rawImg || '/images/catalog/grocery-spices-grains.jpg';
         return {
           id: String(p.id),
           slug: String(p.slug || p.id),
