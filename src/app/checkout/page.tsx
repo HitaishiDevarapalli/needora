@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import PayOrdersButton from '@/components/PayOrdersButton';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { getClientAuthSession } from '@/lib/auth/clientSessionCache';
+import { getStoredAutofill, saveAutofillDetails } from '@/lib/autofill';
 
 interface BasketItem {
   id: string;
@@ -34,18 +36,33 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     const controller = new AbortController();
+    const cached = getStoredAutofill();
+    setName((prev) => prev || cached.name || '');
+    setPhone((prev) => prev || cached.phone || '');
+    setAddress((prev) => prev || cached.address || '');
+    setCity((prev) => prev || cached.city || '');
+
     Promise.all([
       fetch('/api/cart', { signal: controller.signal, cache: 'no-store' }).then(async response => {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Unable to load your basket.');
         return data;
       }),
-      fetch('/api/auth/session', { signal: controller.signal, cache: 'no-store' }).then(response => response.json()),
-    ]).then(([basket, identity]) => {
+      getClientAuthSession(),
+      fetch('/api/account/data?resource=addresses', { signal: controller.signal, cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+    ]).then(([basket, identity, addrData]) => {
       if (!basket.authenticated) throw new Error('Sign in before reserving items.');
       setItems(basket.items);
-      setName(identity.session?.name || '');
-      setPhone(identity.session?.phone || '');
+      const addrList = Array.isArray(addrData?.records) ? addrData.records : [];
+      const primaryAddr = addrList.find((a: any) => a.is_default) || addrList[0];
+      setName((prev) => prev || identity.session?.name || '');
+      setPhone((prev) => prev || identity.session?.phone || '');
+      if (primaryAddr) {
+        setAddress((prev) => prev || primaryAddr.address_line || '');
+        setCity((prev) => prev || primaryAddr.city || '');
+      }
     }).catch(error => {
       if (!controller.signal.aborted) setError(error.message);
     }).finally(() => {
@@ -92,6 +109,12 @@ export default function CheckoutPage() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Unable to place the order.');
+      saveAutofillDetails({
+        name: trimmedName,
+        phone: cleanedPhone,
+        address: trimmedAddress,
+        city: trimmedCity,
+      });
       window.dispatchEvent(new Event('needora_cart_update'));
       if(payment==='card'){setPendingOrders(data.orders);return;}
       router.push(data.orders.length === 1 ? '/orders/' + data.orders[0].orderNumber : '/orders');

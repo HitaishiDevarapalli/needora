@@ -9,6 +9,8 @@ import {
 } from 'lucide-react';
 import { ServiceItem } from '@/types';
 import { saveEnquiry, getCurrentUser } from '@/lib/storage';
+import { getClientAuthSession } from '@/lib/auth/clientSessionCache';
+import { getStoredAutofill, saveAutofillDetails } from '@/lib/autofill';
 
 export interface BookingModalProps {
   service?: ServiceItem | null;
@@ -49,16 +51,15 @@ export default function BookingModal({
 
   useEffect(() => {
     const user = getCurrentUser();
-    if (user) {
-      setFullName(user.name);
-      setPhone(user.phone);
-    }
-    fetch('/api/auth/session', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
+    const cachedAutofill = getStoredAutofill();
+    setFullName((prev) => prev || user?.name || cachedAutofill.name || '');
+    setPhone((prev) => prev || user?.phone || cachedAutofill.phone || '');
+    setLocation((prev) => prev || cachedAutofill.address || cachedAutofill.city || '');
+    void getClientAuthSession()
       .then((d) => {
         if (d?.authenticated && d.session) {
-          setFullName((prev) => prev || d.session.name || '');
-          setPhone((prev) => prev || d.session.phone || '');
+          setFullName((prev) => prev || d.session?.name || '');
+          setPhone((prev) => prev || d.session?.phone || '');
         }
       })
       .catch(() => {});
@@ -93,6 +94,12 @@ export default function BookingModal({
         businessPhone: '',
         businessWhatsapp: '',
         businessAddress: `${location}`,
+      });
+
+      saveAutofillDetails({
+        name: fullName,
+        phone,
+        address: location,
       });
 
       setEnquiryRef(saved.enquiryRef);
@@ -162,43 +169,63 @@ export default function BookingModal({
 
         {isSuccess ? (
           <div className="p-8 text-center space-y-4">
-            <div className="w-16 h-16 bg-emerald-500/20 text-[#C8792C] rounded-full flex items-center justify-center mx-auto border border-[#584632]/20 shadow-sm">
+            <div className="w-16 h-16 bg-emerald-50 text-emerald-700 rounded-full flex items-center justify-center mx-auto border border-emerald-200 shadow-sm">
               <CheckCircle className="w-8 h-8" />
             </div>
             <div>
-              <h4 className="text-xl font-bold text-[#584632]">Enquiry Dispatched to Merchant!</h4>
+              <h4 className="text-xl font-bold text-[#584632]">Enquiry Sent Successfully!</h4>
               <p className="text-xs text-[#6E5A47] mt-1">
-                Enquiry Reference: <span className="font-mono font-bold text-[#C8792C]">{enquiryRef}</span>
+                Reference:{' '}
+                <span className="font-mono font-bold text-[#C8792C]">
+                  #{enquiryRef.slice(0, 8).toUpperCase()}
+                </span>
               </p>
             </div>
 
-            <div className="bg-[#FAF3E3]/60 rounded-2xl p-4 text-xs text-[#584632] text-left space-y-2 border border-[#584632]/20">
+            <div className="bg-[#FAF3E3]/70 rounded-2xl p-4 text-xs text-[#584632] text-left space-y-3 border border-[#584632]/20">
               <div className="flex items-center gap-2 font-bold text-[#C8792C]">
                 <BellRing className="w-4 h-4 shrink-0" />
-                <span>Instant Merchant Alert Dispatched</span>
+                <span>Direct Merchant Request Confirmed</span>
               </div>
-              <p className="text-[11px] text-[#584632] leading-relaxed">
-                Your enquiry was sent directly to <strong className="font-bold text-[#584632]">{provider}</strong>:
+              <p className="text-xs text-[#584632] leading-relaxed">
+                Thank you, <strong className="font-bold">{fullName}</strong>. We have shared your callback
+                request directly with <strong className="font-bold">{provider}</strong>. A verified representative
+                will contact you shortly.
               </p>
-              <div className="bg-white p-3 rounded-xl font-mono text-[11px] text-[#584632] border border-[#584632]/20">
-                &ldquo;New Client Enquiry from <span className="font-bold">{fullName}</span> ({phone}). Issue: <span className="font-bold">{clientIssue}</span>. Callback requested: {preferredTime}.&rdquo;
+              <div className="bg-white p-3.5 rounded-xl text-[11px] text-[#584632] border border-[#584632]/15 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <span className="text-[10px] uppercase font-bold text-[#6E5A47] block">Contact Number</span>
+                  <span className="font-semibold">{phone}</span>
+                </div>
+                <div>
+                  <span className="text-[10px] uppercase font-bold text-[#6E5A47] block">Preferred Callback</span>
+                  <span className="font-semibold">{preferredTime}</span>
+                </div>
+                {location && (
+                  <div className="sm:col-span-2">
+                    <span className="text-[10px] uppercase font-bold text-[#6E5A47] block">Locality / Area</span>
+                    <span className="font-semibold">{location}</span>
+                  </div>
+                )}
               </div>
-              <p className="text-[10px] text-[#C8792C] pt-1 font-semibold">
-                ✓ ₹0 platform fee. The verified merchant will contact your mobile number directly.
+              <p className="text-[11px] text-emerald-800 pt-0.5 font-semibold">
+                ✓ ₹0 platform fee. You can track merchant updates anytime under My Enquiries.
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                onClose();
-              }}
-              className="nd-3d-btn w-full py-3 rounded-xl font-bold text-xs cursor-pointer"
-            >
-              Done &amp; Return to Storefront
-            </button>
+            <div className="flex flex-col sm:flex-row gap-2.5">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  onClose();
+                }}
+                className="nd-3d-btn flex-1 py-3 rounded-xl font-bold text-xs cursor-pointer"
+              >
+                Done &amp; Return
+              </button>
+            </div>
           </div>
         ) : (
           <form onSubmit={handleConfirm} className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">

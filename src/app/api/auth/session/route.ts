@@ -3,7 +3,7 @@ import { cookies } from 'next/headers';
 import { z } from 'zod';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { createSupabaseAuthClient, getSupabaseServiceClient } from '@/lib/supabase/server';
-import { clearSupabaseSession, isAdminMfaVerified, isMfaComplete, resolveSupabaseUser, saveSupabaseSession } from '@/lib/supabase/session';
+import { clearSupabaseSession, isAdminMfaVerified, resolveSupabaseUser, saveSupabaseSession } from '@/lib/supabase/session';
 import { checkDatabaseConnection } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
@@ -18,10 +18,19 @@ const credentialsSchema = z.object({
   name: z.string().trim().min(2).optional(),
 }).refine((value) => Boolean(value.email) || (value.mode === 'login' && Boolean(value.phone)));
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    const [session, health] = await Promise.all([getServerUnifiedSession(), checkDatabaseConnection()]);
-    return NextResponse.json({ authenticated: Boolean(session), dbConnected: health.connected, session });
+    const checkHealth = new URL(request.url).searchParams.get('health') === '1';
+    if (checkHealth) {
+      const [session, health] = await Promise.all([getServerUnifiedSession(), checkDatabaseConnection()]);
+      return NextResponse.json({ authenticated: Boolean(session), dbConnected: health.connected, session });
+    }
+    const session = await getServerUnifiedSession();
+    return NextResponse.json({
+      authenticated: Boolean(session),
+      dbConnected: Boolean(getSupabaseServiceClient()),
+      session,
+    });
   } catch {
     return NextResponse.json({ error: 'Unable to verify your session.' }, { status: 503 });
   }

@@ -6,6 +6,7 @@ import BookingModal from '@/components/BookingModal';
 import ListingReviews from '@/components/ListingReviews';
 import PlacesAutocompleteInput from '@/components/maps/PlacesAutocompleteInput';
 import { SERVICE_TIME_SLOTS, MANDATORY_INSPECTION_DISCLOSURE } from '@/lib/trValidation';
+import { getStoredAutofill, saveAutofillDetails } from '@/lib/autofill';
 
 export default function AppointmentForm({
   serviceId,
@@ -26,6 +27,7 @@ export default function AppointmentForm({
   const [slots, setSlots] = useState<{ label: string; available: boolean }[]>([]);
   const [slotLoading, setSlotLoading] = useState(false);
   const [booked, setBooked] = useState('');
+  const [savedAddresses, setSavedAddresses] = useState<Array<{ id: string; label?: string; address_line: string; city?: string; latitude?: number; longitude?: number }>>([]);
   const [form, setForm] = useState({
     customer_name: '',
     customer_phone: '',
@@ -39,6 +41,18 @@ export default function AppointmentForm({
 
   useEffect(() => {
     let cancelled = false;
+    const cached = getStoredAutofill();
+    const todayIst = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+    setForm((prev) => ({
+      ...prev,
+      customer_name: prev.customer_name || cached.name || '',
+      customer_phone: prev.customer_phone || cached.phone || '',
+      service_address: prev.service_address || cached.address || '',
+      service_latitude: prev.service_latitude || (cached.latitude != null ? String(cached.latitude) : ''),
+      service_longitude: prev.service_longitude || (cached.longitude != null ? String(cached.longitude) : ''),
+      appointment_date: prev.appointment_date || todayIst,
+    }));
+
     if (!initialService) {
       fetch('/api/catalog/service/' + encodeURIComponent(serviceId), { cache: 'no-store' })
         .then(async (response) => {
@@ -58,20 +72,34 @@ export default function AppointmentForm({
           if (!cancelled) setLoading(false);
         });
     }
-    fetch('/api/auth/profile', { cache: 'no-store' })
-      .then(async (response) => {
-        if (response.ok) {
-          const data = await response.json();
-          if (!cancelled) {
-            setForm((previous) => ({
-              ...previous,
-              customer_name: data.profile.full_name || '',
-              customer_phone: data.profile.mobile_number || '',
-            }));
-          }
-        }
-      })
-      .catch(() => {});
+    Promise.all([
+      fetch('/api/auth/profile', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch('/api/account/data?resource=addresses', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    ]).then(([profData, addrData]) => {
+      if (cancelled) return;
+      const addrList = Array.isArray(addrData?.records) ? addrData.records : [];
+      if (addrList.length) setSavedAddresses(addrList);
+      const primaryAddr = addrList.find((a: any) => a.is_default) || addrList[0];
+      const nextName = profData?.profile?.full_name || '';
+      const nextPhone = profData?.profile?.mobile_number || '';
+      const nextAddress = primaryAddr ? [primaryAddr.address_line, primaryAddr.city].filter(Boolean).join(', ') : '';
+      saveAutofillDetails({
+        name: nextName,
+        phone: nextPhone,
+        address: nextAddress || undefined,
+        city: primaryAddr?.city || profData?.profile?.city || undefined,
+        latitude: primaryAddr?.latitude ?? undefined,
+        longitude: primaryAddr?.longitude ?? undefined,
+      });
+      setForm((previous) => ({
+        ...previous,
+        customer_name: previous.customer_name || nextName,
+        customer_phone: previous.customer_phone || nextPhone,
+        service_address: previous.service_address || nextAddress,
+        service_latitude: previous.service_latitude || (primaryAddr?.latitude != null ? String(primaryAddr.latitude) : ''),
+        service_longitude: previous.service_longitude || (primaryAddr?.longitude != null ? String(primaryAddr.longitude) : ''),
+      }));
+    });
     return () => {
       cancelled = true;
     };
@@ -161,6 +189,13 @@ export default function AppointmentForm({
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Unable to book this appointment.');
+      saveAutofillDetails({
+        name: form.customer_name,
+        phone: form.customer_phone,
+        address: form.service_address,
+        latitude: form.service_latitude ? Number(form.service_latitude) : undefined,
+        longitude: form.service_longitude ? Number(form.service_longitude) : undefined,
+      });
       setBooked(data.appointment.id);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to book this appointment.');
@@ -236,6 +271,7 @@ export default function AppointmentForm({
               <input
                 required
                 type="text"
+                autoComplete="name"
                 value={form.customer_name}
                 onChange={(event) => setForm((previous) => ({ ...previous, customer_name: event.target.value }))}
                 className="mt-1 block w-full rounded-xl border border-[#584632]/20 bg-white/80 px-3 py-2.5 text-sm text-[#584632] outline-none focus:border-[#C8792C]"
@@ -246,6 +282,7 @@ export default function AppointmentForm({
               <input
                 required
                 type="tel"
+                autoComplete="tel"
                 inputMode="tel"
                 minLength={10}
                 maxLength={16}
@@ -270,6 +307,31 @@ export default function AppointmentForm({
                   <span>{detectingLoc ? 'Detecting…' : 'Use GPS Location'}</span>
                 </button>
               </div>
+                {savedAddresses.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#6E5A47]">Autofill Saved:</span>
+                  {savedAddresses.slice(0, 3).map((addr) => {
+                    const line = [addr.address_line, addr.city].filter(Boolean).join(', ');
+                    return (
+                      <button
+                        key={addr.id}
+                        type="button"
+                        onClick={() =>
+                          setForm((prev) => ({
+                            ...prev,
+                            service_address: line,
+                            service_latitude: addr.latitude != null ? String(addr.latitude) : prev.service_latitude,
+                            service_longitude: addr.longitude != null ? String(addr.longitude) : prev.service_longitude,
+                          }))
+                        }
+                        className="rounded-full border border-[#584632]/20 bg-[#FAF3E3] px-2.5 py-1 text-[11px] font-semibold text-[#584632] hover:border-[#C8792C] cursor-pointer"
+                      >
+                        {addr.label || addr.city || 'Saved Address'}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
               <PlacesAutocompleteInput
                 value={form.service_address}
                 onChange={(val) => setForm((previous) => ({ ...previous, service_address: val }))}

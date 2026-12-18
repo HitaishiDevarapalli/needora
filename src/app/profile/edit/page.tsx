@@ -7,6 +7,8 @@ import ProfileSubpageShell from '@/components/tr/ProfileSubpageShell';
 import { ALLOWED_STATES, validateFullName, type AllowedState } from '@/lib/trValidation';
 import { patchTrSession } from '@/lib/trClientStore';
 import { useLanguage, type SupportedLang } from '@/context/LanguageContext';
+import { getStoredAutofill, saveAutofillDetails } from '@/lib/autofill';
+import { invalidateClientSessionCache } from '@/lib/auth/clientSessionCache';
 
 export default function ProfileEditPage() {
   const { setLanguage, t } = useLanguage();
@@ -55,8 +57,20 @@ export default function ProfileEditPage() {
         const loadedLang = (data.profile?.preferred_language || 'en') as SupportedLang;
         setPrefLang(loadedLang);
         setStateName(data.profile?.state || 'Andhra Pradesh');
+        saveAutofillDetails({
+          name: data.profile?.full_name || undefined,
+          phone: rawPhone || undefined,
+          email: data.profile?.email || undefined,
+          city: data.profile?.city || undefined,
+        });
       })
-      .catch((err) => setError(err instanceof Error ? err.message : 'Unable to load profile.'));
+      .catch(() => {
+        const cached = getStoredAutofill();
+        if (cached.name) setFullName((prev) => prev || cached.name || '');
+        if (cached.email) setEmail((prev) => prev || cached.email || '');
+        if (cached.city) setCity((prev) => prev || cached.city || '');
+        setError('Unable to load profile.');
+      });
   }, []);
 
   const err = validateFullName(fullName);
@@ -89,6 +103,13 @@ export default function ProfileEditPage() {
         preferredLanguage: prefLang,
         isProfileCompleted: true,
       });
+      saveAutofillDetails({
+        name: fullName.trim(),
+        phone: formattedPhone || cleanDigits,
+        email: email.trim() || undefined,
+        city: city.trim() || undefined,
+      });
+      invalidateClientSessionCache();
       setLanguage(prefLang);
       setSavedBanner(true);
       setError('');

@@ -6,7 +6,17 @@ import type { UnifiedUserSession, PlatformRole } from '@/lib/rbac';
 const ACCESS_COOKIE = 'needora_supabase_access';
 const REFRESH_COOKIE = 'needora_supabase_refresh';
 
+const IDENTITY_CACHE_TTL_MS = 15_000;
+const identityCache = new Map<string, { user: User; expiresAt: number }>();
+const profileCache = new Map<string, { session: UnifiedUserSession; expiresAt: number }>();
+
+function clearServerCaches(token?: string, userId?: string) {
+  if (token) identityCache.delete(token.slice(-32));
+  if (userId) profileCache.delete(userId);
+}
+
 export async function saveSupabaseSession(session: Session, rememberMe?: boolean) {
+  clearServerCaches(session.access_token, session.user?.id);
   const store = await cookies();
   const options = { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax' as const, path: '/' };
   const persistent = rememberMe ?? (store.get('needora_auth_persistence')?.value !== 'session');
@@ -16,9 +26,10 @@ export async function saveSupabaseSession(session: Session, rememberMe?: boolean
 }
 
 export async function clearSupabaseSession() {
+  const store = await cookies();
+  clearServerCaches(store.get(ACCESS_COOKIE)?.value);
   const client = await getSupabaseUserClient();
   if (client) await client.auth.signOut({ scope: 'local' });
-  const store = await cookies();
   store.delete(ACCESS_COOKIE);
   store.delete(REFRESH_COOKIE);
   store.delete('needora_user_session');
@@ -80,8 +91,17 @@ export async function getSupabaseIdentity(): Promise<User | null> {
   const store = await cookies();
   const accessToken = store.get(ACCESS_COOKIE)?.value;
   if (accessToken) {
+    const key = accessToken.slice(-32);
+    const cached = identityCache.get(key);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.user;
+    }
     const { data, error } = await client.auth.getUser(accessToken);
-    if (!error && data.user) return data.user;
+    if (!error && data.user) {
+      if (identityCache.size > 400) identityCache.clear();
+      identityCache.set(key, { user: data.user, expiresAt: Date.now() + IDENTITY_CACHE_TTL_MS });
+      return data.user;
+    }
   }
   const refreshToken = store.get(REFRESH_COOKIE)?.value;
   if (!refreshToken) return null;
@@ -92,6 +112,10 @@ export async function getSupabaseIdentity(): Promise<User | null> {
 }
 
 export async function resolveSupabaseUser(user: User): Promise<UnifiedUserSession | null> {
+  const cached = profileCache.get(user.id);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.session;
+  }
   const client = getSupabaseServiceClient();
   if (!client) return null;
   const [customer, retailer, provider, admin] = await Promise.all([
@@ -109,7 +133,7 @@ export async function resolveSupabaseUser(user: User): Promise<UnifiedUserSessio
   if (provider.data) roles.push('service_partner');
   const adminRoles: PlatformRole[] = ['super_admin', 'admin', 'moderator', 'content_manager', 'verification_manager'];
   if (admin.data?.is_active && adminRoles.includes(admin.data.role_key)) roles.push(admin.data.role_key);
-  return {
+  const resolved: UnifiedUserSession = {
     userId: user.id,
     name: customer.data?.full_name || admin.data?.full_name || user.user_metadata.full_name || '',
     email: user.email || '',
@@ -129,4 +153,7 @@ export async function resolveSupabaseUser(user: User): Promise<UnifiedUserSessio
       : provider.data.approval_status === 'active' ? 'approved' : 'pending',
     exp: Date.now() + 60 * 60 * 1000,
   };
+  if (profileCache.size > 400) profileCache.clear();
+  profileCache.set(user.id, { session: resolved, expiresAt: Date.now() + IDENTITY_CACHE_TTL_MS });
+  return resolved;
 }

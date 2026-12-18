@@ -7,7 +7,8 @@ import NeedoraLogo from '@/components/NeedoraLogo';
 import PlacesAutocompleteInput, { type PlaceSelection } from '@/components/maps/PlacesAutocompleteInput';
 import { checkResponseForMapsQuota } from '@/components/maps/MapsQuotaBanner';
 import { DEFAULT_CITY, getStoredCity, setStoredCity } from '@/lib/preferences';
-import { clearCachedAccount, syncServerStorage } from '@/lib/storage';
+import { clearCachedAccount } from '@/lib/storage';
+import { getClientAuthSession, getSnapshotSession, invalidateClientSessionCache } from '@/lib/auth/clientSessionCache';
 import { getSupabaseBrowserClient } from '@/lib/supabase/browser';
 import type { UnifiedUserSession } from '@/lib/rbac';
 import { useLanguage } from '@/context/LanguageContext';
@@ -101,42 +102,21 @@ export default function Header({
   }, []);
 
   useEffect(() => {
-    try {
-      const snap = sessionStorage.getItem(SESSION_SNAP_KEY);
-      if (snap) {
-        const parsed = JSON.parse(snap) as UnifiedUserSession;
-        if (parsed?.userId) setSession(parsed);
-      }
-    } catch {
-      // Ignore snapshot parse issues
+    const snap = getSnapshotSession();
+    if (snap) {
+      setSession(snap);
+      setAuthLoaded(true);
     }
   }, []);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (force = false) => {
     try {
-      const response = await fetch('/api/auth/session', { cache: 'no-store' });
-      const data = await response.json();
-      if (!response.ok) return;
+      const data = await getClientAuthSession(force);
       if (data.authenticated && data.session) {
         setSession(data.session);
-        try {
-          sessionStorage.setItem(SESSION_SNAP_KEY, JSON.stringify(data.session));
-        } catch {
-          // Ignore storage quota issues
-        }
-        const basket = await fetch('/api/cart', { cache: 'no-store' });
-        if (basket.ok) {
-          const body = await basket.json();
-          setCount((body.items || []).reduce((sum: number, item: any) => sum + item.quantity, 0));
-        }
       } else {
         setSession(null);
         setCount(0);
-        try {
-          sessionStorage.removeItem(SESSION_SNAP_KEY);
-        } catch {
-          // Ignore
-        }
       }
     } catch {
       // Keep cached UI session if transient network glitch
@@ -147,25 +127,26 @@ export default function Header({
 
   useEffect(() => {
     setCity(getStoredCity());
-    void load();
-    void syncServerStorage().catch(() => {});
+    void load(false);
     const cityUpdate = () => setCity(getStoredCity());
-    const refresh = () => void load();
+    const refresh = () => {
+      invalidateClientSessionCache();
+      void load(true);
+    };
+    const refreshLight = () => void load(false);
     window.addEventListener('needora_city_change', cityUpdate);
-    window.addEventListener('needora_storage_update', refresh);
+    window.addEventListener('needora_storage_update', refreshLight);
     window.addEventListener('needora_auth_update', refresh);
-    window.addEventListener('needora_cart_update', refresh);
-    window.addEventListener('focus', refresh);
+    window.addEventListener('needora_cart_update', refreshLight);
     const close = (event: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) setAccount(false);
     };
     document.addEventListener('pointerdown', close);
     return () => {
       window.removeEventListener('needora_city_change', cityUpdate);
-      window.removeEventListener('needora_storage_update', refresh);
+      window.removeEventListener('needora_storage_update', refreshLight);
       window.removeEventListener('needora_auth_update', refresh);
-      window.removeEventListener('needora_cart_update', refresh);
-      window.removeEventListener('focus', refresh);
+      window.removeEventListener('needora_cart_update', refreshLight);
       document.removeEventListener('pointerdown', close);
     };
   }, [load]);
@@ -173,8 +154,7 @@ export default function Header({
   useEffect(() => {
     setMenu(false);
     setAccount(false);
-    void load();
-  }, [pathname, load]);
+  }, [pathname]);
 
   useEffect(() => {
     if (!location && !menu) return;

@@ -20,6 +20,8 @@ import {
 } from 'lucide-react';
 import { SERVICE_CATEGORIES } from '@/data/futuristicCatalog';
 import type { UnifiedUserSession } from '@/lib/rbac';
+import { getClientAuthSession } from '@/lib/auth/clientSessionCache';
+import { getStoredAutofill, saveAutofillDetails } from '@/lib/autofill';
 
 const DRAFT_KEY = 'needora_service_apply_draft';
 
@@ -55,8 +57,23 @@ export default function BecomeServicePartnerPage() {
   });
 
   useEffect(() => {
+    const cached = getStoredAutofill();
+    if (cached.name || cached.email || cached.phone || cached.city || cached.pincode) {
+      setForm((prev) => ({
+        ...prev,
+        contactPerson: prev.contactPerson || cached.name || '',
+        email: prev.email || cached.email || '',
+        phone: prev.phone || cached.phone || '',
+        locationsInput: prev.locationsInput || cached.locality || '',
+        city: cached.city || prev.city,
+        pincode: prev.pincode || cached.pincode || '',
+        latitude: prev.latitude ?? cached.latitude ?? null,
+        longitude: prev.longitude ?? cached.longitude ?? null,
+      }));
+    }
+
     Promise.all([
-      fetch('/api/auth/session', { cache: 'no-store' }).then((r) => r.json()),
+      getClientAuthSession(),
       fetch('/api/partners/profile?kind=provider', { cache: 'no-store' })
         .then((r) => (r.ok ? r.json() : null))
         .catch(() => null),
@@ -79,10 +96,15 @@ export default function BecomeServicePartnerPage() {
           setSession(sJson.session);
           setForm((prev) => ({
             ...prev,
-            contactPerson: prev.contactPerson || sJson.session.name || '',
-            email: prev.email || sJson.session.email || '',
-            phone: prev.phone || sJson.session.phone || '',
+            contactPerson: prev.contactPerson || sJson.session?.name || '',
+            email: prev.email || sJson.session?.email || '',
+            phone: prev.phone || sJson.session?.phone || '',
           }));
+          saveAutofillDetails({
+            name: sJson.session.name || undefined,
+            email: sJson.session.email || undefined,
+            phone: sJson.session.phone || undefined,
+          });
         }
         const row = pJson?.profile;
         if (row) {
@@ -107,6 +129,12 @@ export default function BecomeServicePartnerPage() {
               ? row.kyc_document_path
               : prev.kycDocUrl,
           }));
+          saveAutofillDetails({
+            phone: row.contact_phone || undefined,
+            email: row.contact_email || undefined,
+            city: row.city || undefined,
+            pincode: row.pincode || undefined,
+          });
         }
       })
       .finally(() => setLoadingSession(false));
@@ -226,6 +254,16 @@ export default function BecomeServicePartnerPage() {
       if (!res.ok) {
         setResult({ type: 'error', text: json.error || 'Submission failed.' });
       } else {
+        saveAutofillDetails({
+          name: form.contactPerson,
+          phone: form.phone,
+          email: form.email,
+          locality: form.locationsInput.split(',')[0]?.trim() || undefined,
+          city: form.city,
+          pincode: form.pincode,
+          latitude: lat,
+          longitude: lng,
+        });
         setExistingStatus('pending');
         setResult({ type: 'success', text: json.message });
         setPopupOpen(true);

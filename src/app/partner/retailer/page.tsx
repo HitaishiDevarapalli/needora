@@ -21,6 +21,8 @@ import {
 } from 'lucide-react';
 import { SHOP_CATEGORIES } from '@/data/futuristicCatalog';
 import type { UnifiedUserSession } from '@/lib/rbac';
+import { getClientAuthSession } from '@/lib/auth/clientSessionCache';
+import { getStoredAutofill, saveAutofillDetails } from '@/lib/autofill';
 
 const DRAFT_KEY = 'needora_retailer_apply_draft';
 
@@ -56,8 +58,24 @@ export default function BecomeRetailerPartnerPage() {
   });
 
   useEffect(() => {
+    const cached = getStoredAutofill();
+    if (cached.name || cached.email || cached.phone || cached.address) {
+      setForm((prev) => ({
+        ...prev,
+        ownerName: prev.ownerName || cached.name || '',
+        email: prev.email || cached.email || '',
+        phone: prev.phone || cached.phone || '',
+        address: prev.address || cached.address || '',
+        locality: prev.locality || cached.locality || '',
+        city: cached.city || prev.city,
+        pincode: prev.pincode || cached.pincode || '',
+        latitude: prev.latitude ?? cached.latitude ?? null,
+        longitude: prev.longitude ?? cached.longitude ?? null,
+      }));
+    }
+
     Promise.all([
-      fetch('/api/auth/session', { cache: 'no-store' }).then((r) => r.json()),
+      getClientAuthSession(),
       fetch('/api/partners/profile?kind=retailer', { cache: 'no-store' })
         .then((r) => (r.ok ? r.json() : null))
         .catch(() => null),
@@ -80,10 +98,15 @@ export default function BecomeRetailerPartnerPage() {
           setSession(sJson.session);
           setForm((prev) => ({
             ...prev,
-            ownerName: prev.ownerName || sJson.session.name || '',
-            email: prev.email || sJson.session.email || '',
-            phone: prev.phone || sJson.session.phone || '',
+            ownerName: prev.ownerName || sJson.session?.name || '',
+            email: prev.email || sJson.session?.email || '',
+            phone: prev.phone || sJson.session?.phone || '',
           }));
+          saveAutofillDetails({
+            name: sJson.session.name || undefined,
+            email: sJson.session.email || undefined,
+            phone: sJson.session.phone || undefined,
+          });
         }
         const row = pJson?.profile;
         if (row) {
@@ -108,6 +131,15 @@ export default function BecomeRetailerPartnerPage() {
               : prev.kycDocUrl,
             gstin: row.gstin || prev.gstin,
           }));
+          saveAutofillDetails({
+            name: row.legal_name || undefined,
+            phone: row.contact_phone || undefined,
+            email: row.contact_email || undefined,
+            address: row.address_line || undefined,
+            locality: row.locality || undefined,
+            city: row.city || undefined,
+            pincode: row.pincode || undefined,
+          });
         }
       })
       .finally(() => setLoadingSession(false));
@@ -205,6 +237,17 @@ export default function BecomeRetailerPartnerPage() {
       if (!res.ok) {
         setResult({ type: 'error', text: json.error || 'Failed to submit application.' });
       } else {
+        saveAutofillDetails({
+          name: form.ownerName,
+          phone: form.phone,
+          email: form.email,
+          address: form.address,
+          locality: form.locality,
+          city: form.city,
+          pincode: form.pincode,
+          latitude: lat,
+          longitude: lng,
+        });
         setExistingStatus('pending');
         setResult({ type: 'success', text: json.message });
         setPopupOpen(true);

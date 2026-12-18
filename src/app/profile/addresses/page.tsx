@@ -5,6 +5,7 @@ import { MapPin, Plus, CheckCircle2, Trash2, AlertCircle, Compass, Loader2 } fro
 import { useAccountRecords } from '@/hooks/useAccountRecords';
 import ProfileSubpageShell from '@/components/tr/ProfileSubpageShell';
 import GoogleMapsView from '@/components/maps/GoogleMapsView';
+import { saveAutofillDetails } from '@/lib/autofill';
 import {
   ALLOWED_STATES,
   validatePincode,
@@ -165,6 +166,15 @@ export default function ProfileAddressesPage() {
     });
     setSaving(false);
     if (!saved) return;
+
+    saveAutofillDetails({
+      address: `${addressLine.trim()}, ${locality.trim()}, ${city.trim()} - ${pincode.trim()}`,
+      locality: locality.trim(),
+      city: city.trim(),
+      pincode: pincode.trim(),
+      latitude: finalLat,
+      longitude: finalLng,
+    });
 
     setEditingId(undefined);
     setEditingDefault(false);
