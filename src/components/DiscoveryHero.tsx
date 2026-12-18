@@ -11,6 +11,7 @@ import {
   Bot,
   Building2,
   Car,
+  ChevronDown,
   Cross,
   Dumbbell,
   GraduationCap,
@@ -31,12 +32,12 @@ import {
   Truck,
   Users,
   UtensilsCrossed,
-  Wrench,
   Zap,
 } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useLanguage, type SupportedLang } from '@/context/LanguageContext';
 import { NEEDORA_CATEGORIES } from '@/data/needoraCategories';
+import { setStoredCity } from '@/lib/preferences';
 
 const DoraMascot3D = dynamic(() => import('@/components/three/DoraMascot3D'), {
   ssr: false,
@@ -108,105 +109,103 @@ const HERO_BACKDROP_PHOTOS: RealPhotoSlide[] = [
   },
 ];
 
+const HERO_CITY_CHOICES = [
+  'Nidamanuru, Andhra Pradesh',
+  'Vijayawada, Andhra Pradesh',
+  'Ramavarapadu, Andhra Pradesh',
+  'Benz Circle, Vijayawada',
+  'Patamata, Vijayawada',
+  'Labbipet, Vijayawada',
+];
+
 const GALLERY_PRIMARY_PHOTOS: RealPhotoSlide[] = [
   {
     src: '/images/catalog/fashion-ethnic-wardrobe.jpg',
-    alt: 'Handloom and festive couture boutique',
-    label: 'Boutique Apparel',
-    area: 'Verified Local Designers',
+    alt: 'Handwoven sarees and silk boutique showcase',
+    label: 'Vastra Mandir Silks',
+    area: 'ORIGINAL LOCAL BOUTIQUE',
   },
   {
     src: '/images/catalog/homedecor-cane-chair.jpg',
     alt: 'Artisan woven cane chair in warm wood interior',
-    label: 'Artisan Decor',
-    area: 'Handcrafted Furniture',
+    label: 'Kaveri Craft Atelier',
+    area: 'HANDCRAFTED INTERIORS',
   },
   {
     src: '/images/catalog/dining-artisan-coffee.jpg',
-    alt: 'Specialty roastery and neighborhood cafe',
-    label: 'Roasteries & Cafes',
-    area: 'Neighbourhood Favourites',
+    alt: 'Specialty roastery and neighbourhood cafe',
+    label: 'Amara Artisan Roastery',
+    area: 'NEIGHBOURHOOD CAFÉ',
   },
   {
     src: '/images/catalog/grocery-spices-grains.jpg',
     alt: 'Aromatic whole spices and gourmet grains',
-    label: 'Spice & Pantry',
-    area: 'Pure Regional Sourcing',
+    label: 'Arkaan Spices & Provisions',
+    area: 'ORIGINAL SHOP · VERIFIED',
   },
 ];
 
 const GALLERY_TOP_PHOTOS: RealPhotoSlide[] = [
   {
+    src: '/images/catalog/grocery-spices-grains.jpg',
+    alt: 'Original local spices and provisions store',
+    label: 'Arkaan Spices & Provisions',
+    area: 'ORIGINAL SHOP · VERIFIED',
+  },
+  {
     src: '/images/catalog/dining-dum-biryani.jpg',
     alt: 'Authentic royal culinary kitchen',
-    label: 'Fine Local Dining',
-    area: 'Heritage Recipes',
+    label: 'Royal Culinary Kitchens',
+    area: 'HERITAGE RECIPES',
   },
   {
     src: '/images/catalog/electronics-headphones.jpg',
     alt: 'Premium audio and electronics retail',
-    label: 'Audio & Tech',
-    area: 'Genuine Warranty',
-  },
-  {
-    src: '/images/catalog/grocery-fresh-produce.jpg',
-    alt: 'Fresh orchard vegetables and fruits',
-    label: 'Fresh Markets',
-    area: 'Morning Stock',
+    label: 'Deccan Digital Mart',
+    area: 'GENUINE WARRANTY',
   },
   {
     src: '/images/catalog/homedecor-warm-lamp.jpg',
     alt: 'Warm ambient lighting store',
-    label: 'Lighting Studios',
-    area: 'Warm Interiors',
+    label: 'Lumen Brass Studio',
+    area: 'WARM INTERIORS',
   },
 ];
 
 const GALLERY_BOTTOM_PHOTOS: RealPhotoSlide[] = [
   {
+    src: '/images/catalog/dining-artisan-coffee.jpg',
+    alt: 'Warm timber neighbourhood cafe & roastery',
+    label: 'Amara Artisan Roastery',
+    area: 'NEIGHBOURHOOD CAFÉ',
+  },
+  {
     src: '/images/catalog/service-beauty-salon.jpg',
     alt: 'Luxury salon and grooming expert',
-    label: 'Salon & Spa',
-    area: 'Trusted Professionals',
+    label: 'Aurelia Salon & Spa',
+    area: 'TRUSTED PROFESSIONALS',
   },
   {
     src: '/images/catalog/fashion-kurta-sneakers.jpg',
     alt: 'Contemporary local footwear and apparel store',
-    label: 'Style & Footwear',
-    area: 'Curated Collections',
+    label: 'Vastra Style & Footwear',
+    area: 'CURATED COLLECTIONS',
   },
   {
     src: '/images/catalog/pharmacy-skincare-care.jpg',
-    alt: 'Trusted neighborhood pharmacy and skincare',
-    label: 'Pharmacy & Care',
-    area: 'Authentic Essentials',
+    alt: 'Trusted neighbourhood pharmacy and skincare',
+    label: 'Prana Care & Apothecary',
+    area: 'AUTHENTIC ESSENTIALS',
   },
-  {
-    src: '/images/catalog/service-cleaning-home.jpg',
-    alt: 'Dedicated home care service specialist',
-    label: 'Home Concierge',
-    area: 'Live Arrival Slots',
-  },
-];
-
-const CATEGORY_PHOTOS: string[] = [
-  '/images/pillar-shops.jpg',
-  '/images/catalog/pharmacy-skincare-care.jpg',
-  '/images/catalog/dining-artisan-coffee.jpg',
-  '/images/catalog/service-cleaning-home.jpg',
-  '/images/catalog/electronics-smart-tv.jpg',
-  '/images/catalog/pharmacy-vitamins.jpg',
-  '/images/catalog/homedecor-living-sofa.jpg',
-  '/images/catalog/service-ac-technician.jpg',
 ];
 
 const HERO_TAGLINES: Record<SupportedLang, HeroTaglineSlide[]> = {
   en: [
     {
-      lead: 'Discover the',
-      gold: 'Good',
-      tail: 'Nearby.',
-      subtitle: 'Your local world — curated, authentic, and effortlessly close.',
+      lead: 'Curated',
+      gold: 'Local,',
+      tail: 'Crafted Today.',
+      subtitle: 'Authentic brick-and-mortar shops, artisan boutiques, and verified doorstep experts — united in warm gold elegance.',
     },
     {
       lead: 'Trusted Shops,',
@@ -394,9 +393,21 @@ export default function DiscoveryHero({ city, categoriesEnabled }: DiscoveryHero
   const [primaryPhotoIndex, setPrimaryPhotoIndex] = useState(0);
   const [topPhotoIndex, setTopPhotoIndex] = useState(0);
   const [bottomPhotoIndex, setBottomPhotoIndex] = useState(0);
+  const [cityPickerOpen, setCityPickerOpen] = useState(false);
 
-  const railRef = useRef<HTMLDivElement | null>(null);
   const doraRef = useRef<HTMLDivElement | null>(null);
+  const cityWrapRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!cityPickerOpen) return;
+    const onOutside = (e: MouseEvent) => {
+      if (cityWrapRef.current && !cityWrapRef.current.contains(e.target as Node)) {
+        setCityPickerOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', onOutside);
+    return () => document.removeEventListener('pointerdown', onOutside);
+  }, [cityPickerOpen]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -444,7 +455,7 @@ export default function DiscoveryHero({ city, categoriesEnabled }: DiscoveryHero
 
   const primaryCity = city.split(',')[0];
   const activeTagline = taglines[taglineIndex % taglines.length];
-  const activeBackdrop = HERO_BACKDROP_PHOTOS[backdropIndex % HERO_BACKDROP_PHOTOS.length];
+  const activePrimary = GALLERY_PRIMARY_PHOTOS[primaryPhotoIndex % GALLERY_PRIMARY_PHOTOS.length];
 
   return (
     <section className={styles.discovery} aria-labelledby="local-heading">
@@ -470,7 +481,7 @@ export default function DiscoveryHero({ city, categoriesEnabled }: DiscoveryHero
           <div className={styles.copy} lang={lang}>
             <span className={styles.heroEyebrow}>
               <i aria-hidden="true" />
-              CURATED LOCAL COMMERCE · {primaryCity.toUpperCase()}
+              NEEDORA GOLD ATELIER &amp; DIRECTORY · {primaryCity.toUpperCase()}
             </span>
 
             <div className={styles.taglineDeck}>
@@ -512,62 +523,75 @@ export default function DiscoveryHero({ city, categoriesEnabled }: DiscoveryHero
               }}
               className={styles.search}
             >
-              <Search aria-hidden="true" size={20} className={styles.searchIcon} />
-              <input
-                name="q"
-                type="search"
-                aria-label={t('hero.searchPlaceholder')}
-                placeholder={
-                  lang === 'en'
-                    ? 'Search local boutiques, artisan finds, home experts…'
-                    : t('hero.searchPlaceholder')
-                }
-              />
-              <button type="submit" aria-label={t('nav.discover')}>
-                <ArrowRight size={20} />
+              <div ref={cityWrapRef} className={styles.searchCityWrap}>
+                <button
+                  type="button"
+                  onClick={() => setCityPickerOpen((prev) => !prev)}
+                  className={styles.searchCityBtn}
+                  aria-expanded={cityPickerOpen}
+                  aria-label="Choose neighbourhood"
+                >
+                  <MapPin size={15} className="text-[#E8C688] shrink-0" />
+                  <span>{primaryCity}</span>
+                  <ChevronDown size={13} className="opacity-75 shrink-0" />
+                </button>
+                {cityPickerOpen && (
+                  <div className={styles.searchCityMenu} role="listbox" aria-label="Select city or locality">
+                    {HERO_CITY_CHOICES.map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => {
+                          setStoredCity(c);
+                          window.dispatchEvent(new Event('needora_city_change'));
+                          setCityPickerOpen(false);
+                        }}
+                        className={`${styles.searchCityOption} ${
+                          c.startsWith(primaryCity) ? styles.searchCityOptionActive : ''
+                        }`}
+                      >
+                        <MapPin size={13} />
+                        <span>{c}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <span className={styles.searchDivider} aria-hidden="true" />
+
+              <div className={styles.searchField}>
+                <Search aria-hidden="true" size={17} className={styles.searchIcon} />
+                <input
+                  name="q"
+                  type="search"
+                  aria-label={t('hero.searchPlaceholder')}
+                  placeholder={
+                    lang === 'en'
+                      ? 'Search local shops, silk boutiques, home experts…'
+                      : t('hero.searchPlaceholder')
+                  }
+                />
+              </div>
+
+              <button type="submit" className={styles.searchSubmit} aria-label={t('nav.discover')}>
+                <span>Explore</span>
+                <ArrowUpRight size={15} />
               </button>
             </form>
 
-            <nav className={styles.shortcuts} aria-label={t('nav.discover')}>
-              <Link href="/shops">
-                <Store />
-                {t('nav.shops')}
-              </Link>
-              <Link href="/services">
-                <Wrench />
-                {t('nav.services')}
-              </Link>
-              <Link href="#local-in-motion">
-                <Play />
-                {t('nav.reels')}
-              </Link>
-              <Link href="/locations">
-                <MapPin />
-                {copy.nearby}
-              </Link>
+            <nav className={styles.curatedRow} aria-label={t('nav.discover')}>
+              <span className={styles.curatedLabel}>CURATED</span>
+              <Link href="/shops">Original Silk Boutiques</Link>
+              <Link href="/products?category=grocery">Heritage Spices</Link>
+              <Link href="/shops?category=food">Artisan Cafés</Link>
+              <Link href="/services">Home Experts</Link>
+              <Link href="/explore">Directory</Link>
             </nav>
           </div>
 
-          {/* Right-side Architectural 3-Frame Cross-Fading Real Photo Gallery */}
+          {/* Right-side Architectural 2+1 Arch Cross-Fading Real Photo Gallery */}
           <div className={styles.photoCollage} aria-label="Curated local stores showcase">
-            <div className={`${styles.collageCard} ${styles.collagePrimary}`}>
-              {GALLERY_PRIMARY_PHOTOS.map((photo, idx) => (
-                <img
-                  key={photo.src}
-                  src={photo.src}
-                  alt={photo.alt}
-                  className={`${styles.collageImg} ${
-                    idx === primaryPhotoIndex ? styles.collageImgActive : ''
-                  }`}
-                  loading={idx === 0 ? 'eager' : 'lazy'}
-                />
-              ))}
-              <div className={styles.collageCaption}>
-                <span>{GALLERY_PRIMARY_PHOTOS[primaryPhotoIndex].area}</span>
-                <strong>{GALLERY_PRIMARY_PHOTOS[primaryPhotoIndex].label}</strong>
-              </div>
-            </div>
-
             <div className={styles.collageStack}>
               <div className={`${styles.collageCard} ${styles.collageSecondary}`}>
                 {GALLERY_TOP_PHOTOS.map((photo, idx) => (
@@ -606,15 +630,37 @@ export default function DiscoveryHero({ city, categoriesEnabled }: DiscoveryHero
               </div>
             </div>
 
+            <div className={`${styles.collageCard} ${styles.collagePrimary}`}>
+              {GALLERY_PRIMARY_PHOTOS.map((photo, idx) => (
+                <img
+                  key={photo.src}
+                  src={photo.src}
+                  alt={photo.alt}
+                  className={`${styles.collageImg} ${
+                    idx === primaryPhotoIndex ? styles.collageImgActive : ''
+                  }`}
+                  loading={idx === 0 ? 'eager' : 'lazy'}
+                />
+              ))}
+              <div className={`${styles.collageCaption} ${styles.collagePrimaryCaption}`}>
+                <span>{activePrimary.area}</span>
+                <strong>{activePrimary.label}</strong>
+                <small>Curated local ateliers, handloom craftsmanship &amp; verified heritage picks.</small>
+              </div>
+            </div>
+
             <div className={styles.sceneTicker}>
-              <span>Now featuring · {activeBackdrop.label}</span>
+              <span>
+                {String((primaryPhotoIndex % GALLERY_PRIMARY_PHOTOS.length) + 1).padStart(2, '0')} /{' '}
+                {String(GALLERY_PRIMARY_PHOTOS.length).padStart(2, '0')} · {activePrimary.label}
+              </span>
               <div className={styles.scenePips} aria-hidden="true">
-                {HERO_BACKDROP_PHOTOS.map((photo, idx) => (
+                {GALLERY_PRIMARY_PHOTOS.map((photo, idx) => (
                   <button
                     key={photo.src}
                     type="button"
-                    onClick={() => setBackdropIndex(idx)}
-                    className={idx === backdropIndex ? styles.scenePipActive : styles.scenePip}
+                    onClick={() => setPrimaryPhotoIndex(idx)}
+                    className={idx === primaryPhotoIndex ? styles.scenePipActive : styles.scenePip}
                     aria-label={`Show ${photo.label}`}
                   />
                 ))}

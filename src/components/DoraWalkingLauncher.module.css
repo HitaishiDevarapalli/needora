@@ -20,7 +20,7 @@
   z-index: 4;
 }
 
-/* Crisp Mocha Brown (#584632) "Ask Dora" floating button */
+/* Warm Amber-Gold "Ask Dora" floating button matching atelier aesthetic */
 .pill {
   position: absolute;
   right: 0;
@@ -34,15 +34,15 @@
   height: 50px;
   padding: 0 24px;
   border-radius: 9999px;
-  border: 1.5px solid #584632;
-  background: #584632;
-  color: #FDFBF7;
-  font-size: 17px;
-  font-weight: 800;
+  border: 1.5px solid rgba(244, 217, 160, 0.58);
+  background: linear-gradient(135deg, #D58E3C 0%, #B97226 100%);
+  color: #FFFFFF;
+  font-size: 16.5px;
+  font-weight: 700;
   letter-spacing: -0.015em;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 14px 28px -12px rgba(91, 70, 50, 0.52);
+  box-shadow: 0 14px 30px -10px rgba(45, 33, 22, 0.55);
   transition:
     transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
     border-color 0.2s ease,
@@ -52,9 +52,9 @@
 
 .pill:hover {
   transform: translateY(-2px);
-  border-color: #C8792C;
-  background: #C8792C;
-  box-shadow: 0 18px 34px -10px rgba(91, 70, 50, 0.6);
+  border-color: #F4D9A0;
+  background: linear-gradient(135deg, #C8792C 0%, #8F4F14 100%);
+  box-shadow: 0 18px 36px -10px rgba(45, 33, 22, 0.65);
 }
 
 .pill:active {

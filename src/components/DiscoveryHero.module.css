@@ -74,17 +74,17 @@
 }
 
 /* ============================================================================
-   PURE WHITE ARCHITECTURAL EDITORIAL HERO WITH CROSS-FADING STORE PHOTOGRAPHY
+   WARM ESPRESSO-MOCHA ATELIER HERO WITH CROSS-FADING STORE PHOTOGRAPHY & ARCH FRAME
    ============================================================================ */
 .heroStage {
   position: relative;
-  min-height: clamp(560px, 48vw, 690px);
+  min-height: clamp(580px, 49vw, 720px);
   display: flex;
   align-items: center;
-  background: linear-gradient(135deg, #FFFDF9 0%, #FAF3E3 55%, #F4D9A0 135%);
-  color: #2D2116;
+  background: linear-gradient(112deg, #2b2016 0%, #3e2f21 44%, #57432e 76%, #6b533b 100%);
+  color: #ffffff;
   overflow: hidden;
-  border-bottom: 2px solid rgba(200, 121, 44, 0.28);
+  border-bottom: 1px solid rgba(244, 217, 160, 0.28);
 }
 
 .backdropWrap {
@@ -109,7 +109,7 @@
 }
 
 .backdropPhotoActive {
-  opacity: 0.14;
+  opacity: 0.16;
   transform: scale(1);
 }
 
@@ -117,31 +117,21 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 82% 20%, rgba(244, 217, 160, 0.42), transparent 52%),
-    radial-gradient(circle at 12% 85%, rgba(200, 121, 44, 0.1), transparent 46%),
-    repeating-linear-gradient(
-      115deg,
-      rgba(88, 70, 50, 0.03) 0px,
-      rgba(88, 70, 50, 0.03) 1px,
-      transparent 1px,
-      transparent 68px
-    ),
+    radial-gradient(circle at 78% 28%, rgba(200, 121, 44, 0.24), transparent 54%),
+    radial-gradient(circle at 18% 82%, rgba(43, 32, 22, 0.55), transparent 52%),
     linear-gradient(
-      104deg,
-      rgba(255, 253, 249, 0.94) 0%,
-      rgba(250, 243, 227, 0.88) 52%,
-      rgba(244, 217, 160, 0.65) 100%
+      105deg,
+      rgba(36, 26, 17, 0.92) 0%,
+      rgba(56, 42, 29, 0.82) 50%,
+      rgba(94, 72, 50, 0.68) 100%
     );
 }
 
 .backdropGoldFiligree {
   position: absolute;
   inset: 14px;
-  border: 1.5px solid rgba(200, 121, 44, 0.32);
-  box-shadow:
-    inset 0 0 0 6px rgba(255, 253, 249, 0.55),
-    inset 0 0 0 7px rgba(88, 70, 50, 0.16);
-  border-radius: 24px;
+  border: 1px solid rgba(244, 217, 160, 0.36);
+  border-radius: 20px;
   pointer-events: none;
 }
 
@@ -150,11 +140,11 @@
   z-index: 2;
   width: min(calc(100% - 2 * var(--inset)), 1440px);
   margin: 0 auto;
-  padding: clamp(40px, 4.4vw, 68px) 0;
+  padding: clamp(44px, 4.6vw, 72px) 0;
   display: grid;
-  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
   align-items: center;
-  gap: clamp(30px, 4vw, 64px);
+  gap: clamp(28px, 3.8vw, 56px);
 }
 
 .copy {
@@ -165,20 +155,20 @@
 .heroEyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.2em;
-  color: var(--royal-blue);
+  letter-spacing: 0.22em;
+  color: #e8c688;
   margin-bottom: 18px;
 }
 
 .heroEyebrow i {
   display: inline-block;
   width: 28px;
-  height: 2px;
+  height: 1.5px;
   border-radius: 9999px;
-  background: linear-gradient(90deg, #C8792C, #584632);
+  background: linear-gradient(90deg, #e8c688, #c8792c);
 }
 
 .taglineDeck {
@@ -186,24 +176,24 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  margin-bottom: 24px;
+  margin-bottom: 26px;
 }
 
 .copy h1 {
   font-family: var(--font-serif), Georgia, serif;
-  font-size: clamp(44px, 4.7vw, 72px);
+  font-size: clamp(44px, 4.8vw, 74px);
   line-height: 1.05;
   letter-spacing: -0.028em;
   font-weight: 600;
   margin: 0;
-  color: #584632;
+  color: #ffffff;
   text-wrap: balance;
 }
 
 .copy em {
   font-style: italic;
   font-weight: 600;
-  color: #C8792C;
+  color: #e8c688;
 }
 
 .copy:not(:lang(en)) h1 {
@@ -214,10 +204,10 @@
 }
 
 .copy p {
-  font-size: clamp(15px, 1.2vw, 18.5px);
-  color: #6E5A47;
-  line-height: 1.58;
-  margin: 16px 0 18px;
+  font-size: clamp(14.5px, 1.15vw, 17.5px);
+  color: rgba(250, 243, 227, 0.84);
+  line-height: 1.62;
+  margin: 18px 0 20px;
   max-width: 48ch;
   min-height: 2.9em;
 }
@@ -247,17 +237,17 @@
 }
 
 .taglineDot {
-  width: 20px;
-  background: rgba(88, 70, 50, 0.25);
+  width: 22px;
+  background: rgba(244, 217, 160, 0.28);
 }
 
 .taglineDot:hover {
-  background: rgba(91, 70, 50, 0.45);
+  background: rgba(244, 217, 160, 0.55);
 }
 
 .taglineDotActive {
-  width: 44px;
-  background: linear-gradient(90deg, #584632, #C8792C);
+  width: 38px;
+  background: linear-gradient(90deg, #e8c688, #d58e3c);
 }
 
 @keyframes taglineSwap {
@@ -272,25 +262,102 @@
 }
 
 .search {
+  position: relative;
   display: flex;
   align-items: center;
-  padding: 6px 6px 6px 20px;
-  gap: 12px;
-  background: #ffffff;
-  color: #584632;
-  border-radius: 9999px;
-  width: min(100%, 540px);
-  border: 1.5px solid rgba(200, 121, 44, 0.42);
-  box-shadow: 0 14px 34px -18px rgba(88, 70, 50, 0.25), 0 0 0 3px rgba(244, 217, 160, 0.35);
+  padding: 6px;
+  gap: 8px;
+  background: rgba(24, 18, 12, 0.56);
+  backdrop-filter: blur(10px);
+  color: #ffffff;
+  border-radius: 14px;
+  width: min(100%, 580px);
+  border: 1px solid rgba(244, 217, 160, 0.32);
+  box-shadow: 0 20px 44px -22px rgba(0, 0, 0, 0.65);
 }
 
 .search:focus-within {
-  border-color: #584632;
-  box-shadow: 0 0 0 3px rgba(91, 70, 50, 0.12), 0 14px 34px -18px rgba(91, 70, 50, 0.18);
+  border-color: rgba(232, 198, 136, 0.72);
+  box-shadow: 0 0 0 3px rgba(244, 217, 160, 0.14), 0 20px 44px -22px rgba(0, 0, 0, 0.7);
+}
+
+.searchCityWrap {
+  position: relative;
+  flex: none;
+}
+
+.searchCityBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: transparent;
+  color: #faf3e3;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+
+.searchCityBtn:hover {
+  background: rgba(244, 217, 160, 0.12);
+}
+
+.searchCityMenu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 40;
+  width: 230px;
+  padding: 6px;
+  border-radius: 14px;
+  background: #2f2318;
+  border: 1px solid rgba(244, 217, 160, 0.34);
+  box-shadow: 0 22px 44px -16px rgba(0, 0, 0, 0.7);
+}
+
+.searchCityOption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #faf3e3;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.searchCityOption:hover,
+.searchCityOptionActive {
+  background: rgba(213, 142, 60, 0.28);
+  color: #f4d9a0;
+  font-weight: 600;
+}
+
+.searchDivider {
+  width: 1px;
+  height: 26px;
+  background: rgba(244, 217, 160, 0.22);
+  flex: none;
+}
+
+.searchField {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  min-width: 0;
+  padding: 0 6px;
 }
 
 .searchIcon {
-  color: #6E5A47;
+  color: rgba(232, 198, 136, 0.78);
   flex: none;
 }
 
@@ -298,9 +365,9 @@
   background: transparent;
   min-width: 0;
   flex: 1;
-  font-size: 15px;
+  font-size: 13.5px;
   outline: none !important;
-  color: #584632;
+  color: #ffffff;
   border: 0;
   padding: 0;
   width: 100%;
@@ -308,100 +375,101 @@
 }
 
 .search input::placeholder {
-  color: #6E5A47;
+  color: rgba(250, 243, 227, 0.56);
 }
 
-.search button {
-  display: grid;
-  place-items: center;
-  background: #584632;
-  color: #ffffff;
-  border: 1px solid #584632;
-  border-radius: 50%;
-  width: 46px;
-  height: 46px;
-  flex: none;
-  cursor: pointer;
-  transition: transform 0.2s ease, background 0.2s ease;
-}
-
-.search button:hover {
-  background: #C8792C;
-  transform: scale(1.04);
-}
-
-.shortcuts {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-top: 20px;
-}
-
-.shortcuts a {
+.searchSubmit {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  background: #ffffff;
-  border: 1px solid rgba(88, 70, 50, 0.16);
-  color: #584632;
-  border-radius: 9999px;
-  font-size: 13px;
-  font-weight: 600;
-  padding: 9px 16px;
-  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
-}
-
-.shortcuts svg {
-  width: 14px;
-  height: 14px;
-  color: #584632;
-}
-
-.shortcuts a:hover {
-  background: #584632;
-  border-color: #584632;
+  justify-content: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #d58e3c 0%, #b97226 100%);
   color: #ffffff;
+  border: 1px solid rgba(244, 217, 160, 0.45);
+  border-radius: 10px;
+  height: 44px;
+  padding: 0 18px;
+  font-size: 13.5px;
+  font-weight: 700;
+  flex: none;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.searchSubmit:hover {
+  background: linear-gradient(135deg, #c8792c 0%, #9b5b1a 100%);
   transform: translateY(-1px);
+  box-shadow: 0 10px 20px -10px rgba(213, 142, 60, 0.65);
 }
 
-.shortcuts a:hover svg {
-  color: #ffffff;
+.curatedRow {
+  display: flex;
+  align-items: center;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+
+.curatedLabel {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: rgba(232, 198, 136, 0.72);
+  margin-right: 4px;
+}
+
+.curatedRow a {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: rgba(250, 243, 227, 0.9);
+  text-decoration: underline;
+  text-decoration-color: rgba(232, 198, 136, 0.42);
+  text-underline-offset: 4px;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+.curatedRow a:hover {
+  color: #f4d9a0;
+  text-decoration-color: #f4d9a0;
 }
 
 /* ============================================================================
-   RIGHT-SIDE 3-FRAME ARCHITECTURAL CROSS-FADING PHOTO COLLAGE ON WHITE
+   RIGHT-SIDE 2+1 ARCHITECTURAL CROSS-FADING PHOTO COLLAGE (WITH ARCH FRAME)
    ============================================================================ */
 .photoCollage {
   display: grid;
-  grid-template-columns: 1.08fr 0.92fr;
-  gap: 14px;
+  grid-template-columns: 0.82fr 1.18fr;
+  gap: 16px;
+  align-items: stretch;
   position: relative;
 }
 
 .collageStack {
   display: grid;
   grid-template-rows: 1fr 1fr;
-  gap: 14px;
+  gap: 16px;
 }
 
 .collageCard {
   position: relative;
-  border-radius: 20px;
+  border-radius: 18px;
   overflow: hidden;
-  border: 1px solid rgba(88, 70, 50, 0.16);
-  background: #FAF3E3;
-  box-shadow: 0 20px 40px -24px rgba(17, 24, 39, 0.24);
+  border: 1px solid rgba(244, 217, 160, 0.32);
+  background: #2b2016;
+  box-shadow: 0 24px 48px -22px rgba(0, 0, 0, 0.65);
 }
 
 .collagePrimary {
-  aspect-ratio: 4 / 5.1;
-  min-height: 360px;
+  border-radius: 9999px 9999px 20px 20px;
+  border: 1px solid rgba(244, 217, 160, 0.48);
+  aspect-ratio: 4 / 5.3;
+  min-height: 410px;
   animation: heroFloatA 6.5s ease-in-out infinite;
 }
 
 .collageSecondary {
-  aspect-ratio: 4 / 2.45;
-  min-height: 172px;
+  aspect-ratio: 4 / 3.15;
+  min-height: 185px;
   animation: heroFloatB 7.2s ease-in-out infinite;
 }
 
@@ -452,28 +520,43 @@
 .collageCaption {
   position: absolute;
   inset: auto 0 0;
-  padding: 36px 16px 14px;
-  background: linear-gradient(180deg, transparent 0%, rgba(17, 24, 39, 0.78) 72%, rgba(17, 24, 39, 0.92) 100%);
+  padding: 40px 16px 14px;
+  background: linear-gradient(180deg, transparent 0%, rgba(20, 14, 9, 0.72) 64%, rgba(20, 14, 9, 0.92) 100%);
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   z-index: 2;
 }
 
+.collagePrimaryCaption {
+  padding: 52px 22px 20px;
+}
+
 .collageCaption span {
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(88, 70, 50, 0.16);
+  color: #e8c688;
 }
 
 .collageCaption strong {
   font-family: var(--font-serif), Georgia, serif;
-  font-size: 16px;
+  font-size: 16.5px;
   font-weight: 600;
   color: #ffffff;
   line-height: 1.2;
+}
+
+.collagePrimaryCaption strong {
+  font-size: 21px;
+}
+
+.collageCaption small {
+  font-size: 11.5px;
+  color: rgba(250, 243, 227, 0.8);
+  line-height: 1.4;
+  margin-top: 2px;
 }
 
 .sceneTicker {
@@ -482,18 +565,19 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 16px;
+  padding: 11px 16px;
   border-radius: 14px;
-  background: #ffffff;
-  border: 1px solid rgba(88, 70, 50, 0.16);
-  box-shadow: 0 8px 20px -16px rgba(17, 24, 39, 0.12);
+  background: rgba(24, 18, 12, 0.54);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(244, 217, 160, 0.28);
+  box-shadow: 0 10px 24px -16px rgba(0, 0, 0, 0.5);
 }
 
 .sceneTicker span {
   font-size: 12px;
   font-weight: 600;
-  color: #584632;
-  letter-spacing: 0.01em;
+  color: #faf3e3;
+  letter-spacing: 0.02em;
 }
 
 .scenePips {
@@ -514,12 +598,12 @@
 
 .scenePip {
   width: 6px;
-  background: rgba(88, 70, 50, 0.25);
+  background: rgba(244, 217, 160, 0.32);
 }
 
 .scenePipActive {
   width: 22px;
-  background: #584632;
+  background: #d58e3c;
 }
 
 /* ============================================================================
@@ -1010,13 +1094,33 @@
     font-size: clamp(36px, 9.6vw, 52px);
   }
 
+  .search {
+    flex-wrap: wrap;
+    padding: 8px;
+    gap: 6px;
+  }
+
+  .searchDivider {
+    display: none;
+  }
+
+  .searchField {
+    min-width: 180px;
+  }
+
+  .searchSubmit {
+    width: 100%;
+    height: 40px;
+  }
+
   .photoCollage {
     grid-template-columns: 1fr;
   }
 
   .collagePrimary {
-    aspect-ratio: 16 / 10;
-    min-height: 210px;
+    border-radius: 180px 180px 18px 18px;
+    aspect-ratio: 4 / 4.4;
+    min-height: 280px;
   }
 
   .collageStack {
