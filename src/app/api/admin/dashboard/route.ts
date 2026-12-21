@@ -248,7 +248,7 @@ export async function GET(request: Request) {
     'product_reels', 'events', 'coupons_offers', 'platform_reports_complaints', 'provider_leads',
     'service_matching_agreements', 'notifications', 'admin_audit_logs', 'conversations',
     'customer_searches', 'flagged_content', 'platform_settings', 'orders', 'customer_enquiries', 'admin_users',
-    'support_tickets', 'pos_sales_imports',
+    'support_tickets', 'pos_sales_imports', 'messages', 'website_visit_events',
   ];
   const results = await Promise.all(tables.map(table => database.from(table).select('*', { count: 'exact' }).limit(1000)));
   if (results.some(result => result.error)) return NextResponse.json({ error: 'Unable to load admin records.' }, { status: 503 });
@@ -335,6 +335,53 @@ export async function GET(request: Request) {
     businessName: retailers.find(retailer => retailer.id === row.target_merchant_id)?.businessName ||
       providers.find(provider => provider.id === row.target_merchant_id)?.providerName, createdAt: row.created_at,
   }));
+  const visitEvents = rows.website_visit_events || [];
+  const now = new Date();
+  const todayKey = now.toISOString().slice(0, 10);
+  const todayEvents = visitEvents.filter(row => String(row.visited_at || '').slice(0, 10) === todayKey);
+  const weekStart = new Date(now);
+  weekStart.setUTCDate(now.getUTCDate() - 7);
+  const monthStart = new Date(now);
+  monthStart.setUTCDate(now.getUTCDate() - 30);
+  const activeCutoff = new Date(now.getTime() - 5 * 60 * 1000);
+  const weekEvents = visitEvents.filter(row => new Date(row.visited_at).getTime() >= weekStart.getTime());
+  const monthEvents = visitEvents.filter(row => new Date(row.visited_at).getTime() >= monthStart.getTime());
+  const activeEvents = visitEvents.filter(row => new Date(row.visited_at).getTime() >= activeCutoff.getTime());
+  const dailyMap = new Map<string, { date: string; visitors: number; views: number }>();
+  visitEvents.forEach(row => {
+    const date = String(row.visited_at || '').slice(0, 10);
+    if (!date) return;
+    const entry = dailyMap.get(date) || { date, visitors: 0, views: 0 };
+    entry.views += 1;
+    dailyMap.set(date, entry);
+  });
+  const dailyVisitors = new Map<string, Set<string>>();
+  visitEvents.forEach(row => {
+    const date = String(row.visited_at || '').slice(0, 10);
+    if (!date) return;
+    const set = dailyVisitors.get(date) || new Set<string>();
+    set.add(row.visitor_hash);
+    dailyVisitors.set(date, set);
+  });
+  const visitorAnalytics = {
+    totalVisitors: new Set(visitEvents.map(row => row.visitor_hash)).size,
+    todayVisitors: new Set(todayEvents.map(row => row.visitor_hash)).size,
+    uniqueVisitors: new Set(visitEvents.map(row => row.visitor_hash)).size,
+    weeklyVisitors: new Set(weekEvents.map(row => row.visitor_hash)).size,
+    monthlyVisitors: new Set(monthEvents.map(row => row.visitor_hash)).size,
+    activeVisitors: new Set(activeEvents.map(row => row.session_hash)).size,
+    pageViews: visitEvents.length,
+    daily: Array.from(dailyMap.values())
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .map(entry => ({ ...entry, visitors: dailyVisitors.get(entry.date)?.size || 0 })),
+    topPages: Array.from(
+      visitEvents.reduce((map: Map<string, number>, row: Record<string, any>) => {
+        const key = row.pathname || '/';
+        map.set(key, (map.get(key) || 0) + 1);
+        return map;
+      }, new Map<string, number>())
+    ).map(([path, views]) => ({ path, views })).sort((a, b) => b.views - a.views).slice(0, 10),
+  };
   const payload: Record<string, any> = {
     dbConnected: true,
     kpis: {
@@ -360,7 +407,29 @@ export async function GET(request: Request) {
     adminUsers: rows.admin_users.map(row => ({ id: row.user_id, name: row.full_name, email: row.corporate_email,
       role: row.role_key, status: row.is_active ? 'active' : 'suspended', createdAt: row.created_at })),
     aiStats: { totalConversations: counts.conversations, totalSearches: counts.customer_searches },
-    aiConversations: rows.conversations.map(row => ({ ...row, updatedAt: row.updated_at })),
+    aiConversations: rows.conversations.map(row => {
+      const conversationMessages = rows.messages
+        .filter(message => message.conversation_id === row.id)
+        .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+      const latest = conversationMessages.at(-1);
+      const customer = customers.find(candidate => candidate.id === row.customer_id);
+      return {
+        id: row.id,
+        title: row.title,
+        status: row.is_deleted ? 'deleted' : 'active',
+        userLabel: customer ? `Customer ${String(customer.id).slice(0, 8)}…` : `Customer ${String(row.customer_id).slice(0, 8)}…`,
+        lastMessage: latest?.message_text || '',
+        toolsUsed: [],
+        messageCount: conversationMessages.length,
+        messages: conversationMessages.map(message => ({
+          id: message.id,
+          sender: message.sender_type === 'dora_ai' ? 'Dora AI' : 'Customer',
+          text: message.message_text,
+          createdAt: message.created_at,
+        })),
+        updatedAt: row.updated_at,
+      };
+    }),
     searchQueries: rows.customer_searches, settings: rows.platform_settings.map(row => ({ id: row.id, key: row.setting_name, value: row.setting_value })),
     orders, enquiries,
     supportTickets: (rows.support_tickets || []).map((row: any) => {
@@ -392,7 +461,7 @@ export async function GET(request: Request) {
       createdAt: row.created_at,
     })),
     mapPins: [...retailers, ...providers].map(row => ({ ...row, name: row.businessName })),
-    // View tracking is not present in the canonical schema.
+    visitorAnalytics,
     growthSeries: [], popularServiceCategories: [], recentActivities: [], topViewedShops: [], topViewedProducts: [], locations: [],
     truncated: results.some(result => (result.count || 0) > 1000),
   };

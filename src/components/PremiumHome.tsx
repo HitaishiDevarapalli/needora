@@ -18,7 +18,6 @@ import Header from '@/components/Header';
 import DiscoveryHero from '@/components/DiscoveryHero';
 import LuxuryReveal from '@/components/ui/LuxuryReveal';
 import NeedoraReelSlide from '@/components/NeedoraReelSlide';
-import StoreTemplateShowcase from '@/components/StoreTemplateShowcase';
 import HotDealsShowcase from '@/components/HotDealsShowcase';
 import RegionalHeritageShowcase from '@/components/RegionalHeritageShowcase';
 import TrendingPicksAndStorefronts from '@/components/TrendingPicksAndStorefronts';
@@ -162,7 +161,6 @@ export default function PremiumHome() {
         <LuxuryReveal><TrendingPicksAndStorefronts /></LuxuryReveal>
         <LuxuryReveal><LatestMoviesSection /></LuxuryReveal>
         <LuxuryReveal><TodaysNewsSection /></LuxuryReveal>
-        <LuxuryReveal><StoreTemplateShowcase /></LuxuryReveal>
         <LuxuryReveal><AiStorefrontThreeSteps /></LuxuryReveal>
         <PublishedAiStorefronts />
 

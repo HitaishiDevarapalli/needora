@@ -115,6 +115,20 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
     ])
       .then(([row, videos]) => {
         const branch = row.branches?.[0] || {};
+        const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        let displayHours = row.hours || row.working_hours || '09:00 AM - 09:00 PM';
+        if (row.temporarilyClosed) {
+          displayHours = 'Temporarily closed';
+        } else if (row.businessHours && typeof row.businessHours === 'object') {
+          displayHours = dayNames
+            .map((dayName, index) => {
+              const hours = row.businessHours[String(index)];
+              if (!hours) return null;
+              return hours.isClosed ? `${dayName}: Closed` : `${dayName}: ${hours.open}–${hours.close}`;
+            })
+            .filter(Boolean)
+            .join('  |  ');
+        }
         setBusiness({
           ...row,
           category: row.category?.name || row.primary_category || '',

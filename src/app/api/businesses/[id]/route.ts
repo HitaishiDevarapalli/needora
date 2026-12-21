@@ -73,6 +73,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   return NextResponse.json({ business: {
     id: row.id, slug: row.slug, name: row.business_name, followersCount: followers.count || 0, description: row.description, verified: true,
     logo: row.logo_url, coverImage: row.cover_image_url, category: categories.data,
+    businessHours: row.business_hours || null,
+    temporarilyClosed: Boolean(row.temporarily_closed),
     branches: [{ id: row.id, address: row.address_line, city: row.city, phone: row.contact_phone,
       pincode: row.pincode, latitude: row.latitude, longitude: row.longitude, hours: [] },
       ...branches.data.map(branch => ({ id: branch.id, name: branch.branch_name, address: branch.address_line,

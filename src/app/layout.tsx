@@ -7,6 +7,7 @@ import DoraAIWidget from '@/components/DoraAIWidget';
 import NeedoraIntroSplash from '@/components/NeedoraIntroSplash';
 import { CmsProvider } from '@/context/CmsContext';
 import { LanguageProvider } from '@/context/LanguageContext';
+import PrivacyAnalytics from '@/components/PrivacyAnalytics';
 
 const playfair = Playfair_Display({
   subsets: ['latin'],
@@ -47,6 +48,7 @@ export default function RootLayout({
             <NeedoraIntroSplash />
             {children}
             <DoraAIWidget />
+            <PrivacyAnalytics />
           </CmsProvider>
         </LanguageProvider>
       </body>

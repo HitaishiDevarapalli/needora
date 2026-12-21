@@ -86,6 +86,8 @@ export async function GET(request: NextRequest) {
       description: profile.description, category: profile.primary_category,
       logo: profile.logo_url, coverImage: profile.cover_image_url, gstin: profile.gstin,
       websiteUrl: (profile as Record<string, any>).website_url || '',
+      businessHours: (profile as Record<string, any>).business_hours || null,
+      temporarilyClosed: Boolean((profile as Record<string, any>).temporarily_closed),
       verified: profile.kyc_status === 'approved', status: profile.is_active ? 'active' : 'suspended',
       kycStatus: profile.kyc_status,
       branch: { address: profile.address_line, locality: profile.locality, city: profile.city, pincode: profile.pincode, latitude: profile.latitude, longitude: profile.longitude },
@@ -124,17 +126,29 @@ export async function POST(request: NextRequest) {
       logo_url: payload.logo ?? profile.logo_url,
       cover_image_url: payload.coverImage ?? profile.cover_image_url,
     };
+    let combinedUpdate: Record<string, unknown> = { ...baseUpdate };
     if (payload.websiteUrl !== undefined) {
-      result = await database
-        .from('retailer_profiles')
-        .update({ ...baseUpdate, website_url: payload.websiteUrl || null })
-        .eq('id', profile.id);
-      if (result.error) {
-        result = await database.from('retailer_profiles').update(baseUpdate).eq('id', profile.id);
-      }
-    } else {
-      result = await database.from('retailer_profiles').update(baseUpdate).eq('id', profile.id);
+      combinedUpdate.website_url = payload.websiteUrl || null;
     }
+    if (payload.businessHours && typeof payload.businessHours === 'object') {
+      const hours = payload.businessHours as Record<string, { open?: string; close?: string; isClosed?: boolean }>;
+      for (const value of Object.values(hours)) {
+        if (!value.isClosed) {
+          if (!/^([0-1][0-9]|2[0-3]):[0-5][0-9]$/.test(String(value.open || '')) || !/^([0-1][0-9]|2[0-3]):[0-5][0-9]$/.test(String(value.close || ''))) {
+            return NextResponse.json({ error: 'Set valid opening and closing times for every open day.' }, { status: 400 });
+          }
+          if (String(value.close) <= String(value.open)) {
+            return NextResponse.json({ error: 'Closing time must be later than opening time.' }, { status: 400 });
+          }
+        }
+      }
+      combinedUpdate = {
+        ...combinedUpdate,
+        business_hours: payload.businessHours,
+        temporarily_closed: Boolean(payload.temporarilyClosed),
+      };
+    }
+    result = await database.from('retailer_profiles').update(combinedUpdate).eq('id', profile.id);
   } else if (body.action === 'update_shop_location') {
     const latitude = Number(payload.latitude ?? profile.latitude);
     const longitude = Number(payload.longitude ?? profile.longitude);

@@ -692,7 +692,25 @@ export default function AiStorefrontThreeSteps({
                 </div>
 
                 {displayProducts.length > 0 ? (
-                  <div className="grid grid-cols-3 gap-1.5">
+                  <div
+                    className={
+                      selectedTemplate.layoutVariant === 'modern-minimal'
+                        ? 'grid grid-cols-3 gap-1.5'
+                        : selectedTemplate.layoutVariant === 'luxury'
+                          ? 'grid grid-cols-3 gap-1.5 [&>*:first-child]:col-span-2 [&>*:first-child]:row-span-2'
+                          : selectedTemplate.layoutVariant === 'elegant'
+                            ? 'grid grid-cols-2 gap-2'
+                            : selectedTemplate.layoutVariant === 'modern-retail'
+                              ? 'grid grid-cols-3 gap-1.5'
+                              : selectedTemplate.layoutVariant === 'warm-minimal'
+                                ? 'grid grid-cols-2 gap-2 [&>*:last-child]:col-span-2'
+                                : selectedTemplate.layoutVariant === 'bold-contemporary'
+                                  ? 'grid grid-cols-[1.4fr_0.8fr_0.8fr] gap-1'
+                                  : selectedTemplate.layoutVariant === 'professional-services'
+                                    ? 'grid grid-cols-1 gap-1.5'
+                                    : 'grid grid-cols-3 gap-1.5 [&>*:nth-child(2)]:rotate-3 [&>*:nth-child(3)]:-rotate-2'
+                    }
+                  >
                     {displayProducts.map((prod, idx) => (
                       <div
                         key={`${prod.name}-${idx}`}
@@ -740,7 +758,23 @@ export default function AiStorefrontThreeSteps({
                     ))}
                   </div>
                 ) : (
-                  <div className="grid grid-cols-3 gap-1.5">
+                  <div
+                    className={
+                      selectedTemplate.layoutVariant === 'modern-minimal'
+                        ? 'grid grid-cols-3 gap-1.5'
+                        : selectedTemplate.layoutVariant === 'luxury'
+                          ? 'grid grid-cols-3 gap-1.5 [&>*:first-child]:col-span-2'
+                          : selectedTemplate.layoutVariant === 'elegant'
+                            ? 'grid grid-cols-2 gap-2'
+                            : selectedTemplate.layoutVariant === 'warm-minimal'
+                              ? 'grid grid-cols-2 gap-2 [&>*:last-child]:col-span-2'
+                              : selectedTemplate.layoutVariant === 'bold-contemporary'
+                                ? 'grid grid-cols-[1.4fr_0.8fr_0.8fr] gap-1'
+                                : selectedTemplate.layoutVariant === 'professional-services'
+                                  ? 'grid grid-cols-1 gap-1.5'
+                                  : 'grid grid-cols-3 gap-1.5 [&>*:nth-child(2)]:rotate-3 [&>*:nth-child(3)]:-rotate-2'
+                    }
+                  >
                     {['Featured', 'Popular', 'Specials'].map((slot, idx) => (
                       <div
                         key={slot}

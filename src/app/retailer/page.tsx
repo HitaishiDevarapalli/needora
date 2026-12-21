@@ -55,6 +55,13 @@ type RetailerTab =
   | 'enquiries'
   | 'kyc';
 
+const BUSINESS_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+type BusinessHours = Record<string, { open: string; close: string; isClosed: boolean }>;
+const DEFAULT_BUSINESS_HOURS: BusinessHours = Object.fromEntries(
+  BUSINESS_DAYS.map((day, index) => [String(index), { open: '09:00', close: '21:00', isClosed: index === 0 }])
+);
+
 export default function RetailerPartnerDashboard() {
   const [tab, setTab] = useState<RetailerTab>('overview');
   const [data, setData] = useState<any>(null);
@@ -90,6 +97,8 @@ export default function RetailerPartnerDashboard() {
     stockQuantity: '15',
   });
   const [reelForm, setReelForm] = useState({ caption: '', reelType: 'product', videoUrl: '' });
+  const [businessHours, setBusinessHours] = useState<BusinessHours>(DEFAULT_BUSINESS_HOURS);
+  const [temporarilyClosed, setTemporarilyClosed] = useState(false);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -127,6 +136,11 @@ export default function RetailerPartnerDashboard() {
               longitude: json.shop.branch.longitude ?? 80.6542,
             });
           }
+          const savedHours = json.shop.businessHours;
+          if (savedHours && typeof savedHours === 'object') {
+            setBusinessHours({ ...DEFAULT_BUSINESS_HOURS, ...savedHours });
+          }
+          setTemporarilyClosed(Boolean(json.shop.temporarilyClosed));
         }
       }
     } finally {
@@ -550,7 +564,67 @@ export default function RetailerPartnerDashboard() {
               </div>
               <textarea rows={3} placeholder="Shop Description" value={shopForm.description} onChange={(e) => setShopForm({ ...shopForm, description: e.target.value })} className="sm:col-span-2 px-3 py-2.5 rounded-xl border border-[#584632]/20 bg-white text-[#2D2116]" />
             </div>
-            <button type="button" onClick={() => runAction('update_shop_profile', data?.shop?.id, shopForm)} className="nd-3d-gold-btn px-5 py-2.5 rounded-xl font-bold cursor-pointer">
+            <div className="rounded-xl border border-[#EEE9E3] bg-white p-4">
+              <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-bold text-[#292929]">Business Hours</h3>
+                  <p className="mt-1 text-[11px] text-[#77716B]">Times use your shop's local timezone.</p>
+                </div>
+                <label className="flex items-center gap-2 text-xs font-semibold text-[#514237]">
+                  <input
+                    type="checkbox"
+                    checked={temporarilyClosed}
+                    onChange={(event) => setTemporarilyClosed(event.target.checked)}
+                    className="h-4 w-4 accent-[#514237]"
+                  />
+                  Temporarily closed
+                </label>
+              </div>
+              <div className="grid gap-2">
+                {BUSINESS_DAYS.map((day, index) => {
+                  const key = String(index);
+                  const hours = businessHours[key] || DEFAULT_BUSINESS_HOURS[key];
+                  return (
+                    <div key={day} className="grid grid-cols-[92px_1fr_1fr] items-center gap-2 rounded-lg border border-[#EEE9E3] px-3 py-2 sm:grid-cols-[120px_120px_120px_1fr]">
+                      <span className="text-xs font-semibold text-[#292929]">{day}</span>
+                      <input
+                        type="time"
+                        value={hours.open}
+                        disabled={hours.isClosed || temporarilyClosed}
+                        onChange={(event) => setBusinessHours((current) => ({
+                          ...current,
+                          [key]: { ...hours, open: event.target.value },
+                        }))}
+                        className="rounded-lg border border-[#EEE9E3] px-2 py-1.5 text-xs disabled:bg-[#F5F0EA]"
+                      />
+                      <input
+                        type="time"
+                        value={hours.close}
+                        disabled={hours.isClosed || temporarilyClosed}
+                        onChange={(event) => setBusinessHours((current) => ({
+                          ...current,
+                          [key]: { ...hours, close: event.target.value },
+                        }))}
+                        className="rounded-lg border border-[#EEE9E3] px-2 py-1.5 text-xs disabled:bg-[#F5F0EA]"
+                      />
+                      <label className="flex items-center gap-2 text-[11px] font-semibold text-[#77716B]">
+                        <input
+                          type="checkbox"
+                          checked={hours.isClosed}
+                          onChange={(event) => setBusinessHours((current) => ({
+                            ...current,
+                            [key]: { ...hours, isClosed: event.target.checked },
+                          }))}
+                          className="h-4 w-4 accent-[#514237]"
+                        />
+                        Closed
+                      </label>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            <button type="button" onClick={() => runAction('update_shop_profile', data?.shop?.id, { ...shopForm, businessHours, temporarilyClosed })} className="nd-3d-gold-btn px-5 py-2.5 rounded-xl font-bold cursor-pointer">
               Save Shop Profile
             </button>
           </div>

@@ -3,38 +3,38 @@
 @tailwind utilities;
 
 :root {
-  /* Pure White (#FFFFFF) + Mocha Brown (#584632) + Champagne Gold (#F4D9A0) + Burnt Amber (#C8792C) */
+  /* Official Needora: pure white, light mocha and soft beige */
   --nd-porcelain: #FFFFFF;
-  --nd-alabaster: #FAF3E3;
+  --nd-alabaster: #F5F0EA;
   --nd-ivory: #FFFFFF;
-  --nd-royal: #584632;
-  --nd-royal-mid: #C8792C;
-  --nd-royal-deep: #C8792C;
-  --nd-royal-tint: #FAF3E3;
-  --nd-gold: #F4D9A0;
-  --nd-gold-bright: #F4D9A0;
-  --nd-gold-soft: #FAF3E3;
-  --nd-gold-deep: #C8792C;
-  --nd-espresso: #2D2116;
-  --nd-walnut: #584632;
-  --nd-chestnut: #6E5A47;
-  --nd-taupe-border: rgba(88, 70, 50, 0.16);
-  --nd-gold-border: rgba(200, 121, 44, 0.28);
-  --nd-gold-glow: rgba(200, 121, 44, 0.16);
+  --nd-royal: #514237;
+  --nd-royal-mid: #E9DED3;
+  --nd-royal-deep: #514237;
+  --nd-royal-tint: #F5F0EA;
+  --nd-gold: #E9DED3;
+  --nd-gold-bright: #DFD0C2;
+  --nd-gold-soft: #F5F0EA;
+  --nd-gold-deep: #514237;
+  --nd-espresso: #292929;
+  --nd-walnut: #514237;
+  --nd-chestnut: #77716B;
+  --nd-taupe-border: #EEE9E3;
+  --nd-gold-border: #E9DED3;
+  --nd-gold-glow: #F5F0EA;
 
   /* Mapped semantic tokens */
   --nd-forest: #584632;
   --nd-obsidian: #C8792C;
   --nd-deep: #584632;
   --nd-surface: #FFFFFF;
-  --nd-surface-elevated: #FAF3E3;
-  --nd-glow: #584632;
-  --nd-glow-bright: #C8792C;
-  --nd-glow-deep: #C8792C;
-  --nd-border: rgba(88, 70, 50, 0.16);
-  --nd-border-strong: rgba(91, 70, 50, 0.35);
-  --nd-ink: #584632;
-  --nd-muted: #6E5A47;
+  --nd-surface-elevated: #F5F0EA;
+  --nd-glow: #514237;
+  --nd-glow-bright: #E9DED3;
+  --nd-glow-deep: #514237;
+  --nd-border: #EEE9E3;
+  --nd-border-strong: #DFD0C2;
+  --nd-ink: #292929;
+  --nd-muted: #77716B;
 
   /* Legacy aliases mapped to Pure White + Royal Blue Buttons System */
   --nd-beige: #FFFFFF;
