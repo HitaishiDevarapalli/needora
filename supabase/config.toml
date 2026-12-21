@@ -1,0 +1,5 @@
+[functions.directory-categories]
+verify_jwt = true
+
+[functions.nearby-merchants]
+verify_jwt = true
