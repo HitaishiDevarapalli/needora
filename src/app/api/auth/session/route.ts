@@ -208,9 +208,38 @@ export async function POST(request: Request) {
     const payload = await resolveSupabaseUser(user);
     if (!payload) return NextResponse.json({ error: 'Account is inactive or suspended.' }, { status: 403 });
 
-    const board = (['customer', 'retailer', 'service', 'admin'].includes(String(body?.loginBoard || ''))
-      ? String(body.loginBoard)
-      : 'customer') as 'customer' | 'retailer' | 'service' | 'admin';
+    const requestedBoard = ['customer', 'retailer', 'service', 'admin'].includes(String(body?.loginBoard || ''))
+      ? (String(body.loginBoard) as 'customer' | 'retailer' | 'service' | 'admin')
+      : null;
+
+    const adminRoles = ['super_admin', 'admin', 'moderator', 'content_manager', 'verification_manager'];
+    const isAdminUser = payload.roles.some((r) => adminRoles.includes(r));
+    const hasRetailer = payload.retailerStatus !== 'none';
+    const hasService = payload.serviceStatus !== 'none';
+
+    if (requestedBoard === 'admin' && !isAdminUser) {
+      return NextResponse.json(
+        { error: 'Your account does not have an active admin role.' },
+        { status: 403 }
+      );
+    }
+
+    // Resolve actual role strictly from database records so Service Partners,
+    // Retailers, and Admins are never misrouted to the Customer Dashboard.
+    const board: 'customer' | 'retailer' | 'service' | 'admin' =
+      requestedBoard === 'admin' && isAdminUser
+        ? 'admin'
+        : requestedBoard === 'retailer' && hasRetailer
+          ? 'retailer'
+          : requestedBoard === 'service' && hasService
+            ? 'service'
+            : isAdminUser
+              ? 'admin'
+              : hasService && !hasRetailer
+                ? 'service'
+                : hasRetailer
+                  ? 'retailer'
+                  : 'customer';
 
     const activeRole =
       board === 'retailer'
@@ -223,9 +252,10 @@ export async function POST(request: Request) {
 
     const roleToPersist =
       board === 'admin'
-        ? payload.roles.find((r) => ['super_admin', 'admin', 'moderator', 'content_manager', 'verification_manager'].includes(r)) || 'customer'
+        ? payload.roles.find((r) => adminRoles.includes(r)) || 'customer'
         : activeRole;
 
+    // Only persist roles the user legitimately holds in the database.
     await database.from('user_roles').upsert(
       {
         user_id: user.id,
@@ -236,16 +266,6 @@ export async function POST(request: Request) {
       },
       { onConflict: 'user_id,role' }
     );
-
-    const adminRoles = ['super_admin', 'admin', 'moderator', 'content_manager', 'verification_manager'];
-    const isAdminUser = payload.roles.some((r) => adminRoles.includes(r));
-
-    if (board === 'admin' && !isAdminUser) {
-      return NextResponse.json(
-        { error: 'Your account does not have an active admin role.' },
-        { status: 403 }
-      );
-    }
 
     const store = await cookies();
     store.set('needora_active_role', activeRole, {

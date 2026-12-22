@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
   const limit = Math.max(1, Math.min(100, Number(request.nextUrl.searchParams.get('limit')) || 12));
   const query = (request.nextUrl.searchParams.get('q') || '').toLowerCase();
   const category = (request.nextUrl.searchParams.get('category') || '').toLowerCase();
-  const shops = (catalog.shops || []).filter((shop: Record<string, any>) =>
+  const shops = (catalog.previewMode ? [] : catalog.shops || []).filter((shop: Record<string, any>) =>
     (!query || shop.name.toLowerCase().includes(query)) &&
     (!category || category === 'all' || shop.category.toLowerCase().includes(category))
   );

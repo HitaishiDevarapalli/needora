@@ -197,10 +197,10 @@ export default function PartnerApplicationPopup({
             <ArrowRight className="w-4 h-4" />
           </Link>
           <Link
-            href={isAccepted ? dashboardHref : '/profile/become-merchant'}
+            href={dashboardHref}
             className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-[#584632]/25 bg-[#FAF3E3]/70 px-4 py-3 text-xs font-bold text-[#584632] hover:bg-[#F4D9A0]/55 transition-colors"
           >
-            <span>{isAccepted ? 'Open Dashboard' : 'Partner Hub'}</span>
+            <span>{isAccepted ? 'Open Dashboard' : 'View Approval Status'}</span>
           </Link>
         </div>
       </div>

@@ -22,14 +22,14 @@ interface NeedoraLogoProps {
   partnerLabel?: string;
   className?: string;
   dark?: boolean;
-  /** Clicking the golden location pin symbol opens Needora's interactive Google Map (/locations). Defaults to true. */
+  /** Clicking the location pin symbol opens Needora's interactive Google Map (/locations). Defaults to true. */
   mapClickEnabled?: boolean;
 }
 
-/** Custom Needora Royal Gold Location Pin integrated seamlessly into the letter O */
+/** Custom Needora Royal Blue Location Pin integrated seamlessly into the letter O */
 function NeedoraPinMark({
-  pinColor = '#C8792C',
-  holeColor = '#584632',
+  pinColor = 'var(--nd-royal)',
+  holeColor = 'var(--nd-ink)',
   className = 'w-7 h-7',
   animate = false,
 }: {
@@ -79,13 +79,13 @@ export default function NeedoraLogo({
   const isMonochrome = variant === 'monochrome';
 
   const textColor = isMonochrome
-    ? '#584632'
+    ? 'var(--nd-ink)'
     : isDarkSurface
       ? '#FFFFFF'
-      : '#584632';
+      : 'var(--nd-ink)';
 
-  const pinColor = isMonochrome ? '#584632' : isDarkSurface ? '#E6C270' : '#C8792C';
-  const holeColor = isDarkSurface ? '#584632' : '#FFFFFF';
+  const pinColor = isMonochrome ? 'var(--nd-ink)' : 'var(--nd-gold)';
+  const holeColor = isDarkSurface ? 'var(--nd-ink)' : '#FFFFFF';
 
   const sizeScale =
     size === 'sm'
@@ -135,11 +135,11 @@ export default function NeedoraLogo({
     return (
       <span
         {...interactivePinProps}
-        className={`inline-flex items-center justify-center bg-[#584632] border border-[#C8792C]/50 shadow-sm select-none ${
+        className={`inline-flex items-center justify-center bg-royal border border-royal shadow-sm select-none ${
           mapClickEnabled ? 'cursor-pointer transition-transform duration-200 hover:scale-105' : ''
         } ${sizeScale.badge} ${className}`}
       >
-        <NeedoraPinMark pinColor="#E6C270" holeColor="#584632" className="w-[62%] h-[68%]" />
+        <NeedoraPinMark pinColor="#FFFFFF" holeColor="var(--nd-ink)" className="w-[62%] h-[68%]" />
       </span>
     );
   }
@@ -170,7 +170,7 @@ export default function NeedoraLogo({
         {...interactivePinProps}
         className={`inline-flex items-center justify-center mx-[0.5px] translate-y-[2px] rounded-full ${
           mapClickEnabled
-            ? 'cursor-pointer transition-transform duration-200 hover:scale-110 focus-visible:outline-2 focus-visible:outline-[#C8792C]'
+            ? 'cursor-pointer transition-transform duration-200 hover:scale-110 focus-visible:outline-2 focus-visible:outline-[var(--nd-royal)]'
             : ''
         }`}
       >
@@ -184,7 +184,7 @@ export default function NeedoraLogo({
       <span style={{ color: textColor }}>ra</span>
 
       {variant === 'partner' && (
-        <span className="ml-2 rounded-md bg-[#F7E8BF] border border-[#C8792C]/45 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#584632]">
+        <span className="ml-2 rounded-md bg-[#F7E8BF] border border-[var(--nd-royal)]/45 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[var(--nd-ink)]">
           {partnerLabel}
         </span>
       )}

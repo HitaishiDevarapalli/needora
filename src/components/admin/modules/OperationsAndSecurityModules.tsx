@@ -63,6 +63,7 @@ export default function OperationsAndSecurityModules({
   const [kycRejectNotes, setKycRejectNotes] = useState('');
   const [doraLangs, setDoraLangs] = useState<string[]>(['English', 'Telugu', 'Hindi']);
   const [maintenanceMode, setMaintenanceMode] = useState(false);
+  const [selectedConversation, setSelectedConversation] = useState<any | null>(null);
 
   const renderKycModal = () =>
     kycPreviewDoc ? (
@@ -115,10 +116,19 @@ export default function OperationsAndSecurityModules({
             <button
               type="button"
               onClick={() => {
-                onRunAction('moderate_kyc', kycPreviewDoc.id, {
-                  reviewStatus: 'rejected',
-                  reviewNotes: kycRejectNotes || 'Document unclear or invalid.',
-                });
+                onRunAction(
+                  'moderate_kyc',
+                  kycPreviewDoc.id,
+                  {
+                    reviewStatus: 'rejected',
+                    reviewNotes: kycRejectNotes || 'Document unclear or invalid.',
+                  },
+                  {
+                    title: 'Reject Partner KYC?',
+                    description: `Reject KYC verification for "${kycPreviewDoc.businessName || kycPreviewDoc.providerName}"? The partner will be asked to re-upload documents.`,
+                    destructive: true,
+                  }
+                );
                 setKycPreviewDoc(null);
               }}
               className="px-4 py-2 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-semibold cursor-pointer"
@@ -129,10 +139,18 @@ export default function OperationsAndSecurityModules({
               type="button"
               disabled={!kycPreviewDoc.fileUrl}
               onClick={() => {
-                onRunAction('moderate_kyc', kycPreviewDoc.id, {
-                  reviewStatus: 'verified',
-                  reviewNotes: kycRejectNotes || 'Verified successfully.',
-                });
+                onRunAction(
+                  'moderate_kyc',
+                  kycPreviewDoc.id,
+                  {
+                    reviewStatus: 'verified',
+                    reviewNotes: kycRejectNotes || 'Verified successfully.',
+                  },
+                  {
+                    title: 'Approve & Verify Partner KYC?',
+                    description: `Confirm approving "${kycPreviewDoc.businessName || kycPreviewDoc.providerName}" and unlocking their partner dashboard.`,
+                  }
+                );
                 setKycPreviewDoc(null);
               }}
               className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer disabled:opacity-45"
@@ -285,6 +303,56 @@ export default function OperationsAndSecurityModules({
           dbConnected={data?.dbConnected}
           getSearchText={(r) => `${r.userLabel} ${r.lastMessage}`}
         />
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div className="lg:col-span-1 rounded-2xl border border-[#EEE9E3] bg-white p-4">
+            <h3 className="text-sm font-bold text-[#292929]">Conversations</h3>
+            <div className="mt-3 max-h-96 space-y-2 overflow-y-auto">
+              {(data?.aiConversations || []).map((conversation: any) => (
+                <button
+                  key={conversation.id}
+                  type="button"
+                  onClick={() => setSelectedConversation(conversation)}
+                  className={`w-full rounded-xl border px-3 py-3 text-left transition ${
+                    selectedConversation?.id === conversation.id
+                      ? 'border-[#514237] bg-[#F5F0EA]'
+                      : 'border-[#EEE9E3] bg-white hover:bg-[#F5F0EA]'
+                  }`}
+                >
+                  <p className="text-xs font-bold text-[#292929]">{conversation.title || 'Conversation'}</p>
+                  <p className="mt-1 line-clamp-2 text-[11px] text-[#77716B]">{conversation.lastMessage || 'No messages yet'}</p>
+                  <p className="mt-1 text-[10px] text-[#77716B]">{conversation.userLabel} · {conversation.messageCount || 0} messages</p>
+                </button>
+              ))}
+              {!(data?.aiConversations || []).length && (
+                <p className="text-xs text-[#77716B]">No Dora AI conversations found.</p>
+              )}
+            </div>
+          </div>
+          <div className="lg:col-span-2 rounded-2xl border border-[#EEE9E3] bg-white p-4">
+            <h3 className="text-sm font-bold text-[#292929]">Selected conversation</h3>
+            {selectedConversation ? (
+              <div className="mt-3 max-h-[480px] space-y-3 overflow-y-auto">
+                {(selectedConversation.messages || []).map((message: any) => (
+                  <article key={message.id} className="rounded-xl border border-[#EEE9E3] bg-[#F5F0EA]/50 px-3 py-2.5">
+                    <div className="flex items-center justify-between gap-3">
+                      <strong className="text-xs text-[#292929]">{message.sender}</strong>
+                      <time className="text-[10px] text-[#77716B]">
+                        {message.createdAt ? new Date(message.createdAt).toLocaleString() : ''}
+                      </time>
+                    </div>
+                    <p className="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-[#514237]">{message.text}</p>
+                  </article>
+                ))}
+                {!(selectedConversation.messages || []).length && (
+                  <p className="text-xs text-[#77716B]">No message content is available for this conversation.</p>
+                )}
+              </div>
+            ) : (
+              <p className="mt-3 text-xs text-[#77716B]">Select a conversation to view privacy-masked message content.</p>
+            )}
+          </div>
+        </div>
 
         <ReusableDataTable
           title="Customer Search Queries & Intents"
@@ -1257,6 +1325,8 @@ export default function OperationsAndSecurityModules({
       </div>
     );
   }
+
+  if (activeModule !== 'profile') return null;
 
   // H. ADMIN PROFILE
   return (

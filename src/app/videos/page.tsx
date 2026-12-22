@@ -78,7 +78,7 @@ export default function VideosPage() {
     fetch('/api/videos', { cache: 'no-store' }).then(async response => {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Unable to load reels.');
-      setVideos(data.data);
+      setVideos(data.previewMode ? [] : data.data);
     }).catch(error => setActionError(error.message));
   }, []);
 

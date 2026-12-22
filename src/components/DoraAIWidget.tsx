@@ -16,8 +16,7 @@ import {
   ArrowUpRight,
   Globe,
 } from 'lucide-react';
-import DoraMascot3D from '@/components/three/DoraMascot3D';
-import DoraWalkingLauncher from '@/components/DoraWalkingLauncher';
+import { Modal } from './ui/Controls';
 import { getStoredCity } from '@/lib/preferences';
 
 type DoraRecommendation = {
@@ -73,7 +72,7 @@ function makeWelcomeMessage(lang: 'en' | 'te' | 'hi'): DoraMessage {
       ? 'నమస్కారం! నేను Dora AI. నిడమానూరు, విజయవాడ మరియు రామవరప్పాడు పరిసరాల్లోని దుకాణాలు, ఉత్పత్తులు లేదా సర్వీస్ టెక్నీషియన్లను కనుగొనడంలో సహాయపడతాను.'
       : lang === 'hi'
         ? 'नमस्ते! मैं Dora AI हूँ। मैं आपको निदमानूरु, विजयवाड़ा और रामावरप्पाडु क्षेत्रों में नजदीकी दुकानें, उत्पाद या सर्विस पार्टनर खोजने में मदद कर सकती हूँ।'
-        : 'Hi! I am Dora AI. Ask me to find verified shops, products, or technicians in Nidamanuru, Vijayawada & Ramavarapadu (₹0 platform fee).';
+        : 'Hi, I’m Dora. What can I help you find nearby? Try a product, a budget or a service in your area.';
   return { id: `welcome-${Date.now()}`, sender: 'dora_ai', text };
 }
 
@@ -168,8 +167,10 @@ export default function DoraAIWidget() {
   useEffect(() => {
     const handleOpenDora = (e: Event) => {
       if (hiddenWidget) return;
-      const detail = (e as CustomEvent<{ query?: string }>).detail;
+      const detail = (e as CustomEvent<{ query?: string; voice?: boolean }>).detail;
       setIsOpen(true);
+      setShowHistory(false);
+      if (detail?.voice) void handleVoiceSearch();
       if (detail?.query) {
         setInput(detail.query);
       }
@@ -302,20 +303,53 @@ export default function DoraAIWidget() {
           };
         });
 
-      const res = await fetch('/api/dora/chat', {
+      let coords: { latitude: number; longitude: number } | undefined;
+      const isNearbyQuery = /\b(near\s*me|nearby|nearest|around\s*me|close\s*to\s*me|my\s*location|here)\b/i.test(text);
+      if (isNearbyQuery && typeof navigator !== 'undefined' && 'geolocation' in navigator) {
+        coords = await new Promise<{ latitude: number; longitude: number } | undefined>((resolve) => {
+          navigator.geolocation.getCurrentPosition(
+            (pos) => resolve({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }),
+            () => resolve(undefined),
+            { enableHighAccuracy: false, timeout: 4500, maximumAge: 120000 }
+          );
+        });
+      }
+
+      const requestPayload = {
+        message: text,
+        language,
+        city: getStoredCity(),
+        latitude: coords?.latitude,
+        longitude: coords?.longitude,
+        history: historyPayload,
+      };
+      let conversationId = accountId ? activeConv.serverId : undefined;
+      let res = await fetch('/api/dora/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          message: text,
-          conversationId: accountId ? activeConv.serverId : undefined,
-          language,
-          city: getStoredCity(),
-          history: historyPayload,
+          ...requestPayload,
+          conversationId,
         }),
       });
-      const data = await res.json();
+      let data = await res.json();
+      if (res.status === 404 && conversationId) {
+        conversationId = undefined;
+        res = await fetch('/api/dora/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(requestPayload),
+        });
+        data = await res.json();
+      }
+      if (!res.ok) throw new Error(data.error || 'Dora AI could not process your message.');
       if (accountId && !data.conversationId) {
         setHistoryError('This reply could not be saved. Please retry later.');
+        setConversations((prev) =>
+          prev.map((c) => (c.id === activeConv.id ? { ...c, serverId: undefined } : c))
+        );
+      } else if (accountId) {
+        setHistoryError('');
       }
       const doraMsg: DoraMessage = {
         id: `msg-d-${crypto.randomUUID()}`,
@@ -335,7 +369,7 @@ export default function DoraAIWidget() {
             : c
         )
       );
-    } catch {
+    } catch (error) {
       setConversations((prev) =>
         prev.map((c) =>
           c.id === activeConv.id
@@ -346,7 +380,9 @@ export default function DoraAIWidget() {
                   {
                     id: `msg-err-${Date.now()}`,
                     sender: 'dora_ai',
-                    text: 'Network hiccup while contacting Dora AI. Please browse /search or retry.',
+                    text: error instanceof Error
+                      ? error.message
+                      : 'Network hiccup while contacting Dora AI. Please browse /search or retry.',
                   },
                 ],
               }
@@ -423,50 +459,21 @@ export default function DoraAIWidget() {
     }
   };
 
-  const doraMood = isListening ? 'listening' : isLoading ? 'thinking' : 'idle';
-
   return (
     <>
-      {/* Floating Ask Dora Card Launcher */}
-      {!isOpen && (
-        <DoraWalkingLauncher
-          onOpen={() => setIsOpen(true)}
-          language={language}
-          onChangeLanguage={setLanguage}
-          onOpenNewChat={() => {
-            handleNewChat();
-            setShowHistory(false);
-            setIsOpen(true);
-          }}
-          onOpenHistory={() => {
-            setShowHistory(true);
-            setIsOpen(true);
-          }}
-          onVoiceAsk={() => {
-            setIsOpen(true);
-            void handleVoiceSearch();
-          }}
-          onQuickAsk={(q) => {
-            setIsOpen(true);
-            void sendMessage(q);
-          }}
-        />
-      )}
-
-      {/* Royal Porcelain & Heritage Blue Slide-Over Drawer */}
+      {!isOpen && <button className="dora-launch" onClick={()=>setIsOpen(true)} aria-label="Ask Dora AI"><Sparkles size={21}/><span>Ask Dora</span></button>}
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-[#584632]/45 backdrop-blur-xs">
-          <aside className="flex h-[100dvh] w-full max-w-full sm:w-[430px] flex-col bg-[#FFFFFF] text-[#2D2116] shadow-2xl border-l border-[#584632]/20">
-            {/* Drawer Header */}
-            <div className="flex items-center justify-between gap-2 border-b border-[#F4D9A0]/25 bg-gradient-to-r from-[#584632] via-[#4A3A29] to-[#3E3021] px-3 sm:px-4 py-3 text-white relative">
+        <Modal label="Dora AI" className="dora-chat" onClose={()=>setIsOpen(false)}>
+          <aside>
+            <div className="dora-head">
               <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
-                <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-[#F4D9A0]/18 border border-[#F4D9A0]/50 text-[#F4D9A0]">
+                <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-[#2563EB]/20 border border-[#93C5FD]/40 text-white">
                   <Sparkles className="h-4 w-4" />
                 </div>
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-bold leading-tight text-white">Dora AI Concierge</p>
+                  <p className="truncate text-sm font-bold leading-tight text-white">Dora AI</p>
                   <p className="truncate text-[10px] sm:text-[11px] text-[#e6d7bd]">
-                    Nidamanuru, Vijayawada &amp; Ramavarapadu · Zero Fee
+                    Local discovery assistant
                   </p>
                 </div>
               </div>
@@ -480,7 +487,7 @@ export default function DoraAIWidget() {
                     aria-label="Choose Dora Language"
                     className={`inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[11px] font-bold transition cursor-pointer border ${
                       langMenuOpen
-                        ? 'bg-[#F4D9A0] text-[#1b130e] border-[#F4D9A0]'
+                        ? 'bg-[#2563EB] text-white border-[#93C5FD]'
                         : 'bg-white/10 hover:bg-white/20 text-white border-white/20'
                     }`}
                   >
@@ -488,7 +495,7 @@ export default function DoraAIWidget() {
                     <span className="uppercase">{language}</span>
                   </button>
                   {langMenuOpen && (
-                    <div className="absolute right-0 mt-2 w-40 rounded-xl border border-[#584632]/20 bg-white p-1.5 shadow-2xl z-50 text-[#2D2116]">
+                    <div className="absolute right-0 mt-2 w-40 rounded-xl border border-[#CBD5E1] bg-white p-1.5 shadow-2xl z-50 text-[#334155]">
                       {(['en', 'te', 'hi'] as const).map((code) => (
                         <button
                           key={code}
@@ -499,8 +506,8 @@ export default function DoraAIWidget() {
                           }}
                           className={`w-full flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-semibold transition cursor-pointer ${
                             language === code
-                              ? 'bg-[#584632] text-[#f7e8bf]'
-                              : 'hover:bg-[#FAF3E3] text-[#2D2116]'
+                              ? 'bg-[#2563EB] text-white'
+                              : 'hover:bg-[#F5F8FC] text-[#334155]'
                           }`}
                         >
                           <span>
@@ -527,52 +534,14 @@ export default function DoraAIWidget() {
                   title="Chat History"
                   className={`inline-flex h-8 w-8 items-center justify-center rounded-lg transition cursor-pointer ${
                     showHistory
-                      ? 'bg-[#F4D9A0] text-[#1b130e]'
+                      ? 'bg-[#2563EB] text-white'
                       : 'bg-white/10 hover:bg-white/20 text-white'
                   }`}
                 >
                   <Clock className="h-4 w-4" />
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setIsOpen(false)}
-                  aria-label="Close Dora Drawer"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
-                >
-                  <X className="h-4 w-4" />
-                </button>
               </div>
             </div>
-
-            {/* Interactive 3D Dora AI Stage */}
-            {!showHistory && (
-              <div className="relative h-32 sm:h-40 shrink-0 border-b border-[#F4D9A0]/30 bg-[radial-gradient(ellipse_at_28%_50%,rgba(232,197,116,0.22),#584632_64%,#241812_100%)] overflow-hidden flex items-center justify-between px-3 sm:px-4">
-                <div className="w-24 h-24 sm:w-36 sm:h-36 shrink-0">
-                  <DoraMascot3D mood={doraMood} compact />
-                </div>
-                <div className="min-w-0 flex-1 pl-2 space-y-1">
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#F4D9A0]">
-                    {isListening
-                      ? 'Listening to voice…'
-                      : isLoading
-                        ? 'Scanning nearby listings…'
-                        : 'Live 3D Local Guide'}
-                  </span>
-                  <p className="text-xs leading-relaxed text-[#f2eadc]">
-                    Ask in English, Telugu, or Hindi for instant shops, prices, and verified home
-                    technicians nearby.
-                  </p>
-                  <Link
-                    href="/dora"
-                    onClick={() => setIsOpen(false)}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#F4D9A0] hover:text-white"
-                  >
-                    Open full Dora studio <ArrowUpRight className="h-3 w-3" />
-                  </Link>
-                </div>
-              </div>
-            )}
-
             {historyError && (
               <p
                 role="alert"
@@ -639,7 +608,7 @@ export default function DoraAIWidget() {
                     <div
                       className={`max-w-[88%] whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
                         msg.sender === 'customer'
-                          ? 'bg-[#584632] text-[#FFFFFF] font-medium rounded-br-sm shadow-xs'
+                          ? 'bg-soft text-ink-primary font-medium rounded-br-sm shadow-xs'
                           : 'bg-white border border-[#584632]/15 text-[#2D2116] rounded-bl-sm shadow-xs'
                       }`}
                     >
@@ -717,7 +686,7 @@ export default function DoraAIWidget() {
             )}
 
             {/* Quick Prompts + Composer */}
-            <div className="border-t border-[#584632]/15 bg-[#FAF3E3] p-3 space-y-2.5">
+            <div className="border-t border-[#584632]/15 bg-white p-3 space-y-2.5">
               <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
                 {['Split AC gas refill', 'Daikin AC Nidamanuru', 'Emergency plumber'].map((chip) => (
                   <button
@@ -758,20 +727,20 @@ export default function DoraAIWidget() {
                   placeholder={
                     isListening ? 'Listening… speak now' : 'Ask Dora in EN, తెలుగు or हिंदी…'
                   }
-                  className="h-10 flex-1 rounded-xl border border-[#584632]/20 bg-white px-3 text-sm text-[#2D2116] placeholder:text-[#7c6658] outline-none focus:border-[#584632]"
+                  className="h-10 min-w-0 flex-1 rounded-xl border border-[#584632]/20 bg-white px-3 text-sm text-[#2D2116] placeholder:text-[#7c6658] outline-none focus:border-[#584632]"
                 />
                 <button
                   type="submit"
                   aria-label="Send message to Dora"
                   disabled={!input.trim() || isLoading}
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#584632] text-[#f7e8bf] hover:bg-[#1a3666] disabled:opacity-40 cursor-pointer transition-colors"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-royal text-white hover:bg-brand-600 disabled:opacity-40 cursor-pointer transition-colors"
                 >
                   <Send className="h-4 w-4" />
                 </button>
               </form>
             </div>
           </aside>
-        </div>
+        </Modal>
       )}
     </>
   );

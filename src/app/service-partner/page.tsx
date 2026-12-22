@@ -9,6 +9,7 @@ import ProviderAvailability from '@/components/ProviderAvailability';
 import OwnerEnquiries from '@/components/OwnerEnquiries';
 import OwnerProfile from '@/components/OwnerProfile';
 import NeedoraLogo from '@/components/NeedoraLogo';
+import PartnerAccessGate from '@/components/PartnerAccessGate';
 import Dashboard3DBanner from '@/components/ui/Dashboard3DBanner';
 import { KpiStatCard, StatusBadge } from '@/components/admin/AdminUiPrimitives';
 import {
@@ -39,6 +40,7 @@ export default function ServicePartnerDashboard() {
   const [authError, setAuthError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
+  const [showPendingKyc, setShowPendingKyc] = useState(false);
 
   const handleSignOut = async () => {
     setSigningOut(true);
@@ -91,32 +93,64 @@ export default function ServicePartnerDashboard() {
 
   if (authError || !data?.profile) {
     return (
-      <div className="premium-site min-h-screen bg-white flex items-center justify-center p-4">
-        <div className="nd-3d-surface rounded-2xl max-w-md w-full p-7 text-center space-y-4">
-          <NeedoraLogo variant="horizontal" size="md" className="mx-auto" />
-          <h1 className="font-serif text-xl font-semibold text-[#584632]">Service Partner Dashboard</h1>
-          <p className="text-xs text-[#6E5A47]">
-            {authError || 'Register your service profile and upload KYC details to open your Service Partner workspace.'}
-          </p>
-          <div className="flex flex-col gap-2.5 pt-2">
-            <Link href="/partner/service" className="premium-button w-full">
-              Apply / Manage Service Registration
-            </Link>
-            <Link href="/" className="py-2.5 rounded-xl border border-[#584632] bg-white text-xs font-semibold text-[#584632] hover:bg-[#584632] hover:text-white transition">
-              Back to Home
-            </Link>
-            <button
-              type="button"
-              onClick={() => void handleSignOut()}
-              disabled={signingOut}
-              className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-rose-200 bg-rose-50 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-60 cursor-pointer"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>{signingOut ? 'Signing out...' : 'Sign out'}</span>
-            </button>
-          </div>
+      <PartnerAccessGate
+        kind="service"
+        message={authError}
+        signingOut={signingOut}
+        onSignOut={() => void handleSignOut()}
+      />
+    );
+  }
+
+  if (!data.profile.verified) {
+    if (showPendingKyc) {
+      return (
+        <div className="min-h-[100dvh] bg-[#FAF6EE] text-[#584632]">
+          <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#584632]/12">
+            <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <NeedoraLogo variant="horizontal" size="sm" />
+                <span className="hidden sm:inline-block px-2 py-0.5 rounded-md bg-[#FAF3E3] text-[#8C6419] text-[10px] font-bold uppercase tracking-wider">
+                  Service Partner KYC
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowPendingKyc(false)}
+                  className="px-3 py-1.5 rounded-xl border border-[#584632]/20 bg-white text-xs font-semibold text-[#584632] hover:bg-[#FAF3E3] cursor-pointer transition"
+                >
+                  Back to Status
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleSignOut()}
+                  disabled={signingOut}
+                  className="px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-60 cursor-pointer transition"
+                >
+                  Sign out
+                </button>
+              </div>
+            </div>
+          </header>
+          <main className="max-w-5xl mx-auto px-4 py-6">
+            <OwnerProfile kind="provider" />
+          </main>
         </div>
-      </div>
+      );
+    }
+
+    return (
+      <PartnerAccessGate
+        kind="service"
+        mode="pending"
+        status={data.profile.status}
+        partnerName={data.profile.name}
+        signingOut={signingOut}
+        onSignOut={() => void handleSignOut()}
+        onOpenKyc={() => setShowPendingKyc(true)}
+        onRefresh={() => void loadData()}
+      />
     );
   }
 
@@ -131,7 +165,7 @@ export default function ServicePartnerDashboard() {
     { id: 'appointments', label: 'Bookings & payments', icon: FileSignature },
     { id: 'availability', label: 'Arrival windows', icon: Wrench },
     { id: 'enquiries', label: 'Customer enquiries', icon: MessageSquare },
-    { id: 'profile', label: 'Skills & Availability', icon: Wrench },
+    { id: 'profile', label: 'Profile & KYC', icon: Wrench },
     { id: 'agreements', label: 'Service Agreements', icon: FileSignature },
     { id: 'reels', label: 'Service Reels', icon: Clapperboard },
     { id: 'reviews', label: 'Customer Reviews', icon: Star },
@@ -145,18 +179,18 @@ export default function ServicePartnerDashboard() {
         </div>
       )}
 
-      {/* Service Partner Sidebar — Pure White with Royal Blue Active Navigation */}
-      <aside className="nd-3d-sidebar lg:w-64 flex flex-col justify-between shrink-0 text-[#584632]">
+      {/* Service Partner Sidebar — horizontal scrollable bar on mobile/tablet, fixed sidebar on laptop/desktop */}
+      <aside className="nd-3d-sidebar w-full lg:w-64 lg:min-h-screen lg:sticky lg:top-0 flex flex-col justify-between shrink-0 text-[#584632] border-b lg:border-b-0">
         <div>
-          <div className="h-16 px-4 border-b border-[rgba(88,70,50,0.16)] flex items-center justify-between">
+          <div className="h-14 lg:h-16 px-4 border-b border-[rgba(88,70,50,0.16)] flex items-center justify-between gap-2">
             <Link href="/">
               <NeedoraLogo variant="horizontal" size="sm" />
             </Link>
-            <span className="px-2 py-0.5 rounded-md bg-[#FAF3E3] text-[#584632] text-[10px] font-bold tracking-wider">
+            <span className="px-2 py-0.5 rounded-md bg-[#FAF3E3] text-[#584632] text-[10px] font-bold tracking-wider shrink-0">
               SERVICE PRO
             </span>
           </div>
-          <nav className="p-3 space-y-1.5">
+          <nav className="nd-partner-nav p-2.5 lg:p-3 flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-x-visible">
             {sidebarItems.map((item) => {
               const Icon = item.icon;
               const active = tab === item.id;
@@ -166,14 +200,14 @@ export default function ServicePartnerDashboard() {
                   type="button"
                   onClick={() => setTab(item.id)}
                   aria-pressed={active}
-                  className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold cursor-pointer transition-all ${
+                  className={`shrink-0 lg:shrink lg:w-full flex items-center justify-between gap-2 px-3 py-2 lg:py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer transition-all ${
                     active
                       ? 'bg-[#584632] text-white shadow-sm'
                       : 'text-[#584632] hover:bg-[#FAF3E3] hover:text-[#584632]'
                   }`}
                 >
-                  <span className="flex items-center gap-2.5">
-                    <Icon className={`w-4 h-4 ${active ? 'text-white' : 'text-[#584632]'}`} />
+                  <span className="flex items-center gap-2">
+                    <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-[#584632]'}`} />
                     <span>{item.label}</span>
                   </span>
                   {Number(countsMap[item.id] || 0) > 0 && (
@@ -191,27 +225,27 @@ export default function ServicePartnerDashboard() {
           </nav>
         </div>
 
-        <div className="p-3 border-t border-[rgba(88,70,50,0.16)] space-y-2">
+        <div className="p-2.5 lg:p-3 border-t border-[rgba(88,70,50,0.16)] flex flex-wrap lg:flex-col gap-2">
           <Link
             href="/"
-            className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-[#584632]/25 bg-[#FAF3E3] text-xs font-semibold text-[#584632] hover:bg-[#584632] hover:text-white transition"
+            className="flex-1 lg:flex-none lg:w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-[#584632]/25 bg-[#FAF3E3] text-xs font-semibold text-[#584632] hover:bg-[#584632] hover:text-white transition whitespace-nowrap"
           >
             <span>Back to Storefront</span>
           </Link>
           <Link
             href="/profile"
-            className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-[#584632] bg-white text-xs font-semibold text-[#584632] hover:bg-[#584632] hover:text-white transition"
+            className="flex-1 lg:flex-none lg:w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-[#584632] bg-white text-xs font-semibold text-[#584632] hover:bg-[#584632] hover:text-white transition whitespace-nowrap"
           >
-            <ArrowRightLeft className="w-3.5 h-3.5" />
+            <ArrowRightLeft className="w-3.5 h-3.5 shrink-0" />
             <span>Switch to Customer</span>
           </Link>
           <button
             type="button"
             onClick={() => void handleSignOut()}
             disabled={signingOut}
-            className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-rose-200 bg-rose-50 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-60 cursor-pointer transition"
+            className="flex-1 lg:flex-none lg:w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-60 cursor-pointer transition whitespace-nowrap"
           >
-            <LogOut className="w-3.5 h-3.5" />
+            <LogOut className="w-3.5 h-3.5 shrink-0" />
             <span>{signingOut ? 'Signing out...' : 'Sign out'}</span>
           </button>
         </div>
@@ -234,12 +268,13 @@ export default function ServicePartnerDashboard() {
               <strong className="text-[#584632]">Approval Status: {data?.profile?.status || 'pending'}.</strong>{' '}
               Admin verification is required before customers can book your services publicly. You can review or update your application &amp; KYC anytime.
             </div>
-            <Link
-              href="/partner/service"
-              className="nd-3d-gold-btn rounded-xl px-3.5 py-2 font-bold"
+            <button
+              type="button"
+              onClick={() => setTab('profile')}
+              className="nd-3d-gold-btn rounded-xl px-3.5 py-2 font-bold cursor-pointer"
             >
               View / Update KYC
-            </Link>
+            </button>
           </div>
         )}
 

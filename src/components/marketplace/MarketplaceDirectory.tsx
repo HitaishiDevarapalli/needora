@@ -220,7 +220,7 @@ export default function MarketplaceDirectory({
 
           <div className="directory-intro">
             <div>
-              <span className="eyebrow">THERE’S SOMETHING GOOD AROUND HERE</span>
+              <span className="eyebrow">LOCAL DISCOVERY</span>
               <h1>{title || titles[kind]}</h1>
               <p>
                 {kind === 'services'
@@ -286,7 +286,7 @@ export default function MarketplaceDirectory({
                 )}
               </span>
 
-              {/* Dedicated Needora Gold Badge Verified Filter Pill */}
+              {/* Dedicated Verified Verified Filter Pill */}
               <button
                 type="button"
                 role="switch"
@@ -299,7 +299,7 @@ export default function MarketplaceDirectory({
                 }`}
               >
                 <Award size={14} className={goldBadgeOnly ? 'text-[#1b130e]' : 'text-[#C8792C]'} />
-                <span>Needora Gold Badge</span>
+                <span>Verified</span>
                 {goldBadgeOnly ? (
                   <Check size={13} className="text-[#1b130e]" />
                 ) : (
@@ -382,7 +382,7 @@ export default function MarketplaceDirectory({
                 >
                   <span className="flex items-center gap-2 text-xs font-bold text-[#584632]">
                     <Award size={15} className="text-[#C8792C]" />
-                    Needora Gold Badge
+                    Verified
                   </span>
                   <span
                     className={`inline-flex h-5 w-9 items-center rounded-full p-0.5 transition-colors ${
@@ -397,7 +397,7 @@ export default function MarketplaceDirectory({
                   </span>
                 </button>
                 <p className="mt-1.5 text-[11px] leading-relaxed text-[#6E5A47]">
-                  Show only KYC, GSTIN &amp; address-audited Needora Gold Badge merchants.
+                  Show only verified businesses.
                 </p>
               </div>
               {(query || city || category || goldBadgeOnly) && (

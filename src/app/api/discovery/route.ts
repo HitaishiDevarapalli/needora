@@ -28,6 +28,7 @@ export async function GET(request: NextRequest) {
   });
   return NextResponse.json({
     dbConnected: catalog.dbConnected,
+    previewMode: Boolean(catalog.previewMode),
     shops,
     products: (catalog.products || []).map((row: Record<string, any>) => {
       const shop = shops.find((item: Record<string, any>) => item.id === row.retailer_id);

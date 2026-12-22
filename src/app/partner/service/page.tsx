@@ -42,6 +42,8 @@ export default function BecomeServicePartnerPage() {
     phone: '',
     email: '',
     selectedCategory: SERVICE_CATEGORIES[0].name,
+    selectedCategories: [SERVICE_CATEGORIES[0].name] as string[],
+    otherCategory: '',
     skillsInput: '',
     description: '',
     locationsInput: 'Nidamanuru, Vijayawada, Ramavarapadu',
@@ -235,8 +237,20 @@ export default function BecomeServicePartnerPage() {
           contactPerson: form.contactPerson,
           phone: form.phone,
           email: form.email,
-          serviceCategories: [form.selectedCategory],
-          skills: skills.length > 0 ? skills : [form.selectedCategory],
+          serviceCategories: (() => {
+            const base = form.selectedCategories.filter((c) => c !== 'Other');
+            const custom = form.selectedCategories.includes('Other') ? form.otherCategory.trim() : '';
+            const combined = custom ? [...base, custom] : base;
+            return combined.length > 0 ? combined : [form.selectedCategory];
+          })(),
+          skills:
+            skills.length > 0
+              ? skills
+              : form.selectedCategories.includes('Other') && form.otherCategory.trim()
+                ? [form.otherCategory.trim()]
+                : form.selectedCategories.length > 0
+                  ? form.selectedCategories.filter((c) => c !== 'Other')
+                  : [form.selectedCategory],
           description: form.description,
           serviceLocations: serviceLocations.length > 0 ? serviceLocations : [form.city],
           city: form.city,
@@ -330,6 +344,31 @@ export default function BecomeServicePartnerPage() {
           {existingStatus && (
             <ApplicationStatusTimeline status={existingStatus} />
           )}
+
+          {/* Clear 3-step guide so next steps & multi-service setup are obvious */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl bg-[#FAF6EE] border border-[#584632]/12 p-4 text-xs">
+            <div className="flex items-start gap-2.5">
+              <span className="w-6 h-6 rounded-full bg-[#584632] text-white text-[11px] font-bold flex items-center justify-center shrink-0">1</span>
+              <div>
+                <p className="font-bold text-[#2D2116]">Select all your services</p>
+                <p className="text-[#6E5A47] mt-0.5">Use one email for multiple services — they all appear in one dashboard.</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-2.5">
+              <span className="w-6 h-6 rounded-full bg-[#C8792C] text-white text-[11px] font-bold flex items-center justify-center shrink-0">2</span>
+              <div>
+                <p className="font-bold text-[#2D2116]">Admin reviews KYC</p>
+                <p className="text-[#6E5A47] mt-0.5">You’ll see a Pending Approval screen while we verify your profile.</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-2.5">
+              <span className="w-6 h-6 rounded-full bg-[#584632]/15 text-[#584632] text-[11px] font-bold flex items-center justify-center shrink-0">3</span>
+              <div>
+                <p className="font-bold text-[#2D2116]">Manage everything in 1 place</p>
+                <p className="text-[#6E5A47] mt-0.5">Add unlimited services, bookings &amp; reels after approval. Same email works for Retailer too.</p>
+              </div>
+            </div>
+          </div>
 
           {!loadingSession && !session ? (
             <div className="p-6 rounded-xl bg-[#f5f4ec] border border-[#e5e7df] text-center space-y-3">
@@ -426,21 +465,53 @@ export default function BecomeServicePartnerPage() {
                     className="w-full px-3 py-2.5 rounded-lg border border-[#dde1d4] bg-[#fffefb]"
                   />
                 </div>
-                <div>
+                <div className="sm:col-span-2">
                   <label className="block font-semibold text-[#182b2a] mb-1">
-                    Primary Service Category *
+                    Service Categories * <span className="font-normal text-[#687761]">(select one or more — all managed in the same dashboard)</span>
                   </label>
-                  <select
-                    value={form.selectedCategory}
-                    onChange={(e) => setForm({ ...form, selectedCategory: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-lg border border-[#dde1d4] bg-white"
-                  >
-                    {SERVICE_CATEGORIES.map((sc) => (
-                      <option key={sc.id} value={sc.name}>
-                        {sc.name}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {[...SERVICE_CATEGORIES, { id: 'other-custom', name: 'Other' }].map((sc) => {
+                      const active = form.selectedCategories.includes(sc.name);
+                      return (
+                        <button
+                          key={sc.id}
+                          type="button"
+                          onClick={() => {
+                            setForm((prev) => {
+                              const exists = prev.selectedCategories.includes(sc.name);
+                              const next = exists
+                                ? prev.selectedCategories.filter((c) => c !== sc.name)
+                                : [...prev.selectedCategories, sc.name];
+                              const safeNext = next.length > 0 ? next : [sc.name];
+                              return {
+                                ...prev,
+                                selectedCategories: safeNext,
+                                selectedCategory: safeNext[0],
+                              };
+                            });
+                          }}
+                          className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
+                            active
+                              ? 'bg-[#584632] text-white border-[#584632] shadow-xs'
+                              : 'bg-[#fffefb] text-[#584632] border-[#dde1d4] hover:border-[#C8792C]'
+                          }`}
+                        >
+                          {active ? '✓ ' : '+ '}
+                          {sc.name === 'Other' ? 'Other (specify)' : sc.name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {form.selectedCategories.includes('Other') && (
+                    <input
+                      type="text"
+                      required
+                      value={form.otherCategory}
+                      onChange={(e) => setForm({ ...form, otherCategory: e.target.value })}
+                      placeholder="Specify your service category (e.g. Solar Installation, CCTV Repair)"
+                      className="mt-2.5 w-full px-3 py-2.5 rounded-lg border border-[#C8792C]/45 bg-[#fffefb] text-xs"
+                    />
+                  )}
                 </div>
                 <div>
                   <label className="block font-semibold text-[#182b2a] mb-1">Working Hours *</label>

@@ -1,15 +1,30 @@
 import { NextResponse } from 'next/server';
-import { getSupabaseUserClient, saveSupabaseSession } from '@/lib/supabase/session';
+import { getSupabaseIdentity, getSupabaseUserClient, saveSupabaseSession } from '@/lib/supabase/session';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { isAdminRole } from '@/lib/rbac';
 
 export async function POST(request: Request) {
+  const user = await getSupabaseIdentity();
+  if (!user) return NextResponse.json({ error: 'Sign in before configuring MFA.' }, { status: 401 });
+  const database = getSupabaseServiceClient();
+  if (!database) return NextResponse.json({ error: 'Authentication is unavailable.' }, { status: 503 });
+  const { data: admin, error: adminError } = await database
+    .from('admin_users')
+    .select('corporate_email')
+    .eq('user_id', user.id)
+    .eq('is_active', true)
+    .maybeSingle();
+  if (adminError) return NextResponse.json({ error: 'Unable to verify admin access.' }, { status: 503 });
+  if (!admin || (admin.corporate_email && admin.corporate_email.trim().toLowerCase() !== (user.email || '').trim().toLowerCase())) {
+    return NextResponse.json({ error: 'Only active Admin accounts can configure MFA.' }, { status: 403 });
+  }
+
   const client = await getSupabaseUserClient();
   if (!client) return NextResponse.json({ error: 'Sign in before configuring MFA.' }, { status: 401 });
   const identity = await client.auth.getUser();
   const profile = identity.data.user
-    ? await getSupabaseServiceClient()?.from('customers').select('is_active,is_deleted').eq('id', identity.data.user.id).maybeSingle()
+    ? await database.from('customers').select('is_active,is_deleted').eq('id', identity.data.user.id).maybeSingle()
     : null;
   if (!profile?.data?.is_active || profile.data.is_deleted) {
     return NextResponse.json({ error: 'An active account is required.' }, { status: 403 });

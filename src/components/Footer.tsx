@@ -1,32 +1,15 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Check, Loader2 } from 'lucide-react';
 import NeedoraLogo from './NeedoraLogo';
-
-const FOOTER_TAGLINES = [
-  ['Discover the Good Nearby.', 'Your local world — smarter, easier, closer.'],
-  ['Trusted Shops, Zero Commission.', 'Verified stores across Nidamanuru & Vijayawada.'],
-  ['Local Experts, Booked in Seconds.', 'Trusted technicians with live arrival slots.'],
-  ['Meet Dora, Your City Guide.', 'Instant local answers in EN, తెలుగు & हिंदी.'],
-];
 
 export default function Footer() {
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
-  const [taglineIndex, setTaglineIndex] = useState(0);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const timer = window.setInterval(() => {
-      setTaglineIndex((prev) => (prev + 1) % FOOTER_TAGLINES.length);
-    }, 3000);
-    return () => window.clearInterval(timer);
-  }, []);
-
   const subscribe = async (event: React.FormEvent) => {
     event.preventDefault();
     setBusy(true);
@@ -48,8 +31,6 @@ export default function Footer() {
     }
   };
 
-  const [taglineLead, taglineSub] = FOOTER_TAGLINES[taglineIndex];
-
   return (
     <footer className="premium-footer !pb-0 overflow-hidden">
       <div className="premium-container">
@@ -58,11 +39,7 @@ export default function Footer() {
             <Link href="/" aria-label="Needora home">
               <NeedoraLogo variant="horizontal" />
             </Link>
-            <p key={taglineIndex} className="min-h-[3.5rem]">
-              <span className="font-semibold text-[#584632]">{taglineLead}</span>
-              <br />
-              {taglineSub}
-            </p>
+            <p>Find shops, products and trusted services in your neighbourhood.</p>
           </div>
           <div>
             <h3>Around the neighbourhood</h3>
@@ -71,6 +48,9 @@ export default function Footer() {
               <Link href="/products">Everyday finds</Link>
               <Link href="/services">Local experts</Link>
               <Link href="/locations">OpenStreetMap hub</Link>
+              <Link href="/offers">Local offers</Link>
+              <Link href="/movies">Movies</Link>
+              <Link href="/news">Local news</Link>
               <Link href="/events">What’s happening</Link>
             </nav>
           </div>
@@ -122,24 +102,6 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Seamlessly Submerged Watercolor & Ink Panoramic Footer Drawing — 100% Full Width, Zero Links */}
-      <div
-        aria-label="Needora neighbourhood commerce watercolor illustration"
-        className="relative w-full overflow-hidden bg-white"
-      >
-        {/* Top subtle white fade to blend seamlessly */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-10 h-6 bg-gradient-to-b from-white to-transparent"
-        />
-        <img
-          src="/images/needora-footer-watercolor.jpg"
-          alt="Needora connected neighbourhood watercolor sketch featuring café, boutique, Indian skyline, hospital, auto service, and golden location pin"
-          referrerPolicy="no-referrer"
-          loading="lazy"
-          className="block w-full h-[180px] sm:h-[240px] lg:h-[310px] object-cover object-[50%_65%] brightness-[1.03] contrast-[1.04] mix-blend-multiply select-none pointer-events-none"
-        />
-      </div>
     </footer>
   );
 }

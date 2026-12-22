@@ -141,10 +141,10 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
           latitude: branch.latitude ?? row.latitude ?? 16.4326,
           longitude: branch.longitude ?? row.longitude ?? 80.6542,
           coverImage: row.coverImage || row.cover_image_url || row.logo_url || row.profile_image_url || undefined,
-          hours: row.hours || row.working_hours || '09:00 AM - 09:00 PM',
+          hours: displayHours,
           followersCount: row.followersCount || 0,
         });
-        setReels(videos.data || []);
+        setReels(videos.previewMode ? [] : videos.data || []);
       })
       .catch((err) => {
         if (!controller.signal.aborted) {
@@ -303,7 +303,7 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
           {/* Top Elegant Beige Header */}
           <div className="relative overflow-hidden bg-gradient-to-br from-[#F1E2C5] via-[#FAF0DC] to-[#EDDDBB] border-b border-[#E4D4B5] px-5 sm:px-8 py-6 sm:py-7">
             {business.coverImage && (
-              <img
+              <img loading="lazy" decoding="async"
                 src={business.coverImage}
                 alt=""
                 aria-hidden="true"
@@ -317,7 +317,7 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
               <div className="flex items-center gap-4 min-w-0">
                 <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#FFFCF6] shadow-md border-2 border-white flex items-center justify-center font-display font-bold text-2xl text-[#584632] overflow-hidden shrink-0">
                   {business.coverImage ? (
-                    <img src={business.coverImage} alt={business.name} className="w-full h-full object-cover" />
+                    <img loading="lazy" decoding="async" src={business.coverImage} alt={business.name} className="w-full h-full object-cover" />
                   ) : (
                     <span>{business.name.slice(0, 1)}</span>
                   )}
@@ -452,8 +452,8 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
                         href={'/products/' + (prod.slug || prod.id)}
                         className="group flex items-center gap-3 rounded-2xl bg-[#FDF9F2] hover:bg-[#F6ECDA] border border-[#E6DAC1] p-2.5 transition-all shadow-[0_2px_8px_rgba(88,70,50,0.03)]"
                       >
-                        <img
-                          src={prod.images?.[0]?.media?.url || '/images/catalog/electronics-daikin-ac.jpg'}
+                        <img loading="lazy" decoding="async"
+                          src={prod.images?.[0]?.media?.url || '/images/catalog/electronics-daikin-ac.webp'}
                           alt={prod.name}
                           className="w-14 h-14 rounded-xl object-cover shrink-0 border border-[#E6DAC1]"
                         />
@@ -593,8 +593,8 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
                       playsInline
                     />
                   ) : (
-                    <img
-                      src={reel.thumbnailUrl || reel.videoUrl || '/images/catalog/electronics-daikin-ac.jpg'}
+                    <img loading="lazy" decoding="async"
+                      src={reel.thumbnailUrl || reel.videoUrl || '/images/catalog/electronics-daikin-ac.webp'}
                       alt={reel.title}
                       className="absolute inset-0 w-full h-full object-cover"
                     />
@@ -657,8 +657,8 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
                   className="w-full h-full object-contain"
                 />
               ) : (
-                <img
-                  src={selectedVideo.thumbnailUrl || selectedVideo.videoUrl || '/images/catalog/electronics-daikin-ac.jpg'}
+                <img loading="lazy" decoding="async"
+                  src={selectedVideo.thumbnailUrl || selectedVideo.videoUrl || '/images/catalog/electronics-daikin-ac.webp'}
                   alt={selectedVideo.title}
                   className="w-full h-full object-contain"
                 />

@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
   if (!supabase) {
     const local = filterLocalCatalog({ city, q, category });
     return NextResponse.json({
-      dbConnected: true,
+      dbConnected: false,
       previewMode: true,
       categories: local.categories,
       retailers: local.retailers,

@@ -37,7 +37,7 @@ function decodeJwtPayload(token: string): { sub?: string; exp?: number; aal?: st
   }
 }
 
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const supabaseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').trim();
   const publicKey = (
@@ -52,8 +52,6 @@ export async function middleware(req: NextRequest) {
     pathname.startsWith('/auth/') ||
     pathname === '/login' ||
     pathname === '/signup' ||
-    pathname === '/admin' ||
-    pathname.startsWith('/admin/') ||
     pathname === '/customer' ||
     pathname === '/customer/home' ||
     pathname === '/profile/help' ||
@@ -88,19 +86,6 @@ export async function middleware(req: NextRequest) {
     }
     if ((pathname === '/admin' || pathname.startsWith('/admin/')) && !cachedEntry.isAdmin) {
       return redirectTo(req, '/customer', { denied: 'admin' });
-    }
-    if ((pathname === '/retailer' || pathname.startsWith('/retailer/')) && !cachedEntry.hasRetailer && !cachedEntry.isAdmin) {
-      return redirectTo(req, '/partner/retailer');
-    }
-    if (
-      (pathname === '/provider' ||
-        pathname.startsWith('/provider/') ||
-        pathname === '/service-partner' ||
-        pathname.startsWith('/service-partner/')) &&
-      !cachedEntry.hasProvider &&
-      !cachedEntry.isAdmin
-    ) {
-      return redirectTo(req, '/partner/service');
     }
     return NextResponse.next();
   }
@@ -184,19 +169,6 @@ export async function middleware(req: NextRequest) {
     if ((pathname === '/admin' || pathname.startsWith('/admin/')) && !entry.isAdmin) {
       return redirectTo(req, '/customer', { denied: 'admin' });
     }
-    if ((pathname === '/retailer' || pathname.startsWith('/retailer/')) && !entry.hasRetailer && !entry.isAdmin) {
-      return redirectTo(req, '/partner/retailer');
-    }
-    if (
-      (pathname === '/provider' ||
-        pathname.startsWith('/provider/') ||
-        pathname === '/service-partner' ||
-        pathname.startsWith('/service-partner/')) &&
-      !entry.hasProvider &&
-      !entry.isAdmin
-    ) {
-      return redirectTo(req, '/partner/service');
-    }
   } catch {
     return redirectTo(req, '/login', { next: pathname });
   }
@@ -206,12 +178,20 @@ export async function middleware(req: NextRequest) {
 
 export const config = {
   matcher: [
+    '/admin',
+    '/admin/:path*',
+    '/customer',
     '/customer/:path*',
     '/dashboard/customer',
+    '/profile',
     '/profile/:path*',
+    '/retailer',
     '/retailer/:path*',
     '/partner/:path*',
+    '/provider',
+    '/provider/dashboard',
     '/provider/:path*',
+    '/service-partner',
     '/service-partner/:path*',
     '/merchant',
     '/merchant/:path*',

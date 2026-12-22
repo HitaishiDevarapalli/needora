@@ -688,6 +688,8 @@ export default function MarketplaceAndContentModules({
     );
   }
 
+  if (activeModule !== 'offers') return null;
+
   // D6. OFFERS & PROMOTIONS
   const offerCols: DataColumn<any>[] = [
     { key: 'title', label: 'Promotion Title', render: (r) => <span className="font-bold">{r.title}</span> },

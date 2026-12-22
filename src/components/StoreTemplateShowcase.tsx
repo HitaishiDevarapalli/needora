@@ -55,9 +55,9 @@ const STORE_TEMPLATES: StoreTemplate[] = [
     chips: ['ETHNIC WEAR', 'NEW ARRIVALS', 'FOOTWEAR', 'FESTIVE'],
     heroImage: '/images/catalog/fashion-ethnic-wardrobe.jpg',
     cardImages: [
-      '/images/catalog/fashion-kurta-sneakers.jpg',
+      '/images/catalog/fashion-kurta-sneakers.webp',
       '/images/catalog/fashion-running-sneakers.jpg',
-      '/images/pillar-shops.jpg',
+      '/images/pillar-shops.webp',
     ],
     cardTitles: ['Handloom Kurta Set', 'Signature Street Runners', 'Boutique Studio Edit'],
     demoHref: '/shops?category=Fashion',
@@ -74,11 +74,11 @@ const STORE_TEMPLATES: StoreTemplate[] = [
     description:
       'List SKU specs, live showroom inventory, warranty coverage, and doorstep installation booking with zero marketplace fees.',
     chips: ['INVERTER AC', 'SMART TV', 'AUDIO', 'INSTALLATION'],
-    heroImage: '/images/catalog/electronics-daikin-ac.jpg',
+    heroImage: '/images/catalog/electronics-daikin-ac.webp',
     cardImages: [
       '/images/catalog/electronics-smart-tv.jpg',
       '/images/catalog/electronics-headphones.jpg',
-      '/images/catalog/service-ac-cooling-check.jpg',
+      '/images/catalog/service-ac-cooling-check.webp',
     ],
     cardTitles: ['4K OLED Smart TV', 'Studio ANC Headphones', 'Pro AC Setup'],
     demoHref: '/shops?category=Electronics',
@@ -97,9 +97,9 @@ const STORE_TEMPLATES: StoreTemplate[] = [
     chips: ['LIVING ROOM', 'CANE CRAFT', 'LIGHTING', 'BESPOKE'],
     heroImage: '/images/catalog/homedecor-living-sofa.jpg',
     cardImages: [
-      '/images/catalog/homedecor-cane-chair.jpg',
+      '/images/catalog/homedecor-cane-chair.webp',
       '/images/catalog/homedecor-warm-lamp.jpg',
-      '/images/pillar-products.jpg',
+      '/images/pillar-products.webp',
     ],
     cardTitles: ['Artisan Cane Lounge', 'Brass Linen Lamp', 'Curated Home Edit'],
     demoHref: '/shops?category=Home',
@@ -116,11 +116,11 @@ const STORE_TEMPLATES: StoreTemplate[] = [
     description:
       'Launch daily fresh baskets, weight variants, repeat household orders, and instant local pickup in minutes.',
     chips: ['FRESH PRODUCE', 'ORGANIC', 'SPICES', 'DAILY BASKET'],
-    heroImage: '/images/catalog/grocery-fresh-produce.jpg',
+    heroImage: '/images/catalog/grocery-fresh-produce.webp',
     cardImages: [
-      '/images/catalog/grocery-organic-basket.jpg',
-      '/images/catalog/grocery-spices-grains.jpg',
-      '/images/pillar-shops.jpg',
+      '/images/catalog/grocery-organic-basket.webp',
+      '/images/catalog/grocery-spices-grains.webp',
+      '/images/pillar-shops.webp',
     ],
     cardTitles: ['Organic Morning Crate', 'Heritage Spice Box', 'Neighbourhood Mart'],
     demoHref: '/shops?category=Grocery',
@@ -139,8 +139,8 @@ const STORE_TEMPLATES: StoreTemplate[] = [
     chips: ['ARTISAN COFFEE', 'DUM BIRYANI', 'SOUTH INDIAN', 'CATERING'],
     heroImage: '/images/catalog/dining-artisan-coffee.jpg',
     cardImages: [
-      '/images/catalog/dining-dum-biryani.jpg',
-      '/images/catalog/dining-south-indian-meals.jpg',
+      '/images/catalog/dining-dum-biryani.webp',
+      '/images/catalog/dining-south-indian-meals.webp',
       '/images/catalog/dining-artisan-coffee.jpg',
     ],
     cardTitles: ['Royal Dum Biryani', 'Traditional Thali', 'Single-Origin Pour'],
@@ -160,7 +160,7 @@ const STORE_TEMPLATES: StoreTemplate[] = [
     chips: ['VITAMINS', 'DIAGNOSTICS', 'DERMA CARE', 'FIRST AID'],
     heroImage: '/images/catalog/pharmacy-vitamins.jpg',
     cardImages: [
-      '/images/catalog/pharmacy-bp-kit.jpg',
+      '/images/catalog/pharmacy-bp-kit.webp',
       '/images/catalog/pharmacy-skincare-care.jpg',
       '/images/catalog/service-beauty-serum.jpg',
     ],
@@ -204,7 +204,7 @@ const STORE_TEMPLATES: StoreTemplate[] = [
     cardImages: [
       '/images/catalog/service-auto-engine.jpg',
       '/images/catalog/service-appliance-repair.jpg',
-      '/images/pillar-services.jpg',
+      '/images/pillar-services.webp',
     ],
     cardTitles: ['Engine Diagnostics', 'Precision Calibration', 'Express Bay Care'],
     demoHref: '/services',
@@ -225,7 +225,7 @@ const STORE_TEMPLATES: StoreTemplate[] = [
     cardImages: [
       '/images/catalog/service-cleaning-home.jpg',
       '/images/catalog/homedecor-living-sofa.jpg',
-      '/images/catalog/service-plumber-pipes.jpg',
+      '/images/catalog/service-plumber-pipes.webp',
     ],
     cardTitles: ['Living Space Revival', 'Upholstery Care', 'Pipe & Sink Descale'],
     demoHref: '/services',
@@ -308,7 +308,7 @@ export default function StoreTemplateShowcase() {
               {/* Storefront Hero Frame with Real Local Photography */}
               <div className="relative h-[270px] sm:h-[330px] w-full overflow-hidden bg-[#584632]">
                 {STORE_TEMPLATES.map((tpl, idx) => (
-                  <img
+                  <img loading="lazy" decoding="async"
                     key={tpl.id}
                     src={tpl.heroImage}
                     alt={tpl.label}
@@ -375,7 +375,7 @@ export default function StoreTemplateShowcase() {
                     className="group relative overflow-hidden rounded-xl border border-[rgba(88,70,50,0.16)] bg-white"
                   >
                     <div className="h-16 sm:h-20 w-full overflow-hidden">
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={imgSrc}
                         alt={active.cardTitles[i]}
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"

@@ -18,42 +18,9 @@ const SESSION_SNAP_KEY = 'needora_header_session_v1';
 const links = [
   { key: 'nav.shops', label: 'Retailers', href: '/shops' },
   { key: 'nav.products', label: 'Products', href: '/products' },
-  { key: 'nav.services', label: 'Category Services', href: '/services' },
+  { key: 'nav.services', label: 'Services', href: '/services' },
   { key: 'nav.productReels', label: 'Product Reels', href: '/reels?type=product' },
   { key: 'nav.serviceReels', label: 'Service Reels', href: '/reels?type=service' },
-];
-
-const NAV_DROPDOWNS = [
-  {
-    id: 'discover',
-    label: 'Discover',
-    hint: 'Retailers · Products',
-    href: '/explore',
-    items: [
-      { label: 'Retailers', desc: 'Verified local shops & boutiques', href: '/shops' },
-      { label: 'Products', desc: 'Curated everyday & regional finds', href: '/products' },
-    ],
-  },
-  {
-    id: 'services',
-    label: 'Services',
-    hint: 'Category Services',
-    href: '/services',
-    items: [
-      { label: 'Category Services', desc: 'Trusted home & personal experts', href: '/services' },
-      { label: 'All Departments', desc: 'Browse all local service categories', href: '/categories' },
-    ],
-  },
-  {
-    id: 'reels',
-    label: 'Reels',
-    hint: 'Products | Services',
-    href: '/reels',
-    items: [
-      { label: 'Product Reels', desc: 'Watch local store & product demos', href: '/reels?type=product' },
-      { label: 'Service Reels', desc: 'See verified experts in action', href: '/reels?type=service' },
-    ],
-  },
 ];
 
 const cities = [
@@ -63,13 +30,6 @@ const cities = [
   'Benz Circle, Vijayawada',
   'Patamata, Vijayawada',
   'Labbipet, Vijayawada',
-];
-
-const UTILITY_TAGLINES = [
-  'Discover the Good Nearby · Nidamanuru, Vijayawada & Ramavarapadu',
-  'Trusted Local Shops · Zero Commission Direct Orders',
-  'Verified Home Experts · Instant Live Slot Booking',
-  'Meet Dora AI · English, తెలుగు & हिंदी City Guide',
 ];
 
 export default function Header({
@@ -90,16 +50,7 @@ export default function Header({
   const [cityQuery, setCityQuery] = useState('');
   const [locationError, setLocationError] = useState('');
   const [detecting, setDetecting] = useState(false);
-  const [utilityIndex, setUtilityIndex] = useState(0);
   const menuRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const timer = window.setInterval(() => {
-      setUtilityIndex((prev) => (prev + 1) % UTILITY_TAGLINES.length);
-    }, 3000);
-    return () => window.clearInterval(timer);
-  }, []);
 
   useEffect(() => {
     const snap = getSnapshotSession();
@@ -254,84 +205,11 @@ export default function Header({
     window.location.assign('/');
   };
 
-  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
-  const navRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const closeOnOutside = (e: MouseEvent) => {
-      if (navRef.current && !navRef.current.contains(e.target as Node)) {
-        setOpenDropdown(null);
-      }
-    };
-    const closeOnEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpenDropdown(null);
-    };
-    document.addEventListener('pointerdown', closeOnOutside);
-    window.addEventListener('keydown', closeOnEsc);
-    return () => {
-      document.removeEventListener('pointerdown', closeOnOutside);
-      window.removeEventListener('keydown', closeOnEsc);
-    };
-  }, []);
-
-  const nav = (
-    <>
-      {NAV_DROPDOWNS.map((group) => {
-        const isGroupActive = group.items.some((i) => pathname?.startsWith(i.href.split('?')[0]));
-        const isOpen = openDropdown === group.id;
-        return (
-          <div
-            key={group.id}
-            className="relative flex items-center"
-            onMouseEnter={() => setOpenDropdown(group.id)}
-            onMouseLeave={() => setOpenDropdown((cur) => (cur === group.id ? null : cur))}
-          >
-            <button
-              type="button"
-              onClick={() => setOpenDropdown((cur) => (cur === group.id ? null : group.id))}
-              aria-expanded={isOpen}
-              className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors cursor-pointer ${
-                isGroupActive || isOpen
-                  ? 'bg-[#F4D9A0]/45 text-[#584632]'
-                  : 'text-[#584632] hover:bg-[#F4D9A0]/40 hover:text-[#584632]'
-              }`}
-            >
-              <span>{group.label}</span>
-              <ChevronDown
-                size={14}
-                className={`transition-transform duration-150 ${isOpen ? 'rotate-180 text-[#C8792C]' : ''}`}
-              />
-            </button>
-
-            {isOpen && (
-              <div className="absolute left-0 top-full z-50 pt-2">
-                <div className="w-60 rounded-2xl border border-[#584632]/15 bg-white p-2 shadow-[0_18px_36px_-18px_rgba(88,70,50,0.28)]">
-                  {group.items.map((sub) => (
-                    <Link
-                      key={sub.href}
-                      href={sub.href}
-                      onClick={() => setOpenDropdown(null)}
-                      className="block rounded-xl px-3 py-2.5 transition-colors hover:bg-[#F4D9A0]/40"
-                    >
-                      <div className="text-xs font-bold text-[#584632]">{sub.label}</div>
-                      <div className="text-[11px] text-[#6E5A47]">{sub.desc}</div>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        );
-      })}
-      <button
-        type="button"
-        onClick={() => window.dispatchEvent(new CustomEvent('needora_open_dora', { detail: {} }))}
-        className="inline-flex items-center rounded-full px-3 py-1.5 text-sm font-semibold text-[#584632] transition-colors hover:bg-[#F4D9A0]/40 cursor-pointer whitespace-nowrap"
-      >
-        Ask Dora
-      </button>
-    </>
-  );
+  const nav = [
+    ['Home', '/'], ['Discover', '/explore'], ['Products', '/products'], ['Services', '/services'], ['Reels', '/reels']
+  ].map(([label, href]) => (
+    <Link key={href} href={href} aria-current={pathname === href ? 'page' : undefined}>{label}</Link>
+  ));
 
   return (
     <>
@@ -341,27 +219,20 @@ export default function Header({
             <NeedoraLogo size="lg" />
           </Link>
           <button className="header-location" onClick={() => setLocation(true)} aria-haspopup="dialog">
-            <MapPin size={16} className="text-[#C8792C]" />
+            <MapPin size={16} style={{ color: 'var(--nd-gold)' }} />
             <span>
-              <small>{t('nav.neighbourhood', 'YOUR NEIGHBOURHOOD')}</small>
               <strong className="text-[#584632]">{city.split(',')[0]}</strong>
             </span>
             <ChevronDown size={13} className="text-[#584632]" />
           </button>
 
-          <nav ref={navRef} className="desktop-navigation" aria-label="Main navigation">
+          <nav className="desktop-navigation" aria-label="Main navigation">
             {nav}
           </nav>
 
           <div className="header-actions">
-            <Link
-              className="header-business-link"
-              href="/profile/become-merchant"
-            >
-              List your business <ArrowUpRight size={14} />
-            </Link>
             <button
-              className="header-icon header-search hover:!bg-[#F4D9A0]/40 !text-[#584632]"
+              className="header-icon header-search"
               aria-label="Search Needora"
               title="Search"
               onClick={() => (onOpenSearch ? onOpenSearch() : window.location.assign('/search'))}
@@ -435,11 +306,11 @@ export default function Header({
               </div>
             ) : !authLoaded ? (
               <Link className="header-sign-in opacity-80" href={`/login?next=${encodeURIComponent(pathname || '/')}`}>
-                {t('nav.signIn', 'Sign in')} <ArrowUpRight size={14} />
+                <User size={16} /> {t('nav.signIn', 'Sign in')}
               </Link>
             ) : (
               <Link className="header-sign-in" href={`/login?next=${encodeURIComponent(pathname || '/')}`}>
-                {t('nav.signIn', 'Sign in')} <ArrowUpRight size={14} />
+                <User size={16} /> {t('nav.signIn', 'Sign in')}
               </Link>
             )}
 
@@ -466,6 +337,7 @@ export default function Header({
                 Sign in to Needora <ArrowUpRight size={18} />
               </Link>
             )}
+            <Link href="/explore">Discover <ArrowUpRight size={18} /></Link>
             {links.map((item) => (
               <Link key={item.href} href={item.href} onClick={() => setMenu(false)}>
                 {item.label} <ArrowUpRight size={18} />
@@ -479,9 +351,7 @@ export default function Header({
             <Link href="/events" onClick={() => setMenu(false)}>
               Local events <ArrowUpRight size={18} />
             </Link>
-            <Link href="/dora">
-              Dora AI Assistant <ArrowUpRight size={18} />
-            </Link>
+            <button onClick={()=>{setMenu(false); window.dispatchEvent(new CustomEvent("needora_open_dora"))}}>Ask Dora AI</button>
             <Link href="/profile">
               Customer Dashboard <ArrowUpRight size={18} />
             </Link>

@@ -333,6 +333,8 @@ export async function POST(request: NextRequest) {
       message: z.string().trim().min(1).max(1500),
       language: z.enum(['en', 'te', 'hi']).default('en'),
       city: z.string().trim().max(150).default(''),
+      latitude: z.number().min(-90).max(90).optional(),
+      longitude: z.number().min(-180).max(180).optional(),
       conversationId: z.string().uuid().optional(),
       history: z
         .array(
@@ -464,6 +466,19 @@ export async function POST(request: NextRequest) {
     const retailers = new Map<string, any>((catalog.retailers || []).map((row: any) => [row.id, row]));
     const providers = new Map<string, any>((catalog.providers || []).map((row: any) => [row.id, row]));
 
+    const userLat = typeof body.latitude === 'number' ? body.latitude : null;
+    const userLng = typeof body.longitude === 'number' ? body.longitude : null;
+    const calcDistanceKm = (lat?: number | null, lng?: number | null): number | null => {
+      if (userLat === null || userLng === null || typeof lat !== 'number' || typeof lng !== 'number') return null;
+      const toRad = (deg: number) => (deg * Math.PI) / 180;
+      const dLat = toRad(lat - userLat);
+      const dLng = toRad(lng - userLng);
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(userLat)) * Math.cos(toRad(lat)) * Math.sin(dLng / 2) ** 2;
+      return Math.round(6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 10) / 10;
+    };
+
     const nearby = (value: string) => {
       if (!city) return true;
       const c = normalize(city);
@@ -500,6 +515,7 @@ export async function POST(request: NextRequest) {
             state: owner.state,
             priceLabel: `Inspection ₹${Number(row.price_inr).toLocaleString('en-IN')}`,
             whatsappPhone: (owner.contact_phone || '').replace(/\D/g, ''),
+            distanceKm: calcDistanceKm(Number(owner.latitude), Number(owner.longitude)),
             href: `/services/${row.slug}`,
             _score: sc,
           });
@@ -528,6 +544,7 @@ export async function POST(request: NextRequest) {
             state: owner.state,
             priceLabel: `₹${Number(row.base_price).toLocaleString('en-IN')}`,
             whatsappPhone: (owner.contact_phone || '').replace(/\D/g, ''),
+            distanceKm: calcDistanceKm(Number(owner.latitude), Number(owner.longitude)),
             href: `/products/${row.slug}`,
             _score: sc,
           });
@@ -552,6 +569,7 @@ export async function POST(request: NextRequest) {
             state: row.state,
             priceLabel: 'Local store',
             whatsappPhone: (row.contact_phone || '').replace(/\D/g, ''),
+            distanceKm: calcDistanceKm(Number(row.latitude), Number(row.longitude)),
             href: `/businesses/${row.slug}`,
             _score: sc,
           });
@@ -569,12 +587,18 @@ export async function POST(request: NextRequest) {
     }
 
     const desiredType = mode === 'services' ? 'service' : mode === 'shops' ? 'shop' : 'product';
-    recommendations.sort(
-      (a, b) =>
+    recommendations.sort((a, b) => {
+      if (userLat !== null && userLng !== null) {
+        const da = typeof a.distanceKm === 'number' ? a.distanceKm : 9999;
+        const db = typeof b.distanceKm === 'number' ? b.distanceKm : 9999;
+        if (Math.abs(da - db) > 0.5) return da - db;
+      }
+      return (
         (b._score + (b.type === desiredType ? 5 : 0)) -
           (a._score + (a.type === desiredType ? 5 : 0)) ||
         Number(b.type === desiredType) - Number(a.type === desiredType)
-    );
+      );
+    });
     results = recommendations.slice(0, 8).map(({ _score, ...rest }) => rest);
 
     if (groqKey && hasGroq && results.length > 0 && !customReply) {
@@ -715,7 +739,8 @@ export async function POST(request: NextRequest) {
         await tx.$executeRaw`UPDATE public.conversations SET updated_at = now() WHERE id = ${id}::uuid`;
         return id;
       });
-    } catch {
+    } catch (error) {
+      console.error('Dora conversation persistence failed:', error);
       conversationId = undefined;
     }
   }

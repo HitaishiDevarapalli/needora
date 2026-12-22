@@ -43,6 +43,7 @@ export default function BecomeRetailerPartnerPage() {
     phone: '',
     email: '',
     categoryName: SHOP_CATEGORIES[0].name,
+    otherCategory: '',
     description: '',
     address: '',
     locality: 'Nidamanuru',
@@ -229,6 +230,10 @@ export default function BecomeRetailerPartnerPage() {
         body: JSON.stringify({
           type: 'retailer',
           ...form,
+          categoryName:
+            form.categoryName === 'Other' && form.otherCategory.trim()
+              ? form.otherCategory.trim()
+              : form.categoryName,
           latitude: lat,
           longitude: lng,
         }),
@@ -314,6 +319,31 @@ export default function BecomeRetailerPartnerPage() {
           {existingStatus && (
             <ApplicationStatusTimeline status={existingStatus} />
           )}
+
+          {/* Clear 3-step guide so next steps are obvious */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl bg-[#FAF6EE] border border-[#584632]/12 p-4 text-xs">
+            <div className="flex items-start gap-2.5">
+              <span className="w-6 h-6 rounded-full bg-[#584632] text-white text-[11px] font-bold flex items-center justify-center shrink-0">1</span>
+              <div>
+                <p className="font-bold text-[#2D2116]">Fill store &amp; KYC details</p>
+                <p className="text-[#6E5A47] mt-0.5">Use the same Needora email — it works for both Retailer &amp; Service Partner.</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-2.5">
+              <span className="w-6 h-6 rounded-full bg-[#C8792C] text-white text-[11px] font-bold flex items-center justify-center shrink-0">2</span>
+              <div>
+                <p className="font-bold text-[#2D2116]">Admin reviews KYC</p>
+                <p className="text-[#6E5A47] mt-0.5">You’ll see a Pending Approval screen while we verify your store.</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-2.5">
+              <span className="w-6 h-6 rounded-full bg-[#584632]/15 text-[#584632] text-[11px] font-bold flex items-center justify-center shrink-0">3</span>
+              <div>
+                <p className="font-bold text-[#2D2116]">Manage products in 1 dashboard</p>
+                <p className="text-[#6E5A47] mt-0.5">Add unlimited products, orders, reels &amp; offline customers once approved.</p>
+              </div>
+            </div>
+          </div>
 
           {!loadingSession && !session ? (
             <div className="p-6 rounded-xl bg-[#f5f4ec] border border-[#e5e7df] text-center space-y-3">
@@ -422,7 +452,18 @@ export default function BecomeRetailerPartnerPage() {
                         {c.name}
                       </option>
                     ))}
+                    <option value="Other">Other (specify)</option>
                   </select>
+                  {form.categoryName === 'Other' && (
+                    <input
+                      type="text"
+                      required
+                      value={form.otherCategory}
+                      onChange={(e) => setForm({ ...form, otherCategory: e.target.value })}
+                      placeholder="Specify your store category (e.g. Organic Bakery, Pet Supplies)"
+                      className="mt-2 w-full px-3 py-2.5 rounded-lg border border-[#C8792C]/45 bg-[#fffefb] text-xs focus:outline-none focus:border-[#584632]"
+                    />
+                  )}
                 </div>
                 <div>
                   <label className="block font-semibold text-[#182b2a] mb-1">

@@ -85,7 +85,7 @@ export default function ExplorePage() {
           }))
         : [];
 
-      const dbVideos: StoredVideo[] = Array.isArray(vidJson.data) ? vidJson.data : [];
+      const dbVideos: StoredVideo[] = !vidJson.previewMode && Array.isArray(vidJson.data) ? vidJson.data : [];
       const dbPosts: StoredPost[] = Array.isArray(postJson.data) ? postJson.data : [];
 
       setBusinesses(dbBusinesses.length ? dbBusinesses : getStoredBusinesses());
@@ -433,7 +433,7 @@ export default function ExplorePage() {
                           />
                         ) : (
                           <img
-                            src={vid.thumbnailUrl || vid.videoUrl || '/images/catalog/electronics-daikin-ac.jpg'}
+                            src={vid.thumbnailUrl || vid.videoUrl || '/images/catalog/electronics-daikin-ac.webp'}
                             alt={vid.title}
                             className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           />

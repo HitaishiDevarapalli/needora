@@ -39,7 +39,7 @@ const FALLBACK_DEALS: DealItem[] = [
     price: 42990,
     originalPrice: 58400,
     discountPct: 26,
-    image: '/images/catalog/electronics-daikin-ac.jpg',
+    image: '/images/catalog/electronics-daikin-ac.webp',
     city: 'Nidamanuru',
     isFoodOrGrocery: false,
   },
@@ -63,7 +63,7 @@ const FALLBACK_DEALS: DealItem[] = [
     price: 590,
     originalPrice: 720,
     discountPct: 18,
-    image: '/images/catalog/grocery-organic-basket.jpg',
+    image: '/images/catalog/grocery-organic-basket.webp',
     city: 'Nidamanuru',
     isFoodOrGrocery: true,
   },
@@ -75,7 +75,7 @@ const FALLBACK_DEALS: DealItem[] = [
     price: 840,
     originalPrice: 990,
     discountPct: 15,
-    image: '/images/catalog/grocery-spices-grains.jpg',
+    image: '/images/catalog/grocery-spices-grains.webp',
     city: 'Nidamanuru',
     isFoodOrGrocery: true,
   },
@@ -87,7 +87,7 @@ const FALLBACK_DEALS: DealItem[] = [
     price: 780,
     originalPrice: 880,
     discountPct: 11,
-    image: '/images/catalog/dining-dum-biryani.jpg',
+    image: '/images/catalog/dining-dum-biryani.webp',
     city: 'Vijayawada',
     isFoodOrGrocery: true,
   },
@@ -119,7 +119,7 @@ export default function HotDealsShowcase({
         const discountPct = mrp > price && price > 0 ? Math.round(((mrp - price) / mrp) * 100) : 0;
         const cat = String(p.category || '');
         const rawImg = typeof p.image === 'string' && p.image.trim() ? p.image.trim() : '';
-        const img = rawImg || '/images/catalog/grocery-spices-grains.jpg';
+        const img = rawImg || '/images/catalog/grocery-spices-grains.webp';
         return {
           id: String(p.id),
           slug: String(p.slug || p.id),

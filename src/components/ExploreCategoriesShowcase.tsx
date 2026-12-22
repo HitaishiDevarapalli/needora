@@ -240,7 +240,7 @@ export default function ExploreCategoriesShowcase({
               >
                 <div>
                   <div className="relative h-44 bg-slate-100 overflow-hidden">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={
                         product.image ||
                         'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&auto=format&fit=crop&q=80'
@@ -365,7 +365,7 @@ export default function ExploreCategoriesShowcase({
               >
                 <div>
                   <div className="flex items-start gap-3">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={expert.avatar}
                       alt={expert.name}
                       className="w-11 h-11 rounded-lg object-cover shrink-0 border border-slate-100"

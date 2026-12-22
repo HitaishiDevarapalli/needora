@@ -60,7 +60,7 @@ interface RealPhotoSlide {
 
 const HERO_BACKDROP_PHOTOS: RealPhotoSlide[] = [
   {
-    src: '/images/pillar-shops.jpg',
+    src: '/images/pillar-shops.webp',
     alt: 'Local neighbourhood retail boutique storefront',
     label: 'Neighbourhood Boutiques',
     area: 'Curated Storefronts',
@@ -84,13 +84,13 @@ const HERO_BACKDROP_PHOTOS: RealPhotoSlide[] = [
     area: 'Timeless Craftsmanship',
   },
   {
-    src: '/images/catalog/grocery-organic-basket.jpg',
+    src: '/images/catalog/grocery-organic-basket.webp',
     alt: 'Fresh organic produce and local gourmet provisions',
     label: 'Farm-Fresh Provisions',
     area: 'Same-Day Harvest',
   },
   {
-    src: '/images/catalog/dining-dum-biryani.jpg',
+    src: '/images/catalog/dining-dum-biryani.webp',
     alt: 'Traditional culinary kitchen specialties',
     label: 'Signature Kitchens',
     area: 'Authentic Local Flavours',
@@ -126,7 +126,7 @@ const GALLERY_PRIMARY_PHOTOS: RealPhotoSlide[] = [
     area: 'ORIGINAL LOCAL BOUTIQUE',
   },
   {
-    src: '/images/catalog/homedecor-cane-chair.jpg',
+    src: '/images/catalog/homedecor-cane-chair.webp',
     alt: 'Artisan woven cane chair in warm wood interior',
     label: 'Kaveri Craft Atelier',
     area: 'HANDCRAFTED INTERIORS',
@@ -138,7 +138,7 @@ const GALLERY_PRIMARY_PHOTOS: RealPhotoSlide[] = [
     area: 'NEIGHBOURHOOD CAFÉ',
   },
   {
-    src: '/images/catalog/grocery-spices-grains.jpg',
+    src: '/images/catalog/grocery-spices-grains.webp',
     alt: 'Aromatic whole spices and gourmet grains',
     label: 'Arkaan Spices & Provisions',
     area: 'ORIGINAL SHOP · VERIFIED',
@@ -147,13 +147,13 @@ const GALLERY_PRIMARY_PHOTOS: RealPhotoSlide[] = [
 
 const GALLERY_TOP_PHOTOS: RealPhotoSlide[] = [
   {
-    src: '/images/catalog/grocery-spices-grains.jpg',
+    src: '/images/catalog/grocery-spices-grains.webp',
     alt: 'Original local spices and provisions store',
     label: 'Arkaan Spices & Provisions',
     area: 'ORIGINAL SHOP · VERIFIED',
   },
   {
-    src: '/images/catalog/dining-dum-biryani.jpg',
+    src: '/images/catalog/dining-dum-biryani.webp',
     alt: 'Authentic royal culinary kitchen',
     label: 'Royal Culinary Kitchens',
     area: 'HERITAGE RECIPES',
@@ -186,7 +186,7 @@ const GALLERY_BOTTOM_PHOTOS: RealPhotoSlide[] = [
     area: 'TRUSTED PROFESSIONALS',
   },
   {
-    src: '/images/catalog/fashion-kurta-sneakers.jpg',
+    src: '/images/catalog/fashion-kurta-sneakers.webp',
     alt: 'Contemporary local footwear and apparel store',
     label: 'Vastra Style & Footwear',
     area: 'CURATED COLLECTIONS',

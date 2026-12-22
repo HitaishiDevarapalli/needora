@@ -26,9 +26,9 @@ const STATE_HERITAGE_CARDS: StateHeritageCard[] = [
     layout: 'circles',
     cardGradient: 'linear-gradient(145deg, #FBF4E7 0%, #F3E5CD 100%)',
     images: [
-      '/images/catalog/grocery-spices-grains.jpg',
+      '/images/catalog/grocery-spices-grains.webp',
       '/images/catalog/fashion-ethnic-wardrobe.jpg',
-      '/images/catalog/dining-dum-biryani.jpg',
+      '/images/catalog/dining-dum-biryani.webp',
       '/images/catalog/homedecor-warm-lamp.jpg',
     ],
     alts: ['Andhra spices', 'Handloom weaves', 'Royal biryani', 'Warm brass lamp'],
@@ -44,7 +44,7 @@ const STATE_HERITAGE_CARDS: StateHeritageCard[] = [
     images: [
       '/images/catalog/homedecor-warm-lamp.jpg',
       '/images/catalog/fashion-ethnic-wardrobe.jpg',
-      '/images/catalog/homedecor-cane-chair.jpg',
+      '/images/catalog/homedecor-cane-chair.webp',
       '/images/catalog/service-beauty-serum.jpg',
     ],
     alts: ['Palace brass lighting', 'Royal ethnic textile', 'Handcrafted chair', 'Botanical oils'],
@@ -59,8 +59,8 @@ const STATE_HERITAGE_CARDS: StateHeritageCard[] = [
     cardGradient: 'linear-gradient(145deg, #F4F0EA 0%, #E8DFD2 100%)',
     images: [
       '/images/catalog/homedecor-living-sofa.jpg',
-      '/images/catalog/fashion-kurta-sneakers.jpg',
-      '/images/catalog/homedecor-cane-chair.jpg',
+      '/images/catalog/fashion-kurta-sneakers.webp',
+      '/images/catalog/homedecor-cane-chair.webp',
       '/images/catalog/homedecor-warm-lamp.jpg',
     ],
     alts: ['Handcrafted furniture', 'Studio weaves', 'Artisan woodwork', 'Sculpted brass lamp'],
@@ -75,9 +75,9 @@ const STATE_HERITAGE_CARDS: StateHeritageCard[] = [
     cardGradient: 'linear-gradient(145deg, #F6F1E6 0%, #EAE0CC 100%)',
     images: [
       '/images/catalog/dining-artisan-coffee.jpg',
-      '/images/catalog/grocery-organic-basket.jpg',
+      '/images/catalog/grocery-organic-basket.webp',
       '/images/catalog/pharmacy-skincare-care.jpg',
-      '/images/catalog/dining-south-indian-meals.jpg',
+      '/images/catalog/dining-south-indian-meals.webp',
     ],
     alts: ['Estate roast coffee', 'Organic harvest basket', 'Ayurvedic care', 'Traditional cuisine'],
   },
@@ -91,9 +91,9 @@ const STATE_HERITAGE_CARDS: StateHeritageCard[] = [
     cardGradient: 'linear-gradient(145deg, #F4EFE8 0%, #E6DDCE 100%)',
     images: [
       '/images/catalog/fashion-ethnic-wardrobe.jpg',
-      '/images/catalog/dining-dum-biryani.jpg',
+      '/images/catalog/dining-dum-biryani.webp',
       '/images/catalog/service-beauty-salon.jpg',
-      '/images/catalog/grocery-spices-grains.jpg',
+      '/images/catalog/grocery-spices-grains.webp',
     ],
     alts: ['Silk atelier', 'Deccan culinary craft', 'Bridal studio', 'Heirloom spices'],
   },
@@ -107,9 +107,9 @@ const STATE_HERITAGE_CARDS: StateHeritageCard[] = [
     cardGradient: 'linear-gradient(145deg, #F8F3EA 0%, #EBE1D0 100%)',
     images: [
       '/images/catalog/dining-artisan-coffee.jpg',
-      '/images/catalog/homedecor-cane-chair.jpg',
+      '/images/catalog/homedecor-cane-chair.webp',
       '/images/catalog/electronics-headphones.jpg',
-      '/images/catalog/grocery-fresh-produce.jpg',
+      '/images/catalog/grocery-fresh-produce.webp',
     ],
     alts: ['Estate coffee', 'Cane woodwork', 'Audio studio', 'Farm produce'],
   },
@@ -210,28 +210,28 @@ export default function RegionalHeritageShowcase() {
                     {card.layout === 'circles' && (
                       <>
                         <div className="absolute right-4 top-0 h-[112px] w-[112px] overflow-hidden rounded-full border-2 border-white shadow-lg">
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={card.images[0]}
                             alt={card.alts[0]}
                             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                           />
                         </div>
                         <div className="absolute -right-3 top-14 h-[80px] w-[80px] overflow-hidden rounded-full border-2 border-[#F4D9A0] shadow-md">
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={card.images[1]}
                             alt={card.alts[1]}
                             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                           />
                         </div>
                         <div className="absolute left-0 bottom-5 h-[88px] w-[88px] overflow-hidden rounded-full border-2 border-white shadow-md">
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={card.images[2]}
                             alt={card.alts[2]}
                             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                           />
                         </div>
                         <div className="absolute right-0 bottom-0 h-[104px] w-[104px] overflow-hidden rounded-full border-2 border-[#F4D9A0]/90 shadow-lg">
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={card.images[3]}
                             alt={card.alts[3]}
                             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -249,7 +249,7 @@ export default function RegionalHeritageShowcase() {
                               i % 2 === 0 ? 'border-white' : 'border-[#F4D9A0]/80'
                             }`}
                           >
-                            <img
+                            <img loading="lazy" decoding="async"
                               src={img}
                               alt={card.alts[i]}
                               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -262,28 +262,28 @@ export default function RegionalHeritageShowcase() {
                     {card.layout === 'gallery' && (
                       <div className="grid h-full grid-cols-12 grid-rows-12 gap-2">
                         <div className="col-span-7 row-span-8 overflow-hidden rounded-2xl border-2 border-white shadow-md">
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={card.images[0]}
                             alt={card.alts[0]}
                             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                           />
                         </div>
                         <div className="col-span-5 row-span-5 overflow-hidden rounded-2xl border-2 border-[#F4D9A0]/85 shadow-md">
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={card.images[1]}
                             alt={card.alts[1]}
                             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                           />
                         </div>
                         <div className="col-span-5 row-span-7 overflow-hidden rounded-2xl border-2 border-white shadow-md">
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={card.images[3]}
                             alt={card.alts[3]}
                             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                           />
                         </div>
                         <div className="col-span-7 row-span-4 overflow-hidden rounded-2xl border-2 border-[#F4D9A0]/75 shadow-md">
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={card.images[2]}
                             alt={card.alts[2]}
                             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"

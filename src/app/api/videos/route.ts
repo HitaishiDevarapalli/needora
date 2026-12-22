@@ -17,7 +17,7 @@ export async function GET(request: Request) {
       : LOCAL_REELS;
     if (url.searchParams.get('preview') === '1') {
       return NextResponse.json({
-        data: list.slice(0, 6).map((row) => {
+        previewMode: true, data: list.slice(0, 6).map((row) => {
           const shop = LOCAL_RETAILERS.find((r) => r.id === row.retailer_id);
           const provider = LOCAL_PROVIDERS.find((p) => p.id === row.provider_id);
           return {
@@ -30,7 +30,7 @@ export async function GET(request: Request) {
       });
     }
     return NextResponse.json({
-      dbConnected: true,
+      dbConnected: false, previewMode: true,
       data: list.map((row) => {
         const shop = LOCAL_RETAILERS.find((r) => r.id === row.retailer_id);
         const provider = LOCAL_PROVIDERS.find((p) => p.id === row.provider_id);

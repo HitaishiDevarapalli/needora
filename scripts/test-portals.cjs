@@ -60,6 +60,7 @@ test('Non-admin MFA setup/verify is rejected and Admin-only TOTP is enforced', a
       getSupabaseUserClient: async () => ({
         auth: { getUser: async () => ({ data: { user: { id: '11111111-1111-1111-1111-111111111111' } } }) },
       }),
+      getSupabaseIdentity: async () => ({ id: '11111111-1111-1111-1111-111111111111', email: 'customer@example.com' }),
       saveSupabaseSession: async () => {},
     },
     '@/lib/auth/unifiedSession': { getServerUnifiedSession: async () => null },

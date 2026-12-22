@@ -7,12 +7,40 @@ import { requireOwnedVerification } from '@/lib/supabase/verification';
 export const dynamic = 'force-dynamic';
 
 const GSTIN_REGEX = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
+const INDIAN_MOBILE_REGEX = /^\+91[6-9][0-9]{9}$/;
+const E164_MOBILE_REGEX = /^\+[1-9][0-9]{7,14}$/;
+
+function normalizePartnerPhone(raw: string): string {
+  const cleaned = raw.trim().replace(/[\s\-()]/g, '');
+  if (/^[6-9][0-9]{9}$/.test(cleaned)) return `+91${cleaned}`;
+  if (/^91[6-9][0-9]{9}$/.test(cleaned)) return `+${cleaned}`;
+  if (/^0[6-9][0-9]{9}$/.test(cleaned)) return `+91${cleaned.slice(1)}`;
+  return cleaned;
+}
+
+function isValidPartnerPhone(raw: string): boolean {
+  const normalized = normalizePartnerPhone(raw);
+  const digits = normalized.replace(/\D/g, '');
+  // Reject repeated single digits (e.g. 9999999999, 0000000000) or sequential dummy numbers
+  if (digits.length < 10 || /^(\d)\1+$/.test(digits.slice(-10))) return false;
+  if (normalized.startsWith('+91')) return INDIAN_MOBILE_REGEX.test(normalized);
+  return E164_MOBILE_REGEX.test(normalized);
+}
+
+const partnerPhoneSchema = z
+  .string()
+  .trim()
+  .refine(
+    isValidPartnerPhone,
+    'Enter a valid mobile number with country code (e.g. +919876543210 or 10-digit Indian number starting with 6–9).'
+  )
+  .transform(normalizePartnerPhone);
 
 const retailerApplySchema = z.object({
   type: z.literal('retailer'),
   businessName: z.string().trim().min(2, 'Enter a valid business / shop name.'),
   ownerName: z.string().trim().min(2, 'Enter the owner full name.'),
-  phone: z.string().trim().min(8, 'Enter a valid 10-digit mobile number.'),
+  phone: partnerPhoneSchema,
   email: z.string().trim().email('Enter a valid email address.'),
   categoryName: z.string().trim().min(2, 'Select a business category.'),
   description: z.string().trim().min(5, 'Enter at least 5 characters for business description.'),
@@ -40,7 +68,7 @@ const serviceApplySchema = z.object({
   pincode: z.string().trim().regex(/^[1-9][0-9]{5}$/, 'Enter a valid 6-digit Indian pincode (e.g. 520001).'),
   providerName: z.string().trim().min(2, 'Enter a valid practice / technician name.'),
   contactPerson: z.string().trim().min(2, 'Enter the contact person name.'),
-  phone: z.string().trim().min(8, 'Enter a valid mobile number.'),
+  phone: partnerPhoneSchema,
   email: z.string().trim().email('Enter a valid email address.'),
   serviceCategories: z.array(z.string()).min(1, 'Select at least one service category.'),
   skills: z.array(z.string()).min(1, 'Enter at least one skill.'),
@@ -179,6 +207,26 @@ export async function POST(request: Request) {
         };
 
   const table = body.type === 'retailer' ? 'retailer_profiles' : 'service_provider_profiles';
+
+  // Prevent duplicate partner registrations using the same normalized mobile number
+  const last10 = body.phone.replace(/\D/g, '').slice(-10);
+  const dupPhoneCheck = await database
+    .from(table)
+    .select('id, customer_id, contact_phone')
+    .neq('customer_id', session.userId)
+    .ilike('contact_phone', `%${last10}`)
+    .limit(1);
+
+  if (dupPhoneCheck.data && dupPhoneCheck.data.length > 0) {
+    return NextResponse.json(
+      {
+        error: `This mobile number (${body.phone}) is already registered with another ${
+          body.type === 'retailer' ? 'Retailer Partner' : 'Service Partner'
+        } account. Please use a different mobile number.`,
+      },
+      { status: 409 }
+    );
+  }
 
   // Allow re-submitting a rejected / requires_reupload application instead of failing on duplicate customer_id
   const existing = await database

@@ -20,7 +20,7 @@ export default function PublishedPromotions() {
           return response.json();
         })
         .then((body) => {
-          if (active) setData(body);
+          if (active) setData(body.previewMode ? {banners:[],offers:[]} : body);
         })
         .catch(() => {
           if (active) setData({ banners: [], offers: [] });
@@ -43,11 +43,11 @@ export default function PublishedPromotions() {
   if (!data.banners.length && !data.offers.length) return null;
 
   return (
-    <section className="border-y border-[rgba(88,70,50,0.16)] bg-[#FAF3E3]/75 py-14 md:py-20">
+    <div className="mt-8">
       <div className="premium-container">
         <div className="section-heading">
           <div>
-            <span className="eyebrow">CURATED COMMUNITY PRIVILEGES</span>
+            <span className="eyebrow">LOCAL OFFERS</span>
             <h2>A little more to discover.</h2>
           </div>
           <Link className="text-arrow" href="/offers">
@@ -128,6 +128,6 @@ export default function PublishedPromotions() {
           </div>
         )}
       </div>
-    </section>
+    </div>
   );
 }

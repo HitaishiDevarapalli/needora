@@ -129,7 +129,7 @@ export default function TopBusinessesSection({ onEnquire }: TopBusinessesSection
                   href={`/businesses/${merchant.id}`}
                   className="relative h-44 w-full bg-slate-100 overflow-hidden block group"
                 >
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={merchant.image}
                     alt={merchant.name}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"

@@ -150,7 +150,7 @@ export default function Hero({ onSearchSubmit, onOpenVoiceSearch }: HeroProps) {
             <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 shadow-card">
               <div className="relative h-64 sm:h-72">
                 <img
-                  src="/images/hero-cityscape.jpg"
+                  src="/images/hero-cityscape.webp"
                   alt="Local city marketplace on Needora"
                   className="w-full h-full object-cover"
                 />

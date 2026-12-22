@@ -87,9 +87,6 @@ export function buildAdminSidebar(pendingApprovals: number, openReports: number)
       group: 'Content Management',
       items: [
         { id: 'reels-all', label: 'All Reels', icon: Clapperboard },
-        { id: 'reels-shop', label: 'Shop Reels', icon: Film },
-        { id: 'reels-product', label: 'Product Reels', icon: Film },
-        { id: 'reels-service', label: 'Service Reels', icon: Film },
         { id: 'events', label: 'Events Management', icon: Calendar },
         { id: 'offers', label: 'Offers & Promotions', icon: Percent },
         { id: 'banners', label: 'Homepage banners', icon: Flag },

@@ -35,7 +35,7 @@ const TRENDING_PICKS: TrendingPickItem[] = [
   },
   {
     label: 'Spices & Pickles',
-    image: '/images/catalog/grocery-spices-grains.jpg',
+    image: '/images/catalog/grocery-spices-grains.webp',
     href: '/products?q=Spices',
   },
   {
@@ -85,7 +85,7 @@ const BRANDED_STOREFRONTS: BrandedStoreCard[] = [
     bannerTone: 'rgba(36, 26, 20, 0.72)',
     categoryLabel: 'Trending Categories',
     miniCats: [
-      { name: 'Cane Chairs', image: '/images/catalog/homedecor-cane-chair.jpg' },
+      { name: 'Cane Chairs', image: '/images/catalog/homedecor-cane-chair.webp' },
       { name: 'Brass Lamps', image: '/images/catalog/homedecor-warm-lamp.jpg' },
       { name: 'Living Sofas', image: '/images/catalog/homedecor-living-sofa.jpg' },
     ],
@@ -94,7 +94,7 @@ const BRANDED_STOREFRONTS: BrandedStoreCard[] = [
         title: 'Teak & Cane Accent Chair',
         price: '₹8,499',
         mrp: '₹11,999',
-        image: '/images/catalog/homedecor-cane-chair.jpg',
+        image: '/images/catalog/homedecor-cane-chair.webp',
       },
       {
         title: 'Heritage Brass Table Lamp',
@@ -116,7 +116,7 @@ const BRANDED_STOREFRONTS: BrandedStoreCard[] = [
     categoryLabel: 'Find Your Perfect Fit',
     miniCats: [
       { name: 'Festive Wear', image: '/images/catalog/fashion-ethnic-wardrobe.jpg' },
-      { name: 'Kurta Sets', image: '/images/catalog/fashion-kurta-sneakers.jpg' },
+      { name: 'Kurta Sets', image: '/images/catalog/fashion-kurta-sneakers.webp' },
       { name: 'Sneakers', image: '/images/catalog/fashion-running-sneakers.jpg' },
     ],
     bestSellers: [
@@ -124,7 +124,7 @@ const BRANDED_STOREFRONTS: BrandedStoreCard[] = [
         title: 'Handwoven Silk Kurta',
         price: '₹2,890',
         mrp: '₹3,600',
-        image: '/images/catalog/fashion-kurta-sneakers.jpg',
+        image: '/images/catalog/fashion-kurta-sneakers.webp',
       },
       {
         title: 'Stride Pro Sneakers',
@@ -141,26 +141,26 @@ const BRANDED_STOREFRONTS: BrandedStoreCard[] = [
     navItems: ['Spices', 'Organic', 'Cold-Pressed'],
     heroHeading: 'Pure Deccan Harvest, Unmatched Aroma',
     heroSub: 'Direct from Andhra farms & neighbourhood spice mills.',
-    heroImage: '/images/catalog/grocery-spices-grains.jpg',
+    heroImage: '/images/catalog/grocery-spices-grains.webp',
     bannerTone: 'rgba(42, 26, 15, 0.74)',
     categoryLabel: 'Go Fresher. Taste Better.',
     miniCats: [
-      { name: 'Whole Spices', image: '/images/catalog/grocery-spices-grains.jpg' },
-      { name: 'Fresh Basket', image: '/images/catalog/grocery-organic-basket.jpg' },
-      { name: 'Farm Greens', image: '/images/catalog/grocery-fresh-produce.jpg' },
+      { name: 'Whole Spices', image: '/images/catalog/grocery-spices-grains.webp' },
+      { name: 'Fresh Basket', image: '/images/catalog/grocery-organic-basket.webp' },
+      { name: 'Farm Greens', image: '/images/catalog/grocery-fresh-produce.webp' },
     ],
     bestSellers: [
       {
         title: 'Guntur Spice Reserve Pack',
         price: '₹840',
         mrp: '₹1,100',
-        image: '/images/catalog/grocery-spices-grains.jpg',
+        image: '/images/catalog/grocery-spices-grains.webp',
       },
       {
         title: 'Weekly Organic Produce Box',
         price: '₹1,250',
         mrp: '₹1,599',
-        image: '/images/catalog/grocery-organic-basket.jpg',
+        image: '/images/catalog/grocery-organic-basket.webp',
       },
     ],
     href: '/shops?q=Organic',
@@ -176,7 +176,7 @@ const BRANDED_STOREFRONTS: BrandedStoreCard[] = [
     categoryLabel: 'Best Selling Electronics',
     miniCats: [
       { name: '4K OLED TVs', image: '/images/catalog/electronics-smart-tv.jpg' },
-      { name: 'Inverter ACs', image: '/images/catalog/electronics-daikin-ac.jpg' },
+      { name: 'Inverter ACs', image: '/images/catalog/electronics-daikin-ac.webp' },
       { name: 'Headphones', image: '/images/catalog/electronics-headphones.jpg' },
     ],
     bestSellers: [
@@ -201,12 +201,12 @@ const BRANDED_STOREFRONTS: BrandedStoreCard[] = [
     navItems: ['Biryani', 'Thalis', 'Roastery'],
     heroHeading: 'Royal Recipes, Served Warm Daily',
     heroSub: 'Slow-cooked Andhra classics & estate filter coffee.',
-    heroImage: '/images/catalog/dining-dum-biryani.jpg',
+    heroImage: '/images/catalog/dining-dum-biryani.webp',
     bannerTone: 'rgba(46, 26, 14, 0.74)',
     categoryLabel: 'Signature Kitchen Picks',
     miniCats: [
-      { name: 'Dum Biryani', image: '/images/catalog/dining-dum-biryani.jpg' },
-      { name: 'Royal Meals', image: '/images/catalog/dining-south-indian-meals.jpg' },
+      { name: 'Dum Biryani', image: '/images/catalog/dining-dum-biryani.webp' },
+      { name: 'Royal Meals', image: '/images/catalog/dining-south-indian-meals.webp' },
       { name: 'Artisan Roast', image: '/images/catalog/dining-artisan-coffee.jpg' },
     ],
     bestSellers: [
@@ -214,7 +214,7 @@ const BRANDED_STOREFRONTS: BrandedStoreCard[] = [
         title: 'Nizam Heritage Dum Pack',
         price: '₹495',
         mrp: '₹580',
-        image: '/images/catalog/dining-dum-biryani.jpg',
+        image: '/images/catalog/dining-dum-biryani.webp',
       },
       {
         title: 'Single-Origin Filter Roast',
@@ -265,7 +265,7 @@ export default function TrendingPicksAndStorefronts() {
               >
                 <div className="relative flex h-28 w-28 sm:h-[124px] sm:w-[124px] items-center justify-center rounded-full border-2 border-dashed border-[rgba(88,70,50,0.25)] bg-white p-2 shadow-[0_10px_24px_-16px_rgba(17,24,39,0.16)] transition-all duration-300 group-hover:-translate-y-1 group-hover:border-[#584632] group-hover:shadow-[0_16px_30px_-14px_rgba(91, 70, 50,0.22)]">
                   <div className="h-full w-full overflow-hidden rounded-full border border-[rgba(88,70,50,0.16)] bg-white">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={pick.image}
                       alt={pick.label}
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
@@ -354,7 +354,7 @@ export default function TrendingPicksAndStorefronts() {
 
                 {/* Mini Storefront Hero */}
                 <div className="relative h-36 w-full overflow-hidden">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={store.heroImage}
                     alt={store.brand}
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -387,7 +387,7 @@ export default function TrendingPicksAndStorefronts() {
                     {store.miniCats.map((cat) => (
                       <div key={cat.name} className="text-center">
                         <div className="h-14 w-full overflow-hidden rounded-lg border border-[rgba(88,70,50,0.16)] bg-white">
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={cat.image}
                             alt={cat.name}
                             className="h-full w-full object-cover"
@@ -413,7 +413,7 @@ export default function TrendingPicksAndStorefronts() {
                         className="rounded-xl border border-[rgba(88,70,50,0.16)] bg-[#FAF3E3] p-2"
                       >
                         <div className="h-16 w-full overflow-hidden rounded-lg bg-white">
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={prod.image}
                             alt={prod.title}
                             className="h-full w-full object-cover"

@@ -160,6 +160,65 @@ export default function OverviewAndUsersModules({
           />
         </div>
 
+        {data?.visitorAnalytics && (
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              {[
+                ['Total visitors', data.visitorAnalytics.totalVisitors],
+                ["Today's visitors", data.visitorAnalytics.todayVisitors],
+                ['Unique visitors', data.visitorAnalytics.uniqueVisitors],
+                ['Currently active', data.visitorAnalytics.activeVisitors],
+                ['Page views', data.visitorAnalytics.pageViews],
+                ['Weekly visitors', data.visitorAnalytics.weeklyVisitors],
+                ['Monthly visitors', data.visitorAnalytics.monthlyVisitors],
+              ].map(([label, value]) => (
+                <div key={String(label)} className="rounded-2xl border border-[#EEE9E3] bg-white p-4">
+                  <p className="text-[11px] font-semibold text-[#77716B]">{label}</p>
+                  <p className="mt-1 text-2xl font-bold text-[#292929]">{Number(value).toLocaleString()}</p>
+                </div>
+              ))}
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <div className="lg:col-span-8 rounded-2xl border border-[#EEE9E3] bg-white p-5">
+                <h3 className="text-base font-bold text-[#292929]">Visitor trend</h3>
+                <p className="mb-4 mt-1 text-xs text-[#77716B]">Daily unique visitors and page views</p>
+                {data.visitorAnalytics.daily?.length ? (
+                  <div className="h-64">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <AreaChart data={data.visitorAnalytics.daily}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#EEE9E3" />
+                        <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#77716B' }} />
+                        <YAxis tick={{ fontSize: 11, fill: '#77716B' }} allowDecimals={false} />
+                        <Tooltip />
+                        <Area type="monotone" dataKey="visitors" name="Unique visitors" stroke="#514237" fill="#E9DED3" strokeWidth={2} />
+                        <Area type="monotone" dataKey="views" name="Page views" stroke="#77716B" fill="#F5F0EA" strokeWidth={2} />
+                      </AreaChart>
+                    </ResponsiveContainer>
+                  </div>
+                ) : (
+                  <div className="flex h-64 items-center justify-center rounded-xl border border-dashed border-[#EEE9E3] text-xs text-[#77716B]">
+                    No accepted analytics visits recorded yet.
+                  </div>
+                )}
+              </div>
+              <div className="lg:col-span-4 rounded-2xl border border-[#EEE9E3] bg-white p-5">
+                <h3 className="text-base font-bold text-[#292929]">Most visited pages</h3>
+                <div className="mt-4 space-y-3">
+                  {(data.visitorAnalytics.topPages || []).map((item: { path: string; views: number }) => (
+                    <div key={item.path} className="flex items-center justify-between gap-3 border-b border-[#EEE9E3] pb-2 text-xs">
+                      <span className="truncate text-[#77716B]">{item.path}</span>
+                      <strong className="text-[#292929]">{item.views}</strong>
+                    </div>
+                  ))}
+                  {!(data.visitorAnalytics.topPages || []).length && (
+                    <p className="text-xs text-[#77716B]">No page visits yet.</p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Analytics Charts Row */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
@@ -701,6 +760,8 @@ export default function OverviewAndUsersModules({
       ),
     },
   ];
+
+  if (activeModule !== 'providers') return null;
 
   return (
     <ReusableDataTable

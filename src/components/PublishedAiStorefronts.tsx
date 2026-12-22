@@ -4,9 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, CheckCircle2, Globe, Sparkles, Store } from 'lucide-react';
 import {
-  getLocalPublishedStorefronts,
   getStorefrontTemplate,
-  mergePublishedStorefronts,
   type PublishedAiStorefront,
 } from '@/lib/storefrontTemplates';
 
@@ -21,14 +19,13 @@ export default function PublishedAiStorefronts() {
   const [loaded, setLoaded] = useState(false);
 
   const loadStorefronts = useCallback(async () => {
-    const local = getLocalPublishedStorefronts();
     try {
       const res = await fetch('/api/storefronts/published', { cache: 'no-store' });
       const data = res.ok ? await res.json() : { storefronts: [] };
       const remote = Array.isArray(data?.storefronts) ? data.storefronts : [];
-      setStorefronts(mergePublishedStorefronts(remote, local));
+      setStorefronts(remote);
     } catch {
-      setStorefronts(local);
+      setStorefronts([]);
     } finally {
       setLoaded(true);
     }
@@ -51,8 +48,7 @@ export default function PublishedAiStorefronts() {
 
   return (
     <section
-      id="published-storefronts"
-      aria-label="Live Published AI Storefronts"
+      aria-label="Published storefronts"
       className="border-b border-[rgba(88,70,50,0.16)] bg-[#FAF5EA] py-14 sm:py-16"
     >
       <div className="premium-container space-y-8">
