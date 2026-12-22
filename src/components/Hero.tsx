@@ -49,7 +49,7 @@ export default function Hero({ onSearchSubmit, onOpenVoiceSearch }: HeroProps) {
           {/* Left Discovery Copy & Search */}
           <div className="lg:col-span-7 space-y-5">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 text-xs font-semibold text-navy-900">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+              <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
               <span>Verified Local Shops, Products &amp; Service Experts</span>
             </div>
 

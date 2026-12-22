@@ -34,15 +34,15 @@
   height: 50px;
   padding: 0 24px;
   border-radius: 9999px;
-  border: 1.5px solid rgba(244, 217, 160, 0.58);
-  background: linear-gradient(135deg, #D58E3C 0%, #B97226 100%);
+  border: 1.5px solid rgba(37, 99, 235, 0.58);
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
   color: #FFFFFF;
   font-size: 16.5px;
   font-weight: 700;
   letter-spacing: -0.015em;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 14px 30px -10px rgba(45, 33, 22, 0.55);
+  box-shadow: 0 14px 30px -10px rgba(22, 30, 45, 0.55);
   transition:
     transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
     border-color 0.2s ease,
@@ -52,9 +52,9 @@
 
 .pill:hover {
   transform: translateY(-2px);
-  border-color: #F4D9A0;
-  background: linear-gradient(135deg, #C8792C 0%, #8F4F14 100%);
-  box-shadow: 0 18px 36px -10px rgba(45, 33, 22, 0.65);
+  border-color: #EAF3FF;
+  background: linear-gradient(135deg, #2563EB 0%, #143D8F 100%);
+  box-shadow: 0 18px 36px -10px rgba(22, 30, 45, 0.65);
 }
 
 .pill:active {
@@ -62,7 +62,7 @@
 }
 
 .pill:focus-visible {
-  outline: 2px solid #584632;
+  outline: 2px solid #0B1830;
   outline-offset: 3px;
 }
 
@@ -79,7 +79,7 @@
 .fallbackBot {
   width: 98px;
   height: 112px;
-  filter: drop-shadow(0 10px 18px rgba(91, 70, 50, 0.34));
+  filter: drop-shadow(0 10px 18px rgba(11, 24, 48, 0.34));
   animation: doraWalkAndBesidePeek 12s ease-in-out infinite;
   transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }

@@ -35,7 +35,7 @@
 .home-search button:hover {background:var(--nd-link)}
 .home-actions {display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}
 .home-actions .nd-button {min-height:50px;padding:13px 22px;font-size:15px}
-.home-art {width:104%;max-width:none;justify-self:start}
+.home-art {width:104%;max-width:none;justify-self:start;aspect-ratio:602 / 320;object-fit:cover;border:1px solid rgba(203,213,225,.2);border-radius:20px;box-shadow:0 24px 70px rgba(10, 19, 36,.3)}
 .home-discover {padding-block:44px 56px}
 .discover-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
 .discover-grid a {position:relative;display:flex;align-items:center;gap:10px;padding:17px 20px 17px 8px;border:1px solid var(--nd-border);border-radius:16px;background:white;box-shadow:0 3px 10px #26364a05}
@@ -107,7 +107,7 @@
   .home-search {margin:20px auto 0;text-align:left}
   .home-actions {justify-content:center;margin-top:21px}
   .home-actions .nd-button {min-height:44px;padding:10px 12px;gap:6px;font-size:13px}
-  .home-art {width:min(96%,430px);justify-self:center}
+  .home-art {width:min(100%,520px);justify-self:center;border-radius:16px}
   .home-discover,.home-info,.home-shelf,.home-final {padding-block:32px}
   .home-discover .nd-heading h2 {font-size:21px}
   .discover-grid a {flex-direction:column;align-items:flex-start;padding:12px 16px 16px;gap:6px}

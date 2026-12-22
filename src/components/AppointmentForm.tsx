@@ -205,68 +205,68 @@ export default function AppointmentForm({
   };
 
   return (
-    <section className="nd-3d-surface mx-auto max-w-3xl rounded-3xl p-6 sm:p-8 text-[#584632]">
+    <section className="nd-3d-surface mx-auto max-w-3xl rounded-3xl p-6 sm:p-8 text-[#0B1830]">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <Link href="/services" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#584632] hover:text-[#584632]">
+        <Link href="/services" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B1830] hover:text-[#0B1830]">
           <ArrowLeft className="w-3.5 h-3.5" /> Back to All Services
         </Link>
         {provider?.id && (
-          <Link href="/shops" className="text-xs font-semibold text-[#C8792C] hover:underline">
+          <Link href="/shops" className="text-xs font-semibold text-[#2563EB] hover:underline">
             Explore Stores
           </Link>
         )}
       </div>
-      <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#584632]">{service?.service_name || 'Book a service visit'}</h1>
-      {loading && <p role="status" className="mt-4 text-xs text-[#6E5A47]">Loading service…</p>}
+      <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1830]">{service?.service_name || 'Book a service visit'}</h1>
+      {loading && <p role="status" className="mt-4 text-xs text-[#64748B]">Loading service…</p>}
       {provider && (
-        <p className="mt-2 text-sm font-medium text-[#6E5A47]">
+        <p className="mt-2 text-sm font-medium text-[#64748B]">
           {provider.provider_name} · {provider.city || 'Nidamanuru'}
         </p>
       )}
       {service && (
-        <p className="mt-2 font-semibold text-[#C8792C]">
+        <p className="mt-2 font-semibold text-[#2563EB]">
           Inspection fee ₹{service.price_inr}. Pay the provider directly (₹0 Needora fee).
         </p>
       )}
-      {service?.description && <p className="mt-4 text-sm leading-7 text-[#584632]">{service.description}</p>}
+      {service?.description && <p className="mt-4 text-sm leading-7 text-[#0B1830]">{service.description}</p>}
       {provider && (
-        <div className="mt-4 space-y-2 rounded-2xl border border-[#584632]/20 bg-[#FAF3E3]/60 p-4 backdrop-blur-md">
-          <p className="text-sm font-semibold text-[#584632]">{provider.working_hours}</p>
-          <p className="text-sm text-[#6E5A47] flex items-center gap-1.5">
-            <MapPin className="w-4 h-4 text-[#C8792C] shrink-0" />
+        <div className="mt-4 space-y-2 rounded-2xl border border-[#0B1830]/20 bg-[#F5F8FC]/60 p-4 backdrop-blur-md">
+          <p className="text-sm font-semibold text-[#0B1830]">{provider.working_hours}</p>
+          <p className="text-sm text-[#64748B] flex items-center gap-1.5">
+            <MapPin className="w-4 h-4 text-[#2563EB] shrink-0" />
             <span>{provider.service_localities?.join(', ')}</span>
           </p>
           <button
             type="button"
             onClick={() => setEnquiry(true)}
-            className="mt-2 rounded-xl border border-[#584632]/20 bg-[#FAF3E3] px-4 py-2 text-xs font-semibold text-[#584632] hover:bg-[#F4D9A0]/60 cursor-pointer transition"
+            className="mt-2 rounded-xl border border-[#0B1830]/20 bg-[#F5F8FC] px-4 py-2 text-xs font-semibold text-[#0B1830] hover:bg-[#EAF3FF]/60 cursor-pointer transition"
           >
             Ask the provider a question
           </button>
         </div>
       )}
 
-      <p className="my-5 rounded-xl border border-[#C8792C]/35 bg-[#FAF3E3] p-3.5 text-xs font-medium text-[#584632]">
+      <p className="my-5 rounded-xl border border-[#2563EB]/35 bg-[#F5F8FC] p-3.5 text-xs font-medium text-[#0B1830]">
         {MANDATORY_INSPECTION_DISCLOSURE}
       </p>
 
       {error && (
-        <p role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-800">
+        <p role="alert" className="mb-4 rounded-xl border border-blue-200 bg-blue-50 p-3 text-xs font-semibold text-blue-800">
           {error}
         </p>
       )}
 
       {booked ? (
-        <div role="status" className="rounded-2xl border border-[#584632]/20 bg-[#FAF3E3] p-5 text-sm font-semibold text-[#584632]">
-          Appointment requested! Reference <span className="font-mono text-[#C8792C]">{booked}</span>.{' '}
-          <Link className="underline text-[#C8792C] hover:text-[#584632] ml-1" href="/appointments">
+        <div role="status" className="rounded-2xl border border-[#0B1830]/20 bg-[#F5F8FC] p-5 text-sm font-semibold text-[#0B1830]">
+          Appointment requested! Reference <span className="font-mono text-[#2563EB]">{booked}</span>.{' '}
+          <Link className="underline text-[#2563EB] hover:text-[#0B1830] ml-1" href="/appointments">
             View my appointments →
           </Link>
         </div>
       ) : (
         service && (
           <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
-            <label className="text-xs font-semibold text-[#584632]">
+            <label className="text-xs font-semibold text-[#0B1830]">
               Contact name
               <input
                 required
@@ -274,10 +274,10 @@ export default function AppointmentForm({
                 autoComplete="name"
                 value={form.customer_name}
                 onChange={(event) => setForm((previous) => ({ ...previous, customer_name: event.target.value }))}
-                className="mt-1 block w-full rounded-xl border border-[#584632]/20 bg-white/80 px-3 py-2.5 text-sm text-[#584632] outline-none focus:border-[#C8792C]"
+                className="mt-1 block w-full rounded-xl border border-[#0B1830]/20 bg-white/80 px-3 py-2.5 text-sm text-[#0B1830] outline-none focus:border-[#2563EB]"
               />
             </label>
-            <label className="text-xs font-semibold text-[#584632]">
+            <label className="text-xs font-semibold text-[#0B1830]">
               Contact phone
               <input
                 required
@@ -290,18 +290,18 @@ export default function AppointmentForm({
                 placeholder="e.g. 9876543210"
                 value={form.customer_phone}
                 onChange={(event) => setForm((previous) => ({ ...previous, customer_phone: event.target.value.replace(/[^\d+\s\-()]/g, '') }))}
-                className="mt-1 block w-full rounded-xl border border-[#584632]/20 bg-white/80 px-3 py-2.5 text-sm text-[#584632] outline-none focus:border-[#C8792C]"
+                className="mt-1 block w-full rounded-xl border border-[#0B1830]/20 bg-white/80 px-3 py-2.5 text-sm text-[#0B1830] outline-none focus:border-[#2563EB]"
               />
             </label>
 
             <div className="sm:col-span-2 space-y-1.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#584632]">Service address (OpenStreetMap Search or GPS)</span>
+                <span className="text-xs font-semibold text-[#0B1830]">Service address (OpenStreetMap Search or GPS)</span>
                 <button
                   type="button"
                   onClick={detectGpsAddress}
                   disabled={detectingLoc}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#584632]/20 bg-[#FAF3E3] px-2.5 py-1 text-[11px] font-semibold text-[#584632] hover:bg-[#F4D9A0]/60 cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#0B1830]/20 bg-[#F5F8FC] px-2.5 py-1 text-[11px] font-semibold text-[#0B1830] hover:bg-[#EAF3FF]/60 cursor-pointer"
                 >
                   {detectingLoc ? <Loader2 className="w-3 h-3 animate-spin" /> : <Compass className="w-3 h-3" />}
                   <span>{detectingLoc ? 'Detecting…' : 'Use GPS Location'}</span>
@@ -309,7 +309,7 @@ export default function AppointmentForm({
               </div>
                 {savedAddresses.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#6E5A47]">Autofill Saved:</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">Autofill Saved:</span>
                   {savedAddresses.slice(0, 3).map((addr) => {
                     const line = [addr.address_line, addr.city].filter(Boolean).join(', ');
                     return (
@@ -324,7 +324,7 @@ export default function AppointmentForm({
                             service_longitude: addr.longitude != null ? String(addr.longitude) : prev.service_longitude,
                           }))
                         }
-                        className="rounded-full border border-[#584632]/20 bg-[#FAF3E3] px-2.5 py-1 text-[11px] font-semibold text-[#584632] hover:border-[#C8792C] cursor-pointer"
+                        className="rounded-full border border-[#0B1830]/20 bg-[#F5F8FC] px-2.5 py-1 text-[11px] font-semibold text-[#0B1830] hover:border-[#2563EB] cursor-pointer"
                       >
                         {addr.label || addr.city || 'Saved Address'}
                       </button>
@@ -347,7 +347,7 @@ export default function AppointmentForm({
               />
             </div>
 
-            <label className="text-xs font-semibold text-[#584632]">
+            <label className="text-xs font-semibold text-[#0B1830]">
               Date
               <input
                 required
@@ -355,17 +355,17 @@ export default function AppointmentForm({
                 type="date"
                 value={form.appointment_date}
                 onChange={(event) => setForm((previous) => ({ ...previous, appointment_date: event.target.value }))}
-                className="mt-1 block w-full rounded-xl border border-[#584632]/20 bg-white/80 px-3 py-2.5 text-sm text-[#584632] outline-none focus:border-[#C8792C]"
+                className="mt-1 block w-full rounded-xl border border-[#0B1830]/20 bg-white/80 px-3 py-2.5 text-sm text-[#0B1830] outline-none focus:border-[#2563EB]"
               />
             </label>
 
-            <label className="text-xs font-semibold text-[#584632]">
+            <label className="text-xs font-semibold text-[#0B1830]">
               Arrival window
               <select
                 disabled={slotLoading}
                 value={form.time_slot}
                 onChange={(event) => setForm((previous) => ({ ...previous, time_slot: event.target.value }))}
-                className="mt-1 block w-full rounded-xl border border-[#584632]/20 bg-white/80 px-3 py-2.5 text-sm text-[#584632] outline-none focus:border-[#C8792C]"
+                className="mt-1 block w-full rounded-xl border border-[#0B1830]/20 bg-white/80 px-3 py-2.5 text-sm text-[#0B1830] outline-none focus:border-[#2563EB]"
               >
                 {!form.time_slot && <option value="">No arrival window selected</option>}
                 {(form.appointment_date ? slots : SERVICE_TIME_SLOTS.map((slot) => ({ ...slot, available: true }))).map(
@@ -379,14 +379,14 @@ export default function AppointmentForm({
               </select>
             </label>
 
-            <label className="sm:col-span-2 text-xs font-semibold text-[#584632]">
+            <label className="sm:col-span-2 text-xs font-semibold text-[#0B1830]">
               Notes
               <textarea
                 rows={2}
                 value={form.customer_notes}
                 onChange={(event) => setForm((previous) => ({ ...previous, customer_notes: event.target.value }))}
                 placeholder="Issue details, gate instructions, or appliance model…"
-                className="mt-1 block w-full rounded-xl border border-[#584632]/20 bg-white/80 px-3 py-2 text-sm text-[#584632] outline-none focus:border-[#C8792C]"
+                className="mt-1 block w-full rounded-xl border border-[#0B1830]/20 bg-white/80 px-3 py-2 text-sm text-[#0B1830] outline-none focus:border-[#2563EB]"
               />
             </label>
 
@@ -400,7 +400,7 @@ export default function AppointmentForm({
         )
       )}
 
-      <p className="mt-4 text-xs text-[#6E5A47]">Enter or search your address above. Sharing device GPS location is optional.</p>
+      <p className="mt-4 text-xs text-[#64748B]">Enter or search your address above. Sharing device GPS location is optional.</p>
       {provider && (
         <>
           <BookingModal
@@ -413,7 +413,7 @@ export default function AppointmentForm({
           <ListingReviews kind="provider" entityId={provider.id} />
         </>
       )}
-      <Link className="mt-5 inline-block text-xs font-semibold text-[#C8792C] underline" href="/services">
+      <Link className="mt-5 inline-block text-xs font-semibold text-[#2563EB] underline" href="/services">
         Browse services
       </Link>
     </section>

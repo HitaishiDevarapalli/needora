@@ -472,7 +472,7 @@ export default function DoraAIWidget() {
                 </div>
                 <div className="min-w-0">
                   <p className="truncate text-sm font-bold leading-tight text-white">Dora AI</p>
-                  <p className="truncate text-[10px] sm:text-[11px] text-[#e6d7bd]">
+                  <p className="truncate text-[10px] sm:text-[11px] text-[#BDCBE6]">
                     Local discovery assistant
                   </p>
                 </div>
@@ -545,7 +545,7 @@ export default function DoraAIWidget() {
             {historyError && (
               <p
                 role="alert"
-                className="border-b border-[#C8792C]/35 bg-[#faf4e6] px-4 py-2.5 text-xs text-[#6f4c12]"
+                className="border-b border-[#2563EB]/35 bg-[#F5F8FC] px-4 py-2.5 text-xs text-[#12316F]"
               >
                 {historyError}
               </p>
@@ -554,7 +554,7 @@ export default function DoraAIWidget() {
             {/* History Panel OR Active Chat Messages */}
             {showHistory ? (
               <div className="flex-1 overflow-y-auto p-4 space-y-2.5 bg-[#FFFFFF]">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#8c6419]">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#1D4ED8]">
                   Saved Conversations ({visibleHistory.length})
                 </p>
                 {visibleHistory.map((conv) => (
@@ -562,8 +562,8 @@ export default function DoraAIWidget() {
                     key={conv.id}
                     className={`flex items-center justify-between rounded-xl border p-3 transition ${
                       conv.id === activeConv?.id
-                        ? 'border-[#C8792C] bg-[#faf4e6] shadow-xs'
-                        : 'border-[#584632]/15 bg-white hover:bg-[#FAF3E3]'
+                        ? 'border-[#2563EB] bg-[#F5F8FC] shadow-xs'
+                        : 'border-[#0B1830]/15 bg-white hover:bg-[#F5F8FC]'
                     }`}
                   >
                     <button
@@ -574,8 +574,8 @@ export default function DoraAIWidget() {
                       }}
                       className="flex-1 text-left cursor-pointer"
                     >
-                      <p className="text-sm font-bold text-[#584632] line-clamp-1">{conv.title}</p>
-                      <p className="text-[11px] text-[#6E5A47]">
+                      <p className="text-sm font-bold text-[#0B1830] line-clamp-1">{conv.title}</p>
+                      <p className="text-[11px] text-[#64748B]">
                         {conv.messages.length} turns ·{' '}
                         {new Date(conv.updated_at).toLocaleString('en-IN', {
                           day: '2-digit',
@@ -589,7 +589,7 @@ export default function DoraAIWidget() {
                       type="button"
                       onClick={() => void handleSoftDelete(conv.id)}
                       title="Delete Conversation"
-                      className="ml-2 rounded-lg p-1.5 text-[#6E5A47] hover:bg-red-50 hover:text-red-700 cursor-pointer"
+                      className="ml-2 rounded-lg p-1.5 text-[#64748B] hover:bg-blue-50 hover:text-blue-700 cursor-pointer"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -609,7 +609,7 @@ export default function DoraAIWidget() {
                       className={`max-w-[88%] whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
                         msg.sender === 'customer'
                           ? 'bg-soft text-ink-primary font-medium rounded-br-sm shadow-xs'
-                          : 'bg-white border border-[#584632]/15 text-[#2D2116] rounded-bl-sm shadow-xs'
+                          : 'bg-white border border-[#0B1830]/15 text-[#334155] rounded-bl-sm shadow-xs'
                       }`}
                     >
                       {msg.text.split(/(\*\*[^*\n]+\*\*)/g).map((part, idx) =>
@@ -628,23 +628,23 @@ export default function DoraAIWidget() {
                         {msg.recommendations.map((card) => (
                           <div
                             key={card.id}
-                            className="rounded-xl border border-[#584632]/18 bg-white p-3 shadow-xs"
+                            className="rounded-xl border border-[#0B1830]/18 bg-white p-3 shadow-xs"
                           >
                             <div className="flex items-start justify-between gap-2">
                               <div>
-                                <span className="inline-block rounded bg-[#faf4e6] border border-[#C8792C]/40 px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#8c6419]">
+                                <span className="inline-block rounded bg-[#F5F8FC] border border-[#2563EB]/40 px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#1D4ED8]">
                                   {card.type}
                                 </span>
-                                <h4 className="mt-1 text-sm font-bold text-[#584632]">{card.title}</h4>
-                                <p className="text-xs text-[#6E5A47]">{card.subtitle}</p>
+                                <h4 className="mt-1 text-sm font-bold text-[#0B1830]">{card.title}</h4>
+                                <p className="text-xs text-[#64748B]">{card.subtitle}</p>
                               </div>
                             </div>
-                            <div className="mt-2 flex items-center justify-between text-xs text-[#6E5A47]">
+                            <div className="mt-2 flex items-center justify-between text-xs text-[#64748B]">
                               <span className="inline-flex items-center gap-1">
-                                <MapPin className="h-3.5 w-3.5 text-[#C8792C]" />
+                                <MapPin className="h-3.5 w-3.5 text-[#2563EB]" />
                                 {card.city}, {card.state}
                               </span>
-                              <span className="font-bold text-[#584632] tabular-nums">
+                              <span className="font-bold text-[#0B1830] tabular-nums">
                                 {card.priceLabel}
                               </span>
                             </div>
@@ -655,7 +655,7 @@ export default function DoraAIWidget() {
                                 )}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-[#F4D9A0] to-[#C8792C] px-3 py-1.5 text-xs font-bold text-[#1b130e] hover:brightness-105"
+                                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-[#EAF3FF] to-[#2563EB] px-3 py-1.5 text-xs font-bold text-[#0B1830] hover:brightness-105"
                               >
                                 <MessageCircle className="h-3.5 w-3.5" />
                                 WhatsApp
@@ -663,7 +663,7 @@ export default function DoraAIWidget() {
                               <Link
                                 href={card.href}
                                 onClick={() => setIsOpen(false)}
-                                className="inline-flex items-center justify-center gap-1 rounded-lg border border-[#584632]/20 bg-[#584632] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1a3666]"
+                                className="inline-flex items-center justify-center gap-1 rounded-lg border border-[#0B1830]/20 bg-[#0B1830] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#142C50]"
                               >
                                 Open <ArrowUpRight className="h-3.5 w-3.5" />
                               </Link>
@@ -676,8 +676,8 @@ export default function DoraAIWidget() {
                 ))}
 
                 {isLoading && (
-                  <div className="inline-flex items-center gap-2 rounded-2xl border border-[#C8792C]/35 bg-[#faf4e6] px-3.5 py-2 text-xs font-medium text-[#3a251a]">
-                    <span className="h-2 w-2 rounded-full bg-[#C8792C] animate-ping" />
+                  <div className="inline-flex items-center gap-2 rounded-2xl border border-[#2563EB]/35 bg-[#F5F8FC] px-3.5 py-2 text-xs font-medium text-[#0B1830]">
+                    <span className="h-2 w-2 rounded-full bg-[#2563EB] animate-ping" />
                     Dora is scanning verified local listings…
                   </div>
                 )}
@@ -686,14 +686,14 @@ export default function DoraAIWidget() {
             )}
 
             {/* Quick Prompts + Composer */}
-            <div className="border-t border-[#584632]/15 bg-white p-3 space-y-2.5">
+            <div className="border-t border-[#0B1830]/15 bg-white p-3 space-y-2.5">
               <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
                 {['Split AC gas refill', 'Daikin AC Nidamanuru', 'Emergency plumber'].map((chip) => (
                   <button
                     key={chip}
                     type="button"
                     onClick={() => void sendMessage(chip)}
-                    className="shrink-0 rounded-full border border-[#584632]/20 bg-white px-3 py-1 text-[11px] font-semibold text-[#584632] hover:border-[#C8792C] hover:bg-[#faf4e6] cursor-pointer transition-colors"
+                    className="shrink-0 rounded-full border border-[#0B1830]/20 bg-white px-3 py-1 text-[11px] font-semibold text-[#0B1830] hover:border-[#2563EB] hover:bg-[#F5F8FC] cursor-pointer transition-colors"
                   >
                     {chip}
                   </button>
@@ -713,8 +713,8 @@ export default function DoraAIWidget() {
                   title="Voice Query (Web Speech / Whisper)"
                   className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition cursor-pointer ${
                     isListening
-                      ? 'border-red-400 bg-red-50 text-red-700 animate-pulse'
-                      : 'border-[#584632]/20 bg-white text-[#584632] hover:border-[#C8792C] hover:bg-[#faf4e6]'
+                      ? 'border-blue-400 bg-blue-50 text-blue-700 animate-pulse'
+                      : 'border-[#0B1830]/20 bg-white text-[#0B1830] hover:border-[#2563EB] hover:bg-[#F5F8FC]'
                   }`}
                 >
                   <Mic className="h-4 w-4" />
@@ -727,7 +727,7 @@ export default function DoraAIWidget() {
                   placeholder={
                     isListening ? 'Listening… speak now' : 'Ask Dora in EN, తెలుగు or हिंदी…'
                   }
-                  className="h-10 min-w-0 flex-1 rounded-xl border border-[#584632]/20 bg-white px-3 text-sm text-[#2D2116] placeholder:text-[#7c6658] outline-none focus:border-[#584632]"
+                  className="h-10 min-w-0 flex-1 rounded-xl border border-[#0B1830]/20 bg-white px-3 text-sm text-[#334155] placeholder:text-[#64748B] outline-none focus:border-[#0B1830]"
                 />
                 <button
                   type="submit"

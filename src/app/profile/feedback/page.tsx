@@ -37,7 +37,7 @@ export default function ProfileFeedbackPage() {
                 type="button"
                 onClick={() => setRating(s)}
                 className={`rounded-xl border p-2.5 transition ${
-                  rating >= s ? 'border-amber-300 bg-amber-50 text-amber-500' : 'border-slate-200 text-slate-300'
+                  rating >= s ? 'border-blue-300 bg-blue-50 text-blue-500' : 'border-slate-200 text-slate-300'
                 }`}
               >
                 <Star className="h-5 w-5 fill-current" />
@@ -73,7 +73,7 @@ export default function ProfileFeedbackPage() {
         </div>
 
         {submitted && (
-          <p className="flex items-center gap-1.5 rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs font-bold text-emerald-700">
+          <p className="flex items-center gap-1.5 rounded-xl bg-blue-50 border border-blue-200 px-3.5 py-2.5 text-xs font-bold text-blue-700">
             <CheckCircle2 className="h-4 w-4" /> Thank you! Your feedback has been recorded.
           </p>
         )}

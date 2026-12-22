@@ -95,7 +95,7 @@ export default function PopularServicesSection({
 
                 <div className="flex items-center justify-between pt-3 border-t border-slate-100 mt-auto">
                   <div className="flex items-center gap-1.5">
-                    <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                    <Star className="w-3.5 h-3.5 fill-blue-400 text-blue-400" />
                     <span className="text-xs font-bold text-slate-800">
                       {service.rating}
                     </span>

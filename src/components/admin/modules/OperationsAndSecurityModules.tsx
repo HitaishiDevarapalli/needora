@@ -71,7 +71,7 @@ export default function OperationsAndSecurityModules({
         <div className="bg-white rounded-2xl w-full max-w-lg p-6 shadow-2xl space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-navy-900 text-base flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" /> KYC Document Inspection
+              <ShieldCheck className="w-4 h-4 text-blue-600" /> KYC Document Inspection
             </h3>
             <button
               type="button"
@@ -96,7 +96,7 @@ export default function OperationsAndSecurityModules({
                   <FileText className="w-3.5 h-3.5" /> Open Uploaded KYC Document &rarr;
                 </a>
               ) : (
-                <span className="text-rose-600 font-semibold">No KYC document uploaded yet.</span>
+                <span className="text-blue-600 font-semibold">No KYC document uploaded yet.</span>
               )}
             </div>
           </div>
@@ -131,7 +131,7 @@ export default function OperationsAndSecurityModules({
                 );
                 setKycPreviewDoc(null);
               }}
-              className="px-4 py-2 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-semibold cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-semibold cursor-pointer"
             >
               Reject KYC
             </button>
@@ -153,7 +153,7 @@ export default function OperationsAndSecurityModules({
                 );
                 setKycPreviewDoc(null);
               }}
-              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer disabled:opacity-45"
+              className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer disabled:opacity-45"
             >
               Approve &amp; Verify
             </button>
@@ -164,8 +164,8 @@ export default function OperationsAndSecurityModules({
 
   if (!canAccessModule(adminSession.role, activeModule)) {
     return (
-      <div className="bg-white rounded-2xl border border-rose-200 p-10 text-center space-y-3 shadow-xs">
-        <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+      <div className="bg-white rounded-2xl border border-blue-200 p-10 text-center space-y-3 shadow-xs">
+        <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
           <Lock className="w-6 h-6" />
         </div>
         <h2 className="font-display text-lg font-bold text-navy-900">Restricted Access</h2>
@@ -305,8 +305,8 @@ export default function OperationsAndSecurityModules({
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <div className="lg:col-span-1 rounded-2xl border border-[#EEE9E3] bg-white p-4">
-            <h3 className="text-sm font-bold text-[#292929]">Conversations</h3>
+          <div className="lg:col-span-1 rounded-2xl border border-[#CBD5E1] bg-white p-4">
+            <h3 className="text-sm font-bold text-[#334155]">Conversations</h3>
             <div className="mt-3 max-h-96 space-y-2 overflow-y-auto">
               {(data?.aiConversations || []).map((conversation: any) => (
                 <button
@@ -315,41 +315,41 @@ export default function OperationsAndSecurityModules({
                   onClick={() => setSelectedConversation(conversation)}
                   className={`w-full rounded-xl border px-3 py-3 text-left transition ${
                     selectedConversation?.id === conversation.id
-                      ? 'border-[#514237] bg-[#F5F0EA]'
-                      : 'border-[#EEE9E3] bg-white hover:bg-[#F5F0EA]'
+                      ? 'border-[#0B1830] bg-[#F5F8FC]'
+                      : 'border-[#CBD5E1] bg-white hover:bg-[#F5F8FC]'
                   }`}
                 >
-                  <p className="text-xs font-bold text-[#292929]">{conversation.title || 'Conversation'}</p>
-                  <p className="mt-1 line-clamp-2 text-[11px] text-[#77716B]">{conversation.lastMessage || 'No messages yet'}</p>
-                  <p className="mt-1 text-[10px] text-[#77716B]">{conversation.userLabel} · {conversation.messageCount || 0} messages</p>
+                  <p className="text-xs font-bold text-[#334155]">{conversation.title || 'Conversation'}</p>
+                  <p className="mt-1 line-clamp-2 text-[11px] text-[#64748B]">{conversation.lastMessage || 'No messages yet'}</p>
+                  <p className="mt-1 text-[10px] text-[#64748B]">{conversation.userLabel} · {conversation.messageCount || 0} messages</p>
                 </button>
               ))}
               {!(data?.aiConversations || []).length && (
-                <p className="text-xs text-[#77716B]">No Dora AI conversations found.</p>
+                <p className="text-xs text-[#64748B]">No Dora AI conversations found.</p>
               )}
             </div>
           </div>
-          <div className="lg:col-span-2 rounded-2xl border border-[#EEE9E3] bg-white p-4">
-            <h3 className="text-sm font-bold text-[#292929]">Selected conversation</h3>
+          <div className="lg:col-span-2 rounded-2xl border border-[#CBD5E1] bg-white p-4">
+            <h3 className="text-sm font-bold text-[#334155]">Selected conversation</h3>
             {selectedConversation ? (
               <div className="mt-3 max-h-[480px] space-y-3 overflow-y-auto">
                 {(selectedConversation.messages || []).map((message: any) => (
-                  <article key={message.id} className="rounded-xl border border-[#EEE9E3] bg-[#F5F0EA]/50 px-3 py-2.5">
+                  <article key={message.id} className="rounded-xl border border-[#CBD5E1] bg-[#F5F8FC]/50 px-3 py-2.5">
                     <div className="flex items-center justify-between gap-3">
-                      <strong className="text-xs text-[#292929]">{message.sender}</strong>
-                      <time className="text-[10px] text-[#77716B]">
+                      <strong className="text-xs text-[#334155]">{message.sender}</strong>
+                      <time className="text-[10px] text-[#64748B]">
                         {message.createdAt ? new Date(message.createdAt).toLocaleString() : ''}
                       </time>
                     </div>
-                    <p className="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-[#514237]">{message.text}</p>
+                    <p className="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-[#0B1830]">{message.text}</p>
                   </article>
                 ))}
                 {!(selectedConversation.messages || []).length && (
-                  <p className="text-xs text-[#77716B]">No message content is available for this conversation.</p>
+                  <p className="text-xs text-[#64748B]">No message content is available for this conversation.</p>
                 )}
               </div>
             ) : (
-              <p className="mt-3 text-xs text-[#77716B]">Select a conversation to view privacy-masked message content.</p>
+              <p className="mt-3 text-xs text-[#64748B]">Select a conversation to view privacy-masked message content.</p>
             )}
           </div>
         </div>
@@ -414,7 +414,7 @@ export default function OperationsAndSecurityModules({
           <div className="space-y-1">
             <StatusBadge status={r.matchStatus} />
             {r.failureReason && (
-              <div className="text-[10px] text-rose-600">{r.failureReason}</div>
+              <div className="text-[10px] text-blue-600">{r.failureReason}</div>
             )}
           </div>
         ),
@@ -427,7 +427,7 @@ export default function OperationsAndSecurityModules({
             <button
               type="button"
               onClick={() => onRunAction('update_match', r.id, { matchStatus: 'matched' })}
-              className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-[11px] font-semibold cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 text-[11px] font-semibold cursor-pointer"
             >
               Confirm Match
             </button>
@@ -439,7 +439,7 @@ export default function OperationsAndSecurityModules({
                   failureReason: 'No provider slot available in locality',
                 })
               }
-              className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-[11px] font-semibold cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 text-[11px] font-semibold cursor-pointer"
             >
               Mark Failed
             </button>
@@ -512,7 +512,7 @@ export default function OperationsAndSecurityModules({
               onClick={() =>
                 onRunAction('update_agreement', r.id, { agreementStatus: 'confirmed' })
               }
-              className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-semibold cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-semibold cursor-pointer"
             >
               Confirm
             </button>
@@ -521,7 +521,7 @@ export default function OperationsAndSecurityModules({
               onClick={() =>
                 onRunAction('update_agreement', r.id, { agreementStatus: 'cancelled' })
               }
-              className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-semibold cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-600 text-[11px] font-semibold cursor-pointer"
             >
               Cancel
             </button>
@@ -675,7 +675,7 @@ export default function OperationsAndSecurityModules({
                 <FileText className="w-3 h-3" /> View KYC
               </button>
             ) : (
-              <span className="text-[10px] text-amber-700 font-semibold">No doc</span>
+              <span className="text-[10px] text-blue-700 font-semibold">No doc</span>
             )}
           </div>
         ),
@@ -688,7 +688,7 @@ export default function OperationsAndSecurityModules({
             <button
               type="button"
               onClick={() => onRunAction('toggle_business_verify', r.id, { verified: true })}
-              className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-semibold cursor-pointer"
             >
               Approve &amp; Unlock
             </button>
@@ -699,7 +699,7 @@ export default function OperationsAndSecurityModules({
                   reason: 'Incomplete shop KYC documentation',
                 })
               }
-              className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-semibold cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-semibold cursor-pointer"
             >
               Reject
             </button>
@@ -772,7 +772,7 @@ export default function OperationsAndSecurityModules({
                 <FileText className="w-3 h-3" /> View KYC
               </button>
             ) : (
-              <span className="text-[10px] text-amber-700 font-semibold">No doc</span>
+              <span className="text-[10px] text-blue-700 font-semibold">No doc</span>
             )}
           </div>
         ),
@@ -785,7 +785,7 @@ export default function OperationsAndSecurityModules({
             <button
               type="button"
               onClick={() => onRunAction('toggle_business_verify', r.id, { verified: true })}
-              className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-semibold cursor-pointer"
             >
               Approve &amp; Activate
             </button>
@@ -796,7 +796,7 @@ export default function OperationsAndSecurityModules({
                   reason: 'Service verification criteria not met',
                 })
               }
-              className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-semibold cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-semibold cursor-pointer"
             >
               Reject
             </button>
@@ -958,7 +958,7 @@ export default function OperationsAndSecurityModules({
             <button
               type="button"
               onClick={() => onRunAction('resolve_report', r.id, { status: 'actioned' })}
-              className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-[11px] font-semibold cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 text-[11px] font-semibold cursor-pointer"
             >
               Resolve
             </button>
@@ -1001,10 +1001,10 @@ export default function OperationsAndSecurityModules({
         label: 'Support Request',
         render: (r) => (
           <div>
-            <div className="font-bold text-[#292D29]">{r.subject}</div>
-            <div className="text-xs text-[#292D29]/75 mt-0.5 line-clamp-2">{r.description}</div>
+            <div className="font-bold text-[#262930]">{r.subject}</div>
+            <div className="text-xs text-[#262930]/75 mt-0.5 line-clamp-2">{r.description}</div>
             {r.adminResolutionNotes && (
-              <div className="text-[11px] text-[#584632] mt-1 font-medium">
+              <div className="text-[11px] text-[#0B1830] mt-1 font-medium">
                 Admin Note: {r.adminResolutionNotes}
               </div>
             )}
@@ -1016,8 +1016,8 @@ export default function OperationsAndSecurityModules({
         label: 'Customer',
         render: (r) => (
           <div>
-            <div className="font-semibold text-[#2D2116]">{r.customerName}</div>
-            <div className="text-[11px] text-[#6E5A47]">{r.customerEmail || r.customerPhone || r.customerId}</div>
+            <div className="font-semibold text-[#334155]">{r.customerName}</div>
+            <div className="text-[11px] text-[#64748B]">{r.customerEmail || r.customerPhone || r.customerId}</div>
           </div>
         ),
       },
@@ -1039,7 +1039,7 @@ export default function OperationsAndSecurityModules({
                   adminResolutionNotes: 'Assigned to Needora Support Desk for verification.',
                 })
               }
-              className="px-2.5 py-1 rounded-lg bg-[#faf4e6] border border-[#C8792C]/55 text-[#8c6419] text-xs font-semibold cursor-pointer hover:bg-[#f4e8cc]"
+              className="px-2.5 py-1 rounded-lg bg-[#F5F8FC] border border-[#2563EB]/55 text-[#1D4ED8] text-xs font-semibold cursor-pointer hover:bg-[#CCD9F4]"
             >
               In Review
             </button>
@@ -1051,7 +1051,7 @@ export default function OperationsAndSecurityModules({
                   adminResolutionNotes: 'Resolved by Needora Admin.',
                 })
               }
-              className="px-2.5 py-1 rounded-lg bg-[#584632] text-[#FFFFFF] text-xs font-semibold cursor-pointer hover:bg-[#1a3666]"
+              className="px-2.5 py-1 rounded-lg bg-[#0B1830] text-[#FFFFFF] text-xs font-semibold cursor-pointer hover:bg-[#142C50]"
             >
               Resolve
             </button>
@@ -1080,8 +1080,8 @@ export default function OperationsAndSecurityModules({
         label: 'Walk-in Customer',
         render: (r) => (
           <div>
-            <div className="font-bold text-[#584632]">{r.customerName}</div>
-            <div className="text-[11px] text-[#6E5A47]">{r.shopName}</div>
+            <div className="font-bold text-[#0B1830]">{r.customerName}</div>
+            <div className="text-[11px] text-[#64748B]">{r.shopName}</div>
           </div>
         ),
       },
@@ -1090,8 +1090,8 @@ export default function OperationsAndSecurityModules({
         label: 'Product & Brand',
         render: (r) => (
           <div>
-            <div className="font-semibold text-[#2D2116]">{r.brandModel}</div>
-            <div className="text-[11px] text-[#6E5A47]">{r.productCategory}</div>
+            <div className="font-semibold text-[#334155]">{r.brandModel}</div>
+            <div className="text-[11px] text-[#64748B]">{r.productCategory}</div>
           </div>
         ),
       },
@@ -1100,8 +1100,8 @@ export default function OperationsAndSecurityModules({
         label: 'Invoice & Warranty',
         render: (r) => (
           <div>
-            <div className="font-mono text-xs text-[#8c6419] font-semibold">{r.invoiceNumber}</div>
-            <div className="text-[11px] text-[#6E5A47]">
+            <div className="font-mono text-xs text-[#1D4ED8] font-semibold">{r.invoiceNumber}</div>
+            <div className="text-[11px] text-[#64748B]">
               {r.purchaseDate} &bull; {r.warrantyMonths} mo warranty
             </div>
           </div>
@@ -1158,7 +1158,7 @@ export default function OperationsAndSecurityModules({
               onClick={() =>
                 onRunAction('moderate_kyc', r.id, { reviewStatus: 'verified', reviewNotes: 'KYC approved by verification team' })
               }
-              className="p-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 cursor-pointer"
+              className="p-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 cursor-pointer"
               title="Approve KYC"
             >
               <CheckCircle2 className="w-3.5 h-3.5" />

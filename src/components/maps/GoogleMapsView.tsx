@@ -74,18 +74,18 @@ export interface GoogleMapsViewProps {
 const DEFAULT_CENTER: [number, number] = [16.5062, 80.648];
 
 function createMochaPinHtml(variant: 'mocha' | 'amber' | 'customer', label?: string): string {
-  const fill = variant === 'amber' ? '#C8792C' : variant === 'customer' ? '#2D2116' : '#584632';
-  const dot = '#F4D9A0';
+  const fill = variant === 'amber' ? '#2563EB' : variant === 'customer' ? '#334155' : '#0B1830';
+  const dot = '#EAF3FF';
   const safeLabel = label ? label.replace(/[<>&"']/g, '') : '';
   return `
     <div style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-100%);">
       ${
         safeLabel
-          ? `<span style="margin-bottom:3px;padding:2px 7px;border-radius:999px;background:#FFFFFF;border:1px solid rgba(88,70,50,0.28);color:#584632;font-size:10px;font-weight:700;white-space:nowrap;box-shadow:0 4px 10px rgba(88,70,50,0.2);">${safeLabel}</span>`
+          ? `<span style="margin-bottom:3px;padding:2px 7px;border-radius:999px;background:#FFFFFF;border:1px solid rgba(11, 24, 48,0.28);color:#0B1830;font-size:10px;font-weight:700;white-space:nowrap;box-shadow:0 4px 10px rgba(11, 24, 48,0.2);">${safeLabel}</span>`
           : ''
       }
-      <svg width="32" height="40" viewBox="0 0 32 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 5px 8px rgba(88,70,50,0.35));">
-        <path d="M16 39C16 39 30 24.5 30 15C30 7.26801 23.732 1 16 1C8.26801 1 2 7.26801 2 15C2 24.5 16 39 16 39Z" fill="${fill}" stroke="#F4D9A0" stroke-width="2"/>
+      <svg width="32" height="40" viewBox="0 0 32 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 5px 8px rgba(11, 24, 48,0.35));">
+        <path d="M16 39C16 39 30 24.5 30 15C30 7.26801 23.732 1 16 1C8.26801 1 2 7.26801 2 15C2 24.5 16 39 16 39Z" fill="${fill}" stroke="#EAF3FF" stroke-width="2"/>
         <circle cx="16" cy="15" r="5.5" fill="${dot}"/>
       </svg>
     </div>
@@ -445,7 +445,7 @@ export default function GoogleMapsView({
         if (L && map && routeLayer && Array.isArray(json.coordinates) && json.coordinates.length > 1) {
           routeLayer.clearLayers();
           const poly = L.polyline(json.coordinates, {
-            color: '#C8792C',
+            color: '#2563EB',
             weight: 5,
             opacity: 0.9,
           }).addTo(routeLayer);
@@ -476,7 +476,7 @@ export default function GoogleMapsView({
             type="button"
             onClick={detectCurrentLocation}
             disabled={detecting}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#584632]/25 bg-[#FAF3E3] px-3.5 py-2.5 text-xs font-bold text-[#584632] hover:bg-[#584632] hover:text-white transition cursor-pointer shrink-0 disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#0B1830]/25 bg-[#F5F8FC] px-3.5 py-2.5 text-xs font-bold text-[#0B1830] hover:bg-[#0B1830] hover:text-white transition cursor-pointer shrink-0 disabled:opacity-60"
           >
             {detecting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LocateFixed className="h-3.5 w-3.5" />}
             <span>{detecting ? 'Detecting…' : 'Use My Location'}</span>
@@ -484,29 +484,29 @@ export default function GoogleMapsView({
         </div>
       )}
 
-      <div className={`relative w-full overflow-hidden rounded-2xl border border-[#584632]/20 bg-[#FAF3E3]/40 ${heightClass}`}>
+      <div className={`relative w-full overflow-hidden rounded-2xl border border-[#0B1830]/20 bg-[#F5F8FC]/40 ${heightClass}`}>
         <div ref={mapContainerRef} className="h-full w-full z-0" />
 
         {!mapReady && (
-          <div className="absolute inset-0 flex items-center justify-center bg-[#FAF3E3]/80 text-xs font-semibold text-[#584632] gap-2">
-            <Loader2 className="h-4 w-4 animate-spin text-[#C8792C]" /> Loading OpenStreetMap…
+          <div className="absolute inset-0 flex items-center justify-center bg-[#F5F8FC]/80 text-xs font-semibold text-[#0B1830] gap-2">
+            <Loader2 className="h-4 w-4 animate-spin text-[#2563EB]" /> Loading OpenStreetMap…
           </div>
         )}
 
         {geocoding && (
-          <div className="absolute left-3 top-3 z-[400] inline-flex items-center gap-1.5 rounded-full bg-white/95 border border-[#584632]/20 px-3 py-1 text-[11px] font-semibold text-[#584632] shadow-sm">
-            <Loader2 className="h-3 w-3 animate-spin text-[#C8792C]" /> Resolving address…
+          <div className="absolute left-3 top-3 z-[400] inline-flex items-center gap-1.5 rounded-full bg-white/95 border border-[#0B1830]/20 px-3 py-1 text-[11px] font-semibold text-[#0B1830] shadow-sm">
+            <Loader2 className="h-3 w-3 animate-spin text-[#2563EB]" /> Resolving address…
           </div>
         )}
       </div>
 
       {mode === 'picker' && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#584632]/15 bg-[#FAF3E3]/55 px-3.5 py-2.5 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#0B1830]/15 bg-[#F5F8FC]/55 px-3.5 py-2.5 text-xs">
           <div className="min-w-0 flex-1 space-y-0.5">
-            <p className="font-bold text-[#2D2116] truncate">
+            <p className="font-bold text-[#334155] truncate">
               {locInfo.address || 'Drag the Mocha pin or click on the map to set exact coordinates'}
             </p>
-            <p className="text-[11px] text-[#6E5A47]">
+            <p className="text-[11px] text-[#64748B]">
               Lat: {pinPos[0].toFixed(5)}, Lng: {pinPos[1].toFixed(5)} · Geohash: {locInfo.geohash || encodeGeohash(pinPos[0], pinPos[1], 7)}
               {locInfo.city ? ` · ${locInfo.city}` : ''}
             </p>
@@ -516,7 +516,7 @@ export default function GoogleMapsView({
               type="button"
               disabled={savingLocation}
               onClick={() => void onConfirmSave(locInfo)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#584632] px-4 py-2 text-xs font-bold text-white hover:bg-[#C8792C] transition cursor-pointer disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B1830] px-4 py-2 text-xs font-bold text-white hover:bg-[#2563EB] transition cursor-pointer disabled:opacity-60"
             >
               {savingLocation ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
               <span>Confirm Pin</span>
@@ -526,19 +526,19 @@ export default function GoogleMapsView({
       )}
 
       {mode === 'directory' && activeMarker && (
-        <div className="rounded-2xl border border-[#584632]/15 bg-white p-4 shadow-sm space-y-3 text-xs">
+        <div className="rounded-2xl border border-[#0B1830]/15 bg-white p-4 shadow-sm space-y-3 text-xs">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 {activeMarker.type === 'service' || activeMarker.businessType === 'service_provider' ? (
-                  <Wrench className="h-4 w-4 text-[#C8792C]" />
+                  <Wrench className="h-4 w-4 text-[#2563EB]" />
                 ) : (
-                  <Store className="h-4 w-4 text-[#584632]" />
+                  <Store className="h-4 w-4 text-[#0B1830]" />
                 )}
-                <h3 className="text-sm font-bold text-[#2D2116]">{activeMarker.name}</h3>
+                <h3 className="text-sm font-bold text-[#334155]">{activeMarker.name}</h3>
               </div>
-              <p className="text-[#6E5A47] flex items-center gap-1">
-                <MapPin className="h-3.5 w-3.5 text-[#C8792C]" />
+              <p className="text-[#64748B] flex items-center gap-1">
+                <MapPin className="h-3.5 w-3.5 text-[#2563EB]" />
                 {activeMarker.address || activeMarker.locality || activeMarker.city}
               </p>
             </div>
@@ -547,7 +547,7 @@ export default function GoogleMapsView({
                 type="button"
                 disabled={routingBusy}
                 onClick={() => void calculateOsrmRoute(activeMarker)}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#584632] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#C8792C] transition cursor-pointer disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#0B1830] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#2563EB] transition cursor-pointer disabled:opacity-60"
               >
                 {routingBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Route className="h-3.5 w-3.5" />}
                 <span>{routingBusy ? 'Routing…' : 'OSRM Directions'}</span>
@@ -556,7 +556,7 @@ export default function GoogleMapsView({
                 href={osmExternalUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 rounded-full border border-[#584632]/25 bg-white px-3 py-1.5 text-xs font-semibold text-[#584632] hover:bg-[#FAF3E3]"
+                className="inline-flex items-center gap-1 rounded-full border border-[#0B1830]/25 bg-white px-3 py-1.5 text-xs font-semibold text-[#0B1830] hover:bg-[#F5F8FC]"
               >
                 <Navigation className="h-3 w-3" /> OpenStreetMap <ExternalLink className="h-3 w-3" />
               </a>
@@ -564,20 +564,20 @@ export default function GoogleMapsView({
           </div>
 
           {routeSummary && (
-            <div className="rounded-xl border border-[#C8792C]/30 bg-[#FAF3E3]/60 p-3 space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2 font-bold text-[#584632]">
+            <div className="rounded-xl border border-[#2563EB]/30 bg-[#F5F8FC]/60 p-3 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 font-bold text-[#0B1830]">
                 <span>
                   Distance: {routeSummary.distanceText} · ETA: {routeSummary.durationText}
                 </span>
-                <span className="text-[10px] uppercase tracking-wider text-[#C8792C]">
+                <span className="text-[10px] uppercase tracking-wider text-[#2563EB]">
                   Powered by {routeSummary.provider.toUpperCase()}
                 </span>
               </div>
               {routeSummary.steps.length > 0 && (
-                <ol className="space-y-1 text-[11px] text-[#6E5A47] list-decimal list-inside">
+                <ol className="space-y-1 text-[11px] text-[#64748B] list-decimal list-inside">
                   {routeSummary.steps.slice(0, 5).map((st, idx) => (
                     <li key={idx}>
-                      {st.instruction} <span className="font-semibold text-[#584632]">({st.distanceText})</span>
+                      {st.instruction} <span className="font-semibold text-[#0B1830]">({st.distanceText})</span>
                     </li>
                   ))}
                 </ol>

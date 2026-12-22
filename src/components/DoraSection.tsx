@@ -9,7 +9,7 @@ const DoraMascot3D = dynamic(() => import('@/components/three/DoraMascot3D'), {
   ssr: false,
   loading: () => (
     <div className="w-full h-full flex items-center justify-center">
-      <div className="w-24 h-24 rounded-full bg-sky-200/70 animate-pulse" />
+      <div className="w-24 h-24 rounded-full bg-blue-200/70 animate-pulse" />
     </div>
   ),
 });
@@ -40,15 +40,15 @@ export default function DoraSection({ onOpenVoiceSearch }: DoraSectionProps) {
   return (
     <section id="dora-ai" className="py-8 sm:py-12 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-r from-[#EBF4FF] via-[#F2F7FF] to-[#EEF2FF] border border-sky-200/70 shadow-glass px-6 py-7 sm:px-10 sm:py-9">
+        <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-r from-[#EBF4FF] via-[#F2F7FF] to-[#EEF2FF] border border-blue-200/70 shadow-glass px-6 py-7 sm:px-10 sm:py-9">
           {/* Glowing Ambient AI Orbs */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -left-12 -bottom-16 w-64 h-64 rounded-full bg-sky-300/30 blur-3xl"
+            className="pointer-events-none absolute -left-12 -bottom-16 w-64 h-64 rounded-full bg-blue-300/30 blur-3xl"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute right-0 top-0 w-72 h-72 rounded-full bg-indigo-200/40 blur-3xl"
+            className="pointer-events-none absolute right-0 top-0 w-72 h-72 rounded-full bg-blue-200/40 blur-3xl"
           />
 
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
@@ -59,8 +59,8 @@ export default function DoraSection({ onOpenVoiceSearch }: DoraSectionProps) {
               </div>
 
               {/* Animated Floating Voice-Wave Bars */}
-              <div className="flex items-center gap-1 -mt-2 px-3 py-1 rounded-full bg-white/80 backdrop-blur-xs border border-sky-100 shadow-xs">
-                <span className="text-[10px] font-bold text-sky-600 mr-1">AI Live</span>
+              <div className="flex items-center gap-1 -mt-2 px-3 py-1 rounded-full bg-white/80 backdrop-blur-xs border border-blue-100 shadow-xs">
+                <span className="text-[10px] font-bold text-blue-600 mr-1">AI Live</span>
                 {[10, 18, 12, 22, 14, 19, 9].map((h, i) => (
                   <motion.span
                     key={i}
@@ -72,7 +72,7 @@ export default function DoraSection({ onOpenVoiceSearch }: DoraSectionProps) {
                       ease: 'easeInOut',
                     }}
                     style={{ height: `${h}px` }}
-                    className="w-1 rounded-full bg-gradient-to-t from-sky-500 to-brand-500 origin-center"
+                    className="w-1 rounded-full bg-gradient-to-t from-blue-500 to-brand-500 origin-center"
                   />
                 ))}
               </div>
@@ -80,9 +80,9 @@ export default function DoraSection({ onOpenVoiceSearch }: DoraSectionProps) {
 
             {/* Center: Copy + Quick Voice/Text Search + 3 Feature Pills */}
             <div className="lg:col-span-5 space-y-4">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 border border-sky-200 text-xs font-bold text-navy-900 shadow-2xs">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 border border-blue-200 text-xs font-bold text-navy-900 shadow-2xs">
                 <span>Meet</span>
-                <span className="text-sky-600">Dora AI</span>
+                <span className="text-blue-600">Dora AI</span>
                 <Sparkles className="w-3.5 h-3.5 text-brand-500" />
               </div>
 
@@ -98,13 +98,13 @@ export default function DoraSection({ onOpenVoiceSearch }: DoraSectionProps) {
               {/* Quick Ask Dora Bar */}
               <form
                 onSubmit={handleAskSubmit}
-                className="flex items-center bg-white/95 rounded-full p-1.5 border border-sky-200/80 shadow-sm"
+                className="flex items-center bg-white/95 rounded-full p-1.5 border border-blue-200/80 shadow-sm"
               >
                 <button
                   type="button"
                   onClick={() => (onOpenVoiceSearch ? onOpenVoiceSearch() : openDoraDrawer())}
                   aria-label="Speak to Dora AI"
-                  className="w-8 h-8 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-600 flex items-center justify-center shrink-0 cursor-pointer"
+                  className="w-8 h-8 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 cursor-pointer"
                 >
                   <Mic className="w-4 h-4" />
                 </button>
@@ -129,13 +129,13 @@ export default function DoraSection({ onOpenVoiceSearch }: DoraSectionProps) {
                 <button
                   type="button"
                   onClick={() => (onOpenVoiceSearch ? onOpenVoiceSearch() : openDoraDrawer())}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 border border-slate-200/70 text-[11px] font-semibold text-navy-900 shadow-2xs hover:border-sky-300 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 border border-slate-200/70 text-[11px] font-semibold text-navy-900 shadow-2xs hover:border-blue-300 cursor-pointer"
                 >
                   <Mic className="w-3.5 h-3.5 text-navy-800" />
                   <span>Voice Search</span>
                 </button>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 border border-slate-200/70 text-[11px] font-semibold text-navy-900 shadow-2xs">
-                  <Globe className="w-3.5 h-3.5 text-sky-600" />
+                  <Globe className="w-3.5 h-3.5 text-blue-600" />
                   <span>Telugu &bull; Hindi &bull; English</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 border border-slate-200/70 text-[11px] font-semibold text-navy-900 shadow-2xs">
@@ -159,7 +159,7 @@ export default function DoraSection({ onOpenVoiceSearch }: DoraSectionProps) {
                     style={{ animationDelay: `${idx * 0.45}s` }}
                   >
                     <span>{item.text}</span>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-700 font-bold">
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700 font-bold">
                       {item.lang}
                     </span>
                   </button>

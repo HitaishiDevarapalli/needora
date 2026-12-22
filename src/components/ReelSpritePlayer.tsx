@@ -51,7 +51,7 @@ export default function ReelSpritePlayer({
   }, [sprite.columns, sprite.rows, sprite.index]);
 
   return (
-    <div ref={containerRef} className="absolute inset-0 overflow-hidden bg-[#FAF3E3]">
+    <div ref={containerRef} className="absolute inset-0 overflow-hidden bg-[#F5F8FC]">
       {poster && (
         <img
           src={poster}
@@ -91,7 +91,7 @@ export default function ReelSpritePlayer({
             }
           }}
           aria-label={paused ? 'Play reel' : 'Pause reel'}
-          className="grid h-9 w-9 place-items-center rounded-full bg-[#FAF3E3] text-[#F5F8EF]"
+          className="grid h-9 w-9 place-items-center rounded-full bg-[#F5F8FC] text-[#EAF3FF]"
         >
           {paused ? <Play size={16} /> : <Pause size={16} />}
         </button>
@@ -100,7 +100,7 @@ export default function ReelSpritePlayer({
             type="button"
             onClick={() => setMuted((prev) => !prev)}
             aria-label={muted ? 'Unmute reel' : 'Mute reel'}
-            className="grid h-9 w-9 place-items-center rounded-full bg-[#FAF3E3] text-[#F5F8EF]"
+            className="grid h-9 w-9 place-items-center rounded-full bg-[#F5F8FC] text-[#EAF3FF]"
           >
             {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
           </button>
@@ -109,7 +109,7 @@ export default function ReelSpritePlayer({
       {status && (
         <p
           role="status"
-          className="absolute left-5 right-5 top-20 z-20 rounded-xl bg-[#FAF3E3] p-3 text-xs text-[#F5F8EF]"
+          className="absolute left-5 right-5 top-20 z-20 rounded-xl bg-[#F5F8FC] p-3 text-xs text-[#EAF3FF]"
         >
           {status}
         </p>

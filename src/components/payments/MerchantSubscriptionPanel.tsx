@@ -160,14 +160,14 @@ export default function MerchantSubscriptionPanel({
           <CreditCard className="w-4 h-4 text-brand-500" />
           <span>Razorpay Subscriptions ({envStatus?.isTestMode ? 'Test Mode' : 'Configured'})</span>
         </div>
-        <span className="inline-flex items-center gap-1 font-bold text-emerald-700">
+        <span className="inline-flex items-center gap-1 font-bold text-blue-700">
           <ShieldCheck className="w-4 h-4" />
           {envStatus?.readyForCheckout ? 'Gateway Ready' : 'Gateway Configuration Pending'}
         </span>
       </div>
 
-      {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-semibold text-red-700">{error}</p>}
-      {message && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-800">{message}</p>}
+      {error && <p role="alert" className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-xs font-semibold text-blue-700">{error}</p>}
+      {message && <p role="status" className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-xs font-semibold text-blue-800">{message}</p>}
 
       <div className="grid gap-4 sm:grid-cols-2">
         {plans.map((plan) => (
@@ -223,7 +223,7 @@ export default function MerchantSubscriptionPanel({
                     type="button"
                     disabled={busyId === sub.id}
                     onClick={() => void runLifecycle(sub.id, 'pause')}
-                    className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 font-semibold text-amber-800 cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1.5 font-semibold text-blue-800 cursor-pointer"
                   >
                     <Pause className="w-3 h-3" /> Pause
                   </button>
@@ -233,7 +233,7 @@ export default function MerchantSubscriptionPanel({
                     type="button"
                     disabled={busyId === sub.id}
                     onClick={() => void runLifecycle(sub.id, 'resume')}
-                    className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 font-semibold text-emerald-800 cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1.5 font-semibold text-blue-800 cursor-pointer"
                   >
                     <Play className="w-3 h-3" /> Resume
                   </button>
@@ -243,13 +243,13 @@ export default function MerchantSubscriptionPanel({
                     type="button"
                     disabled={busyId === sub.id}
                     onClick={() => void runLifecycle(sub.id, 'cancel')}
-                    className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 font-semibold text-rose-700 cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1.5 font-semibold text-blue-700 cursor-pointer"
                   >
                     <XCircle className="w-3 h-3" /> Cancel
                   </button>
                 )}
                 {sub.status === 'active' && (
-                  <span className="inline-flex items-center gap-1 text-emerald-700 font-bold">
+                  <span className="inline-flex items-center gap-1 text-blue-700 font-bold">
                     <CheckCircle2 className="w-3.5 h-3.5" /> Active
                   </span>
                 )}

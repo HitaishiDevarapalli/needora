@@ -85,8 +85,8 @@ export default function ServicePartnerDashboard() {
 
   if (loading) {
     return (
-      <div className="premium-site min-h-screen bg-white flex items-center justify-center text-xs text-[#584632] font-semibold gap-2">
-        <Loader2 className="w-4 h-4 animate-spin text-[#584632]" /> Loading Service Partner Dashboard...
+      <div className="premium-site min-h-screen bg-white flex items-center justify-center text-xs text-[#0B1830] font-semibold gap-2">
+        <Loader2 className="w-4 h-4 animate-spin text-[#0B1830]" /> Loading Service Partner Dashboard...
       </div>
     );
   }
@@ -105,12 +105,12 @@ export default function ServicePartnerDashboard() {
   if (!data.profile.verified) {
     if (showPendingKyc) {
       return (
-        <div className="min-h-[100dvh] bg-[#FAF6EE] text-[#584632]">
-          <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#584632]/12">
+        <div className="min-h-[100dvh] bg-[#F5F8FC] text-[#0B1830]">
+          <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#0B1830]/12">
             <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <NeedoraLogo variant="horizontal" size="sm" />
-                <span className="hidden sm:inline-block px-2 py-0.5 rounded-md bg-[#FAF3E3] text-[#8C6419] text-[10px] font-bold uppercase tracking-wider">
+                <span className="hidden sm:inline-block px-2 py-0.5 rounded-md bg-[#F5F8FC] text-[#1D4ED8] text-[10px] font-bold uppercase tracking-wider">
                   Service Partner KYC
                 </span>
               </div>
@@ -118,7 +118,7 @@ export default function ServicePartnerDashboard() {
                 <button
                   type="button"
                   onClick={() => setShowPendingKyc(false)}
-                  className="px-3 py-1.5 rounded-xl border border-[#584632]/20 bg-white text-xs font-semibold text-[#584632] hover:bg-[#FAF3E3] cursor-pointer transition"
+                  className="px-3 py-1.5 rounded-xl border border-[#0B1830]/20 bg-white text-xs font-semibold text-[#0B1830] hover:bg-[#F5F8FC] cursor-pointer transition"
                 >
                   Back to Status
                 </button>
@@ -126,7 +126,7 @@ export default function ServicePartnerDashboard() {
                   type="button"
                   onClick={() => void handleSignOut()}
                   disabled={signingOut}
-                  className="px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-60 cursor-pointer transition"
+                  className="px-3 py-1.5 rounded-xl border border-blue-200 bg-blue-50 text-xs font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-60 cursor-pointer transition"
                 >
                   Sign out
                 </button>
@@ -172,21 +172,21 @@ export default function ServicePartnerDashboard() {
   ];
 
   return (
-    <div className="premium-site min-h-screen bg-white text-[#584632] flex flex-col lg:flex-row">
+    <div className="premium-site min-h-screen bg-white text-[#0B1830] flex flex-col lg:flex-row">
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-[#584632] text-white text-xs font-semibold shadow-2xl">
+        <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-[#0B1830] text-white text-xs font-semibold shadow-2xl">
           {toast}
         </div>
       )}
 
       {/* Service Partner Sidebar — horizontal scrollable bar on mobile/tablet, fixed sidebar on laptop/desktop */}
-      <aside className="nd-3d-sidebar w-full lg:w-64 lg:min-h-screen lg:sticky lg:top-0 flex flex-col justify-between shrink-0 text-[#584632] border-b lg:border-b-0">
+      <aside className="nd-3d-sidebar w-full lg:w-64 lg:min-h-screen lg:sticky lg:top-0 flex flex-col justify-between shrink-0 text-[#0B1830] border-b lg:border-b-0">
         <div>
-          <div className="h-14 lg:h-16 px-4 border-b border-[rgba(88,70,50,0.16)] flex items-center justify-between gap-2">
+          <div className="h-14 lg:h-16 px-4 border-b border-[rgba(11, 24, 48,0.16)] flex items-center justify-between gap-2">
             <Link href="/">
               <NeedoraLogo variant="horizontal" size="sm" />
             </Link>
-            <span className="px-2 py-0.5 rounded-md bg-[#FAF3E3] text-[#584632] text-[10px] font-bold tracking-wider shrink-0">
+            <span className="px-2 py-0.5 rounded-md bg-[#F5F8FC] text-[#0B1830] text-[10px] font-bold tracking-wider shrink-0">
               SERVICE PRO
             </span>
           </div>
@@ -202,18 +202,18 @@ export default function ServicePartnerDashboard() {
                   aria-pressed={active}
                   className={`shrink-0 lg:shrink lg:w-full flex items-center justify-between gap-2 px-3 py-2 lg:py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer transition-all ${
                     active
-                      ? 'bg-[#584632] text-white shadow-sm'
-                      : 'text-[#584632] hover:bg-[#FAF3E3] hover:text-[#584632]'
+                      ? 'bg-[#0B1830] text-white shadow-sm'
+                      : 'text-[#0B1830] hover:bg-[#F5F8FC] hover:text-[#0B1830]'
                   }`}
                 >
                   <span className="flex items-center gap-2">
-                    <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-[#584632]'}`} />
+                    <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-[#0B1830]'}`} />
                     <span>{item.label}</span>
                   </span>
                   {Number(countsMap[item.id] || 0) > 0 && (
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums ${
-                        active ? 'bg-white/20 text-white' : 'bg-[#FAF3E3] text-[#584632]'
+                        active ? 'bg-white/20 text-white' : 'bg-[#F5F8FC] text-[#0B1830]'
                       }`}
                     >
                       {countsMap[item.id]}
@@ -225,16 +225,16 @@ export default function ServicePartnerDashboard() {
           </nav>
         </div>
 
-        <div className="p-2.5 lg:p-3 border-t border-[rgba(88,70,50,0.16)] flex flex-wrap lg:flex-col gap-2">
+        <div className="p-2.5 lg:p-3 border-t border-[rgba(11, 24, 48,0.16)] flex flex-wrap lg:flex-col gap-2">
           <Link
             href="/"
-            className="flex-1 lg:flex-none lg:w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-[#584632]/25 bg-[#FAF3E3] text-xs font-semibold text-[#584632] hover:bg-[#584632] hover:text-white transition whitespace-nowrap"
+            className="flex-1 lg:flex-none lg:w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-[#0B1830]/25 bg-[#F5F8FC] text-xs font-semibold text-[#0B1830] hover:bg-[#0B1830] hover:text-white transition whitespace-nowrap"
           >
             <span>Back to Storefront</span>
           </Link>
           <Link
             href="/profile"
-            className="flex-1 lg:flex-none lg:w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-[#584632] bg-white text-xs font-semibold text-[#584632] hover:bg-[#584632] hover:text-white transition whitespace-nowrap"
+            className="flex-1 lg:flex-none lg:w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-[#0B1830] bg-white text-xs font-semibold text-[#0B1830] hover:bg-[#0B1830] hover:text-white transition whitespace-nowrap"
           >
             <ArrowRightLeft className="w-3.5 h-3.5 shrink-0" />
             <span>Switch to Customer</span>
@@ -243,7 +243,7 @@ export default function ServicePartnerDashboard() {
             type="button"
             onClick={() => void handleSignOut()}
             disabled={signingOut}
-            className="flex-1 lg:flex-none lg:w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-60 cursor-pointer transition whitespace-nowrap"
+            className="flex-1 lg:flex-none lg:w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-blue-200 bg-blue-50 text-xs font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-60 cursor-pointer transition whitespace-nowrap"
           >
             <LogOut className="w-3.5 h-3.5 shrink-0" />
             <span>{signingOut ? 'Signing out...' : 'Sign out'}</span>
@@ -264,8 +264,8 @@ export default function ServicePartnerDashboard() {
 
         {!data?.profile?.verified && (
           <div className="nd-3d-surface rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div className="text-[#6E5A47]">
-              <strong className="text-[#584632]">Approval Status: {data?.profile?.status || 'pending'}.</strong>{' '}
+            <div className="text-[#64748B]">
+              <strong className="text-[#0B1830]">Approval Status: {data?.profile?.status || 'pending'}.</strong>{' '}
               Admin verification is required before customers can book your services publicly. You can review or update your application &amp; KYC anytime.
             </div>
             <button
@@ -293,16 +293,16 @@ export default function ServicePartnerDashboard() {
 
         {tab === 'agreements' && (
           <div className="nd-3d-surface rounded-2xl p-6 space-y-3 text-xs">
-            <h2 className="font-serif text-lg font-semibold text-[#584632]">Service Agreements</h2>
+            <h2 className="font-serif text-lg font-semibold text-[#0B1830]">Service Agreements</h2>
             {(data?.agreements || []).length === 0 ? (
-              <div className="py-8 text-center text-[#6E5A47]">No service agreements yet.</div>
+              <div className="py-8 text-center text-[#64748B]">No service agreements yet.</div>
             ) : (
-              <div className="divide-y divide-[#584632]/12">
+              <div className="divide-y divide-[#0B1830]/12">
                 {data.agreements.map((a: any) => (
                   <div key={a.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <div className="font-bold text-[#584632]">{a.serviceTitle} ({a.customerName})</div>
-                      <div className="text-[#6E5A47]">{a.scopeSummary}</div>
+                      <div className="font-bold text-[#0B1830]">{a.serviceTitle} ({a.customerName})</div>
+                      <div className="text-[#64748B]">{a.scopeSummary}</div>
                     </div>
                     <div className="flex items-center gap-2">
                       <StatusBadge status={a.agreementStatus} />
@@ -321,17 +321,17 @@ export default function ServicePartnerDashboard() {
 
         {tab === 'reviews' && (
           <div className="nd-3d-surface rounded-2xl p-6 space-y-3 text-xs">
-            <h2 className="font-serif text-lg font-semibold text-[#584632]">Customer Reviews</h2>
+            <h2 className="font-serif text-lg font-semibold text-[#0B1830]">Customer Reviews</h2>
             {(data?.reviews || []).length === 0 ? (
-              <div className="py-8 text-center text-[#6E5A47]">No customer reviews yet.</div>
+              <div className="py-8 text-center text-[#64748B]">No customer reviews yet.</div>
             ) : (
-              <div className="divide-y divide-[#584632]/12">
+              <div className="divide-y divide-[#0B1830]/12">
                 {data.reviews.map((rv: any) => (
                   <div key={rv.id} className="py-3">
-                    <div className="font-bold text-[#584632]">
-                      {rv.customer?.name || 'Customer'} &bull; <span className="text-[#8c6419]">{rv.rating}/5 ★</span>
+                    <div className="font-bold text-[#0B1830]">
+                      {rv.customer?.name || 'Customer'} &bull; <span className="text-[#1D4ED8]">{rv.rating}/5 ★</span>
                     </div>
-                    <p className="text-[#6E5A47] mt-0.5">{rv.reviewText}</p>
+                    <p className="text-[#64748B] mt-0.5">{rv.reviewText}</p>
                   </div>
                 ))}
               </div>

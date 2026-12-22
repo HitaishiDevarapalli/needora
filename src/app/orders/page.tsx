@@ -33,7 +33,7 @@ export default function OrdersHistoryPage() {
   }, []);
 
   return (
-    <div className="premium-site min-h-screen text-[#584632] flex flex-col">
+    <div className="premium-site min-h-screen text-[#0B1830] flex flex-col">
       <Header />
       <main className="nd-perspective mx-auto w-full max-w-5xl flex-1 space-y-5 px-4 py-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -41,34 +41,34 @@ export default function OrdersHistoryPage() {
             <button
               type="button"
               onClick={() => navigateBackSafely(router, '/')}
-              className="text-[#584632] hover:text-[#C8792C] transition-colors cursor-pointer"
+              className="text-[#0B1830] hover:text-[#2563EB] transition-colors cursor-pointer"
             >
               ← Back
             </button>
-            <Link href="/profile" className="text-[#6E5A47] hover:text-[#584632]">Customer Account</Link>
-            <Link href="/shops" className="text-[#C8792C] hover:underline">Browse Stores</Link>
+            <Link href="/profile" className="text-[#64748B] hover:text-[#0B1830]">Customer Account</Link>
+            <Link href="/shops" className="text-[#2563EB] hover:underline">Browse Stores</Link>
           </div>
-          <Link href="/products" className="text-xs font-semibold text-[#C8792C] underline">Browse products</Link>
+          <Link href="/products" className="text-xs font-semibold text-[#2563EB] underline">Browse products</Link>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#584632]">My orders</h1>
-        {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-rose-800">{error}</p>}
-        {loading ? <p className="text-[#6E5A47]">Loading orders…</p> : !error && orders.length === 0 && (
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B1830]">My orders</h1>
+        {error && <p role="alert" className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-blue-800">{error}</p>}
+        {loading ? <p className="text-[#64748B]">Loading orders…</p> : !error && orders.length === 0 && (
           <div className="nd-3d-surface rounded-2xl p-8 text-center space-y-3">
-            <p className="text-[#584632]">You have no saved orders yet.</p>
+            <p className="text-[#0B1830]">You have no saved orders yet.</p>
             <Link href="/products" className="premium-button inline-flex">Browse local products</Link>
           </div>
         )}
         {orders.map(order => (
           <article key={order.id} className="nd-3d-card flex flex-wrap justify-between gap-5 rounded-2xl p-6">
             <div>
-              <h2 className="font-bold text-[#584632] text-lg">{order.orderNumber}</h2>
-              <p className="text-sm text-[#6E5A47]">{new Date(order.createdAt).toLocaleString()}</p>
-              <p className="mt-2 text-sm text-[#584632]">{order.items.map(item => item.title + ' × ' + item.quantity).join(', ')}</p>
-              <p className="mt-2 text-xs uppercase tracking-wide text-[#C8792C] font-semibold">{order.orderStatus.replaceAll('_', ' ')} · Payment {order.paymentStatus.replaceAll('_', ' ')}</p>
+              <h2 className="font-bold text-[#0B1830] text-lg">{order.orderNumber}</h2>
+              <p className="text-sm text-[#64748B]">{new Date(order.createdAt).toLocaleString()}</p>
+              <p className="mt-2 text-sm text-[#0B1830]">{order.items.map(item => item.title + ' × ' + item.quantity).join(', ')}</p>
+              <p className="mt-2 text-xs uppercase tracking-wide text-[#2563EB] font-semibold">{order.orderStatus.replaceAll('_', ' ')} · Payment {order.paymentStatus.replaceAll('_', ' ')}</p>
             </div>
             <div className="space-y-2 text-right">
-              <p className="font-bold text-lg text-[#C8792C]">₹{order.totalInr.toLocaleString('en-IN')}</p>
-              <Link href={'/orders/' + order.orderNumber} className="inline-block rounded-lg border border-[#584632]/20 bg-[#FAF3E3] px-3 py-1.5 text-xs font-semibold text-[#584632] hover:bg-[#F4D9A0]/60">View order →</Link>
+              <p className="font-bold text-lg text-[#2563EB]">₹{order.totalInr.toLocaleString('en-IN')}</p>
+              <Link href={'/orders/' + order.orderNumber} className="inline-block rounded-lg border border-[#0B1830]/20 bg-[#F5F8FC] px-3 py-1.5 text-xs font-semibold text-[#0B1830] hover:bg-[#EAF3FF]/60">View order →</Link>
             </div>
           </article>
         ))}

@@ -54,33 +54,33 @@ function BotanicalCornerLeaves({ className }: { className?: string }) {
     >
       <path
         d="M168 6C136 28 112 58 92 98"
-        stroke="#7D8C5B"
+        stroke="#2563EB"
         strokeWidth="1.6"
         strokeLinecap="round"
       />
       <path
         d="M150 20C140 10 124 8 114 14C122 24 138 28 150 20Z"
-        fill="#8E9E69"
+        fill="#93C5FD"
         fillOpacity="0.45"
       />
       <path
         d="M134 38C121 30 105 31 96 39C106 48 122 48 134 38Z"
-        fill="#7D8C5B"
+        fill="#2563EB"
         fillOpacity="0.4"
       />
       <path
         d="M148 34C158 43 166 56 164 68C152 62 144 49 148 34Z"
-        fill="#8E9E69"
+        fill="#93C5FD"
         fillOpacity="0.42"
       />
       <path
         d="M116 60C102 53 86 55 77 65C89 72 105 71 116 60Z"
-        fill="#7D8C5B"
+        fill="#2563EB"
         fillOpacity="0.35"
       />
       <path
         d="M128 56C140 64 148 78 145 90C133 84 125 71 128 56Z"
-        fill="#8E9E69"
+        fill="#93C5FD"
         fillOpacity="0.36"
       />
     </svg>
@@ -169,11 +169,11 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
 
   if (!business) {
     return (
-      <div className="premium-site min-h-screen bg-[#FAF7F0] text-[#2F2116] flex flex-col">
+      <div className="premium-site min-h-screen bg-[#F5F8FC] text-[#0B1830] flex flex-col">
         <Header />
-        {error && <p role="alert" className="bg-rose-50 border-b border-rose-200 p-4 text-sm text-rose-800">{error}</p>}
+        {error && <p role="alert" className="bg-blue-50 border-b border-blue-200 p-4 text-sm text-blue-800">{error}</p>}
         <div className="flex-1 flex items-center justify-center p-8">
-          {error ? <p role="alert" className="text-rose-700">{error}</p> : <p className="text-[#6E5A47]">Loading storefront…</p>}
+          {error ? <p role="alert" className="text-blue-700">{error}</p> : <p className="text-[#64748B]">Loading storefront…</p>}
         </div>
         <Footer />
       </div>
@@ -248,26 +248,26 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
   const cleanPhoneDigits = (business.phone || '').replace(/[^0-9]/g, '').slice(-10);
 
   return (
-    <div className="premium-site min-h-screen bg-[#FAF7F0] text-[#2F2116] flex flex-col">
+    <div className="premium-site min-h-screen bg-[#F5F8FC] text-[#0B1830] flex flex-col">
       <Header />
 
       {error && (
-        <p role="alert" className="bg-rose-50 border-b border-rose-200 p-4 text-sm text-rose-800">
+        <p role="alert" className="bg-blue-50 border-b border-blue-200 p-4 text-sm text-blue-800">
           {error}
         </p>
       )}
       {notice && (
-        <div role="status" className="bg-[#F6EBD5] border-b border-[#D8B982] px-4 py-3 text-center text-xs font-semibold text-[#4A3521]">
+        <div role="status" className="bg-[#D5E0F6] border-b border-[#829FD8] px-4 py-3 text-center text-xs font-semibold text-[#212F4A]">
           {notice}{' '}
-          <Link href="/my-enquiries" className="underline text-[#9A6320] ml-2">
+          <Link href="/my-enquiries" className="underline text-[#20499A] ml-2">
             Open My Enquiries →
           </Link>
         </div>
       )}
 
       <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-5">
-        <div className="flex items-center justify-between text-xs text-[#6E5A47]">
-          <Link href="/shops" className="hover:text-[#3A2919] flex items-center gap-1.5 font-semibold transition-colors">
+        <div className="flex items-center justify-between text-xs text-[#64748B]">
+          <Link href="/shops" className="hover:text-[#19243A] flex items-center gap-1.5 font-semibold transition-colors">
             <ArrowLeft className="w-3.5 h-3.5" /> Back to Local Shops &amp; Partners
           </Link>
 
@@ -277,8 +277,8 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
               onClick={handleSave}
               className={`p-2 rounded-xl border transition-all cursor-pointer ${
                 isSaved
-                  ? 'bg-rose-50 text-rose-700 border-rose-300'
-                  : 'bg-[#FCF8EE] text-[#584632] border-[#E4D7BE] hover:border-[#C8792C]'
+                  ? 'bg-blue-50 text-blue-700 border-blue-300'
+                  : 'bg-[#EEF3FC] text-[#0B1830] border-[#BECBE4] hover:border-[#2563EB]'
               }`}
               title="Bookmark Business"
               aria-label="Bookmark Business"
@@ -288,20 +288,20 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
             <button
               type="button"
               onClick={handleShare}
-              className="p-2 rounded-xl border border-[#E4D7BE] bg-[#FCF8EE] hover:border-[#C8792C] text-[#584632] transition-all cursor-pointer"
+              className="p-2 rounded-xl border border-[#BECBE4] bg-[#EEF3FC] hover:border-[#2563EB] text-[#0B1830] transition-all cursor-pointer"
               title="Share Storefront"
               aria-label="Share Storefront"
             >
               <Share2 className="w-4 h-4" />
             </button>
-            {copied && <span className="text-[#9A6320] font-bold text-xs">Link copied!</span>}
+            {copied && <span className="text-[#20499A] font-bold text-xs">Link copied!</span>}
           </div>
         </div>
 
         {/* Main Elegant Beige Storefront Card */}
-        <div className="rounded-[26px] bg-[#FAF4E8] border border-[#E5D8BF] shadow-[0_18px_46px_rgba(88,70,50,0.08)] overflow-hidden">
+        <div className="rounded-[26px] bg-[#EAF3FF] border border-[#CBD5E1] shadow-[0_18px_46px_rgba(11, 24, 48,0.08)] overflow-hidden">
           {/* Top Elegant Beige Header */}
-          <div className="relative overflow-hidden bg-gradient-to-br from-[#F1E2C5] via-[#FAF0DC] to-[#EDDDBB] border-b border-[#E4D4B5] px-5 sm:px-8 py-6 sm:py-7">
+          <div className="relative overflow-hidden bg-gradient-to-br from-[#C5D4F1] via-[#DCE6FA] to-[#BBCCED] border-b border-[#B5C5E4] px-5 sm:px-8 py-6 sm:py-7">
             {business.coverImage && (
               <img loading="lazy" decoding="async"
                 src={business.coverImage}
@@ -315,7 +315,7 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
 
             <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div className="flex items-center gap-4 min-w-0">
-                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#FFFCF6] shadow-md border-2 border-white flex items-center justify-center font-display font-bold text-2xl text-[#584632] overflow-hidden shrink-0">
+                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#F6F9FF] shadow-md border-2 border-white flex items-center justify-center font-display font-bold text-2xl text-[#0B1830] overflow-hidden shrink-0">
                   {business.coverImage ? (
                     <img loading="lazy" decoding="async" src={business.coverImage} alt={business.name} className="w-full h-full object-cover" />
                   ) : (
@@ -325,17 +325,17 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
 
                 <div className="min-w-0">
                   <div className="flex items-center gap-2.5 flex-wrap">
-                    <h1 className="font-display text-xl sm:text-[28px] font-bold tracking-tight text-[#2B1D12] leading-tight">
+                    <h1 className="font-display text-xl sm:text-[28px] font-bold tracking-tight text-[#0B1830] leading-tight">
                       {business.name}
                     </h1>
                     {business.verified && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#EAC578] border border-[#C89B4B]/55 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#4A3214] shrink-0">
-                        <Award className="w-3 h-3 text-[#7A5117]" />
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#789EEA] border border-[#4B75C8]/55 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#14264A] shrink-0">
+                        <Award className="w-3 h-3 text-[#17387A]" />
                         <span>Gold Verified Store</span>
                       </span>
                     )}
                   </div>
-                  <p className="text-xs sm:text-sm font-medium text-[#6C5742] mt-1">
+                  <p className="text-xs sm:text-sm font-medium text-[#42506C] mt-1">
                     {business.category || 'Verified Local Store'}
                   </p>
                 </div>
@@ -346,8 +346,8 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
                 onClick={handleFollow}
                 className={`self-start sm:self-center inline-flex items-center justify-center px-5 py-2.5 rounded-full text-xs font-bold transition-all cursor-pointer shrink-0 shadow-xs ${
                   isFollowing
-                    ? 'bg-[#EAC578] border border-[#C89B4B]/60 text-[#3B2814] hover:bg-[#E1B968]'
-                    : 'bg-[#584632] border border-[#584632] text-[#FCF6E8] hover:bg-[#433322]'
+                    ? 'bg-[#789EEA] border border-[#4B75C8]/60 text-[#14213B] hover:bg-[#6890E1]'
+                    : 'bg-[#0B1830] border border-[#0B1830] text-[#E8EFFC] hover:bg-[#222D43]'
                 }`}
               >
                 {isFollowing ? 'Following ✓' : '+ Follow Merchant'}
@@ -356,9 +356,9 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
           </div>
 
           {/* Address & Action Bar */}
-          <div className="px-5 sm:px-8 py-4 bg-[#FDF9F1] border-b border-[#E9DEC8] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
-            <div className="flex items-start sm:items-center gap-2 text-xs sm:text-[13px] text-[#4C3A29] font-medium">
-              <MapPin className="w-4 h-4 text-[#584632] shrink-0 mt-0.5 sm:mt-0" />
+          <div className="px-5 sm:px-8 py-4 bg-[#F1F5FD] border-b border-[#C8D3E9] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+            <div className="flex items-start sm:items-center gap-2 text-xs sm:text-[13px] text-[#29354C] font-medium">
+              <MapPin className="w-4 h-4 text-[#0B1830] shrink-0 mt-0.5 sm:mt-0" />
               <span>{fullAddressLine || 'Local Verified Neighbourhood Address'}</span>
             </div>
 
@@ -366,7 +366,7 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
               <button
                 type="button"
                 onClick={() => setEnquiryModalOpen(true)}
-                className="flex-1 sm:flex-none px-4 py-2.5 bg-[#584632] hover:bg-[#433322] text-[#FCF6E8] font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
+                className="flex-1 sm:flex-none px-4 py-2.5 bg-[#0B1830] hover:bg-[#222D43] text-[#E8EFFC] font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
               >
                 <MessageSquare className="w-3.5 h-3.5" />
                 <span>Send Free Enquiry</span>
@@ -375,9 +375,9 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
               {business.phone && (
                 <a
                   href={`tel:${business.phone}`}
-                  className="px-3.5 py-2.5 bg-[#FFFCF6] hover:bg-[#F5EBD7] text-[#3B2B1C] border border-[#DDD0B5] font-semibold text-xs rounded-xl transition-all flex items-center justify-center gap-1.5"
+                  className="px-3.5 py-2.5 bg-white hover:bg-[#EAF3FF] text-[#0B1830] border border-[#CBD5E1] font-semibold text-xs rounded-xl transition-all flex items-center justify-center gap-1.5"
                 >
-                  <Phone className="w-3.5 h-3.5 text-[#584632]" />
+                  <Phone className="w-3.5 h-3.5 text-[#0B1830]" />
                   <span>Call Store</span>
                 </a>
               )}
@@ -389,9 +389,9 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-3.5 py-2.5 bg-[#FFFCF6] hover:bg-[#F5EBD7] text-[#3B2B1C] border border-[#DDD0B5] font-semibold text-xs rounded-xl transition-all flex items-center justify-center gap-1.5"
+                  className="px-3.5 py-2.5 bg-white hover:bg-[#EAF3FF] text-[#0B1830] border border-[#CBD5E1] font-semibold text-xs rounded-xl transition-all flex items-center justify-center gap-1.5"
                 >
-                  <MessageCircle className="w-3.5 h-3.5 text-[#584632]" />
+                  <MessageCircle className="w-3.5 h-3.5 text-[#0B1830]" />
                   <span>WhatsApp</span>
                 </a>
               )}
@@ -406,9 +406,9 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
                 }
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex px-3.5 py-2.5 bg-[#FFFCF6] hover:bg-[#F5EBD7] text-[#3B2B1C] border border-[#DDD0B5] font-semibold text-xs rounded-xl transition-all items-center justify-center gap-1.5"
+                className="inline-flex px-3.5 py-2.5 bg-white hover:bg-[#EAF3FF] text-[#0B1830] border border-[#CBD5E1] font-semibold text-xs rounded-xl transition-all items-center justify-center gap-1.5"
               >
-                <ExternalLink className="w-3.5 h-3.5 text-[#584632]" />
+                <ExternalLink className="w-3.5 h-3.5 text-[#0B1830]" />
                 <span>Directions</span>
               </a>
             </div>
@@ -419,21 +419,21 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
             {/* Left Main Content */}
             <div className="lg:col-span-8 space-y-6">
               <div>
-                <h2 className="font-display font-bold text-[#2B1D12] text-lg sm:text-xl mb-2">
+                <h2 className="font-display font-bold text-[#0B1830] text-lg sm:text-xl mb-2">
                   About {business.name}
                 </h2>
-                <p className="text-xs sm:text-sm text-[#5F4D3B] leading-relaxed whitespace-pre-line">
+                <p className="text-xs sm:text-sm text-[#3B475F] leading-relaxed whitespace-pre-line">
                   {business.description ||
                     `${business.name} is a Needora-verified local store serving ${business.city} with quality products and direct merchant support.`}
                 </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#F4E7CC] border border-[#E2CA9E] flex items-start gap-3">
-                <div className="w-8 h-8 rounded-full bg-[#FCF5E6] border border-[#DEC28F] flex items-center justify-center shrink-0 mt-0.5">
-                  <ShieldCheck className="w-4 h-4 text-[#B67022]" />
+              <div className="p-4 rounded-2xl bg-[#CCD9F4] border border-[#9EB5E2] flex items-start gap-3">
+                <div className="w-8 h-8 rounded-full bg-[#E6EDFC] border border-[#8FA9DE] flex items-center justify-center shrink-0 mt-0.5">
+                  <ShieldCheck className="w-4 h-4 text-[#2253B6]" />
                 </div>
-                <div className="text-xs text-[#6A5540] leading-relaxed">
-                  <span className="font-bold block text-sm text-[#3A2919] mb-0.5">
+                <div className="text-xs text-[#404E6A] leading-relaxed">
+                  <span className="font-bold block text-sm text-[#19243A] mb-0.5">
                     100% Free Enquiry Guarantee
                   </span>
                   Needora does not charge checkout commission fees. Your enquiry is delivered directly to the store owner via SMS and WhatsApp.
@@ -442,7 +442,7 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
 
               {storeProducts.length > 0 && (
                 <div className="space-y-3">
-                  <h3 className="font-display font-bold text-[#2B1D12] text-base sm:text-lg">
+                  <h3 className="font-display font-bold text-[#0B1830] text-base sm:text-lg">
                     Available in Store ({storeProducts.length})
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -450,18 +450,18 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
                       <Link
                         key={prod.id}
                         href={'/products/' + (prod.slug || prod.id)}
-                        className="group flex items-center gap-3 rounded-2xl bg-[#FDF9F2] hover:bg-[#F6ECDA] border border-[#E6DAC1] p-2.5 transition-all shadow-[0_2px_8px_rgba(88,70,50,0.03)]"
+                        className="group flex items-center gap-3 rounded-2xl bg-[#F5F8FC] hover:bg-[#EAF3FF] border border-[#CBD5E1] p-2.5 transition-all shadow-[0_2px_8px_rgba(11, 24, 48,0.03)]"
                       >
                         <img loading="lazy" decoding="async"
                           src={prod.images?.[0]?.media?.url || '/images/catalog/electronics-daikin-ac.webp'}
                           alt={prod.name}
-                          className="w-14 h-14 rounded-xl object-cover shrink-0 border border-[#E6DAC1]"
+                          className="w-14 h-14 rounded-xl object-cover shrink-0 border border-[#CBD5E1]"
                         />
                         <div className="min-w-0 flex-1">
-                          <h4 className="text-xs sm:text-[13px] font-semibold text-[#2B1D12] group-hover:text-[#584632] line-clamp-2 leading-snug">
+                          <h4 className="text-xs sm:text-[13px] font-semibold text-[#0B1830] group-hover:text-[#0B1830] line-clamp-2 leading-snug">
                             {prod.name}
                           </h4>
-                          <p className="mt-1 text-xs sm:text-sm font-bold text-[#9C631E] tabular-nums">
+                          <p className="mt-1 text-xs sm:text-sm font-bold text-[#1E489C] tabular-nums">
                             ₹{Number(prod.indicativePrice || 0).toLocaleString('en-IN')}
                           </p>
                         </div>
@@ -472,17 +472,17 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
               )}
 
               <div>
-                <h3 className="font-display font-bold text-[#2B1D12] text-base sm:text-lg mb-3">
+                <h3 className="font-display font-bold text-[#0B1830] text-base sm:text-lg mb-3">
                   Popular Services &amp; Specialities
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {POPULAR_SPECIALITIES.map((srv) => (
                     <div
                       key={srv}
-                      className="px-3.5 py-2.5 rounded-full bg-[#F2E7D0]/85 border border-[#E3D3B4] text-xs font-medium text-[#473626] flex items-center gap-2.5"
+                      className="px-3.5 py-2.5 rounded-full bg-[#D0DBF2]/85 border border-[#B4C4E3] text-xs font-medium text-[#263147] flex items-center gap-2.5"
                     >
-                      <span className="w-5 h-5 rounded-full bg-[#E8C57B]/75 flex items-center justify-center shrink-0">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#7A5117]" />
+                      <span className="w-5 h-5 rounded-full bg-[#7B9FE8]/75 flex items-center justify-center shrink-0">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#17387A]" />
                       </span>
                       <span>{srv}</span>
                     </div>
@@ -493,50 +493,50 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
 
             {/* Right Sidebar */}
             <div className="lg:col-span-4 space-y-5">
-              <div className="rounded-2xl bg-[#FDF9F2] border border-[#E6DAC1] p-5 space-y-3 shadow-[0_4px_16px_rgba(88,70,50,0.04)]">
-                <h3 className="font-bold text-xs uppercase tracking-wider text-[#584632] pb-2 border-b border-[#EDE3CE]">
+              <div className="rounded-2xl bg-[#F5F8FC] border border-[#CBD5E1] p-5 space-y-3 shadow-[0_4px_16px_rgba(11, 24, 48,0.04)]">
+                <h3 className="font-bold text-xs uppercase tracking-wider text-[#0B1830] pb-2 border-b border-[#CED8ED]">
                   Business Info
                 </h3>
 
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="text-[#6E5A47]">Working Hours:</span>
-                  <span className="font-bold text-[#2B1D12] text-right">
+                  <span className="text-[#64748B]">Working Hours:</span>
+                  <span className="font-bold text-[#0B1830] text-right">
                     {business.hours || '09:00 AM - 09:00 PM'}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="text-[#6E5A47]">Owner / Manager:</span>
-                  <span className="font-bold text-[#2B1D12] text-right">
+                  <span className="text-[#64748B]">Owner / Manager:</span>
+                  <span className="font-bold text-[#0B1830] text-right">
                     {business.ownerName || 'Verified Store Owner'}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="text-[#6E5A47]">Primary Phone:</span>
-                  <span className="font-mono font-bold text-[#584632] text-right">
+                  <span className="text-[#64748B]">Primary Phone:</span>
+                  <span className="font-mono font-bold text-[#0B1830] text-right">
                     {business.phone || 'Available via Enquiry'}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="text-[#6E5A47]">Community Followers:</span>
-                  <span className="font-bold text-[#2B1D12] text-right">
+                  <span className="text-[#64748B]">Community Followers:</span>
+                  <span className="font-bold text-[#0B1830] text-right">
                     {business.followersCount || 0} Followers
                   </span>
                 </div>
 
                 {business.gstin && (
-                  <div className="flex items-center justify-between gap-2 text-xs pt-2 border-t border-[#EDE3CE]">
-                    <span className="text-[#6E5A47]">GSTIN Registered:</span>
-                    <span className="font-mono text-[11px] font-bold text-[#2B1D12] text-right">
+                  <div className="flex items-center justify-between gap-2 text-xs pt-2 border-t border-[#CED8ED]">
+                    <span className="text-[#64748B]">GSTIN Registered:</span>
+                    <span className="font-mono text-[11px] font-bold text-[#0B1830] text-right">
                       {business.gstin}
                     </span>
                   </div>
                 )}
               </div>
 
-              <div className="rounded-2xl bg-[#FDF9F2] border border-[#E6DAC1] p-1.5 shadow-[0_4px_16px_rgba(88,70,50,0.04)]">
+              <div className="rounded-2xl bg-[#F5F8FC] border border-[#CBD5E1] p-1.5 shadow-[0_4px_16px_rgba(11, 24, 48,0.04)]">
                 <GoogleMapsView
                   mode="directory"
                   heightClass="h-56"
@@ -564,14 +564,14 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
           <div className="space-y-4 pt-2">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-display text-lg font-bold text-[#2B1D12]">
+                <h3 className="font-display text-lg font-bold text-[#0B1830]">
                   Featured Video Reels from {business.name}
                 </h3>
-                <p className="text-xs text-[#6E5A47]">
+                <p className="text-xs text-[#64748B]">
                   Watch authentic store walkthroughs and seasonal demonstrations
                 </p>
               </div>
-              <Link href="/videos" className="text-xs font-bold text-[#9A6320] hover:underline">
+              <Link href="/videos" className="text-xs font-bold text-[#20499A] hover:underline">
                 Explore All Reels →
               </Link>
             </div>
@@ -582,7 +582,7 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
                   key={reel.id}
                   type="button"
                   onClick={() => setSelectedVideo(reel)}
-                  className="group relative h-64 rounded-2xl overflow-hidden cursor-pointer flex flex-col justify-between p-3 text-left border border-[#E5D8BF] shadow-xs"
+                  className="group relative h-64 rounded-2xl overflow-hidden cursor-pointer flex flex-col justify-between p-3 text-left border border-[#CBD5E1] shadow-xs"
                 >
                   {reel.videoUrl && !/\.(jpg|jpeg|png|webp)$/i.test(reel.videoUrl) ? (
                     <video
@@ -600,25 +600,25 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
                     />
                   )}
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#3B2A1A]/90 via-[#3B2A1A]/25 to-black/20 pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#1A253B]/90 via-[#1A253B]/25 to-black/20 pointer-events-none" />
 
                   <div className="relative z-10 flex justify-end w-full">
                     {reel.isPremium && (
-                      <span className="rounded-full bg-[#EAC578] text-[#3B2814] font-bold text-[9px] px-2.5 py-0.5">
+                      <span className="rounded-full bg-[#789EEA] text-[#14213B] font-bold text-[9px] px-2.5 py-0.5">
                         FEATURED
                       </span>
                     )}
                   </div>
 
                   <div className="relative z-10 flex items-center justify-center my-auto w-full pointer-events-none">
-                    <div className="w-10 h-10 rounded-full bg-white/25 backdrop-blur-md group-hover:bg-[#584632] text-white flex items-center justify-center transition-all">
+                    <div className="w-10 h-10 rounded-full bg-white/25 backdrop-blur-md group-hover:bg-[#0B1830] text-white flex items-center justify-center transition-all">
                       <Play className="w-5 h-5 fill-current ml-0.5" />
                     </div>
                   </div>
 
                   <div className="relative z-10 text-white w-full">
                     <h4 className="text-xs font-bold line-clamp-2">{reel.title}</h4>
-                    <span className="text-[10px] text-[#F4D9A0]">{reel.views || 120} views</span>
+                    <span className="text-[10px] text-[#EAF3FF]">{reel.views || 120} views</span>
                   </div>
                 </button>
               ))}
@@ -634,13 +634,13 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
           aria-modal="true"
           aria-label={selectedVideo.title}
         >
-          <div className="relative w-full max-w-lg rounded-3xl bg-[#FAF4E8] border border-[#E5D8BF] overflow-hidden shadow-2xl">
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#E5D8BF]">
-              <h4 className="font-bold text-sm text-[#2B1D12] truncate pr-4">{selectedVideo.title}</h4>
+          <div className="relative w-full max-w-lg rounded-3xl bg-[#EAF3FF] border border-[#CBD5E1] overflow-hidden shadow-2xl">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#CBD5E1]">
+              <h4 className="font-bold text-sm text-[#0B1830] truncate pr-4">{selectedVideo.title}</h4>
               <button
                 type="button"
                 onClick={() => setSelectedVideo(null)}
-                className="p-1.5 rounded-full hover:bg-[#EFE2C6] text-[#584632] cursor-pointer"
+                className="p-1.5 rounded-full hover:bg-[#C6D4EF] text-[#0B1830] cursor-pointer"
                 aria-label="Close reel preview"
               >
                 <X className="w-4 h-4" />

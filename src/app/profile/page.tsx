@@ -86,19 +86,19 @@ export default function CustomerProfilePage() {
   const bannerSubtitle = [displayMobile, displayState].filter(Boolean).join(' · ');
 
   return (
-    <div className="premium-site min-h-screen flex flex-col bg-white text-[#584632]">
+    <div className="premium-site min-h-screen flex flex-col bg-white text-[#0B1830]">
       <Header />
       <main className="nd-perspective mx-auto w-full max-w-5xl flex-1 px-4 py-8 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-bold">
           <button
             type="button"
             onClick={() => navigateBackSafely(router, '/')}
-            className="inline-flex items-center gap-1.5 text-[#584632] hover:text-[#C8792C] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-[#0B1830] hover:text-[#2563EB] transition-colors cursor-pointer"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back</span>
           </button>
-          <Link href="/" className="font-semibold text-[#6E5A47] hover:text-[#584632] transition-colors">
+          <Link href="/" className="font-semibold text-[#64748B] hover:text-[#0B1830] transition-colors">
             Explore Storefront
           </Link>
         </div>
@@ -121,7 +121,7 @@ export default function CustomerProfilePage() {
               {!authLoading && !authenticated && !session && !dbProfile && (
                 <Link
                   href="/login"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#584632] bg-white px-4 py-2 text-xs font-bold text-[#584632] hover:bg-[#584632] hover:text-white transition"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#0B1830] bg-white px-4 py-2 text-xs font-bold text-[#0B1830] hover:bg-[#0B1830] hover:text-white transition"
                 >
                   Sign In
                 </Link>
@@ -143,11 +143,11 @@ export default function CustomerProfilePage() {
                     <Store className="h-5 w-5" />
                   </span>
                   <div>
-                    <p className="text-xs font-bold text-[#584632]">Retailer Portal</p>
-                    <p className="text-[11px] text-[#6E5A47]">Manage store, POS &amp; maps</p>
+                    <p className="text-xs font-bold text-[#0B1830]">Retailer Portal</p>
+                    <p className="text-[11px] text-[#64748B]">Manage store, POS &amp; maps</p>
                   </div>
                 </div>
-                <ChevronRight className="h-4 w-4 text-[#584632]" />
+                <ChevronRight className="h-4 w-4 text-[#0B1830]" />
               </Link>
             )}
             {hasService && (
@@ -160,11 +160,11 @@ export default function CustomerProfilePage() {
                     <Wrench className="h-5 w-5" />
                   </span>
                   <div>
-                    <p className="text-xs font-bold text-[#584632]">Service Partner Portal</p>
-                    <p className="text-[11px] text-[#6E5A47]">Bookings, leads &amp; coverage</p>
+                    <p className="text-xs font-bold text-[#0B1830]">Service Partner Portal</p>
+                    <p className="text-[11px] text-[#64748B]">Bookings, leads &amp; coverage</p>
                   </div>
                 </div>
-                <ChevronRight className="h-4 w-4 text-[#584632]" />
+                <ChevronRight className="h-4 w-4 text-[#0B1830]" />
               </Link>
             )}
           </section>
@@ -172,11 +172,11 @@ export default function CustomerProfilePage() {
 
         {/* Exact 12-Item Profile Navigation */}
         <section className="nd-3d-surface rounded-3xl overflow-hidden p-5 sm:p-6 space-y-4">
-          <div className="flex items-center justify-between border-b border-[rgba(88,70,50,0.16)] pb-3.5">
-            <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#584632]">
+          <div className="flex items-center justify-between border-b border-[rgba(11, 24, 48,0.16)] pb-3.5">
+            <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#0B1830]">
               Customer Account &amp; Partner Controls (12 Modules)
             </h2>
-            <span className="text-[11px] font-semibold text-[#6E5A47]">Member Workspace</span>
+            <span className="text-[11px] font-semibold text-[#64748B]">Member Workspace</span>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {PROFILE_MENU_ITEMS.map((item) => {
@@ -191,7 +191,7 @@ export default function CustomerProfilePage() {
                     <div
                       className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
                         item.destructive
-                          ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                          ? 'bg-blue-50 text-blue-700 border border-blue-200'
                           : 'nd-3d-icon-orb'
                       }`}
                     >
@@ -200,15 +200,15 @@ export default function CustomerProfilePage() {
                     <div className="min-w-0">
                       <p
                         className={`text-sm font-bold truncate ${
-                          item.destructive ? 'text-rose-700' : 'text-[#584632]'
+                          item.destructive ? 'text-blue-700' : 'text-[#0B1830]'
                         }`}
                       >
                         {item.label}
                       </p>
-                      <p className="text-xs text-[#6E5A47] line-clamp-1">{item.desc}</p>
+                      <p className="text-xs text-[#64748B] line-clamp-1">{item.desc}</p>
                     </div>
                   </div>
-                  <ChevronRight className="h-4 w-4 text-[#584632]/75 shrink-0" />
+                  <ChevronRight className="h-4 w-4 text-[#0B1830]/75 shrink-0" />
                 </Link>
               );
             })}

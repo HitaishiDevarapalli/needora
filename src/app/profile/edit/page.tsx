@@ -175,7 +175,7 @@ export default function ProfileEditPage() {
             className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-navy-900 outline-none focus:border-navy-900"
           />
           {err && (
-            <p className="mt-1 flex items-center gap-1 text-xs font-medium text-red-600">
+            <p className="mt-1 flex items-center gap-1 text-xs font-medium text-blue-600">
               <AlertCircle className="h-3.5 w-3.5" /> {err}
             </p>
           )}
@@ -221,7 +221,7 @@ export default function ProfileEditPage() {
         </label>
 
         {savedBanner && (
-          <p className="flex items-center gap-1.5 rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs font-bold text-emerald-700">
+          <p className="flex items-center gap-1.5 rounded-xl bg-blue-50 border border-blue-200 px-3.5 py-2.5 text-xs font-bold text-blue-700">
             <CheckCircle2 className="h-4 w-4" /> {t('profile.saved', 'Profile details saved cleanly.')}
           </p>
         )}

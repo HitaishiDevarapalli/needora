@@ -21,13 +21,13 @@ export default function BecomeMerchantPage() {
       subtitle="Register your Retail Store or Service Practice using your existing Needora account."
     >
       <div className="grid gap-5 md:grid-cols-2">
-        <div className="rounded-2xl border border-[#e5e7df] bg-[#f5f4ec] p-6 flex flex-col justify-between">
+        <div className="rounded-2xl border border-[#CBD5E1] bg-[#F5F8FC] p-6 flex flex-col justify-between">
           <div>
-            <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#edf0e8] text-[#584632]">
+            <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F5F8FC] text-[#0B1830]">
               <Store className="h-6 w-6" />
             </div>
-            <h2 className="mt-4 text-lg font-bold text-[#182b2a]">Retailer Partner</h2>
-            <p className="mt-1.5 text-xs text-[#687761] leading-relaxed">
+            <h2 className="mt-4 text-lg font-bold text-[#142C50]">Retailer Partner</h2>
+            <p className="mt-1.5 text-xs text-[#64748B] leading-relaxed">
               For physical stores, electronics showrooms, pharmacies, and supermarkets in Nidamanuru, Vijayawada &amp; Ramavarapadu. Publish catalogs, 9:16 reels, and local inventory.
             </p>
           </div>
@@ -37,13 +37,13 @@ export default function BecomeMerchantPage() {
           </Link>
         </div>
 
-        <div className="rounded-2xl border border-[#e5e7df] bg-[#f5f4ec] p-6 flex flex-col justify-between">
+        <div className="rounded-2xl border border-[#CBD5E1] bg-[#F5F8FC] p-6 flex flex-col justify-between">
           <div>
-            <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#edf0e8] text-[#ed6c37]">
+            <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F5F8FC] text-[#2563EB]">
               <Wrench className="h-6 w-6" />
             </div>
-            <h2 className="mt-4 text-lg font-bold text-[#182b2a]">Service Provider</h2>
-            <p className="mt-1.5 text-xs text-[#687761] leading-relaxed">
+            <h2 className="mt-4 text-lg font-bold text-[#142C50]">Service Provider</h2>
+            <p className="mt-1.5 text-xs text-[#64748B] leading-relaxed">
               For AC technicians, electricians, plumbers, and home repair pros. Receive live local leads and doorstep bookings with ₹0 platform cut.
             </p>
           </div>

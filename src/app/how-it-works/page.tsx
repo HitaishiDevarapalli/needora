@@ -42,12 +42,12 @@ const STEPS = [
 
 export default function HowItWorksPage() {
   return (
-    <div className="min-h-screen bg-[#F7F8FC] flex flex-col">
+    <div className="min-h-screen bg-[#F5F8FC] flex flex-col">
       <Header />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-12">
         <RevealOnScroll>
-          <div className="rounded-3xl bg-[#101A43] text-white p-8 md:p-12">
-            <span className="inline-block rounded-full bg-[#FF681E]/20 border border-[#FF681E]/40 px-3 py-1 text-xs font-bold text-[#FF681E]">
+          <div className="rounded-3xl bg-[#0B1830] text-white p-8 md:p-12">
+            <span className="inline-block rounded-full bg-[#2563EB]/20 border border-[#2563EB]/40 px-3 py-1 text-xs font-bold text-[#2563EB]">
               HOW NEEDORA WORKS
             </span>
             <h1 className="mt-4 font-display text-3xl md:text-5xl font-extrabold">
@@ -64,12 +64,12 @@ export default function HowItWorksPage() {
             const Icon = s.icon;
             return (
               <StaggerItem key={s.title}>
-                <div className="h-full rounded-2xl border border-[#E8EAF0] bg-white p-6 shadow-sm hover:shadow-md transition">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F0EEFF] text-[#101A43]">
-                    <Icon className="h-5 w-5 text-[#FF681E]" />
+                <div className="h-full rounded-2xl border border-[#CBD5E1] bg-white p-6 shadow-sm hover:shadow-md transition">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EAF3FF] text-[#0B1830]">
+                    <Icon className="h-5 w-5 text-[#2563EB]" />
                   </div>
-                  <h2 className="mt-4 font-display text-lg font-extrabold text-[#101A43]">{s.title}</h2>
-                  <p className="mt-2 text-xs text-[#70778A] leading-relaxed">{s.desc}</p>
+                  <h2 className="mt-4 font-display text-lg font-extrabold text-[#0B1830]">{s.title}</h2>
+                  <p className="mt-2 text-xs text-[#64748B] leading-relaxed">{s.desc}</p>
                 </div>
               </StaggerItem>
             );
@@ -79,7 +79,7 @@ export default function HowItWorksPage() {
         <div className="mt-10 text-center">
           <Link
             href="/explore"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#FF681E] hover:bg-[#F15A16] px-6 py-3 text-sm font-bold text-white"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] px-6 py-3 text-sm font-bold text-white"
           >
             Start Exploring Your City
           </Link>

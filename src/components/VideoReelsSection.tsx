@@ -111,7 +111,7 @@ export default function VideoReelsSection() {
   return (
     <section id="local-reels" className="py-10 sm:py-12 bg-white overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {error && <p role="alert" className="mb-4 text-red-700">{error}</p>}
+        {error && <p role="alert" className="mb-4 text-blue-700">{error}</p>}
         {/* Top Row matching Reference */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
           <div>
@@ -214,7 +214,7 @@ export default function VideoReelsSection() {
                       aria-label="Share reel"
                       className="w-6 h-6 rounded-full bg-white/90 text-navy-900 flex items-center justify-center cursor-pointer"
                     >
-                      {wasShared ? <Check className="w-3 h-3 text-emerald-600" /> : <Share2 className="w-3 h-3" />}
+                      {wasShared ? <Check className="w-3 h-3 text-blue-600" /> : <Share2 className="w-3 h-3" />}
                     </button>
                   </div>
 
@@ -227,7 +227,7 @@ export default function VideoReelsSection() {
                     >
                       <Heart
                         className={`w-3.5 h-3.5 ${
-                          isLiked ? 'fill-rose-500 text-rose-500' : 'text-white fill-white/85'
+                          isLiked ? 'fill-blue-500 text-blue-500' : 'text-white fill-white/85'
                         }`}
                       />
                       <span>{shortViews}</span>

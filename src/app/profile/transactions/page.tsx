@@ -18,7 +18,7 @@ export default function ProfileTransactionsPage() {
       title="My Transactions & Enquiry Ledger"
       subtitle="Zero-Commission audit trail of store enquiries, ₹0 service bookings, and POS receipts."
     >
-      <div className="mb-5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800">
+      <div className="mb-5 flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-xs font-bold text-blue-800">
         <ShieldCheck className="h-4 w-4 shrink-0" />
         Needora charges ₹0 platform fees and ₹0 advance deposits. Every payment settles directly with your local merchant.
       </div>
@@ -37,7 +37,7 @@ export default function ProfileTransactionsPage() {
               <p className="text-xs text-slate-500">{txn.merchant} · {txn.date}</p>
               <p className="mt-1 text-xs font-medium text-slate-600">{txn.settlement}</p>
             </div>
-            <span className="shrink-0 rounded-full bg-emerald-100 px-3 py-1 text-xs font-extrabold text-emerald-800">
+            <span className="shrink-0 rounded-full bg-blue-100 px-3 py-1 text-xs font-extrabold text-blue-800">
               {txn.amount}
             </span>
           </div>

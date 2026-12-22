@@ -48,19 +48,19 @@ export default function AppointmentsPage() {
   };
 
   return (
-    <div className="premium-site min-h-screen text-[#584632] flex flex-col">
+    <div className="premium-site min-h-screen text-[#0B1830] flex flex-col">
       <Header />
       <main className="nd-perspective mx-auto w-full max-w-5xl flex-1 px-4 py-8">
         <div className="mb-4 flex flex-wrap items-center gap-4 text-xs font-semibold">
-          <Link href="/services" className="text-[#584632] hover:text-[#584632]">← Back to Services</Link>
-          <Link href="/profile" className="text-[#C8792C] hover:underline">Customer Profile</Link>
+          <Link href="/services" className="text-[#0B1830] hover:text-[#0B1830]">← Back to Services</Link>
+          <Link href="/profile" className="text-[#2563EB] hover:underline">Customer Profile</Link>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div>
-            <h1 className="text-2xl md:text-3xl font-extrabold text-[#584632]">
+            <h1 className="text-2xl md:text-3xl font-extrabold text-[#0B1830]">
               My Service Appointments
             </h1>
-            <p className="text-sm text-[#6E5A47]">
+            <p className="text-sm text-[#64748B]">
               Booking progress with ₹0 booking fee and direct doorstep technician settlement.
             </p>
           </div>
@@ -72,11 +72,11 @@ export default function AppointmentsPage() {
           </Link>
         </div>
 
-        {error && <p role="alert" className="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-3 text-rose-800">{error}</p>}
-        {loading && <p role="status" className="text-[#6E5A47]">Loading appointments…</p>}
+        {error && <p role="alert" className="mb-5 rounded-xl border border-blue-200 bg-blue-50 p-3 text-blue-800">{error}</p>}
+        {loading && <p role="status" className="text-[#64748B]">Loading appointments…</p>}
         {!loading && !error && !list.length && (
           <div className="nd-3d-surface rounded-2xl p-8 text-center space-y-3">
-            <p className="text-[#584632]">No service appointments yet.</p>
+            <p className="text-[#0B1830]">No service appointments yet.</p>
             <Link href="/services" className="premium-button inline-flex">Book a verified local pro</Link>
           </div>
         )}
@@ -88,24 +88,24 @@ export default function AppointmentsPage() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-[#6E5A47]">{apt.id.slice(0, 8)}</span>
+                      <span className="font-mono text-xs font-bold text-[#64748B]">{apt.id.slice(0, 8)}</span>
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${
                           apt.status === 'cancelled'
-                            ? 'bg-rose-50 text-rose-800 border border-rose-200'
-                            : 'bg-[#FAF3E3] text-[#584632] border border-[#584632]/20'
+                            ? 'bg-blue-50 text-blue-800 border border-blue-200'
+                            : 'bg-[#F5F8FC] text-[#0B1830] border border-[#0B1830]/20'
                         }`}
                       >
                         {apt.status.replace('_', ' ')}
                       </span>
                     </div>
-                    <h2 className="mt-1 text-lg font-extrabold text-[#584632]">{apt.serviceName}</h2>
-                    <p className="text-xs font-semibold text-[#C8792C]">{apt.providerName}</p>
+                    <h2 className="mt-1 text-lg font-extrabold text-[#0B1830]">{apt.serviceName}</h2>
+                    <p className="text-xs font-semibold text-[#2563EB]">{apt.providerName}</p>
                   </div>
 
                   <div className="text-right">
-                    <p className="text-xs font-bold text-[#6E5A47]">Inspection Fee</p>
-                    <p className="text-lg font-extrabold text-[#C8792C]">
+                    <p className="text-xs font-bold text-[#64748B]">Inspection Fee</p>
+                    <p className="text-lg font-extrabold text-[#2563EB]">
                       ₹{apt.startingInspectionFeeInr}
                     </p>
                   </div>
@@ -113,19 +113,19 @@ export default function AppointmentsPage() {
 
                 {['requested','confirmed'].includes(apt.status)&&<RescheduleAppointment id={apt.id} providerId={apt.providerId} date={apt.date} onSaved={()=>void load()}/>}
                 {apt.status==='completed'&&<ReviewForm appointmentId={apt.id} onSaved={()=>void load()}/>}
-                {apt.review&&<p className="text-xs text-[#C8792C]">Your review is {apt.review.is_approved?'published':'awaiting moderation'}.</p>}
-                {apt.finalAmount!=null&&<p className="text-xs text-[#584632]">Final amount: ₹{apt.finalAmount} · {apt.paymentStatus?.replaceAll('_',' ')}</p>}
-                {!!apt.history?.length&&<details className="text-xs text-[#6E5A47]"><summary className="cursor-pointer">Booking history</summary><ol className="mt-3 space-y-2">{[...apt.history].sort((a,b)=>a.created_at.localeCompare(b.created_at)).map(row=><li key={row.id}>{new Date(row.created_at).toLocaleString('en-IN')} · {row.new_status || row.status} · {row.change_reason || row.note}</li>)}</ol></details>}
+                {apt.review&&<p className="text-xs text-[#2563EB]">Your review is {apt.review.is_approved?'published':'awaiting moderation'}.</p>}
+                {apt.finalAmount!=null&&<p className="text-xs text-[#0B1830]">Final amount: ₹{apt.finalAmount} · {apt.paymentStatus?.replaceAll('_',' ')}</p>}
+                {!!apt.history?.length&&<details className="text-xs text-[#64748B]"><summary className="cursor-pointer">Booking history</summary><ol className="mt-3 space-y-2">{[...apt.history].sort((a,b)=>a.created_at.localeCompare(b.created_at)).map(row=><li key={row.id}>{new Date(row.created_at).toLocaleString('en-IN')} · {row.new_status || row.status} · {row.change_reason || row.note}</li>)}</ol></details>}
                 {apt.status !== 'cancelled' && (
                   <div className="grid grid-cols-5 gap-2 pt-2">
                     {STEPS.map((st, idx) => {
                       const active = idx <= stepIndex;
                       return (
                         <div key={st} className="space-y-1">
-                          <div className={`h-2 rounded-full ${active ? 'bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.5)]' : 'bg-white/10'}`} />
+                          <div className={`h-2 rounded-full ${active ? 'bg-blue-400 shadow-[0_0_10px_rgba(52, 105, 211,0.5)]' : 'bg-white/10'}`} />
                           <p
                             className={`text-[11px] font-bold capitalize ${
-                              active ? 'text-[#584632]' : 'text-[#6c9882]'
+                              active ? 'text-[#0B1830]' : 'text-[#6C7B98]'
                             }`}
                           >
                             {st.replaceAll('_',' ')}
@@ -136,21 +136,21 @@ export default function AppointmentsPage() {
                   </div>
                 )}
 
-                <div className="grid gap-2 sm:grid-cols-3 text-xs text-[#584632] border-t border-[#584632]/20 pt-3">
+                <div className="grid gap-2 sm:grid-cols-3 text-xs text-[#0B1830] border-t border-[#0B1830]/20 pt-3">
                   <span className="inline-flex items-center gap-1.5">
-                    <Calendar className="h-3.5 w-3.5 text-[#C8792C]" /> {apt.date}
+                    <Calendar className="h-3.5 w-3.5 text-[#2563EB]" /> {apt.date}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <Clock className="h-3.5 w-3.5 text-[#C8792C]" /> {apt.slot}
+                    <Clock className="h-3.5 w-3.5 text-[#2563EB]" /> {apt.slot}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="h-3.5 w-3.5 text-[#C8792C]" /> {apt.address}
+                    <MapPin className="h-3.5 w-3.5 text-[#2563EB]" /> {apt.address}
                   </span>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#584632]/20 bg-[#FAF3E3]/60 px-4 py-3 text-xs">
-                  <span className="inline-flex items-center gap-1.5 text-[#6E5A47]">
-                    <ShieldCheck className="h-4 w-4 text-[#C8792C]" />
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#0B1830]/20 bg-[#F5F8FC]/60 px-4 py-3 text-xs">
+                  <span className="inline-flex items-center gap-1.5 text-[#64748B]">
+                    <ShieldCheck className="h-4 w-4 text-[#2563EB]" />
                     {MANDATORY_INSPECTION_DISCLOSURE}
                   </span>
                   <div className="flex items-center gap-2">
@@ -160,7 +160,7 @@ export default function AppointmentsPage() {
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#F4D9A0]/60 border border-[#584632]/20 px-3.5 py-2 font-bold text-[#584632] hover:bg-emerald-500/35"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#EAF3FF]/60 border border-[#0B1830]/20 px-3.5 py-2 font-bold text-[#0B1830] hover:bg-blue-500/35"
                     >
                       <MessageCircle className="h-3.5 w-3.5" /> WhatsApp Technician
                     </a>}
@@ -168,7 +168,7 @@ export default function AppointmentsPage() {
                       <button
                         type="button"
                         onClick={() => cancelApt(apt.id)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-rose-400/35 bg-rose-50 px-3 py-2 font-bold text-rose-800 hover:bg-rose-500/25 cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-lg border border-blue-400/35 bg-blue-50 px-3 py-2 font-bold text-blue-800 hover:bg-blue-500/25 cursor-pointer"
                       >
                         <XCircle className="h-3.5 w-3.5" /> Cancel
                       </button>

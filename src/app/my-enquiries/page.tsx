@@ -80,13 +80,13 @@ export default function MyEnquiriesPage() {
   };
 
   return (
-    <div className="premium-site min-h-screen flex flex-col font-sans text-[#584632]">
+    <div className="premium-site min-h-screen flex flex-col font-sans text-[#0B1830]">
       <Header />
       {error && (
         <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4">
           <p
             role="alert"
-            className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800 backdrop-blur-md"
+            className="rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-medium text-blue-800 backdrop-blur-md"
           >
             {error}
           </p>
@@ -106,58 +106,58 @@ export default function MyEnquiriesPage() {
                   window.location.href = '/';
                 }
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-[#584632]/20 bg-white hover:bg-[#FAF3E3] text-xs font-semibold text-[#584632] transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-[#0B1830]/20 bg-white hover:bg-[#F5F8FC] text-xs font-semibold text-[#0B1830] transition-all cursor-pointer"
             >
-              <ArrowLeft className="w-3.5 h-3.5 text-[#C8792C]" />
+              <ArrowLeft className="w-3.5 h-3.5 text-[#2563EB]" />
               <span>Back</span>
             </button>
 
-            <nav className="text-xs text-[#6E5A47] flex items-center gap-2">
-              <Link href="/" className="hover:text-[#C8792C] transition-colors">
+            <nav className="text-xs text-[#64748B] flex items-center gap-2">
+              <Link href="/" className="hover:text-[#2563EB] transition-colors">
                 Home
               </Link>
               <span>/</span>
-              <span className="text-[#584632] font-semibold">My Enquiries &amp; Leads</span>
+              <span className="text-[#0B1830] font-semibold">My Enquiries &amp; Leads</span>
             </nav>
           </div>
 
           <button
             type="button"
             onClick={() => setCompareModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-[#FAF3E3] border border-[#584632]/20 text-[#584632] text-xs font-semibold transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-[#F5F8FC] border border-[#0B1830]/20 text-[#0B1830] text-xs font-semibold transition-all cursor-pointer"
           >
-            <Scale className="w-4 h-4 text-[#C8792C]" />
+            <Scale className="w-4 h-4 text-[#2563EB]" />
             <span>Compare Received Quotations</span>
           </button>
         </div>
 
         {/* Dashboard Title & Quick Stats */}
         <div className="nd-3d-surface rounded-3xl p-6 sm:p-8 mb-8">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-6 border-b border-[#584632]/20">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-6 border-b border-[#0B1830]/20">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FAF3E3] border border-[#584632]/20 text-[#C8792C] text-xs font-bold mb-3">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F5F8FC] border border-[#0B1830]/20 text-[#2563EB] text-xs font-bold mb-3">
                 <MessageSquare className="w-3.5 h-3.5" />
                 <span>Customer Enquiry Dashboard</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-black text-[#584632] tracking-tight">
+              <h1 className="text-2xl sm:text-3xl font-black text-[#0B1830] tracking-tight">
                 My Enquiries &amp; Direct Leads
               </h1>
-              <p className="text-xs sm:text-sm text-[#6E5A47] mt-1.5 max-w-2xl">
+              <p className="text-xs sm:text-sm text-[#64748B] mt-1.5 max-w-2xl">
                 Track your real-time requests sent to local shops, service technicians, and verified businesses. Connect directly via Call, WhatsApp, or request an in-person callback.
               </p>
             </div>
 
             {/* Quick Metrics */}
             <div className="flex items-center gap-3">
-              <div className="px-5 py-3.5 rounded-2xl bg-[#FAF3E3]/70 border border-[#584632]/20 text-center min-w-[96px]">
-                <div className="text-xl font-black text-[#584632]">{enquiries.length}</div>
-                <div className="text-[10px] uppercase tracking-wider font-bold text-[#6E5A47]">Total Sent</div>
+              <div className="px-5 py-3.5 rounded-2xl bg-[#F5F8FC]/70 border border-[#0B1830]/20 text-center min-w-[96px]">
+                <div className="text-xl font-black text-[#0B1830]">{enquiries.length}</div>
+                <div className="text-[10px] uppercase tracking-wider font-bold text-[#64748B]">Total Sent</div>
               </div>
-              <div className="px-5 py-3.5 rounded-2xl bg-[#FAF3E3] border border-[#584632]/20 text-center min-w-[96px]">
-                <div className="text-xl font-black text-[#C8792C]">
+              <div className="px-5 py-3.5 rounded-2xl bg-[#F5F8FC] border border-[#0B1830]/20 text-center min-w-[96px]">
+                <div className="text-xl font-black text-[#2563EB]">
                   {enquiries.filter((e) => e.status === 'Quote Provided' || e.status === 'Business Responded').length}
                 </div>
-                <div className="text-[10px] uppercase tracking-wider font-bold text-[#584632]">Responses</div>
+                <div className="text-[10px] uppercase tracking-wider font-bold text-[#0B1830]">Responses</div>
               </div>
             </div>
           </div>
@@ -165,13 +165,13 @@ export default function MyEnquiriesPage() {
           {/* Search & Filter Bar */}
           <div className="pt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
             <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 text-[#C8792C] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#2563EB] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 placeholder="Search by business name, requirement, or ref..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 text-xs bg-white border border-[#584632]/20 rounded-xl focus:outline-none focus:border-[#C8792C] focus:ring-2 focus:ring-[#F4D9A0]/40 font-medium text-[#584632] placeholder:text-[#6E5A47]/60"
+                className="w-full pl-10 pr-4 py-2.5 text-xs bg-white border border-[#0B1830]/20 rounded-xl focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#EAF3FF]/40 font-medium text-[#0B1830] placeholder:text-[#64748B]/60"
               />
             </div>
 
@@ -184,8 +184,8 @@ export default function MyEnquiriesPage() {
                     onClick={() => setActiveFilter(tab)}
                     className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                       activeFilter === tab
-                        ? 'bg-[#584632] text-white shadow-sm'
-                        : 'bg-white border border-[#584632]/20 text-[#584632] hover:bg-[#FAF3E3]'
+                        ? 'bg-[#0B1830] text-white shadow-sm'
+                        : 'bg-white border border-[#0B1830]/20 text-[#0B1830] hover:bg-[#F5F8FC]'
                     }`}
                   >
                     {tab}
@@ -200,21 +200,21 @@ export default function MyEnquiriesPage() {
         <div className="space-y-4 mb-14">
           {filteredEnquiries.length === 0 ? (
             <div className="nd-3d-card rounded-3xl p-12 text-center space-y-3">
-              <MessageSquare className="w-10 h-10 text-[#C8792C]/60 mx-auto" />
-              <h3 className="text-base font-bold text-[#584632]">No enquiries found</h3>
-              <p className="text-xs text-[#6E5A47] max-w-md mx-auto">
+              <MessageSquare className="w-10 h-10 text-[#2563EB]/60 mx-auto" />
+              <h3 className="text-base font-bold text-[#0B1830]">No enquiries found</h3>
+              <p className="text-xs text-[#64748B] max-w-md mx-auto">
                 No customer enquiries matched your search or selected filter. Explore verified local shops and services on Needora to send a free direct enquiry anytime.
               </p>
               <div className="pt-2 flex flex-wrap justify-center gap-3">
                 <Link
                   href="/services"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#584632] text-white font-bold text-xs rounded-xl shadow-sm hover:bg-[#3f3122] transition-all"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0B1830] text-white font-bold text-xs rounded-xl shadow-sm hover:bg-[#222C3F] transition-all"
                 >
                   <span>Browse Services</span>
                 </Link>
                 <Link
                   href="/shops"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-white border border-[#584632]/20 text-[#584632] font-semibold text-xs rounded-xl hover:bg-[#FAF3E3] transition-all"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-white border border-[#0B1830]/20 text-[#0B1830] font-semibold text-xs rounded-xl hover:bg-[#F5F8FC] transition-all"
                 >
                   <span>Explore Nearby Shops</span>
                 </Link>
@@ -224,29 +224,29 @@ export default function MyEnquiriesPage() {
             filteredEnquiries.map((enq) => (
               <div key={enq.id} className="nd-3d-card rounded-2xl p-5 sm:p-6 space-y-4">
                 {/* Header row */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#584632]/20 pb-3.5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#0B1830]/20 pb-3.5">
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="font-mono text-xs font-bold text-[#C8792C] bg-[#FAF3E3] border border-[#584632]/20 px-2.5 py-0.5 rounded-lg">
+                    <span className="font-mono text-xs font-bold text-[#2563EB] bg-[#F5F8FC] border border-[#0B1830]/20 px-2.5 py-0.5 rounded-lg">
                       {enq.enquiryRef}
                     </span>
-                    <span className="text-[#584632]/30">&bull;</span>
-                    <h3 className="text-sm sm:text-base font-bold text-[#584632]">{enq.businessName}</h3>
-                    <span className="text-[11px] text-[#6E5A47] font-medium">({enq.category})</span>
+                    <span className="text-[#0B1830]/30">&bull;</span>
+                    <h3 className="text-sm sm:text-base font-bold text-[#0B1830]">{enq.businessName}</h3>
+                    <span className="text-[11px] text-[#64748B] font-medium">({enq.category})</span>
                   </div>
 
                   <div className="flex items-center gap-2.5">
-                    <span className="text-[11px] text-[#6E5A47] font-medium">{enq.date}</span>
+                    <span className="text-[11px] text-[#64748B] font-medium">{enq.date}</span>
                     <span
                       className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
                         enq.status === 'Quote Provided'
-                          ? 'bg-violet-50 text-violet-800 border-violet-200'
+                          ? 'bg-blue-50 text-blue-800 border-blue-200'
                           : enq.status === 'Business Responded'
-                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                          ? 'bg-blue-50 text-blue-800 border-blue-200'
                           : enq.status === 'Customer Contacted'
-                          ? 'bg-sky-50 text-sky-800 border-sky-200'
+                          ? 'bg-blue-50 text-blue-800 border-blue-200'
                           : enq.status === 'Closed'
                           ? 'bg-slate-100 text-slate-700 border-slate-200'
-                          : 'bg-[#FAF3E3] text-[#C8792C] border-[#C8792C]/35'
+                          : 'bg-[#F5F8FC] text-[#2563EB] border-[#2563EB]/35'
                       }`}
                     >
                       {enq.status}
@@ -256,31 +256,31 @@ export default function MyEnquiriesPage() {
 
                 {/* Requirement & Merchant Response Body */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
-                  <div className="lg:col-span-6 bg-[#FAF3E3]/60 p-4 rounded-xl border border-[#584632]/20 space-y-1.5">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#584632]">
+                  <div className="lg:col-span-6 bg-[#F5F8FC]/60 p-4 rounded-xl border border-[#0B1830]/20 space-y-1.5">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#0B1830]">
                       Your Submitted Requirement
                     </div>
-                    <p className="text-[#584632] font-medium leading-relaxed">&ldquo;{enq.requirement}&rdquo;</p>
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#6E5A47] pt-1">
+                    <p className="text-[#0B1830] font-medium leading-relaxed">&ldquo;{enq.requirement}&rdquo;</p>
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#64748B] pt-1">
                       <span>Area: {enq.location || 'Local Area'}</span>
                       <span>&bull;</span>
                       <span>Callback: {enq.preferredTime}</span>
                     </div>
                   </div>
 
-                  <div className="lg:col-span-6 bg-white p-4 rounded-xl border border-[#584632]/20 space-y-1.5">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#C8792C]">
+                  <div className="lg:col-span-6 bg-white p-4 rounded-xl border border-[#0B1830]/20 space-y-1.5">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#2563EB]">
                       Latest Merchant Response &amp; Notes
                     </div>
                     {enq.merchantResponse ? (
-                      <p className="text-[#584632] font-medium leading-relaxed">{enq.merchantResponse}</p>
+                      <p className="text-[#0B1830] font-medium leading-relaxed">{enq.merchantResponse}</p>
                     ) : (
-                      <p className="text-[#6E5A47] italic">
+                      <p className="text-[#64748B] italic">
                         Merchant has received instant notification. Direct response expected shortly within SLA.
                       </p>
                     )}
                     {enq.quotationDetails && (
-                      <div className="bg-[#FAF3E3] p-2.5 rounded-lg border border-[#584632]/20 text-[11px] text-[#584632] font-semibold mt-1">
+                      <div className="bg-[#F5F8FC] p-2.5 rounded-lg border border-[#0B1830]/20 text-[11px] text-[#0B1830] font-semibold mt-1">
                         Quotation Overview: {enq.quotationDetails}
                       </div>
                     )}
@@ -288,16 +288,16 @@ export default function MyEnquiriesPage() {
                 </div>
 
                 {/* Direct Action Buttons */}
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-3.5 border-t border-[#584632]/20">
-                  <div className="text-[11px] text-[#6E5A47] flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-[#C8792C]" />
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-3.5 border-t border-[#0B1830]/20">
+                  <div className="text-[11px] text-[#64748B] flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-[#2563EB]" />
                     <span>{enq.businessAddress}</span>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
                     <a
                       href={`tel:${(enq.businessPhone || '').replace(/[^0-9+]/g, '')}`}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#584632] hover:bg-[#3f3122] text-white font-bold text-xs shadow-sm transition-all"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#0B1830] hover:bg-[#222C3F] text-white font-bold text-xs shadow-sm transition-all"
                       title="Direct phone dialler"
                     >
                       <Phone className="w-3.5 h-3.5" />
@@ -310,10 +310,10 @@ export default function MyEnquiriesPage() {
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#FAF3E3] hover:bg-[#F4D9A0]/60 border border-[#584632]/20 text-[#584632] font-bold text-xs transition-all"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#F5F8FC] hover:bg-[#EAF3FF]/60 border border-[#0B1830]/20 text-[#0B1830] font-bold text-xs transition-all"
                       title="Open WhatsApp chat"
                     >
-                      <MessageSquare className="w-3.5 h-3.5 text-[#C8792C]" />
+                      <MessageSquare className="w-3.5 h-3.5 text-[#2563EB]" />
                       <span>WhatsApp</span>
                     </a>
 
@@ -323,10 +323,10 @@ export default function MyEnquiriesPage() {
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-[#584632]/20 bg-white hover:bg-[#FAF3E3] text-[#584632] text-xs font-semibold transition-all"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-[#0B1830]/20 bg-white hover:bg-[#F5F8FC] text-[#0B1830] text-xs font-semibold transition-all"
                       title="Get directions in OpenStreetMap"
                     >
-                      <MapPin className="w-3.5 h-3.5 text-[#C8792C]" />
+                      <MapPin className="w-3.5 h-3.5 text-[#2563EB]" />
                       <span>Directions</span>
                     </a>
 
@@ -334,7 +334,7 @@ export default function MyEnquiriesPage() {
                       <button
                         type="button"
                         onClick={() => handleCloseEnquiry(enq.id)}
-                        className="px-3.5 py-1.5 rounded-xl border border-[#584632]/20 bg-white hover:bg-[#FAF3E3] text-[#584632] text-xs font-semibold transition-all cursor-pointer"
+                        className="px-3.5 py-1.5 rounded-xl border border-[#0B1830]/20 bg-white hover:bg-[#F5F8FC] text-[#0B1830] text-xs font-semibold transition-all cursor-pointer"
                         title="Mark requirement fulfilled"
                       >
                         Close Enquiry
@@ -347,7 +347,7 @@ export default function MyEnquiriesPage() {
                         setSelectedEnquiry(enq);
                         setReportModalOpen(true);
                       }}
-                      className="px-2.5 py-1.5 text-[#6E5A47] hover:text-rose-700 text-xs transition-colors cursor-pointer"
+                      className="px-2.5 py-1.5 text-[#64748B] hover:text-blue-700 text-xs transition-colors cursor-pointer"
                       title="Report issue with business or enquiry"
                     >
                       Report
@@ -368,15 +368,15 @@ export default function MyEnquiriesPage() {
             }}
           >
             <div
-              className="nd-3d-surface w-full max-w-3xl rounded-3xl overflow-hidden cursor-default border border-[#584632]/20 bg-white"
+              className="nd-3d-surface w-full max-w-3xl rounded-3xl overflow-hidden cursor-default border border-[#0B1830]/20 bg-white"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="p-5 border-b border-[#584632]/20 flex items-center justify-between bg-[#FAF3E3]">
+              <div className="p-5 border-b border-[#0B1830]/20 flex items-center justify-between bg-[#F5F8FC]">
                 <div className="flex items-center gap-2.5">
-                  <Scale className="w-5 h-5 text-[#C8792C]" />
+                  <Scale className="w-5 h-5 text-[#2563EB]" />
                   <div>
-                    <h3 className="font-bold text-[#584632] text-base">Informational Quotation Comparison</h3>
-                    <p className="text-xs text-[#6E5A47]">
+                    <h3 className="font-bold text-[#0B1830] text-base">Informational Quotation Comparison</h3>
+                    <p className="text-xs text-[#64748B]">
                       Compare responses from multiple merchants for your requirements
                     </p>
                   </div>
@@ -385,20 +385,20 @@ export default function MyEnquiriesPage() {
                   type="button"
                   aria-label="Close"
                   onClick={() => setCompareModalOpen(false)}
-                  className="p-2 text-[#6E5A47] hover:text-[#584632] hover:bg-white rounded-full cursor-pointer"
+                  className="p-2 text-[#64748B] hover:text-[#0B1830] hover:bg-white rounded-full cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
               <div className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
-                <div className="p-3.5 bg-[#FAF3E3]/70 border border-[#584632]/20 rounded-2xl text-xs text-[#584632] leading-relaxed">
-                  <strong className="text-[#C8792C]">Notice:</strong> Quotations below are directly provided by local
+                <div className="p-3.5 bg-[#F5F8FC]/70 border border-[#0B1830]/20 rounded-2xl text-xs text-[#0B1830] leading-relaxed">
+                  <strong className="text-[#2563EB]">Notice:</strong> Quotations below are directly provided by local
                   merchants for discussion. You and the business decide final terms independently.
                 </div>
 
                 {enquiries.filter((e) => e.quotationDetails || e.merchantResponse).length === 0 ? (
-                  <p className="text-center text-xs text-[#6E5A47] py-8">
+                  <p className="text-center text-xs text-[#64748B] py-8">
                     No merchant quotations received yet. Send enquiries to two or more merchants to compare quotes here.
                   </p>
                 ) : (
@@ -409,28 +409,28 @@ export default function MyEnquiriesPage() {
                       .map((item) => (
                         <div
                           key={item.id}
-                          className="p-4 rounded-2xl border border-[#584632]/20 bg-[#FAF3E3]/40 space-y-3"
+                          className="p-4 rounded-2xl border border-[#0B1830]/20 bg-[#F5F8FC]/40 space-y-3"
                         >
-                          <div className="flex items-center justify-between border-b border-[#584632]/20 pb-2">
-                            <span className="font-bold text-sm text-[#584632]">{item.businessName}</span>
-                            <span className="font-mono text-[10px] text-[#C8792C] bg-[#FAF3E3] px-2 py-0.5 rounded font-bold border border-[#584632]/15">
+                          <div className="flex items-center justify-between border-b border-[#0B1830]/20 pb-2">
+                            <span className="font-bold text-sm text-[#0B1830]">{item.businessName}</span>
+                            <span className="font-mono text-[10px] text-[#2563EB] bg-[#F5F8FC] px-2 py-0.5 rounded font-bold border border-[#0B1830]/15">
                               {item.enquiryRef}
                             </span>
                           </div>
                           <div className="text-xs space-y-1">
-                            <span className="text-[10px] uppercase font-bold text-[#6E5A47]">Merchant Response</span>
-                            <p className="text-[#584632]">{item.merchantResponse}</p>
+                            <span className="text-[10px] uppercase font-bold text-[#64748B]">Merchant Response</span>
+                            <p className="text-[#0B1830]">{item.merchantResponse}</p>
                           </div>
                           {item.quotationDetails && (
-                            <div className="text-xs space-y-1 bg-white p-2.5 rounded-xl border border-[#584632]/20">
-                              <span className="text-[10px] uppercase font-bold text-[#C8792C]">Quote Scope</span>
-                              <p className="text-[#584632] font-semibold">{item.quotationDetails}</p>
+                            <div className="text-xs space-y-1 bg-white p-2.5 rounded-xl border border-[#0B1830]/20">
+                              <span className="text-[10px] uppercase font-bold text-[#2563EB]">Quote Scope</span>
+                              <p className="text-[#0B1830] font-semibold">{item.quotationDetails}</p>
                             </div>
                           )}
                           <div className="pt-2 flex gap-2">
                             <a
                               href={`tel:${(item.businessPhone || '').replace(/[^0-9+]/g, '')}`}
-                              className="flex-1 py-2 text-center rounded-xl bg-[#584632] text-white font-bold text-xs hover:bg-[#3f3122]"
+                              className="flex-1 py-2 text-center rounded-xl bg-[#0B1830] text-white font-bold text-xs hover:bg-[#222C3F]"
                             >
                               Call Business
                             </a>
@@ -438,7 +438,7 @@ export default function MyEnquiriesPage() {
                               href={`https://wa.me/${item.businessWhatsapp}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="flex-1 py-2 text-center rounded-xl bg-[#FAF3E3] border border-[#584632]/20 text-[#584632] font-bold text-xs hover:bg-[#F4D9A0]/60"
+                              className="flex-1 py-2 text-center rounded-xl bg-[#F5F8FC] border border-[#0B1830]/20 text-[#0B1830] font-bold text-xs hover:bg-[#EAF3FF]/60"
                             >
                               WhatsApp
                             </a>
@@ -461,19 +461,19 @@ export default function MyEnquiriesPage() {
             }}
           >
             <div
-              className="nd-3d-surface w-full max-w-md rounded-3xl overflow-hidden cursor-default border border-[#584632]/20 bg-white"
+              className="nd-3d-surface w-full max-w-md rounded-3xl overflow-hidden cursor-default border border-[#0B1830]/20 bg-white"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="p-5 border-b border-[#584632]/20 flex items-center justify-between bg-[#FAF3E3]">
+              <div className="p-5 border-b border-[#0B1830]/20 flex items-center justify-between bg-[#F5F8FC]">
                 <div className="flex items-center gap-2">
-                  <AlertCircle className="w-5 h-5 text-rose-600" />
-                  <h3 className="font-bold text-[#584632] text-base">Report Listing or Enquiry</h3>
+                  <AlertCircle className="w-5 h-5 text-blue-600" />
+                  <h3 className="font-bold text-[#0B1830] text-base">Report Listing or Enquiry</h3>
                 </div>
                 <button
                   type="button"
                   aria-label="Close"
                   onClick={() => setReportModalOpen(false)}
-                  className="p-2 text-[#6E5A47] hover:text-[#584632] hover:bg-white rounded-full cursor-pointer"
+                  className="p-2 text-[#64748B] hover:text-[#0B1830] hover:bg-white rounded-full cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -481,11 +481,11 @@ export default function MyEnquiriesPage() {
 
               {reportSuccess ? (
                 <div className="p-8 text-center space-y-3">
-                  <div className="w-14 h-14 bg-[#FAF3E3] border border-[#584632]/20 text-[#C8792C] rounded-full flex items-center justify-center mx-auto">
+                  <div className="w-14 h-14 bg-[#F5F8FC] border border-[#0B1830]/20 text-[#2563EB] rounded-full flex items-center justify-center mx-auto">
                     <CheckCircle2 className="w-8 h-8" />
                   </div>
-                  <h4 className="font-bold text-[#584632] text-base">Report Submitted to Trust &amp; Safety</h4>
-                  <p className="text-xs text-[#6E5A47]">
+                  <h4 className="font-bold text-[#0B1830] text-base">Report Submitted to Trust &amp; Safety</h4>
+                  <p className="text-xs text-[#64748B]">
                     Our compliance team has received your report regarding {selectedEnquiry?.businessName}. We will
                     audit this listing within 24 hours.
                   </p>
@@ -495,7 +495,7 @@ export default function MyEnquiriesPage() {
                       setReportModalOpen(false);
                       setReportSuccess(false);
                     }}
-                    className="w-full py-2.5 bg-[#584632] hover:bg-[#3f3122] text-white font-bold text-xs rounded-xl cursor-pointer"
+                    className="w-full py-2.5 bg-[#0B1830] hover:bg-[#222C3F] text-white font-bold text-xs rounded-xl cursor-pointer"
                   >
                     Done
                   </button>
@@ -509,8 +509,8 @@ export default function MyEnquiriesPage() {
                   className="p-6 space-y-4 text-xs"
                 >
                   <div>
-                    <label className="block font-semibold text-[#584632] mb-1.5">Reason for Report</label>
-                    <select className="w-full px-3 py-2.5 bg-white border border-[#584632]/20 rounded-xl font-medium text-[#584632]">
+                    <label className="block font-semibold text-[#0B1830] mb-1.5">Reason for Report</label>
+                    <select className="w-full px-3 py-2.5 bg-white border border-[#0B1830]/20 rounded-xl font-medium text-[#0B1830]">
                       <option>Incorrect phone number or business details</option>
                       <option>Merchant did not respond within SLA</option>
                       <option>Suspected duplicate or unauthorized listing</option>
@@ -519,17 +519,17 @@ export default function MyEnquiriesPage() {
                   </div>
 
                   <div>
-                    <label className="block font-semibold text-[#584632] mb-1.5">Additional Details</label>
+                    <label className="block font-semibold text-[#0B1830] mb-1.5">Additional Details</label>
                     <textarea
                       rows={3}
                       placeholder="Please describe what happened..."
-                      className="w-full px-3 py-2.5 bg-white border border-[#584632]/20 rounded-xl font-medium text-[#584632] placeholder:text-[#6E5A47]/60 resize-none"
+                      className="w-full px-3 py-2.5 bg-white border border-[#0B1830]/20 rounded-xl font-medium text-[#0B1830] placeholder:text-[#64748B]/60 resize-none"
                     />
                   </div>
 
                   <button
                     type="submit"
-                    className="w-full py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl transition-colors cursor-pointer"
+                    className="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl transition-colors cursor-pointer"
                   >
                     Submit Report to Administrators
                   </button>

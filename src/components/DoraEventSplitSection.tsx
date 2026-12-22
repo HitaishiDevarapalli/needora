@@ -61,7 +61,7 @@ export default function DoraEventSplitSection() {
                     {evt.venue}, {evt.city}
                   </p>
                   {evt.offerTag && (
-                    <span className="inline-block px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-semibold">
+                    <span className="inline-block px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-[10px] font-semibold">
                       {evt.offerTag}
                     </span>
                   )}
@@ -73,7 +73,7 @@ export default function DoraEventSplitSection() {
           {/* Separated Partner Programs Entry */}
           <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-6 flex flex-col justify-between space-y-4">
             <div>
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 uppercase tracking-wider">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-blue-700 uppercase tracking-wider">
                 <ShieldCheck className="w-3.5 h-3.5" /> Partner With Needora
               </span>
               <h2 className="font-display text-lg sm:text-xl font-bold text-navy-900 mt-1">

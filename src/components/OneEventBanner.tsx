@@ -54,22 +54,22 @@ export default function OneEventBanner() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div
           ref={bannerRef}
-          className="relative overflow-hidden rounded-[28px] bg-gradient-to-r from-[#FFF5EB] via-[#FFECE0] to-[#FFD8BA]/75 border border-orange-200/60 shadow-glass px-6 py-8 sm:px-10 sm:py-9"
+          className="relative overflow-hidden rounded-[28px] bg-gradient-to-r from-[#EAF3FF] via-white to-[#F5F8FC] border border-blue-200/60 shadow-glass px-6 py-8 sm:px-10 sm:py-9"
         >
-          {/* Ambient warm glow circles matching Reference */}
+          {/* Soft blue glow accents */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-20 right-16 w-72 h-72 rounded-full bg-amber-300/30 blur-3xl"
+            className="pointer-events-none absolute -top-20 right-16 w-72 h-72 rounded-full bg-blue-300/30 blur-3xl"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-24 left-12 w-64 h-64 rounded-full bg-orange-300/20 blur-3xl"
+            className="pointer-events-none absolute -bottom-24 left-12 w-64 h-64 rounded-full bg-blue-300/20 blur-3xl"
           />
 
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
             {/* Left Calendar Badge + Headline + Subtitle + CTA */}
             <div className="lg:col-span-6 flex flex-col sm:flex-row items-start gap-5">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/90 border border-orange-200/80 shadow-sm flex flex-col items-center justify-center shrink-0">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/90 border border-blue-200/80 shadow-sm flex flex-col items-center justify-center shrink-0">
                 <Calendar className="w-8 h-8 text-brand-500" />
                 <span className="text-[9px] font-bold uppercase tracking-wider text-navy-800 mt-1">
                   All Access
@@ -97,7 +97,7 @@ export default function OneEventBanner() {
                   <button
                     type="button"
                     onClick={replayGiftAnimation}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/80 hover:bg-white border border-orange-200 text-xs font-semibold text-brand-700 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/80 hover:bg-white border border-blue-200 text-xs font-semibold text-brand-700 transition-colors cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5 text-brand-500" />
                     <span>Click Gift Box to Unbox</span>
@@ -126,7 +126,7 @@ export default function OneEventBanner() {
               {/* Tilted All Access Ticket matching Reference */}
               <Link
                 href="/events"
-                className="hidden sm:flex flex-col items-start justify-center bg-white/95 backdrop-blur-sm border border-orange-200/80 shadow-glass rounded-2xl px-4 py-3 -rotate-6 hover:rotate-0 transition-transform duration-300 shrink-0"
+                className="hidden sm:flex flex-col items-start justify-center bg-white/95 backdrop-blur-sm border border-blue-200/80 shadow-glass rounded-2xl px-4 py-3 -rotate-6 hover:rotate-0 transition-transform duration-300 shrink-0"
               >
                 <span className="text-[11px] font-bold text-navy-900 tracking-tight">
                   Local Event

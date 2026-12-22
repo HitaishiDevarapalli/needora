@@ -17,19 +17,19 @@ const cameraLooks=[[0,.25,0],[0,.1,0],[0,-.2,0],[0,-.35,0],[-.4,-.05,0],[0,.3,0]
 class SceneBoundary extends Component<{children:ReactNode},{failed:boolean}>{
  state={failed:false};
  static getDerivedStateFromError(){return {failed:true};}
- render(){return this.state.failed?<div data-scene-fallback="true" style={{position:'absolute',inset:0,display:'grid',placeItems:'center',padding:'3rem',color:'#DAE7C7',textAlign:'center',fontSize:12}}>3D viewing is unavailable on this device.<br/>Use the scene controls to explore the complete walkthrough.</div>:this.props.children;}
+ render(){return this.state.failed?<div data-scene-fallback="true" style={{position:'absolute',inset:0,display:'grid',placeItems:'center',padding:'3rem',color:'#EAF3FF',textAlign:'center',fontSize:12}}>3D viewing is unavailable on this device.<br/>Use the scene controls to explore the complete walkthrough.</div>:this.props.children;}
 }
 
 const LocationPin=forwardRef<THREE.Group,{scale?:number}>(function LocationPin({scale=1},ref){
  const shape=useMemo(()=>{const s=new THREE.Shape();s.moveTo(0,-.65);s.bezierCurveTo(-.1,-.55,-.52,-.12,-.52,.22);s.bezierCurveTo(-.52,.91,.52,.91,.52,.22);s.bezierCurveTo(.52,-.12,.1,-.55,0,-.65);const hole=new THREE.Path();hole.absarc(0,.28,.195,0,Math.PI*2,true);s.holes.push(hole);return s;},[]);
- return <group ref={ref} scale={scale}><mesh castShadow><extrudeGeometry args={[shape,{depth:.16,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:.025,bevelThickness:.025,curveSegments:32}]}/><meshPhysicalMaterial color="#b6e7be" metalness={.7} roughness={.17} clearcoat={1} clearcoatRoughness={.1} emissive="#3e9f79" emissiveIntensity={.22}/></mesh><pointLight color="#9af1c2" intensity={2.2} distance={3}/></group>;
+ return <group ref={ref} scale={scale}><mesh castShadow><extrudeGeometry args={[shape,{depth:.16,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:.025,bevelThickness:.025,curveSegments:32}]}/><meshPhysicalMaterial color="#B6C6E7" metalness={.7} roughness={.17} clearcoat={1} clearcoatRoughness={.1} emissive="#3E5E9F" emissiveIntensity={.22}/></mesh><pointLight color="#9AB7F1" intensity={2.2} distance={3}/></group>;
 });
 
 function CityWindows(){
  const mesh=useRef<THREE.InstancedMesh>(null);
  const windows=useMemo(()=>blocks.flatMap(([x,z,height,width,depth],index)=>Array.from({length:Math.max(1,Math.floor(height/.24))},(_,row)=>[0,1].flatMap(column=>[
-  {x:x-width*.2+column*width*.4,y:.22+row*.23,z:z+depth/2+.008,rotation:0,color:(index+row+column)%4===0?'#8fa7d2':'#dce9bf'},
-  {x:x+width/2+.008,y:.22+row*.23,z:z-depth*.2+column*depth*.4,rotation:Math.PI/2,color:'#a2d5c5'},
+  {x:x-width*.2+column*width*.4,y:.22+row*.23,z:z+depth/2+.008,rotation:0,color:(index+row+column)%4===0?'#8fa7d2':'#BFCDE9'},
+  {x:x+width/2+.008,y:.22+row*.23,z:z-depth*.2+column*depth*.4,rotation:Math.PI/2,color:'#A2B3D5'},
  ])).flat()),[]);
  useLayoutEffect(()=>{if(!mesh.current)return;const object=new THREE.Object3D();windows.forEach((item,index)=>{object.position.set(item.x,item.y,item.z);object.rotation.set(0,item.rotation,0);object.updateMatrix();mesh.current!.setMatrixAt(index,object.matrix);mesh.current!.setColorAt(index,new THREE.Color(item.color));});mesh.current.instanceMatrix.needsUpdate=true;if(mesh.current.instanceColor)mesh.current.instanceColor.needsUpdate=true;},[windows]);
  return <instancedMesh ref={mesh} args={[undefined,undefined,windows.length]}><planeGeometry args={[.10,.09]}/><meshStandardMaterial color="white" emissive="white" emissiveIntensity={.28} roughness={.3}/></instancedMesh>;
@@ -39,30 +39,30 @@ function Building({data,index,stage}:{data:number[];index:number;stage:number}){
  const [x,z,height,width,depth]=data;
  const selected=stage===4&&index===6;
  return <group position={[x,0,z]}>
-  <RoundedBox args={[width,height,depth]} radius={.035} smoothness={2} position={[0,height/2+.08,0]} castShadow receiveShadow><meshPhysicalMaterial color={selected?'#75b493':index%3===0?'#3c5f58':'#274941'} metalness={.5} roughness={.28} clearcoat={.5}/></RoundedBox>
-  <mesh position={[0,height+.095,0]}><boxGeometry args={[width+.035,.045,depth+.035]}/><meshStandardMaterial color={selected?'#e3f7c4':index===7?'#b5afd2':'#718f81'} metalness={.55} roughness={.3} emissive={selected?'#98d9ac':'#000000'} emissiveIntensity={.35}/></mesh>
-  {(index===6||index===7)&&<><mesh position={[0,.28,depth/2+.13]} rotation={[-.14,0,0]}><boxGeometry args={[width+.12,.07,.33]}/><meshStandardMaterial color={index===6?'#99cfa4':'#a3a1c3'} metalness={.28} roughness={.35}/></mesh><mesh position={[0,.15,depth/2+.006]}><planeGeometry args={[.20,.27]}/><meshPhysicalMaterial color="#c1d8cd" metalness={.6} roughness={.1}/></mesh></>}
+  <RoundedBox args={[width,height,depth]} radius={.035} smoothness={2} position={[0,height/2+.08,0]} castShadow receiveShadow><meshPhysicalMaterial color={selected?'#758AB4':index%3===0?'#3C485F':'#273249'} metalness={.5} roughness={.28} clearcoat={.5}/></RoundedBox>
+  <mesh position={[0,height+.095,0]}><boxGeometry args={[width+.035,.045,depth+.035]}/><meshStandardMaterial color={selected?'#C4D5F7':index===7?'#AFBBD2':'#717B8F'} metalness={.55} roughness={.3} emissive={selected?'#98AED9':'#0A1324'} emissiveIntensity={.35}/></mesh>
+  {(index===6||index===7)&&<><mesh position={[0,.28,depth/2+.13]} rotation={[-.14,0,0]}><boxGeometry args={[width+.12,.07,.33]}/><meshStandardMaterial color={index===6?'#99ABCF':'#a3a1c3'} metalness={.28} roughness={.35}/></mesh><mesh position={[0,.15,depth/2+.006]}><planeGeometry args={[.20,.27]}/><meshPhysicalMaterial color="#C1C9D8" metalness={.6} roughness={.1}/></mesh></>}
  </group>;
 }
 
 function ScanningRings({active,selected,reducedMotion}:{active:boolean;selected:boolean;reducedMotion:boolean}){
  const rings=useRef<THREE.Group>(null);const elapsed=useRef(0);
  useFrame((_,delta)=>{elapsed.current+=Math.min(delta,.05);if(!rings.current)return;rings.current.children.forEach((child,index)=>{const mesh=child as THREE.Mesh<THREE.RingGeometry,THREE.MeshBasicMaterial>;const progress=reducedMotion?.42:((elapsed.current*.19+index*.32)%1);const scale=selected?.35+progress*.75:.3+progress*3.3;mesh.scale.setScalar(scale);mesh.material.opacity=active?(1-progress)*.28:0;});});
- return <group ref={rings} position={selected?[-2.6,.075,-.25]:[0,.075,1.65]}>{[0,1,2].map(i=><mesh key={i} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.96,1,80]}/><meshBasicMaterial color="#b6edc3" transparent opacity={0} depthWrite={false} side={THREE.DoubleSide}/></mesh>)}</group>;
+ return <group ref={rings} position={selected?[-2.6,.075,-.25]:[0,.075,1.65]}>{[0,1,2].map(i=><mesh key={i} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.96,1,80]}/><meshBasicMaterial color="#B6C8ED" transparent opacity={0} depthWrite={false} side={THREE.DoubleSide}/></mesh>)}</group>;
 }
 
 function City({stage,reducedMotion}:{stage:number;reducedMotion:boolean}){
  return <>
-  <RoundedBox args={[7,.16,5.4]} radius={.15} smoothness={3} position={[0,-.12,0]} receiveShadow><meshPhysicalMaterial color="#0e2d25" roughness={.38} metalness={.42}/></RoundedBox>
-  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.025,0]}><planeGeometry args={[6.65,5.05]}/><meshStandardMaterial color="#173b30" metalness={.2} roughness={.65}/></mesh>
-  <mesh rotation={[-Math.PI/2,0,0]} position={[0,.001,.65]}><planeGeometry args={[6.5,.40]}/><meshStandardMaterial color="#071c19" roughness={.7}/></mesh>
-  <mesh rotation={[-Math.PI/2,0,0]} position={[0,.002,-.85]}><planeGeometry args={[6.5,.40]}/><meshStandardMaterial color="#071c19" roughness={.7}/></mesh>
-  <mesh rotation={[-Math.PI/2,0,0]} position={[0,.003,0]}><planeGeometry args={[.38,5]}/><meshStandardMaterial color="#071c19" roughness={.7}/></mesh>
-  {[-3,-2.3,-1.6,-.9,.9,1.6,2.3,3].map(x=><group key={x}>{[.65,-.85].map(z=><mesh key={z} rotation={[-Math.PI/2,0,0]} position={[x,.01,z]}><planeGeometry args={[.25,.018]}/><meshBasicMaterial color="#94b7a1" transparent opacity={.4}/></mesh>)}</group>)}
+  <RoundedBox args={[7,.16,5.4]} radius={.15} smoothness={3} position={[0,-.12,0]} receiveShadow><meshPhysicalMaterial color="#0E182D" roughness={.38} metalness={.42}/></RoundedBox>
+  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.025,0]}><planeGeometry args={[6.65,5.05]}/><meshStandardMaterial color="#17233B" metalness={.2} roughness={.65}/></mesh>
+  <mesh rotation={[-Math.PI/2,0,0]} position={[0,.001,.65]}><planeGeometry args={[6.5,.40]}/><meshStandardMaterial color="#0B1830" roughness={.7}/></mesh>
+  <mesh rotation={[-Math.PI/2,0,0]} position={[0,.002,-.85]}><planeGeometry args={[6.5,.40]}/><meshStandardMaterial color="#0B1830" roughness={.7}/></mesh>
+  <mesh rotation={[-Math.PI/2,0,0]} position={[0,.003,0]}><planeGeometry args={[.38,5]}/><meshStandardMaterial color="#0B1830" roughness={.7}/></mesh>
+  {[-3,-2.3,-1.6,-.9,.9,1.6,2.3,3].map(x=><group key={x}>{[.65,-.85].map(z=><mesh key={z} rotation={[-Math.PI/2,0,0]} position={[x,.01,z]}><planeGeometry args={[.25,.018]}/><meshBasicMaterial color="#94A0B7" transparent opacity={.4}/></mesh>)}</group>)}
   {blocks.map((data,index)=><Building key={index} data={data} index={index} stage={stage}/>)}
   <CityWindows/>
-  {[leftRoute,rightRoute].map((curve,index)=><group key={index}><mesh><tubeGeometry args={[curve,64,.13,6,false]}/><meshStandardMaterial color="#09251e" roughness={.8}/></mesh><mesh><tubeGeometry args={[curve,64,.018,8,false]}/><meshStandardMaterial color={index===0?'#b4edba':'#aaa6e3'} emissive={index===0?'#7ac798':'#9990d0'} emissiveIntensity={stage>=2?1.1:.15} roughness={.3}/></mesh></group>)}
-  <mesh position={[0,.06,1.8]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[.095,40]}/><meshBasicMaterial color="#e9f7d9"/></mesh>
+  {[leftRoute,rightRoute].map((curve,index)=><group key={index}><mesh><tubeGeometry args={[curve,64,.13,6,false]}/><meshStandardMaterial color="#091225" roughness={.8}/></mesh><mesh><tubeGeometry args={[curve,64,.018,8,false]}/><meshStandardMaterial color={index===0?'#B4C7ED':'#aaa6e3'} emissive={index===0?'#7A94C7':'#9990d0'} emissiveIntensity={stage>=2?1.1:.15} roughness={.3}/></mesh></group>)}
+  <mesh position={[0,.06,1.8]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[.095,40]}/><meshBasicMaterial color="#D9E3F7"/></mesh>
   <ScanningRings active={stage===1||stage===4} selected={stage===4} reducedMotion={reducedMotion}/>
  </>;
 }
@@ -72,13 +72,13 @@ function PhoneDisplay({stage,query}:{stage:number;query:string}){
  useEffect(()=>{
   const canvas=texture.image as HTMLCanvasElement;const ctx=canvas.getContext('2d');if(!ctx)return;
   const box=(x:number,y:number,w:number,h:number,r:number,fill:string)=>{ctx.fillStyle=fill;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();};
-  const text=(value:string,x:number,y:number,size:number,color='#584632',weight=500)=>{ctx.fillStyle=color;ctx.font=`${weight} ${size}px Arial, sans-serif`;ctx.fillText(value,x,y);};
-  ctx.clearRect(0,0,540,1100);const gradient=ctx.createLinearGradient(0,0,540,1100);gradient.addColorStop(0,'#f5f8ef');gradient.addColorStop(1,'#d8e8ce');ctx.fillStyle=gradient;ctx.fillRect(0,0,540,1100);
-  ctx.fillStyle='#584632';ctx.beginPath();ctx.arc(65,130,13,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(54,138);ctx.lineTo(65,155);ctx.lineTo(76,138);ctx.fill();ctx.fillStyle='#f5f8ef';ctx.beginPath();ctx.arc(65,128,5,0,Math.PI*2);ctx.fill();
-  text('needora',90,145,44,'#584632',700);text('YOUR NEIGHBOURHOOD, CONNECTED',50,250,12,'#4e6b52',600);
-  if(stage===5){text('A local connection.',48,330,53,'#584632',600);text('Ready for you.',48,390,53,'#584632',600);box(38,480,464,205,28,'#ffffff');text('A local match to explore',65,535,25,'#584632',700);text('AC repair service near you',65,585,24);text('Compare details. Connect directly.',65,635,18,'#4e6b52');}
-  else {text('What do you',48,330,59,'#584632',600);text('need today?',48,395,59,'#584632',600);box(38,470,464,104,23,'#ffffff');text(query+(query.length<9?'|':''),70,532,29);text('→',435,532,30);['Shops','Services','Nearby'].forEach((label,index)=>{const x=40+index*163;box(x,645,137,135,22,'#dae7c7');text(['⌂','✧','⌖'][index],x+51,700,32);text(label,x+25,745,22);});[0,1,2].forEach((index)=>box(45,845+index*22,440-index*85,10,5,'#c5d6bf'));}
-  text('A LITTLE MORE LOCAL',143,1035,16,'#4e6b52',500);
+  const text=(value:string,x:number,y:number,size:number,color='#0B1830',weight=500)=>{ctx.fillStyle=color;ctx.font=`${weight} ${size}px Arial, sans-serif`;ctx.fillText(value,x,y);};
+  ctx.clearRect(0,0,540,1100);const gradient=ctx.createLinearGradient(0,0,540,1100);gradient.addColorStop(0,'#EAF3FF');gradient.addColorStop(1,'#CED7E8');ctx.fillStyle=gradient;ctx.fillRect(0,0,540,1100);
+  ctx.fillStyle='#0B1830';ctx.beginPath();ctx.arc(65,130,13,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(54,138);ctx.lineTo(65,155);ctx.lineTo(76,138);ctx.fill();ctx.fillStyle='#EAF3FF';ctx.beginPath();ctx.arc(65,128,5,0,Math.PI*2);ctx.fill();
+  text('needora',90,145,44,'#0B1830',700);text('YOUR NEIGHBOURHOOD, CONNECTED',50,250,12,'#0D3076',600);
+  if(stage===5){text('A local connection.',48,330,53,'#0B1830',600);text('Ready for you.',48,390,53,'#0B1830',600);box(38,480,464,205,28,'#ffffff');text('A local match to explore',65,535,25,'#0B1830',700);text('AC repair service near you',65,585,24);text('Compare details. Connect directly.',65,635,18,'#0D3076');}
+  else {text('What do you',48,330,59,'#0B1830',600);text('need today?',48,395,59,'#0B1830',600);box(38,470,464,104,23,'#ffffff');text(query+(query.length<9?'|':''),70,532,29);text('→',435,532,30);['Shops','Services','Nearby'].forEach((label,index)=>{const x=40+index*163;box(x,645,137,135,22,'#EAF3FF');text(['⌂','✧','⌖'][index],x+51,700,32);text(label,x+25,745,22);});[0,1,2].forEach((index)=>box(45,845+index*22,440-index*85,10,5,'#BFC7D6'));}
+  text('A LITTLE MORE LOCAL',143,1035,16,'#0D3076',500);
   // eslint-disable-next-line react-hooks/immutability -- Three.js requires marking the GPU texture dirty after canvas drawing.
   texture.needsUpdate=true;
  },[stage,query,texture]);
@@ -88,12 +88,12 @@ function PhoneDisplay({stage,query}:{stage:number;query:string}){
 
 function Phone({stage,query}:{stage:number;query:string}){
  return <>
-  <RoundedBox args={[1.72,3.4,.18]} radius={.18} smoothness={5} castShadow><meshPhysicalMaterial color="#263932" metalness={.95} roughness={.18} clearcoat={1}/></RoundedBox>
-  <RoundedBox args={[1.60,3.27,.035]} radius={.15} smoothness={4} position={[0,0,.105]}><meshPhysicalMaterial color="#020d09" metalness={.18} roughness={.1}/></RoundedBox>
-  <mesh position={[.865,.45,0]}><boxGeometry args={[.035,.44,.07]}/><meshStandardMaterial color="#a1aea6" metalness={1} roughness={.2}/></mesh>
-  <mesh position={[-.865,.65,0]}><boxGeometry args={[.035,.3,.07]}/><meshStandardMaterial color="#a1aea6" metalness={1} roughness={.2}/></mesh>
+  <RoundedBox args={[1.72,3.4,.18]} radius={.18} smoothness={5} castShadow><meshPhysicalMaterial color="#262C39" metalness={.95} roughness={.18} clearcoat={1}/></RoundedBox>
+  <RoundedBox args={[1.60,3.27,.035]} radius={.15} smoothness={4} position={[0,0,.105]}><meshPhysicalMaterial color="#02060D" metalness={.18} roughness={.1}/></RoundedBox>
+  <mesh position={[.865,.45,0]}><boxGeometry args={[.035,.44,.07]}/><meshStandardMaterial color="#9DA4B2" metalness={1} roughness={.2}/></mesh>
+  <mesh position={[-.865,.65,0]}><boxGeometry args={[.035,.3,.07]}/><meshStandardMaterial color="#9DA4B2" metalness={1} roughness={.2}/></mesh>
   <PhoneDisplay stage={stage} query={query}/>
-  <mesh position={[0,1.44,.145]} rotation={[0,0,Math.PI/2]}><capsuleGeometry args={[.035,.28,4,12]}/><meshBasicMaterial color="#020807"/></mesh>
+  <mesh position={[0,1.44,.145]} rotation={[0,0,Math.PI/2]}><capsuleGeometry args={[.035,.28,4,12]}/><meshBasicMaterial color="#020408"/></mesh>
  </>;
 }
 
@@ -113,14 +113,14 @@ function World({stage,reducedMotion,query}:{stage:number;reducedMotion:boolean;q
   if(particles.current&&!reducedMotion)particles.current.rotation.y=state.clock.elapsedTime*.012;
  });
  return <>
-  <color attach="background" args={['#061c16']}/><fog attach="fog" args={['#061c16',12,22]}/>
-  <ambientLight intensity={.65}/><directionalLight position={[3,7,5]} intensity={3} color="#edffe2" castShadow shadow-mapSize={[1024,1024]} shadow-bias={-.0008}/><pointLight position={[-4,2,2]} color="#88dec4" intensity={12} distance={10}/><pointLight position={[4,2,-1]} color="#a39eea" intensity={9} distance={9}/>
-  <Environment resolution={128} frames={1}><Lightformer form="rect" intensity={3} position={[0,5,-2]} rotation={[Math.PI/2,0,0]} scale={[10,3,1]}/><Lightformer form="rect" intensity={3} color="#c0efca" position={[-5,1,2]} rotation={[0,Math.PI/2,0]} scale={[4,6,1]}/><Lightformer form="rect" intensity={2} color="#a6a2d9" position={[5,2,1]} rotation={[0,-Math.PI/2,0]} scale={[3,5,1]}/></Environment>
+  <color attach="background" args={['#0B1830']}/><fog attach="fog" args={['#0B1830',12,22]}/>
+  <ambientLight intensity={.65}/><directionalLight position={[3,7,5]} intensity={3} color="#E2ECFF" castShadow shadow-mapSize={[1024,1024]} shadow-bias={-.0008}/><pointLight position={[-4,2,2]} color="#88A5DE" intensity={12} distance={10}/><pointLight position={[4,2,-1]} color="#a39eea" intensity={9} distance={9}/>
+  <Environment resolution={128} frames={1}><Lightformer form="rect" intensity={3} position={[0,5,-2]} rotation={[Math.PI/2,0,0]} scale={[10,3,1]}/><Lightformer form="rect" intensity={3} color="#C0D0EF" position={[-5,1,2]} rotation={[0,Math.PI/2,0]} scale={[4,6,1]}/><Lightformer form="rect" intensity={2} color="#a6a2d9" position={[5,2,1]} rotation={[0,-Math.PI/2,0]} scale={[3,5,1]}/></Environment>
   <group ref={city} scale={.001}><City stage={stage} reducedMotion={reducedMotion}/></group>
   <group ref={phone} position={[0,.3,.1]} rotation={[0,-.13,-.055]}><Phone stage={stage} query={query}/></group>
   <LocationPin ref={pin} scale={.001}/><LocationPin ref={secondPin} scale={.001}/>
-  <points ref={particles}><bufferGeometry><bufferAttribute attach="attributes-position" args={[dust,3]}/></bufferGeometry><pointsMaterial color="#c2dfcc" size={.017} transparent opacity={.36} sizeAttenuation depthWrite={false}/></points>
-  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-1.55,0]} receiveShadow><planeGeometry args={[80,80]}/><meshStandardMaterial color="#061c16" roughness={.4} metalness={.25}/></mesh>
+  <points ref={particles}><bufferGeometry><bufferAttribute attach="attributes-position" args={[dust,3]}/></bufferGeometry><pointsMaterial color="#C2CCDF" size={.017} transparent opacity={.36} sizeAttenuation depthWrite={false}/></points>
+  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-1.55,0]} receiveShadow><planeGeometry args={[80,80]}/><meshStandardMaterial color="#0B1830" roughness={.4} metalness={.25}/></mesh>
  </>;
 }
 

@@ -31,7 +31,7 @@ export default function MobileBottomNav() {
             }`}
           >
             {item.label === 'Reels' && (
-              <span className="absolute top-0 right-1.5 w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping" />
+              <span className="absolute top-0 right-1.5 w-1.5 h-1.5 rounded-full bg-blue-500 animate-ping" />
             )}
             <Icon className={`w-5 h-5 ${isActive ? 'stroke-[2.5]' : 'stroke-2'}`} />
             <span className={`text-[10px] mt-0.5 ${isActive ? 'font-bold' : 'font-medium'}`}>

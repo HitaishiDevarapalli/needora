@@ -113,7 +113,7 @@ export default function ServicesDirectoryClient() {
         </div>
       )}
 
-      {dbConnected === false && <p role="alert" className="mb-5 text-red-700">Unable to load current services. Please try again.</p>}
+      {dbConnected === false && <p role="alert" className="mb-5 text-blue-700">Unable to load current services. Please try again.</p>}
       {/* Breadcrumb & Title */}
       <div className="mb-6">
         <div className="flex items-center gap-3 mb-3">
@@ -133,14 +133,14 @@ export default function ServicesDirectoryClient() {
         <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
           Explore All Local Services
         </h1>
-        <p className="text-sm sm:text-base text-[#87966A] mt-2 max-w-2xl">
+        <p className="text-sm sm:text-base text-[#6A7996] mt-2 max-w-2xl">
           Verified service specialists across Nidamanuru, Vijayawada &amp; Ramavarapadu. Direct doorstep payment after inspection.
         </p>
       </div>
 
       {/* Mandatory Disclosure Notice */}
-      <div className="mb-6 flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-900">
-        <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
+      <div className="mb-6 flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-xs font-semibold text-blue-900">
+        <AlertTriangle className="h-4 w-4 shrink-0 text-blue-600" />
         <span>{MANDATORY_INSPECTION_DISCLOSURE}</span>
       </div>
 
@@ -199,11 +199,11 @@ export default function ServicesDirectoryClient() {
                   <div className="min-w-0">
                     <div className="flex items-center gap-1">
                       <h3 className="text-sm font-bold text-navy-900 truncate">{expert.name}</h3>
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#584632]0 shrink-0" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#0B1830]0 shrink-0" />
                     </div>
                     <p className="text-[11px] font-medium text-brand-600 truncate">{expert.role}</p>
                     <div className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1">
-                      <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                      <Star className="w-3 h-3 fill-blue-400 text-blue-400" />
                       <span className="font-bold text-navy-900">{expert.rating}</span>
                       <span>({expert.jobsCompleted})</span>
                     </div>
@@ -219,7 +219,7 @@ export default function ServicesDirectoryClient() {
               </div>
               <div className="mt-4 pt-3 border-t border-slate-100 space-y-2">
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="inline-flex items-center gap-1 text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full font-semibold">
+                  <span className="inline-flex items-center gap-1 text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full font-semibold">
                     <Clock className="w-3 h-3" /> {expert.availability}
                   </span>
                   <span className="font-bold text-navy-900">{expert.startingPrice}</span>
@@ -246,7 +246,7 @@ export default function ServicesDirectoryClient() {
                       href={`https://wa.me/${expert.whatsapp}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-1 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-[11px] font-semibold"
+                      className="inline-flex items-center justify-center gap-1 py-1.5 rounded-xl bg-blue-50 text-blue-700 text-[11px] font-semibold"
                     >
                       <MessageCircle className="w-3 h-3" /> WhatsApp
                     </a>
@@ -295,7 +295,7 @@ export default function ServicesDirectoryClient() {
                 </span>
               )}
               <div className="absolute bottom-3 right-3 bg-slate-900/80 backdrop-blur-xs text-white text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
-                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                <Star className="w-3.5 h-3.5 fill-blue-400 text-blue-400" />
                 <span>{serv.rating}</span>
                 <span className="text-slate-400 font-normal">({serv.reviewCount})</span>
               </div>
@@ -319,7 +319,7 @@ export default function ServicesDirectoryClient() {
                   <span className="text-[10px] text-slate-400 uppercase font-semibold block">
                     Doorstep Inspection
                   </span>
-                  <span className="text-xs font-bold text-emerald-600 flex items-center gap-1">
+                  <span className="text-xs font-bold text-blue-600 flex items-center gap-1">
                     <ShieldCheck className="w-3.5 h-3.5" /> Free Booking
                   </span>
                 </div>

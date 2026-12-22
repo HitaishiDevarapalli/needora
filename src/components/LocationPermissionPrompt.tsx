@@ -110,22 +110,22 @@ export default function LocationPermissionPrompt() {
       aria-labelledby="needora-loc-prompt-title"
       className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 z-[95] flex justify-center sm:justify-end pointer-events-none"
     >
-      <div className="pointer-events-auto w-full max-w-[360px] rounded-3xl bg-white border border-[#584632]/15 shadow-[0_24px_60px_-24px_rgba(88,70,50,0.35)] overflow-hidden">
-        <div className="h-1 w-full bg-gradient-to-r from-[#584632] via-[#C8792C] to-[#F4D9A0]" />
+      <div className="pointer-events-auto w-full max-w-[360px] rounded-3xl bg-white border border-[#0B1830]/15 shadow-[0_24px_60px_-24px_rgba(11, 24, 48,0.35)] overflow-hidden">
+        <div className="h-1 w-full bg-gradient-to-r from-[#0B1830] via-[#2563EB] to-[#EAF3FF]" />
         <div className="p-5 space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3">
-              <span className="w-10 h-10 rounded-2xl bg-[#FAF3E3] border border-[#C8792C]/30 flex items-center justify-center text-[#584632] shrink-0">
+              <span className="w-10 h-10 rounded-2xl bg-[#F5F8FC] border border-[#2563EB]/30 flex items-center justify-center text-[#0B1830] shrink-0">
                 <MapPin className="w-5 h-5" />
               </span>
               <div>
                 <h2
                   id="needora-loc-prompt-title"
-                  className="font-serif text-base font-bold text-[#2D2116]"
+                  className="font-serif text-base font-bold text-[#334155]"
                 >
                   Detect my location
                 </h2>
-                <p className="text-xs leading-relaxed text-[#6E5A47] mt-0.5">
+                <p className="text-xs leading-relaxed text-[#64748B] mt-0.5">
                   Allow while visiting to find nearby verified shops, products &amp; home experts.
                 </p>
               </div>
@@ -134,14 +134,14 @@ export default function LocationPermissionPrompt() {
               type="button"
               onClick={dismiss}
               aria-label="Close location prompt"
-              className="p-1 rounded-full text-[#6E5A47] hover:bg-[#FAF3E3] hover:text-[#584632] cursor-pointer transition"
+              className="p-1 rounded-full text-[#64748B] hover:bg-[#F5F8FC] hover:text-[#0B1830] cursor-pointer transition"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
           {error && (
-            <p className="text-[11px] font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+            <p className="text-[11px] font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-xl px-3 py-2">
               {error}
             </p>
           )}
@@ -151,7 +151,7 @@ export default function LocationPermissionPrompt() {
               type="button"
               onClick={allowAndDetect}
               disabled={detecting}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#584632] hover:bg-[#3E3021] text-white px-4 py-2.5 text-xs font-bold shadow-sm disabled:opacity-60 cursor-pointer transition"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0B1830] hover:bg-[#0B1830] text-white px-4 py-2.5 text-xs font-bold shadow-sm disabled:opacity-60 cursor-pointer transition"
             >
               {detecting ? (
                 <>
@@ -169,7 +169,7 @@ export default function LocationPermissionPrompt() {
               type="button"
               onClick={dismiss}
               disabled={detecting}
-              className="rounded-xl border border-[#584632]/20 bg-[#FAF3E3]/70 hover:bg-[#FAF3E3] text-[#584632] px-3.5 py-2.5 text-xs font-semibold cursor-pointer transition"
+              className="rounded-xl border border-[#0B1830]/20 bg-[#F5F8FC]/70 hover:bg-[#F5F8FC] text-[#0B1830] px-3.5 py-2.5 text-xs font-semibold cursor-pointer transition"
             >
               Not now
             </button>

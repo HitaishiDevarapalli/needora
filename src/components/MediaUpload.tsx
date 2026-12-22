@@ -56,11 +56,11 @@ export default function MediaUpload({
 
   return (
     <div className="space-y-1.5">
-      <div className="text-xs font-semibold text-[#182b2a] flex items-center gap-1.5">
+      <div className="text-xs font-semibold text-[#142C50] flex items-center gap-1.5">
         {purpose === 'kyc' ? (
-          <ShieldCheck className="w-3.5 h-3.5 text-[#584632]" />
+          <ShieldCheck className="w-3.5 h-3.5 text-[#0B1830]" />
         ) : (
-          <ImageIcon className="w-3.5 h-3.5 text-[#584632]" />
+          <ImageIcon className="w-3.5 h-3.5 text-[#0B1830]" />
         )}
         <span>{title}</span>
       </div>
@@ -69,12 +69,12 @@ export default function MediaUpload({
         htmlFor={inputId}
         className={`flex items-center justify-between gap-3 rounded-xl border border-dashed px-3.5 py-2.5 text-xs transition cursor-pointer ${
           busy
-            ? 'border-[#584632]/40 bg-[#f5f4ec] opacity-80'
+            ? 'border-[#0B1830]/40 bg-[#F5F8FC] opacity-80'
             : error
-              ? 'border-[#d6a496] bg-[#fdf4f1] hover:bg-[#faf0ec]'
+              ? 'border-[#96ABD6] bg-[#F1F5FD] hover:bg-[#ECF1FA]'
               : success
-                ? 'border-[#96b89e] bg-[#eef5ea] hover:bg-[#e5efe0]'
-                : 'border-[#cbd3c1] bg-white hover:border-[#584632] hover:bg-[#faf9f5]'
+                ? 'border-[#96A1B8] bg-[#EAEEF5] hover:bg-[#E0E5EF]'
+                : 'border-[#C1C7D3] bg-white hover:border-[#0B1830] hover:bg-[#F5F8FC]'
         }`}
       >
         <input
@@ -92,38 +92,38 @@ export default function MediaUpload({
 
         <div className="flex items-center gap-2.5 min-w-0">
           {busy ? (
-            <Loader2 className="w-4 h-4 animate-spin text-[#584632] shrink-0" />
+            <Loader2 className="w-4 h-4 animate-spin text-[#0B1830] shrink-0" />
           ) : success ? (
-            <CheckCircle2 className="w-4 h-4 text-[#584632] shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-[#0B1830] shrink-0" />
           ) : error ? (
-            <XCircle className="w-4 h-4 text-[#a24a35] shrink-0" />
+            <XCircle className="w-4 h-4 text-[#2663DC] shrink-0" />
           ) : purpose === 'kyc' ? (
-            <FileText className="w-4 h-4 text-[#687761] shrink-0" />
+            <FileText className="w-4 h-4 text-[#64748B] shrink-0" />
           ) : (
-            <UploadCloud className="w-4 h-4 text-[#687761] shrink-0" />
+            <UploadCloud className="w-4 h-4 text-[#64748B] shrink-0" />
           )}
 
           <div className="min-w-0">
-            <div className="font-semibold text-[#182b2a] truncate">
+            <div className="font-semibold text-[#142C50] truncate">
               {busy
                 ? `Uploading ${fileName}…`
                 : fileName && success
                   ? fileName
                   : 'Choose file to upload'}
             </div>
-            <div className="text-[11px] text-[#687761]">
+            <div className="text-[11px] text-[#64748B]">
               {purpose === 'kyc' ? 'PDF, JPG, PNG, WebP · up to 10 MB' : 'JPG, PNG, WebP · up to 10 MB'}
             </div>
           </div>
         </div>
 
-        <span className="shrink-0 rounded-lg bg-[#584632] px-2.5 py-1 text-[11px] font-semibold text-white">
+        <span className="shrink-0 rounded-lg bg-[#0B1830] px-2.5 py-1 text-[11px] font-semibold text-white">
           {success ? 'Replace' : 'Browse'}
         </span>
       </label>
 
       {success && (
-        <div role="status" className="flex items-center justify-between gap-2 text-[11px] font-medium text-[#584632]">
+        <div role="status" className="flex items-center justify-between gap-2 text-[11px] font-medium text-[#0B1830]">
           <span>
             {purpose === 'kyc'
               ? 'Saved privately. Only you and authorized reviewers can open it.'
@@ -137,7 +137,7 @@ export default function MediaUpload({
                 setFileName('');
                 onCleared();
               }}
-              className="text-[#a24a35] hover:underline font-semibold cursor-pointer"
+              className="text-[#2663DC] hover:underline font-semibold cursor-pointer"
             >
               Remove
             </button>
@@ -146,7 +146,7 @@ export default function MediaUpload({
       )}
 
       {error && (
-        <p role="alert" className="text-[11px] font-semibold text-[#a24a35]">
+        <p role="alert" className="text-[11px] font-semibold text-[#2663DC]">
           {error}
         </p>
       )}

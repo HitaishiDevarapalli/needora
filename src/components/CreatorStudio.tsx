@@ -172,58 +172,58 @@ export default function CreatorStudio({ embedded = false, returnTo, partnerKind,
   };
 
   return (
-    <div className={embedded ? 'text-[#182b2a]' : 'premium-site min-h-screen bg-[#faf9f5] text-[#182b2a] flex flex-col'}>
+    <div className={embedded ? 'text-[#142C50]' : 'premium-site min-h-screen bg-[#F5F8FC] text-[#142C50] flex flex-col'}>
       {!embedded && <Header />}
 
       <ContentTag className={embedded ? 'space-y-6' : 'flex-1 max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8'}>
         {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-xs text-[#687761] mb-4">
-          <Link href={returnTo || '/explore'} className="hover:text-[#584632] flex items-center gap-1">
+        <div className="flex items-center gap-2 text-xs text-[#64748B] mb-4">
+          <Link href={returnTo || '/explore'} className="hover:text-[#0B1830] flex items-center gap-1">
             <ArrowLeft className="w-3.5 h-3.5" /> {returnTo ? 'Back to your reels' : 'Back to Discover'}
           </Link>
           <span>/</span>
-          <span className="text-[#182b2a] font-semibold">Publish &amp; Upload</span>
+          <span className="text-[#142C50] font-semibold">Publish &amp; Upload</span>
         </div>
 
         {/* Page Title */}
         <div className="mb-6">
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#182b2a] tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#142C50] tracking-tight">
             Needora Creator &amp; Merchant Studio
           </h1>
-          <p className="text-sm text-[#687761] mt-1">
+          <p className="text-sm text-[#64748B] mt-1">
             Publish promotional videos or local business announcements directly to Customer Reels and Discover for free.
           </p>
         </div>
 
         {/* Tab Switcher */}
         {isPartner === false ? (
-          <div className="rounded-3xl border border-[#e5e7df] bg-white p-8 text-center space-y-4">
-            <div className="mx-auto w-12 h-12 rounded-2xl bg-[#eef3e8] text-[#584632] flex items-center justify-center">
+          <div className="rounded-3xl border border-[#CBD5E1] bg-white p-8 text-center space-y-4">
+            <div className="mx-auto w-12 h-12 rounded-2xl bg-[#F5F8FC] text-[#0B1830] flex items-center justify-center">
               <Store className="w-6 h-6" />
             </div>
-            <h2 className="text-xl font-bold text-[#182b2a]">Partner Workspace Only</h2>
-            <p className="text-sm text-[#687761] max-w-md mx-auto">
+            <h2 className="text-xl font-bold text-[#142C50]">Partner Workspace Only</h2>
+            <p className="text-sm text-[#64748B] max-w-md mx-auto">
               Only verified Retailer Partners and Service Partners can upload reels to Needora. Customer accounts can browse, save, and share reels directly on the Reels page.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <Link href="/videos" className="px-5 py-2.5 rounded-xl bg-[#584632] text-white text-sm font-semibold">
+              <Link href="/videos" className="px-5 py-2.5 rounded-xl bg-[#0B1830] text-white text-sm font-semibold">
                 Watch Local Reels
               </Link>
-              <Link href="/profile/become-merchant" className="px-5 py-2.5 rounded-xl border border-[#dce1d2] text-sm font-semibold text-[#182b2a]">
+              <Link href="/profile/become-merchant" className="px-5 py-2.5 rounded-xl border border-[#CBD5E1] text-sm font-semibold text-[#142C50]">
                 Register as Partner
               </Link>
             </div>
           </div>
         ) : (
         <>
-        <div className="flex items-center gap-3 border-b border-[#e5e7df] pb-4 mb-8">
+        <div className="flex items-center gap-3 border-b border-[#CBD5E1] pb-4 mb-8">
           <button
             type="button"
             onClick={() => setActiveTab('video')}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
               activeTab === 'video'
-                ? 'bg-[#584632] text-white shadow-xs'
-                : 'bg-white text-[#182b2a] hover:bg-[#f5f4ec] border border-[#e5e7df]'
+                ? 'bg-[#0B1830] text-white shadow-xs'
+                : 'bg-white text-[#142C50] hover:bg-[#F5F8FC] border border-[#CBD5E1]'
             }`}
           >
             <Video className="w-4 h-4" />
@@ -235,8 +235,8 @@ export default function CreatorStudio({ embedded = false, returnTo, partnerKind,
             onClick={() => setActiveTab('post')}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
               activeTab === 'post'
-                ? 'bg-[#584632] text-white shadow-xs'
-                : 'bg-white text-[#182b2a] hover:bg-[#f5f4ec] border border-[#e5e7df]'
+                ? 'bg-[#0B1830] text-white shadow-xs'
+                : 'bg-white text-[#142C50] hover:bg-[#F5F8FC] border border-[#CBD5E1]'
             }`}
           >
             <Sparkles className="w-4 h-4" />
@@ -245,7 +245,7 @@ export default function CreatorStudio({ embedded = false, returnTo, partnerKind,
 
           {!embedded && (          <Link
             href="/profile/become-merchant"
-            className="ml-auto hidden sm:flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-[#584632] hover:bg-[#edf0e8] rounded-xl transition-colors"
+            className="ml-auto hidden sm:flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-[#0B1830] hover:bg-[#F5F8FC] rounded-xl transition-colors"
           >
             <Store className="w-4 h-4" />
             <span>Partner Onboarding &rarr;</span>
@@ -257,7 +257,7 @@ export default function CreatorStudio({ embedded = false, returnTo, partnerKind,
           <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs">
             {videoSuccess ? (
               <div className="py-12 text-center">
-                <CheckCircle className="w-16 h-16 text-[#584632]0 mx-auto mb-4 animate-bounce" />
+                <CheckCircle className="w-16 h-16 text-[#0B1830]0 mx-auto mb-4 animate-bounce" />
                 <h2 className="text-xl font-bold text-slate-900 mb-2">Video Uploaded Successfully!</h2>
                 <p className="text-xs text-slate-500">{returnTo ? 'Returning to your reels…' : 'Redirecting to Needora Video Reels player…'}</p>
               </div>
@@ -271,7 +271,7 @@ export default function CreatorStudio({ embedded = false, returnTo, partnerKind,
                 </div>
 
                 {videoError && (
-                  <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl flex items-center gap-2">
+                  <div className="p-3 bg-blue-50 border border-blue-200 text-blue-700 text-xs rounded-xl flex items-center gap-2">
                     <AlertCircle className="w-4 h-4 shrink-0" />
                     <span>{videoError}</span>
                   </div>
@@ -280,7 +280,7 @@ export default function CreatorStudio({ embedded = false, returnTo, partnerKind,
                 {/* Video File Picker */}
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-2">
-                    Video File <span className="text-rose-500">*</span>
+                    Video File <span className="text-blue-500">*</span>
                   </label>
                   <label className="border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-2xl p-6 flex flex-col items-center justify-center cursor-pointer transition-colors bg-slate-50 hover:bg-blue-50/30">
                     <input
@@ -306,7 +306,7 @@ export default function CreatorStudio({ embedded = false, returnTo, partnerKind,
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">
-                      Business / Merchant Name <span className="text-rose-500">*</span>
+                      Business / Merchant Name <span className="text-blue-500">*</span>
                     </label>
                     <input
                       type="text"
@@ -319,7 +319,7 @@ export default function CreatorStudio({ embedded = false, returnTo, partnerKind,
 
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">
-                      Category <span className="text-rose-500">*</span>
+                      Category <span className="text-blue-500">*</span>
                     </label>
                     <select
                       value={videoCategory}
@@ -335,7 +335,7 @@ export default function CreatorStudio({ embedded = false, returnTo, partnerKind,
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Video Title <span className="text-rose-500">*</span>
+                    Video Title <span className="text-blue-500">*</span>
                   </label>
                   <input
                     type="text"
@@ -361,7 +361,7 @@ export default function CreatorStudio({ embedded = false, returnTo, partnerKind,
 
                 <button
                   type="submit" disabled={saving}
-                  className="w-full py-3 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl shadow-sm transition-all"
+                  className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-sm transition-all"
                 >
                   Publish Video to Needora Reels
                 </button>
@@ -375,7 +375,7 @@ export default function CreatorStudio({ embedded = false, returnTo, partnerKind,
           <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs">
             {postSuccess ? (
               <div className="py-12 text-center">
-                <CheckCircle className="w-16 h-16 text-[#584632]0 mx-auto mb-4 animate-bounce" />
+                <CheckCircle className="w-16 h-16 text-[#0B1830]0 mx-auto mb-4 animate-bounce" />
                 <h2 className="text-xl font-bold text-slate-900 mb-2">Update Published Successfully!</h2>
                 <p className="text-xs text-slate-500">Redirecting to Needora Community Feed...</p>
               </div>
@@ -389,7 +389,7 @@ export default function CreatorStudio({ embedded = false, returnTo, partnerKind,
                 </div>
 
                 {postError && (
-                  <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl flex items-center gap-2">
+                  <div className="p-3 bg-blue-50 border border-blue-200 text-blue-700 text-xs rounded-xl flex items-center gap-2">
                     <AlertCircle className="w-4 h-4 shrink-0" />
                     <span>{postError}</span>
                   </div>
@@ -398,14 +398,14 @@ export default function CreatorStudio({ embedded = false, returnTo, partnerKind,
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">
-                      Business Name <span className="text-rose-500">*</span>
+                      Business Name <span className="text-blue-500">*</span>
                     </label>
                     <input
                       type="text"
                       value={postBusinessName}
                       onChange={(e) => setPostBusinessName(e.target.value)}
                       placeholder="e.g. Apex Electricals"
-                      className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
 
@@ -418,21 +418,21 @@ export default function CreatorStudio({ embedded = false, returnTo, partnerKind,
                       value={postAuthorName}
                       onChange={(e) => setPostAuthorName(e.target.value)}
                       placeholder="e.g. Ramesh (Proprietor)"
-                      className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Announcement / Post Content <span className="text-rose-500">*</span>
+                    Announcement / Post Content <span className="text-blue-500">*</span>
                   </label>
                   <textarea
                     rows={4}
                     value={postContent}
                     onChange={(e) => setPostContent(e.target.value)}
                     placeholder="Write your announcement or store offer here..."
-                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                   />
                 </div>
 
@@ -440,14 +440,14 @@ export default function CreatorStudio({ embedded = false, returnTo, partnerKind,
                   <label className="block text-xs font-bold text-slate-700 mb-2">
                     Attach Image (Optional)
                   </label>
-                  <label className="border-2 border-dashed border-slate-300 hover:border-indigo-500 rounded-2xl p-4 flex flex-col items-center justify-center cursor-pointer transition-colors bg-slate-50">
+                  <label className="border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-2xl p-4 flex flex-col items-center justify-center cursor-pointer transition-colors bg-slate-50">
                     <input
                       type="file"
                       accept="image/*"
                       onChange={handleImageSelect}
                       className="hidden"
                     />
-                    <ImageIcon className="w-6 h-6 text-indigo-600 mb-1" />
+                    <ImageIcon className="w-6 h-6 text-blue-600 mb-1" />
                     <span className="text-xs font-semibold text-slate-700">Click to choose store photo</span>
                   </label>
                 </div>
@@ -460,7 +460,7 @@ export default function CreatorStudio({ embedded = false, returnTo, partnerKind,
 
                 <button
                   type="submit" disabled={saving}
-                  className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-sm transition-all"
+                  className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-sm transition-all"
                 >
                   Publish Announcement
                 </button>

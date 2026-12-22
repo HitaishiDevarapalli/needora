@@ -68,7 +68,7 @@ export default function Footer() {
             <h3>The good things, in your inbox.</h3>
             <p>Curated neighbourhood arrivals, local artisan stories, and member offers.</p>
             {saved ? (
-              <p role="status" className="inline-flex items-center gap-2 text-[#584632] font-semibold">
+              <p role="status" className="inline-flex items-center gap-2 text-[#0B1830] font-semibold">
                 <Check size={16} /> You’re on the list. Thank you.
               </p>
             ) : (

@@ -119,7 +119,7 @@ export default function CustomerOnboardProfilePage() {
               />
             </div>
             {touched && nameErr && (
-              <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-red-600">
+              <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-blue-600">
                 <AlertCircle className="h-3.5 w-3.5" />
                 {nameErr}
               </p>
@@ -150,7 +150,7 @@ export default function CustomerOnboardProfilePage() {
           </div>
 
           {error && (
-            <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+            <p className="rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-medium text-blue-700">
               {error}
             </p>
           )}

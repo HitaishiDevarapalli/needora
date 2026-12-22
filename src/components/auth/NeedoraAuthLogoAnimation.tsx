@@ -80,11 +80,11 @@ export default function NeedoraAuthLogoAnimation() {
         Math.cos(Math.PI * 0.82) * r,
         Math.sin(Math.PI * 0.82) * r
       );
-      g.fillStyle = '#C8792C';
+      g.fillStyle = '#2563EB';
       g.fill();
       g.beginPath();
       g.arc(0, 0, r * 0.38, 0, TAU);
-      g.fillStyle = '#F4D9A0';
+      g.fillStyle = '#EAF3FF';
       g.fill();
       g.restore();
     };
@@ -143,24 +143,24 @@ export default function NeedoraAuthLogoAnimation() {
 
     const building = (x: number, w: number, h: number, sign: string) => {
       const y = 870 - h;
-      g.fillStyle = '#fbf1da';
+      g.fillStyle = '#DAE5FB';
       g.fillRect(x, y, w, h);
       g.strokeRect(x, y, w, h);
       g.strokeRect(x - 8, y - 18, w + 16, 18);
       for (let k = 0; k < 6; k++) {
-        g.fillStyle = k % 2 ? '#F4D9A0' : '#C8792C';
+        g.fillStyle = k % 2 ? '#EAF3FF' : '#2563EB';
         g.fillRect(x + (k * w) / 6, y + 66, w / 6, 28);
       }
       g.strokeRect(x + 22, y + 120, w * 0.35, h - 150);
       g.strokeRect(x + w * 0.62, y + 120, w * 0.22, h - 120);
-      text(sign, x + w / 2, y + 48, 34, '#584632');
+      text(sign, x + w / 2, y + 48, 34, '#0B1830');
     };
 
     const scene = (t: number) => {
-      g.fillStyle = '#fbf3e2';
+      g.fillStyle = '#F5F8FC';
       g.fillRect(0, 0, 1600, 1000);
       g.lineWidth = 2;
-      g.strokeStyle = 'rgba(88,70,50,.25)';
+      g.strokeStyle = 'rgba(11, 24, 48,.25)';
       [120, 210, 160, 280, 190, 330, 150, 250, 200, 300, 170, 230, 140, 260, 180, 220].forEach((h, i) => {
         const x = i * 100 + 8;
         const y = 870 - h * 1.25;
@@ -170,7 +170,7 @@ export default function NeedoraAuthLogoAnimation() {
         g.lineTo(x + 35, y - 35);
         g.stroke();
       });
-      g.strokeStyle = '#584632';
+      g.strokeStyle = '#0B1830';
       g.lineWidth = 3;
       (
         [
@@ -199,14 +199,14 @@ export default function NeedoraAuthLogoAnimation() {
         g.save();
         g.translate(cx, 850);
         g.scale(2.2, 2.2);
-        g.fillStyle = '#C8792C';
+        g.fillStyle = '#2563EB';
         g.fill(carIcon[1]);
         g.restore();
       }
       [-38, 38].forEach((dx) => {
         g.beginPath();
         g.arc(cx + dx, 898, 14, 0, TAU);
-        g.fillStyle = '#3d2e21';
+        g.fillStyle = '#212A3D';
         g.fill();
       });
 
@@ -219,10 +219,10 @@ export default function NeedoraAuthLogoAnimation() {
         const R = i === 2 ? 100 : 72;
         g.beginPath();
         g.arc(0, 0, R, 0, TAU);
-        g.fillStyle = '#fffaf0';
+        g.fillStyle = '#F5F8FC';
         g.fill();
         g.lineWidth = 4;
-        g.strokeStyle = i % 2 ? '#584632' : '#C8792C';
+        g.strokeStyle = i % 2 ? '#0B1830' : '#2563EB';
         g.stroke();
         if (i === 2) {
           pin(0, 58, 40, 1);
@@ -236,7 +236,7 @@ export default function NeedoraAuthLogoAnimation() {
         }
         g.restore();
       });
-      text('Discover what’s nearby', 800, 500, 58, '#584632');
+      text('Discover what’s nearby', 800, 500, 58, '#0B1830');
     };
 
     let lastPhase = '';
@@ -251,7 +251,7 @@ export default function NeedoraAuthLogoAnimation() {
       }
       g.clearRect(0, 0, 1600, 1000);
       if (t < 9.9) {
-        g.fillStyle = '#fbf3e2';
+        g.fillStyle = '#F5F8FC';
         g.fillRect(0, 0, 1600, 1000);
         const m = ease(seg(t, 3.6, 5));
         if (t > 4) {
@@ -259,7 +259,7 @@ export default function NeedoraAuthLogoAnimation() {
           scene(t);
           g.globalAlpha = 1;
         }
-        g.fillStyle = '#584632';
+        g.fillStyle = '#0B1830';
         g.globalAlpha = 1 - seg(t, 4.6, 5.2);
         for (const q of D) {
           const k = 1 - Math.pow(1 - clamp((t - q.d) / 1.3), 3);
@@ -279,29 +279,29 @@ export default function NeedoraAuthLogoAnimation() {
           g.beginPath();
           g.rect(0, 0, 1600, 1000);
           g.arc(800, 500, 950 * (1 - c), 0, TAU, true);
-          g.fillStyle = '#584632';
+          g.fillStyle = '#0B1830';
           g.fill();
         }
       } else {
-        g.fillStyle = '#584632';
+        g.fillStyle = '#0B1830';
         g.fillRect(0, 0, 1600, 1000);
         const o = ease(seg(t, 10.4, 11.6));
         g.save();
         g.beginPath();
         g.arc(800, 500, 950 * o, 0, TAU);
         g.clip();
-        g.fillStyle = '#F4D9A0';
+        g.fillStyle = '#EAF3FF';
         g.fillRect(0, 0, 1600, 1000);
         const w = word(360, 590);
         const z = 0.85 + 0.15 * ease(seg(t, 10.6, 12.2));
         g.translate(800, 500);
         g.scale(z, z);
         g.translate(-800, -500);
-        letters(w, '#584632');
+        letters(w, '#0B1830');
         const fall = back(seg(t, 11.4, 12.2));
         if (t > 11.4) pin(w.pin, w.y + 8 - (1 - fall) * 500, 92, 1);
         g.globalAlpha = seg(t, 12.3, 13);
-        text('Discover what’s nearby', 800, 780, 64, '#584632', 500);
+        text('Discover what’s nearby', 800, 780, 64, '#0B1830', 500);
         g.restore();
         g.globalAlpha = 1;
       }

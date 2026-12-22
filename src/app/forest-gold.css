@@ -1,14 +1,14 @@
 
 /* Shared by the storefront and the four portal shells. */
 .needora-site {
-  --nd-night:#061d15;
-  --nd-panel:#102e22;
-  --nd-raised:#193b2c;
-  --nd-ivory:#fffaf0;
-  --nd-secondary:#c7d4c7;
-  --nd-gold:#efcb77;
-  --nd-border:#95814680;
-  --nd-gold-fill:linear-gradient(115deg,#fff0bc 0%,#efc872 56%,#c99738 100%);
+  --nd-night:#060E1D;
+  --nd-panel:#101A2E;
+  --nd-raised:#19243B;
+  --nd-ivory:#F5F8FC;
+  --nd-secondary:#C7CBD4;
+  --nd-gold:#779FEF;
+  --nd-border:#46609580;
+  --nd-gold-fill:linear-gradient(115deg,#BCD2FF 0%,#729CEF 56%,#3868C9 100%);
   --nd-charcoal:var(--nd-ivory);--nd-beige:var(--nd-night);--nd-sage:var(--nd-raised);
   --nd-olive:var(--nd-secondary);--nd-brown:var(--nd-gold);
   --needora-bg-light:var(--nd-night);--needora-text-primary:var(--nd-ivory);
@@ -21,50 +21,50 @@
   --premium-sage:var(--nd-panel);--premium-cream:var(--nd-raised);--premium-brown:var(--nd-gold);
   background:var(--nd-night);color:var(--nd-ivory);
 }
-.needora-site .site-utility {background:#04160f;color:#f2f5e9;border-bottom:1px solid var(--nd-border)}
+.needora-site .site-utility {background:#040A16;color:#E9EDF5;border-bottom:1px solid var(--nd-border)}
 .needora-site .site-utility .premium-container {height:auto;min-height:38px;gap:12px;padding-block:6px}
-.needora-site .live-dot {background:#efc468;box-shadow:0 0 10px #eabb5c66}
+.needora-site .live-dot {background:#6895EF;box-shadow:0 0 10px #5C8BEA66}
 .portal-shortcuts {display:flex;align-items:center;justify-content:flex-end;gap:clamp(10px,2vw,30px);font-weight:600}
 .needora-site .site-utility .portal-shortcuts a {white-space:nowrap}
-.needora-site .premium-header {background:#092217;color:var(--nd-ivory);border-color:var(--nd-border)}
+.needora-site .premium-header {background:#091122;color:var(--nd-ivory);border-color:var(--nd-border)}
 .needora-site .premium-header :is(.desktop-navigation a,.header-icon,.header-location,.header-location strong,.header-account) {color:var(--nd-ivory)}
 .needora-site .premium-header :is(.desktop-navigation a:hover,.header-location svg,.desktop-navigation a.active) {color:var(--nd-gold)}
 .needora-site :is(.brand-link,.premium-footer,.auth-mobile-brand,.admin-brand) span[style] {color:var(--nd-ivory)!important}
-.needora-site :is(.brand-link,.premium-footer,.admin-brand,.auth-mobile-brand) .needora-pin-body>path {fill:#79e6aa}
+.needora-site :is(.brand-link,.premium-footer,.admin-brand,.auth-mobile-brand) .needora-pin-body>path {fill:#799DE6}
 .needora-site :is(.brand-link,.premium-footer,.admin-brand,.auth-mobile-brand) .needora-pin-body>circle {fill:var(--nd-night)}
 .needora-site :is(.premium-button,.header-sign-in,.auth-submit,.nd-3d-gold-btn,.nd-3d-btn,.footer-newsletter button),
 .needora-site .workspace-actions .nd-3d-gold-btn {
-  color:#102319;background:var(--nd-gold-fill);border:1px solid #ecd393;
-  border-radius:99px;box-shadow:0 3px 0 #795a27,0 8px 16px -10px #ebc47188;
+  color:#0B1830;background:var(--nd-gold-fill);border:1px solid #93B1EC;
+  border-radius:99px;box-shadow:0 3px 0 #274279,0 8px 16px -10px #719AEB88;
 }
-.needora-site :is(.premium-button,.header-sign-in,.auth-submit,.nd-3d-gold-btn):hover {color:#102319;filter:brightness(1.07)}
-.needora-site :focus-visible {outline:3px solid #f1c665;outline-offset:3px}
+.needora-site :is(.premium-button,.header-sign-in,.auth-submit,.nd-3d-gold-btn):hover {color:#0B1830;filter:brightness(1.07)}
+.needora-site :focus-visible {outline:3px solid #6594F1;outline-offset:3px}
 .needora-site :is(.mobile-navigation,.account-menu,.directory-filters,.listing-card,.premium-empty,.local-empty,.auth-form-side,.admin-topbar,.admin-panel,.nd-3d-card,.nd-3d-surface,.admin-stat-grid>button) {
   background:var(--nd-panel);color:var(--nd-ivory);border-color:var(--nd-border);
 }
 .needora-site :is(.directory-page,.local-edit-section,.discovery-stories,.how-local-works,.premium-partner,.admin-frame,.admin-main) {background:var(--nd-night);color:var(--nd-ivory)}
-.needora-site :is(.premium-footer,.admin-sidebar,.nd-3d-sidebar,.auth-story,.directory-local-note) {background:linear-gradient(130deg,#0d2b1e,#051c14);color:var(--nd-ivory);border-color:var(--nd-border)}
+.needora-site :is(.premium-footer,.admin-sidebar,.nd-3d-sidebar,.auth-story,.directory-local-note) {background:linear-gradient(130deg,#0D172B,#050D1C);color:var(--nd-ivory);border-color:var(--nd-border)}
 .needora-site :is(.section-heading h2,.how-local-works h2,.how-local-works h3,.listing-details h3,.listing-bottom strong,.premium-empty h3,.directory-intro h1,.footer-grid h3,.auth-form-content h1,.admin-panel h2,.workspace-scene h1) {color:var(--nd-ivory)}
 .needora-site :is(.section-heading p,.directory-intro p,.directory-toolbar,.directory-breadcrumb,.directory-filters label,.listing-details p,.how-local-works p,.auth-description,.auth-switch,.auth-legal,.footer-grid nav a,.footer-grid p,.footer-bottom,.workspace-identity p,.admin-stat-title) {color:var(--nd-secondary)}
 .needora-site :is(.eyebrow,.text-arrow,.how-local-works h2 em,.listing-meta,.listing-action,.auth-text-link,.workspace-label,.admin-workspace-label,.directory-filter-heading,.footer-grid nav a:hover) {color:var(--nd-gold)}
 .needora-site :is(.editorial-tabs button,.directory-filter-toggle,.directory-toolbar select,.directory-filters select,.account-menu a,.mobile-navigation a,.workspace-tag,.google-sign-in-button) {background:var(--nd-panel);border-color:var(--nd-border);color:var(--nd-ivory)}
-.needora-site :is(.editorial-tabs button.active,.admin-nav-item[aria-current=page],.nd-3d-sidebar nav a[aria-current=page]) {color:#0b2518;background:var(--nd-gold-fill)}
-.needora-site :is(.directory-search,.auth-fields input,.auth-password-field,.footer-newsletter form) {background:#fffaf0;color:#183523;border-color:#d4b36b}
-.needora-site :is(.directory-search input,.auth-fields input,.auth-password-field input,.footer-newsletter input) {color:#183523}
-.needora-site :is(.directory-search button,.listing-cart) {background:var(--nd-gold-fill);color:#102319}
+.needora-site :is(.editorial-tabs button.active,.admin-nav-item[aria-current=page],.nd-3d-sidebar nav a[aria-current=page]) {color:#0B1425;background:var(--nd-gold-fill)}
+.needora-site :is(.directory-search,.auth-fields input,.auth-password-field,.footer-newsletter form) {background:#F5F8FC;color:#182235;border-color:#6B8ED4}
+.needora-site :is(.directory-search input,.auth-fields input,.auth-password-field input,.footer-newsletter input) {color:#182235}
+.needora-site :is(.directory-search button,.listing-cart) {background:var(--nd-gold-fill);color:#0B1830}
 .needora-site .workspace-scene {border-color:var(--nd-border)}
-.needora-site .nd-workspace :is(.nd-3d-card,.admin-stat-grid>button):hover {border-color:#bea65f}
-.needora-site .workspace-emblem {color:var(--nd-gold);background:#f8d99318;border-color:var(--nd-border)}
+.needora-site .nd-workspace :is(.nd-3d-card,.admin-stat-grid>button):hover {border-color:#5F7FBE}
+.needora-site .workspace-emblem {color:var(--nd-gold);background:#93B5F818;border-color:var(--nd-border)}
 /* Older pages use utility classes for the same neutral cards and text. Keep semantic alerts and media colours. */
-.needora-site :is(.bg-white,.bg-slate-50,.bg-gray-50,.bg-cream,.bg-\[\#faf9f5\],.bg-\[\#f5f4ec\],.bg-\[\#FFF9F0\],.bg-\[\#F3EBDD\],.bg-\[\#fffefb\]) {background-color:var(--nd-panel);color:var(--nd-ivory)}
-.needora-site :is(.bg-slate-100,.bg-\[\#DDE8DC\],.bg-\[\#edf0e8\],.bg-\[\#eef3e8\]) {background-color:var(--nd-raised);color:var(--nd-ivory)}
-.needora-site :is(.text-slate-900,.text-slate-800,.text-navy-900,.text-gray-900,.text-\[\#182b2a\],.text-\[\#292D29\],.text-\[\#101A43\]) {color:var(--nd-ivory)}
-.needora-site :is(.text-slate-700,.text-slate-600,.text-slate-500,.text-gray-600,.text-\[\#687761\],.text-\[\#87966A\]) {color:var(--nd-secondary)}
-.needora-site :is(.text-brand-600,.text-\[\#183f36\],.text-\[\#244B38\],.text-\[\#FF681E\]) {color:var(--nd-gold)}
-.needora-site :is(.border-slate-200,.border-gray-200,.border-\[\#dce1d2\]) {border-color:var(--nd-border)}
+.needora-site :is(.bg-white,.bg-slate-50,.bg-gray-50,.bg-cream,.bg-\[\#F5F8FC\],.bg-\[\#F5F8FC\],.bg-\[\#F5F8FC\],.bg-\[\#F5F8FC\],.bg-\[\#FFFFFF\]) {background-color:var(--nd-panel);color:var(--nd-ivory)}
+.needora-site :is(.bg-slate-100,.bg-\[\#EAF3FF\],.bg-\[\#F5F8FC\],.bg-\[\#F5F8FC\]) {background-color:var(--nd-raised);color:var(--nd-ivory)}
+.needora-site :is(.text-slate-900,.text-slate-800,.text-navy-900,.text-gray-900,.text-\[\#142C50\],.text-\[\#262930\],.text-\[\#0B1830\]) {color:var(--nd-ivory)}
+.needora-site :is(.text-slate-700,.text-slate-600,.text-slate-500,.text-gray-600,.text-\[\#64748B\],.text-\[\#6A7996\]) {color:var(--nd-secondary)}
+.needora-site :is(.text-brand-600,.text-\[\#18253F\],.text-\[\#0D3076\],.text-\[\#2563EB\]) {color:var(--nd-gold)}
+.needora-site :is(.border-slate-200,.border-gray-200,.border-\[\#CBD5E1\]) {border-color:var(--nd-border)}
 .needora-site .brand-tagline-progress {display:flex;gap:9px;margin:clamp(22px,3.3vw,48px) 0 24px}
-.brand-tagline-progress i {height:5px;width:22px;background:#766d41;border-radius:20px}
-.brand-tagline-progress [data-active=true] {width:48px;background:var(--nd-gold-fill);box-shadow:0 0 12px #edbc5359}
+.brand-tagline-progress i {height:5px;width:22px;background:#415376;border-radius:20px}
+.brand-tagline-progress [data-active=true] {width:48px;background:var(--nd-gold-fill);box-shadow:0 0 12px #5386ED59}
 .needora-site .brand-taglines-hero {display:block;min-height:2.06em}
 .brand-taglines-hero>span[aria-hidden=true] {display:none}
 @media(max-width:760px) {
@@ -82,6 +82,6 @@
 
 @media(max-width:760px) {.needora-site .site-utility .utility-neighbourhood {display:none}}
 
-.needora-site :is(.bg-\[\#F5F8EF\],.bg-\[\#f5f8ef\],.bg-slate-50\/40,.bg-slate-50\/50) {background-color:var(--nd-night)}
-.needora-site :is(.text-\[\#101410\],.text-\[\#063B25\]) {color:var(--nd-ivory)}
-.needora-site ::selection {background:#ebc879;color:#102319}
+.needora-site :is(.bg-\[\#EAF3FF\],.bg-\[\#EAF3FF\],.bg-slate-50\/40,.bg-slate-50\/50) {background-color:var(--nd-night)}
+.needora-site :is(.text-\[\#101114\],.text-\[\#06183B\]) {color:var(--nd-ivory)}
+.needora-site ::selection {background:#799FEB;color:#0B1830}

@@ -76,7 +76,7 @@ export default function PremiumHome(){
             </form>
             <Actions/>
           </div>
-          <img className="home-art" src="/images/neighbourhood.webp" fetchPriority="high" width="1536" height="1024" alt="A neighbourhood market, café and repair shop on a local map"/>
+          <img className="home-art" src="/images/needora-neighbourhood-night.jpg" fetchPriority="high" width="602" height="320" alt="A lively neighbourhood at night, with shops, a pharmacy, homes and glowing local streets"/>
         </div>
       </section>
       {enabled('explore_categories') && <section className="home-discover premium-container">

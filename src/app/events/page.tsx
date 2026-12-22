@@ -48,7 +48,7 @@ export default function EventsPage() {
           </p>
         </div>
 
-        {error && <p role="alert" className="mb-4 text-red-700">{error}</p>}
+        {error && <p role="alert" className="mb-4 text-blue-700">{error}</p>}
         {!events.length && <p>No published events right now.</p>}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {events.map((evt) => {
@@ -101,7 +101,7 @@ export default function EventsPage() {
                   </div>
 
                   <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold text-emerald-700">
+                    <span className="text-[11px] font-semibold text-blue-700">
                       {evt.passesLeft ? `${evt.passesLeft} passes available` : 'Open Entry'}
                     </span>
                     <button
@@ -109,7 +109,7 @@ export default function EventsPage() {
                       onClick={() => toggleClaim(evt.id)}
                       className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                         claimed
-                          ? 'bg-emerald-600 text-white'
+                          ? 'bg-blue-600 text-white'
                           : 'bg-navy-900 hover:bg-brand-600 text-white'
                       }`}
                     >

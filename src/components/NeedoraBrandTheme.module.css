@@ -1,50 +1,50 @@
 .brand.brand {
-  --premium-ink: #584632;
-  --premium-muted: #6E5A47;
+  --premium-ink: #0B1830;
+  --premium-muted: #64748B;
   --premium-paper: #FFFFFF;
-  --premium-line: rgba(88, 70, 50, 0.16);
-  --premium-green: #584632;
-  --premium-orange: #584632;
-  --premium-sage: #FDFBF7;
+  --premium-line: rgba(11, 24, 48, 0.16);
+  --premium-green: #0B1830;
+  --premium-orange: #0B1830;
+  --premium-sage: #F5F8FC;
   --premium-cream: #FFFFFF;
-  --premium-brown: #6E5A47;
+  --premium-brown: #64748B;
   background: #FFFFFF !important;
-  color: #584632 !important;
+  color: #0B1830 !important;
 }
 
 .brand :global(.site-utility) {
   background: #FFFFFF;
-  border-bottom: 1px solid rgba(88, 70, 50, 0.16);
-  color: #6E5A47;
+  border-bottom: 1px solid rgba(11, 24, 48, 0.16);
+  color: #64748B;
 }
 
 .brand :global(.site-utility) span,
 .brand :global(.site-utility) a {
-  color: #6E5A47;
+  color: #64748B;
 }
 
 .brand :global(.site-utility) a:hover {
-  color: #584632;
+  color: #0B1830;
 }
 
 .brand :global(.live-dot) {
-  background: #584632;
+  background: #0B1830;
   box-shadow: none;
 }
 
 .brand :global(.premium-header) {
   background: rgba(255, 255, 255, 0.96);
-  border-bottom: 1px solid rgba(88, 70, 50, 0.16);
+  border-bottom: 1px solid rgba(11, 24, 48, 0.16);
   
-  box-shadow: 0 6px 20px -18px rgba(17, 24, 39, 0.14);
+  box-shadow: 0 6px 20px -18px rgba(51, 65, 85, 0.14);
 }
 
 .brand :global(.brand-link) span[style] {
-  color: #584632 !important;
+  color: #0B1830 !important;
 }
 
 .brand :global(.needora-pin-body) > path {
-  fill: #C8792C;
+  fill: #376BD4;
 }
 
 .brand :global(.needora-pin-body) > circle {
@@ -52,11 +52,11 @@
 }
 
 .brand :global(.premium-footer) span[style] {
-  color: #584632 !important;
+  color: #0B1830 !important;
 }
 
 .brand :global(.premium-footer) :global(.needora-pin-body) > path {
-  fill: #C8792C;
+  fill: #376BD4;
 }
 
 .brand :global(.premium-footer) :global(.needora-pin-body) > circle {
@@ -65,110 +65,110 @@
 
 .brand :global(.desktop-navigation) a,
 .brand :global(.header-location) strong {
-  color: #584632;
+  color: #0B1830;
 }
 
 .brand :global(.desktop-navigation) :global(.active),
 .brand :global(.desktop-navigation) a:hover {
-  color: #584632;
+  color: #0B1830;
 }
 
 .brand :global(.header-icon) {
-  color: #584632;
+  color: #0B1830;
 }
 
 .brand :global(.header-sign-in) {
-  background: linear-gradient(135deg, #D58E3C 0%, #B97226 100%) !important;
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%) !important;
   color: #FFFFFF !important;
-  border-color: rgba(244, 217, 160, 0.45) !important;
+  border-color: rgba(37, 99, 235, 0.45) !important;
   border-radius: 9999px !important;
-  box-shadow: 0 10px 22px -12px rgba(200, 121, 44, 0.65);
+  box-shadow: 0 10px 22px -12px rgba(37, 99, 235, 0.65);
 }
 
 .brand :global(.header-sign-in):hover {
-  background: linear-gradient(135deg, #C8792C 0%, #9E5E1C 100%) !important;
-  border-color: #F4D9A0 !important;
+  background: linear-gradient(135deg, #2563EB 0%, #1C479E 100%) !important;
+  border-color: #EAF3FF !important;
 }
 
 .brand :global(.header-location) small {
-  color: #6E5A47;
+  color: #64748B;
 }
 
 .brand :global(.eyebrow) {
-  color: #584632;
+  color: #0B1830;
 }
 
 .brand :global(.eyebrow.light) {
-  color: #584632;
+  color: #0B1830;
 }
 
 .brand :global(.text-arrow) {
-  color: #584632;
-  border-color: rgba(91, 70, 50, 0.35);
+  color: #0B1830;
+  border-color: rgba(11, 24, 48, 0.35);
 }
 
 .brand :global(.text-arrow):hover {
-  color: #C8792C;
-  border-color: #584632;
+  color: #2563EB;
+  border-color: #0B1830;
 }
 
 .brand :global(.section-heading) h2,
 .brand :global(.how-local-works) h2,
 .brand :global(.listing-details) h3,
 .brand :global(.premium-empty) h3 {
-  color: #584632;
+  color: #0B1830;
 }
 
 .brand :global(.how-local-works) h2 em {
-  color: #584632;
+  color: #0B1830;
 }
 
 .brand :global(.listing-cart),
 .brand :global(.premium-button),
 .brand :global(.premium-search) button {
-  background: #584632 !important;
-  border-color: #584632 !important;
+  background: #0B1830 !important;
+  border-color: #0B1830 !important;
   color: #FFFFFF !important;
-  box-shadow: 0 10px 22px -10px rgba(91, 70, 50, 0.42) !important;
+  box-shadow: 0 10px 22px -10px rgba(11, 24, 48, 0.42) !important;
 }
 
 .brand :global(.premium-button):hover,
 .brand :global(.listing-cart):hover,
 .brand :global(.premium-search) button:hover {
-  background: #C8792C !important;
-  border-color: #C8792C !important;
+  background: #2563EB !important;
+  border-color: #2563EB !important;
 }
 
 .brand :global(.listing-card) {
   background: #FFFFFF !important;
-  border-color: rgba(88, 70, 50, 0.16) !important;
-  color: #584632 !important;
-  box-shadow: 0 10px 26px -20px rgba(17, 24, 39, 0.12) !important;
+  border-color: rgba(11, 24, 48, 0.16) !important;
+  color: #0B1830 !important;
+  box-shadow: 0 10px 26px -20px rgba(51, 65, 85, 0.12) !important;
 }
 
 .brand :global(.listing-card):hover {
-  border-color: rgba(91, 70, 50, 0.34) !important;
-  box-shadow: 0 18px 34px -20px rgba(91, 70, 50, 0.16) !important;
+  border-color: rgba(11, 24, 48, 0.34) !important;
+  box-shadow: 0 18px 34px -20px rgba(11, 24, 48, 0.16) !important;
 }
 
 .brand :global(.listing-category) {
   background: rgba(255, 255, 255, 0.96) !important;
-  color: #584632 !important;
-  border: 1px solid rgba(88, 70, 50, 0.16);
+  color: #0B1830 !important;
+  border: 1px solid rgba(11, 24, 48, 0.16);
 }
 
 .brand :global(.listing-image-arrow) {
-  background: #584632 !important;
+  background: #0B1830 !important;
   color: #FFFFFF !important;
-  border: 1px solid #584632;
+  border: 1px solid #0B1830;
 }
 
 .brand :global(.listing-meta) {
-  color: #6E5A47;
+  color: #64748B;
 }
 
 .brand :global(.listing-details) > p {
-  color: #6E5A47;
+  color: #64748B;
 }
 
 .brand :global(.listing-bottom) {
@@ -176,54 +176,54 @@
 }
 
 .brand :global(.listing-bottom) strong {
-  color: #584632;
+  color: #0B1830;
   font-variant-numeric: tabular-nums;
 }
 
 .brand :global(.listing-action) {
-  color: #584632;
+  color: #0B1830;
 }
 
 .brand :global(.listing-action):hover {
-  color: #C8792C;
+  color: #2563EB;
 }
 
 .brand :global(.editorial-tabs) {
-  border-color: rgba(88, 70, 50, 0.16);
+  border-color: rgba(11, 24, 48, 0.16);
 }
 
 .brand :global(.editorial-tabs) button {
-  color: #6E5A47;
+  color: #64748B;
 }
 
 .brand :global(.editorial-tabs) button.active {
-  color: #584632;
-  border-color: #584632;
+  color: #0B1830;
+  border-color: #0B1830;
   font-weight: 600;
 }
 
 .brand :global(.editorial-tabs) button > span {
-  border-color: rgba(91, 70, 50, 0.22);
-  color: #584632;
-  background: #FDFBF7;
+  border-color: rgba(11, 24, 48, 0.22);
+  color: #0B1830;
+  background: #F5F8FC;
 }
 
 .brand :global(.premium-empty) {
   background: #FFFFFF;
-  border-color: rgba(88, 70, 50, 0.16);
-  color: #584632;
+  border-color: rgba(11, 24, 48, 0.16);
+  color: #0B1830;
 }
 
 .brand :global(.premium-empty) p {
-  color: #6E5A47;
+  color: #64748B;
 }
 
 .brand :global(.story-tile) {
-  background: #584632;
+  background: #0B1830;
 }
 
 .brand :global(.story-tile):after {
-  background: linear-gradient(180deg, rgba(17, 24, 39, 0.06) 10%, rgba(17, 24, 39, 0.54) 58%, rgba(17, 24, 39, 0.86) 100%);
+  background: linear-gradient(180deg, rgba(51, 65, 85, 0.06) 10%, rgba(51, 65, 85, 0.54) 58%, rgba(51, 65, 85, 0.86) 100%);
 }
 
 .brand :global(.story-tile) :global(.eyebrow.light) {
@@ -236,147 +236,147 @@
 }
 
 .brand :global(.how-local-works) li {
-  border-color: rgba(88, 70, 50, 0.16);
+  border-color: rgba(11, 24, 48, 0.16);
 }
 
 .brand :global(.how-local-works) li > span {
-  color: #584632;
+  color: #0B1830;
   font-weight: 700;
 }
 
 .brand :global(.how-local-works) li h3 {
-  color: #584632;
+  color: #0B1830;
 }
 
 .brand :global(.how-local-works) li p {
-  color: #6E5A47;
+  color: #64748B;
 }
 
 .brand :global(.how-local-works) li > svg {
-  color: #584632;
+  color: #0B1830;
 }
 
 .brand :global(.premium-partner) {
   background: #FFFFFF !important;
-  color: #584632 !important;
-  border-top: 1px solid rgba(88, 70, 50, 0.16);
-  border-bottom: 1px solid rgba(88, 70, 50, 0.16);
+  color: #0B1830 !important;
+  border-top: 1px solid rgba(11, 24, 48, 0.16);
+  border-bottom: 1px solid rgba(11, 24, 48, 0.16);
 }
 
 .brand :global(.premium-partner) h2,
 .brand :global(.premium-partner) h3 {
-  color: #584632;
+  color: #0B1830;
 }
 
 .brand :global(.premium-partner) h2 em {
-  color: #584632;
+  color: #0B1830;
 }
 
 .brand :global(.premium-partner) p {
-  color: #6E5A47;
+  color: #64748B;
 }
 
 .brand :global(.partner-aside) {
-  border-color: rgba(88, 70, 50, 0.16);
+  border-color: rgba(11, 24, 48, 0.16);
   background: #FFFFFF;
 }
 
 .brand :global(.partner-aside) > svg {
-  color: #584632;
+  color: #0B1830;
 }
 
 .brand :global(.partner-aside) a {
-  color: #584632;
+  color: #0B1830;
 }
 
 .brand :global(.light-button) {
-  background: #584632 !important;
+  background: #0B1830 !important;
   color: #FFFFFF !important;
-  border-color: #584632 !important;
+  border-color: #0B1830 !important;
 }
 
 .brand :global(.light-button):hover {
-  background: #C8792C !important;
+  background: #2563EB !important;
 }
 
 .brand :global(.premium-footer) {
   background: #FFFFFF !important;
-  color: #584632 !important;
-  border-top: 1px solid rgba(88, 70, 50, 0.16) !important;
+  color: #0B1830 !important;
+  border-top: 1px solid rgba(11, 24, 48, 0.16) !important;
   padding-bottom: 0 !important;
 }
 
 .brand :global(.footer-grid) h3 {
-  color: #584632;
+  color: #0B1830;
 }
 
 .brand :global(.footer-grid) nav,
 .brand :global(.footer-grid) > div > p {
-  color: #6E5A47;
+  color: #64748B;
 }
 
 .brand :global(.footer-grid) a:hover {
-  color: #584632;
+  color: #0B1830;
 }
 
 .brand :global(.footer-newsletter) form {
-  border-color: rgba(88, 70, 50, 0.25);
+  border-color: rgba(11, 24, 48, 0.25);
 }
 
 .brand :global(.footer-newsletter) input {
-  color: #584632;
+  color: #0B1830;
 }
 
 .brand :global(.footer-newsletter) input::placeholder {
-  color: #6E5A47;
+  color: #64748B;
 }
 
 .brand :global(.footer-newsletter) button {
-  background: #584632;
+  background: #0B1830;
   color: #FFFFFF;
   border-radius: 9999px;
   padding: 6px;
 }
 
 .brand :global(.footer-bottom) {
-  border-color: rgba(88, 70, 50, 0.16);
-  color: #6E5A47;
+  border-color: rgba(11, 24, 48, 0.16);
+  color: #64748B;
   padding-bottom: 16px;
 }
 
 .brand :global(.bag-count) {
-  background: #584632;
+  background: #0B1830;
   color: #FFFFFF;
 }
 
 .brand :global(.header-account) > span {
-  background: #584632;
+  background: #0B1830;
   color: #FFFFFF;
-  border: 1px solid #584632;
+  border: 1px solid #0B1830;
 }
 
 .brand :global(.mobile-navigation) {
   background: #FFFFFF;
-  color: #584632;
+  color: #0B1830;
 }
 
 .brand :global(.account-menu) {
   background: #FFFFFF;
-  border-color: rgba(88, 70, 50, 0.16);
-  color: #584632;
+  border-color: rgba(11, 24, 48, 0.16);
+  color: #0B1830;
 }
 
 .brand :global(.account-menu) a,
 .brand :global(.account-menu) > button {
-  color: #584632;
+  color: #0B1830;
 }
 
 .brand :global(.account-menu) a:hover,
 .brand :global(.account-menu) > button:hover {
-  background: #FDFBF7;
-  color: #584632;
+  background: #F5F8FC;
+  color: #0B1830;
 }
 
 .brand :focus-visible {
-  outline-color: #584632;
+  outline-color: #0B1830;
 }

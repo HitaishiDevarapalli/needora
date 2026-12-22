@@ -14,12 +14,12 @@
   --nd-light:#F5F8FC;
   --nd-midnight:#0B1830;
   --nd-navy:#142C50;
-  --nd-teal:#0D766E;
-  --nd-gold:#D4AF37;
+  --nd-teal:#2563EB;
+  --nd-gold:#2563EB;
   --nd-soft-slate:#CBD5E1;
-  --nd-success:#0D766E;
-  --nd-warning:#D97706;
-  --nd-error:#DC2626;
+  --nd-success:#2563EB;
+  --nd-warning:#2563EB;
+  --nd-error:#2563EB;
   --font-sans:var(--font-jakarta),system-ui,sans-serif;
   --font-serif:var(--font-sans);
   --font-display:var(--font-sans);

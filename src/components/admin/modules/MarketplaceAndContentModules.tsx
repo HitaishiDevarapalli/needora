@@ -94,7 +94,7 @@ export default function MarketplaceAndContentModules({
         render: (r) => (
           <div className="flex items-center gap-1.5">
             <StatusBadge status={r.status} />
-            {r.verified && <ShieldCheck className="w-4 h-4 text-emerald-600" />}
+            {r.verified && <ShieldCheck className="w-4 h-4 text-blue-600" />}
           </div>
         ),
       },
@@ -108,7 +108,7 @@ export default function MarketplaceAndContentModules({
               onClick={() =>
                 onRunAction('toggle_business_verify', r.id, { verified: !r.verified })
               }
-              className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-semibold cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-semibold cursor-pointer"
             >
               {r.verified ? 'Unverify' : 'Verify'}
             </button>
@@ -206,7 +206,7 @@ export default function MarketplaceAndContentModules({
               onClick={() =>
                 onRunAction('update_product_status', r.id, { listingStatus: 'published' })
               }
-              className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-semibold cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-semibold cursor-pointer"
             >
               Approve
             </button>
@@ -215,7 +215,7 @@ export default function MarketplaceAndContentModules({
               onClick={() =>
                 onRunAction('update_product_status', r.id, { listingStatus: 'rejected' })
               }
-              className="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-semibold cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 text-[11px] font-semibold cursor-pointer"
             >
               Reject
             </button>
@@ -392,7 +392,7 @@ export default function MarketplaceAndContentModules({
               onClick={() =>
                 onRunAction('moderate_reel', r.id, { publicationStatus: 'published' })
               }
-              className="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 cursor-pointer"
+              className="p-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 cursor-pointer"
               title="Approve reel"
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
@@ -421,7 +421,7 @@ export default function MarketplaceAndContentModules({
                   }
                 )
               }
-              className="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 cursor-pointer"
+              className="p-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 cursor-pointer"
               title="Remove reel"
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -582,7 +582,7 @@ export default function MarketplaceAndContentModules({
                   }
                 )
               }
-              className="p-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 cursor-pointer"
+              className="p-1.5 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>

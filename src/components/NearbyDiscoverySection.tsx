@@ -249,7 +249,7 @@ export default function NearbyDiscoverySection() {
           </select>
         </div>
 
-        {gpsStatus && <p className="text-xs font-medium text-emerald-700">{gpsStatus}</p>}
+        {gpsStatus && <p className="text-xs font-medium text-blue-700">{gpsStatus}</p>}
 
         {/* Category Filter Chips */}
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
@@ -286,7 +286,7 @@ export default function NearbyDiscoverySection() {
                       <div className="flex items-center justify-between gap-2">
                         <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                           biz.merchantKind === 'service_provider'
-                            ? 'bg-emerald-50 text-emerald-700'
+                            ? 'bg-blue-50 text-blue-700'
                             : 'bg-brand-50 text-brand-700'
                         }`}>
                           {biz.merchantKind === 'service_provider' ? 'Service Partner' : 'Retailer'}
@@ -302,7 +302,7 @@ export default function NearbyDiscoverySection() {
                     </div>
 
                     <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                      <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
+                      <span className="inline-flex items-center gap-1 text-blue-700 font-medium">
                         <ShieldCheck className="w-3 h-3" /> Verified
                       </span>
                       <div className="flex items-center gap-2">

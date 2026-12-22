@@ -129,7 +129,7 @@ export default function VoiceSearchModal({ isOpen, onClose, onSelectResult }: Vo
               onClick={toggleListen}
               className={`w-20 h-20 rounded-full flex items-center justify-center transition-all shadow-md ${
                 isListening
-                  ? 'bg-rose-500 text-white animate-pulse ring-8 ring-rose-100'
+                  ? 'bg-blue-500 text-white animate-pulse ring-8 ring-blue-100'
                   : 'bg-blue-600 hover:bg-blue-700 text-white ring-4 ring-blue-50'
               }`}
             >
@@ -144,7 +144,7 @@ export default function VoiceSearchModal({ isOpen, onClose, onSelectResult }: Vo
           <div className="p-4 bg-white rounded-2xl border border-slate-200 space-y-2">
             <div className="flex items-center justify-between text-xs text-slate-400">
               <span>Detected Speech</span>
-              <span className="text-emerald-600 font-medium">Ready</span>
+              <span className="text-blue-600 font-medium">Ready</span>
             </div>
             <textarea
               rows={2}

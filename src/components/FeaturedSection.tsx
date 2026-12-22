@@ -8,10 +8,10 @@ import { FEATURED_ITEMS, STATS } from '@/data/mockData';
 export default function FeaturedSection() {
   const getBadgeIcon = (iconName: string) => {
     switch (iconName) {
-      case 'Utensils': return <Utensils className="w-3.5 h-3.5 text-orange-600" />;
+      case 'Utensils': return <Utensils className="w-3.5 h-3.5 text-blue-600" />;
       case 'Home': return <Home className="w-3.5 h-3.5 text-blue-600" />;
-      case 'ShoppingBag': return <ShoppingBag className="w-3.5 h-3.5 text-purple-600" />;
-      case 'Flower2': return <Flower2 className="w-3.5 h-3.5 text-pink-600" />;
+      case 'ShoppingBag': return <ShoppingBag className="w-3.5 h-3.5 text-blue-600" />;
+      case 'Flower2': return <Flower2 className="w-3.5 h-3.5 text-blue-600" />;
       default: return <ShoppingBag className="w-3.5 h-3.5 text-blue-600" />;
     }
   };
@@ -121,8 +121,8 @@ export default function FeaturedSection() {
             </div>
 
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center shrink-0">
-                <Users className="w-5 h-5 text-emerald-600" />
+              <div className="w-12 h-12 rounded-2xl bg-[#EAF3FF] border border-blue-100 flex items-center justify-center shrink-0">
+                <Users className="w-5 h-5 text-[#0D3076]" />
               </div>
               <div>
                 <div className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
@@ -135,8 +135,8 @@ export default function FeaturedSection() {
             </div>
 
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-purple-50 border border-purple-100 flex items-center justify-center shrink-0">
-                <LayoutGrid className="w-5 h-5 text-purple-600" />
+              <div className="w-12 h-12 rounded-2xl bg-[#EAF3FF] border border-blue-100 flex items-center justify-center shrink-0">
+                <LayoutGrid className="w-5 h-5 text-blue-600" />
               </div>
               <div>
                 <div className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
@@ -149,8 +149,8 @@ export default function FeaturedSection() {
             </div>
 
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-center shrink-0">
-                <Star className="w-5 h-5 text-amber-600" />
+              <div className="w-12 h-12 rounded-2xl bg-[#EAF3FF] border border-blue-100 flex items-center justify-center shrink-0">
+                <Star className="w-5 h-5 text-[#376BD4]" />
               </div>
               <div>
                 <div className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">

@@ -283,11 +283,11 @@ export default function OwnerProfile({ kind }: { kind: 'retailer' | 'provider' }
           <p className="text-xs leading-6 text-slate-500 sm:col-span-2">
             A new verification document is sent for admin review. Your approval status cannot be set from this form.
           </p>
-          {error && <p role="alert" className="text-sm text-red-700 sm:col-span-2">{error}</p>}
-          {notice && <p role="status" className="text-sm text-emerald-800 sm:col-span-2">{notice}</p>}
+          {error && <p role="alert" className="text-sm text-blue-700 sm:col-span-2">{error}</p>}
+          {notice && <p role="status" className="text-sm text-blue-800 sm:col-span-2">{notice}</p>}
           <button
             disabled={busy}
-            className="rounded-lg bg-[#584632] px-5 py-3 text-sm text-white disabled:opacity-50"
+            className="rounded-lg bg-[#0B1830] px-5 py-3 text-sm text-white disabled:opacity-50"
           >
             {busy ? 'Saving…' : 'Save profile & location'}
           </button>

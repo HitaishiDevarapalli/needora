@@ -269,20 +269,20 @@ export default function AiStorefrontThreeSteps({
       aria-label="Launch Your AI Storefront With Just Three Inputs"
       className={
         embedded
-          ? 'relative overflow-hidden rounded-2xl border border-[rgba(88,70,50,0.16)] bg-[#FBF7F0] p-5 sm:p-8'
-          : 'relative overflow-hidden border-b border-[rgba(88,70,50,0.16)] bg-gradient-to-b from-[#FBF7F0] via-[#FAF3E3]/70 to-[#FBF7F0] py-16 sm:py-20'
+          ? 'relative overflow-hidden rounded-2xl border border-[rgba(11, 24, 48,0.16)] bg-[#F5F8FC] p-5 sm:p-8'
+          : 'relative overflow-hidden border-b border-[rgba(11, 24, 48,0.16)] bg-gradient-to-b from-[#F5F8FC] via-[#F5F8FC]/70 to-[#F5F8FC] py-16 sm:py-20'
       }
     >
       <div className={embedded ? '' : 'premium-container'}>
         {/* Centered Header */}
         <div className="mx-auto max-w-3xl text-center space-y-3 mb-10 sm:mb-12">
-          <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-[#584632]">
+          <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-[#0B1830]">
             NEEDORA AI STOREFRONT BUILDER
           </span>
-          <h2 className="font-serif text-3xl sm:text-[42px] font-semibold leading-[1.12] tracking-tight text-[#584632]">
+          <h2 className="font-serif text-3xl sm:text-[42px] font-semibold leading-[1.12] tracking-tight text-[#0B1830]">
             Launch Your AI Storefront With Just Three Inputs
           </h2>
-          <p className="text-sm sm:text-[15.5px] leading-relaxed text-[#6E5A47] max-w-2xl mx-auto">
+          <p className="text-sm sm:text-[15.5px] leading-relaxed text-[#64748B] max-w-2xl mx-auto">
             Enter your store details, upload your own photos if needed, pick a clean template below,
             and publish directly onto the Needora main landing page.
           </p>
@@ -293,13 +293,13 @@ export default function AiStorefrontThreeSteps({
           {/* LEFT: Interactive 3 Input Cards */}
           <div className="lg:col-span-6 space-y-5 relative z-10">
             {/* STEP 1: Store Name & Logo */}
-            <div className="rounded-2xl border border-[rgba(88,70,50,0.16)] bg-white p-5 shadow-[0_10px_28px_-22px_rgba(17,24,39,0.12)] transition-all hover:border-[#584632]/40">
+            <div className="rounded-2xl border border-[rgba(11, 24, 48,0.16)] bg-white p-5 shadow-[0_10px_28px_-22px_rgba(51, 65, 85,0.12)] transition-all hover:border-[#0B1830]/40">
               <div className="flex items-start justify-between gap-4">
                 <div className="space-y-2 flex-1 min-w-0">
-                  <span className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#584632]">
+                  <span className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#0B1830]">
                     STEP 1
                   </span>
-                  <h3 className="font-serif text-lg sm:text-xl font-bold text-[#584632]">
+                  <h3 className="font-serif text-lg sm:text-xl font-bold text-[#0B1830]">
                     Store Name &amp; Logo
                   </h3>
                   <input
@@ -308,17 +308,17 @@ export default function AiStorefrontThreeSteps({
                     onChange={(e) => setShopName(e.target.value)}
                     placeholder="Enter your Store Name (e.g. Zilaniii Kitchen)"
                     maxLength={80}
-                    className="w-full rounded-xl border border-[rgba(88,70,50,0.25)] bg-white px-3.5 py-2 text-xs font-semibold text-[#584632] placeholder:text-[#8C7560] focus:border-[#584632] focus:outline-none"
+                    className="w-full rounded-xl border border-[rgba(11, 24, 48,0.25)] bg-white px-3.5 py-2 text-xs font-semibold text-[#0B1830] placeholder:text-[#64748B] focus:border-[#0B1830] focus:outline-none"
                   />
                   <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                    <span className="text-[11px] text-[#6E5A47]">
+                    <span className="text-[11px] text-[#64748B]">
                       PNG, JPG, or SVG — optional custom logo
                     </span>
                     {customLogoUrl && (
                       <button
                         type="button"
                         onClick={() => setCustomLogoUrl(null)}
-                        className="rounded-full border border-[rgba(88,70,50,0.2)] bg-[#FAF3E3] px-2.5 py-0.5 text-[10px] font-bold text-[#584632] hover:bg-[#584632] hover:text-white cursor-pointer"
+                        className="rounded-full border border-[rgba(11, 24, 48,0.2)] bg-[#F5F8FC] px-2.5 py-0.5 text-[10px] font-bold text-[#0B1830] hover:bg-[#0B1830] hover:text-white cursor-pointer"
                       >
                         Remove Logo
                       </button>
@@ -330,10 +330,10 @@ export default function AiStorefrontThreeSteps({
                   type="button"
                   onClick={() => logoInputRef.current?.click()}
                   title="Upload your store logo"
-                  className="group flex h-20 w-20 shrink-0 flex-col items-center justify-center gap-1 overflow-hidden rounded-2xl border border-[#584632]/25 bg-white text-[#584632] transition-all hover:border-[#584632] hover:bg-[#FDFBF7] cursor-pointer"
+                  className="group flex h-20 w-20 shrink-0 flex-col items-center justify-center gap-1 overflow-hidden rounded-2xl border border-[#0B1830]/25 bg-white text-[#0B1830] transition-all hover:border-[#0B1830] hover:bg-[#F5F8FC] cursor-pointer"
                 >
                   {uploadingLogo ? (
-                    <Loader2 className="h-5 w-5 animate-spin text-[#584632]" />
+                    <Loader2 className="h-5 w-5 animate-spin text-[#0B1830]" />
                   ) : customLogoUrl ? (
                     <img
                       src={customLogoUrl}
@@ -351,7 +351,7 @@ export default function AiStorefrontThreeSteps({
                       >
                         {activeMonogram}
                       </span>
-                      <span className="inline-flex items-center gap-1 text-[9px] font-bold text-[#584632]">
+                      <span className="inline-flex items-center gap-1 text-[9px] font-bold text-[#0B1830]">
                         <Upload className="h-2.5 w-2.5" /> Upload
                       </span>
                     </>
@@ -369,16 +369,16 @@ export default function AiStorefrontThreeSteps({
             </div>
 
             {/* STEP 2: Upload Your Own Photos (Zero Stock Photos) */}
-            <div className="rounded-2xl border border-[rgba(88,70,50,0.16)] bg-white p-5 shadow-[0_10px_28px_-22px_rgba(17,24,39,0.12)] transition-all hover:border-[#584632]/40 sm:ml-4">
+            <div className="rounded-2xl border border-[rgba(11, 24, 48,0.16)] bg-white p-5 shadow-[0_10px_28px_-22px_rgba(51, 65, 85,0.12)] transition-all hover:border-[#0B1830]/40 sm:ml-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-2 flex-1 min-w-0">
-                  <span className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#584632]">
+                  <span className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#0B1830]">
                     STEP 2
                   </span>
-                  <h3 className="font-serif text-lg sm:text-xl font-bold text-[#584632]">
+                  <h3 className="font-serif text-lg sm:text-xl font-bold text-[#0B1830]">
                     Add Your Photos (Optional)
                   </h3>
-                  <p className="text-xs text-[#6E5A47]">
+                  <p className="text-xs text-[#64748B]">
                     No stock images added — upload only your own product photos if needed.
                   </p>
                   <div className="grid grid-cols-2 gap-2">
@@ -388,7 +388,7 @@ export default function AiStorefrontThreeSteps({
                       onChange={(e) => setItemTitle(e.target.value)}
                       placeholder="Item name (optional)"
                       maxLength={40}
-                      className="rounded-lg border border-[rgba(88,70,50,0.2)] px-2.5 py-1.5 text-[11px] text-[#584632] placeholder:text-[#8C7560] focus:border-[#584632] focus:outline-none"
+                      className="rounded-lg border border-[rgba(11, 24, 48,0.2)] px-2.5 py-1.5 text-[11px] text-[#0B1830] placeholder:text-[#64748B] focus:border-[#0B1830] focus:outline-none"
                     />
                     <input
                       type="text"
@@ -396,14 +396,14 @@ export default function AiStorefrontThreeSteps({
                       onChange={(e) => setItemPrice(e.target.value)}
                       placeholder="Price e.g. 299"
                       maxLength={15}
-                      className="rounded-lg border border-[rgba(88,70,50,0.2)] px-2.5 py-1.5 text-[11px] text-[#584632] placeholder:text-[#8C7560] focus:border-[#584632] focus:outline-none"
+                      className="rounded-lg border border-[rgba(11, 24, 48,0.2)] px-2.5 py-1.5 text-[11px] text-[#0B1830] placeholder:text-[#64748B] focus:border-[#0B1830] focus:outline-none"
                     />
                   </div>
                   <button
                     type="button"
                     onClick={() => photoInputRef.current?.click()}
                     disabled={uploadingPhoto}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#584632]/25 bg-[#FAF3E3] px-3 py-1.5 text-[11px] font-bold text-[#584632] hover:bg-[#584632] hover:text-white transition-colors cursor-pointer disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#0B1830]/25 bg-[#F5F8FC] px-3 py-1.5 text-[11px] font-bold text-[#0B1830] hover:bg-[#0B1830] hover:text-white transition-colors cursor-pointer disabled:opacity-60"
                   >
                     {uploadingPhoto ? (
                       <>
@@ -429,12 +429,12 @@ export default function AiStorefrontThreeSteps({
                   {customProducts.slice(0, 3).map((item, idx) => (
                     <div
                       key={`${item.name}-${idx}`}
-                      className="relative h-14 w-14 overflow-hidden rounded-xl border border-[rgba(88,70,50,0.2)] bg-white shadow-sm"
+                      className="relative h-14 w-14 overflow-hidden rounded-xl border border-[rgba(11, 24, 48,0.2)] bg-white shadow-sm"
                     >
                       {item.image ? (
                         <img src={item.image} alt={item.name} className="h-full w-full object-cover" />
                       ) : (
-                        <span className="flex h-full w-full items-center justify-center text-[10px] font-bold text-[#584632]">
+                        <span className="flex h-full w-full items-center justify-center text-[10px] font-bold text-[#0B1830]">
                           {getMonogram(item.name)}
                         </span>
                       )}
@@ -443,7 +443,7 @@ export default function AiStorefrontThreeSteps({
                         onClick={() => handleRemoveProduct(idx)}
                         title="Remove photo"
                         aria-label={`Remove ${item.name}`}
-                        className="absolute top-0.5 right-0.5 h-4 w-4 rounded-full bg-black/70 text-white flex items-center justify-center hover:bg-rose-600 cursor-pointer"
+                        className="absolute top-0.5 right-0.5 h-4 w-4 rounded-full bg-black/70 text-white flex items-center justify-center hover:bg-blue-600 cursor-pointer"
                       >
                         <X className="w-2.5 h-2.5" />
                       </button>
@@ -454,7 +454,7 @@ export default function AiStorefrontThreeSteps({
                     onClick={() => photoInputRef.current?.click()}
                     title="Upload your product photo"
                     aria-label="Add product photo from device"
-                    className="flex h-14 w-14 items-center justify-center rounded-xl border-2 border-dashed border-[#584632]/40 bg-white text-[#584632] transition-colors hover:border-[#584632] hover:bg-[#584632] hover:text-white cursor-pointer"
+                    className="flex h-14 w-14 items-center justify-center rounded-xl border-2 border-dashed border-[#0B1830]/40 bg-white text-[#0B1830] transition-colors hover:border-[#0B1830] hover:bg-[#0B1830] hover:text-white cursor-pointer"
                   >
                     <Plus className="h-5 w-5" />
                   </button>
@@ -463,22 +463,22 @@ export default function AiStorefrontThreeSteps({
             </div>
 
             {/* STEP 3: Short Description & Website */}
-            <div className="rounded-2xl border border-[rgba(88,70,50,0.16)] bg-white p-5 shadow-[0_10px_28px_-22px_rgba(17,24,39,0.12)] transition-all hover:border-[#584632]/40">
+            <div className="rounded-2xl border border-[rgba(11, 24, 48,0.16)] bg-white p-5 shadow-[0_10px_28px_-22px_rgba(51, 65, 85,0.12)] transition-all hover:border-[#0B1830]/40">
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <div>
-                    <span className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#584632]">
+                    <span className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#0B1830]">
                       STEP 3
                     </span>
-                    <h3 className="font-serif text-lg sm:text-xl font-bold text-[#584632]">
+                    <h3 className="font-serif text-lg sm:text-xl font-bold text-[#0B1830]">
                       Short Description &amp; Website
                     </h3>
                   </div>
-                  <span className="text-[11px] font-semibold text-[#C8792C]">
+                  <span className="text-[11px] font-semibold text-[#2563EB]">
                     Live Sync
                   </span>
                 </div>
-                <p className="text-xs text-[#6E5A47]">
+                <p className="text-xs text-[#64748B]">
                   A line or two is enough — updates your mobile preview and landing card instantly.
                 </p>
                 <input
@@ -487,16 +487,16 @@ export default function AiStorefrontThreeSteps({
                   onChange={(e) => setCustomDesc(e.target.value)}
                   placeholder="Describe your store or specialty (e.g. Fresh homestyle meals & takeaway)"
                   maxLength={90}
-                  className="w-full rounded-xl border border-[rgba(88,70,50,0.25)] bg-white px-3.5 py-2.5 text-xs font-medium text-[#584632] placeholder:text-[#8C7560] focus:border-[#584632] focus:outline-none"
+                  className="w-full rounded-xl border border-[rgba(11, 24, 48,0.25)] bg-white px-3.5 py-2.5 text-xs font-medium text-[#0B1830] placeholder:text-[#64748B] focus:border-[#0B1830] focus:outline-none"
                 />
                 <div className="relative pt-1">
-                  <Globe className="pointer-events-none absolute left-3 top-[17px] h-3.5 w-3.5 text-[#6E5A47]" />
+                  <Globe className="pointer-events-none absolute left-3 top-[17px] h-3.5 w-3.5 text-[#64748B]" />
                   <input
                     type="url"
                     value={customWebsite}
                     onChange={(e) => setCustomWebsite(e.target.value)}
                     placeholder="Store Website URL (optional, e.g. https://yourstore.com)"
-                    className="w-full rounded-xl border border-[rgba(88,70,50,0.25)] bg-white pl-8 pr-3.5 py-2 text-xs font-medium text-[#584632] placeholder:text-[#8C7560] focus:border-[#584632] focus:outline-none"
+                    className="w-full rounded-xl border border-[rgba(11, 24, 48,0.25)] bg-white pl-8 pr-3.5 py-2 text-xs font-medium text-[#0B1830] placeholder:text-[#64748B] focus:border-[#0B1830] focus:outline-none"
                   />
                 </div>
               </div>
@@ -521,12 +521,12 @@ export default function AiStorefrontThreeSteps({
                   markerHeight="6"
                   orient="auto-start-reverse"
                 >
-                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#C8792C" />
+                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2563EB" />
                 </marker>
               </defs>
               <path
                 d="M 4 58 C 68 58, 86 155, 144 155"
-                stroke="#C8792C"
+                stroke="#2563EB"
                 strokeOpacity="0.68"
                 strokeWidth="2"
                 strokeDasharray="6 6"
@@ -535,7 +535,7 @@ export default function AiStorefrontThreeSteps({
               />
               <path
                 d="M 10 190 L 144 190"
-                stroke="#584632"
+                stroke="#0B1830"
                 strokeOpacity="0.82"
                 strokeWidth="2.2"
                 strokeDasharray="6 6"
@@ -544,16 +544,16 @@ export default function AiStorefrontThreeSteps({
               />
               <path
                 d="M 4 322 C 68 322, 86 225, 144 225"
-                stroke="#C8792C"
+                stroke="#2563EB"
                 strokeOpacity="0.68"
                 strokeWidth="2"
                 strokeDasharray="6 6"
                 markerEnd="url(#needora-amber-arrow)"
                 className="animate-arrow-flow"
               />
-              <circle cx="4" cy="58" r="4" fill="#F4D9A0" stroke="#584632" strokeWidth="1.5" className="animate-amber-pulse" />
-              <circle cx="10" cy="190" r="4" fill="#F4D9A0" stroke="#584632" strokeWidth="1.5" className="animate-amber-pulse" />
-              <circle cx="4" cy="322" r="4" fill="#F4D9A0" stroke="#584632" strokeWidth="1.5" className="animate-amber-pulse" />
+              <circle cx="4" cy="58" r="4" fill="#EAF3FF" stroke="#0B1830" strokeWidth="1.5" className="animate-amber-pulse" />
+              <circle cx="10" cy="190" r="4" fill="#EAF3FF" stroke="#0B1830" strokeWidth="1.5" className="animate-amber-pulse" />
+              <circle cx="4" cy="322" r="4" fill="#EAF3FF" stroke="#0B1830" strokeWidth="1.5" className="animate-amber-pulse" />
             </svg>
           </div>
 
@@ -564,7 +564,7 @@ export default function AiStorefrontThreeSteps({
                 backgroundColor: selectedTemplate.surfaceBg,
                 borderColor: selectedTemplate.accentColor,
               }}
-              className="w-full max-w-[310px] rounded-[34px] border-[6px] p-3.5 shadow-[0_26px_60px_-24px_rgba(17,24,39,0.22)] transition-colors duration-300"
+              className="w-full max-w-[310px] rounded-[34px] border-[6px] p-3.5 shadow-[0_26px_60px_-24px_rgba(51, 65, 85,0.22)] transition-colors duration-300"
             >
               {/* Phone Top Brand Row */}
               <div className="flex items-center justify-between pb-2.5">
@@ -840,7 +840,7 @@ export default function AiStorefrontThreeSteps({
                 backgroundColor: selectedTemplate.accentColor,
                 color: selectedTemplate.accentText,
               }}
-              className="mt-5 inline-flex items-center gap-2 rounded-full px-6 py-3 text-xs sm:text-sm font-bold shadow-[0_12px_26px_-10px_rgba(88,70,50,0.45)] transition-all hover:opacity-90 hover:-translate-y-0.5 disabled:opacity-60 cursor-pointer"
+              className="mt-5 inline-flex items-center gap-2 rounded-full px-6 py-3 text-xs sm:text-sm font-bold shadow-[0_12px_26px_-10px_rgba(11, 24, 48,0.45)] transition-all hover:opacity-90 hover:-translate-y-0.5 disabled:opacity-60 cursor-pointer"
             >
               <span>
                 {isBusy
@@ -864,8 +864,8 @@ export default function AiStorefrontThreeSteps({
             role="status"
             className={`mx-auto mt-6 max-w-4xl rounded-2xl border px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs font-semibold ${
               publishNotice.type === 'success'
-                ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
-                : 'border-rose-300 bg-rose-50 text-rose-800'
+                ? 'border-blue-300 bg-blue-50 text-blue-900'
+                : 'border-blue-300 bg-blue-50 text-blue-800'
             }`}
           >
             <div className="flex items-center gap-2">
@@ -875,7 +875,7 @@ export default function AiStorefrontThreeSteps({
             {publishNotice.type === 'success' && (
               <Link
                 href="/#published-storefronts"
-                className="inline-flex items-center gap-1 rounded-full bg-[#584632] px-3.5 py-1.5 text-[11px] font-bold text-white hover:bg-[#C8792C] transition-colors"
+                className="inline-flex items-center gap-1 rounded-full bg-[#0B1830] px-3.5 py-1.5 text-[11px] font-bold text-white hover:bg-[#2563EB] transition-colors"
               >
                 <Store className="w-3 h-3" />
                 <span>View on Main Landing Page</span>
@@ -885,18 +885,18 @@ export default function AiStorefrontThreeSteps({
         )}
 
         {/* BELOW: Selectable Storefront Templates (Clean UI Cards — Zero Stock Photos) */}
-        <div className="mx-auto mt-12 max-w-5xl rounded-3xl border border-[rgba(88,70,50,0.16)] bg-white p-5 sm:p-7 shadow-[0_14px_34px_-24px_rgba(88,70,50,0.16)]">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 pb-4 border-b border-[rgba(88,70,50,0.12)]">
+        <div className="mx-auto mt-12 max-w-5xl rounded-3xl border border-[rgba(11, 24, 48,0.16)] bg-white p-5 sm:p-7 shadow-[0_14px_34px_-24px_rgba(11, 24, 48,0.16)]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 pb-4 border-b border-[rgba(11, 24, 48,0.12)]">
             <div className="space-y-1">
-              <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#C8792C]">
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#2563EB]">
                 <LayoutTemplate className="w-3.5 h-3.5" /> STOREFRONT TEMPLATES
               </span>
-              <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#584632]">
+              <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#0B1830]">
                 Select a Template to Preview &amp; Publish
               </h3>
             </div>
-            <span className="text-xs font-semibold text-[#6E5A47]">
-              Active: <strong className="text-[#584632]">{selectedTemplate.name}</strong>
+            <span className="text-xs font-semibold text-[#64748B]">
+              Active: <strong className="text-[#0B1830]">{selectedTemplate.name}</strong>
             </span>
           </div>
 
@@ -910,8 +910,8 @@ export default function AiStorefrontThreeSteps({
                   onClick={() => setSelectedTemplateId(tpl.id)}
                   className={`group text-left rounded-2xl border p-3.5 transition-all cursor-pointer ${
                     isSelected
-                      ? 'border-[#584632] ring-2 ring-[#C8792C]/35 bg-[#FAF4E8]/60 shadow-sm'
-                      : 'border-[rgba(88,70,50,0.16)] bg-[#FFFCF7] hover:border-[#584632]/45'
+                      ? 'border-[#0B1830] ring-2 ring-[#2563EB]/35 bg-[#EAF3FF]/60 shadow-sm'
+                      : 'border-[rgba(11, 24, 48,0.16)] bg-[#F5F8FC] hover:border-[#0B1830]/45'
                   }`}
                 >
                   {/* Mini Pure-UI Template Wireframe Preview (No Pictures) */}
@@ -992,14 +992,14 @@ export default function AiStorefrontThreeSteps({
                   {/* Template Label + Active Indicator */}
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="text-xs font-bold text-[#2F2116]">{tpl.name}</p>
-                      <p className="text-[11px] text-[#6E5A47] mt-0.5">{tpl.subtitle}</p>
+                      <p className="text-xs font-bold text-[#0B1830]">{tpl.name}</p>
+                      <p className="text-[11px] text-[#64748B] mt-0.5">{tpl.subtitle}</p>
                     </div>
                     <span
                       className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
                         isSelected
-                          ? 'bg-[#584632] text-white'
-                          : 'bg-[#FAF3E3] text-[#6E5A47] group-hover:text-[#584632]'
+                          ? 'bg-[#0B1830] text-white'
+                          : 'bg-[#F5F8FC] text-[#64748B] group-hover:text-[#0B1830]'
                       }`}
                     >
                       {isSelected ? 'Selected ✓' : 'Select'}

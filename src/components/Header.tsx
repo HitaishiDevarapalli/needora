@@ -213,7 +213,7 @@ export default function Header({
 
   return (
     <>
-      <header className="premium-header !bg-white border-b border-[#584632]/15">
+      <header className="premium-header !bg-white border-b border-[#0B1830]/15">
         <div className="premium-container header-main">
           <Link href="/" aria-label="Needora home" className="brand-link">
             <NeedoraLogo size="lg" />
@@ -221,9 +221,9 @@ export default function Header({
           <button className="header-location" onClick={() => setLocation(true)} aria-haspopup="dialog">
             <MapPin size={16} style={{ color: 'var(--nd-gold)' }} />
             <span>
-              <strong className="text-[#584632]">{city.split(',')[0]}</strong>
+              <strong className="text-[#0B1830]">{city.split(',')[0]}</strong>
             </span>
-            <ChevronDown size={13} className="text-[#584632]" />
+            <ChevronDown size={13} className="text-[#0B1830]" />
           </button>
 
           <nav className="desktop-navigation" aria-label="Main navigation">
@@ -242,7 +242,7 @@ export default function Header({
             {session && (
               <Link
                 href="/saved"
-                className="header-icon hover:!bg-[#F4D9A0]/40 !text-[#584632]"
+                className="header-icon hover:!bg-[#EAF3FF]/40 !text-[#0B1830]"
                 aria-label="Saved items"
                 title="Saved"
               >

@@ -30,11 +30,11 @@ export default function PartnerSection() {
             </h3>
             <ul className="space-y-1.5 text-xs text-slate-600">
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                 <span>Dedicated KYC verification &amp; verified store profile</span>
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                 <span>Product inventory, pricing &amp; incoming customer order management</span>
               </li>
             </ul>
@@ -67,11 +67,11 @@ export default function PartnerSection() {
             </h3>
             <ul className="space-y-1.5 text-xs text-slate-600">
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                 <span>Define service localities, skills &amp; working hours</span>
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                 <span>Accept matched requirements &amp; confirm service agreements</span>
               </li>
             </ul>

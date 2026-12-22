@@ -20,7 +20,7 @@ export default function ProfileFavouritesPage() {
         {favs.map((f) => (
           <div key={f.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-4">
             <div>
-              <span className="rounded bg-orange-50 px-2 py-0.5 text-[10px] font-bold uppercase text-brand-700">
+              <span className="rounded bg-[#EAF3FF] px-2 py-0.5 text-[10px] font-bold uppercase text-[#1D4ED8]">
                 {f.merchant_type === 'retailer' ? 'Retailer Partner' : 'Service Provider'}
               </span>
               <h3 className="mt-1 font-bold text-navy-900">{f.name}</h3>
@@ -31,14 +31,14 @@ export default function ProfileFavouritesPage() {
                 href={`https://wa.me/${f.phone}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-700"
               >
                 <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
               </a>
               <button
                 type="button"
                 onClick={() => void mutate('DELETE', { id: f.id })}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-red-50 hover:text-red-600"
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-blue-50 hover:text-blue-600"
               >
                 <HeartOff className="h-3.5 w-3.5" /> Remove
               </button>

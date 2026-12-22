@@ -46,7 +46,7 @@ export default function Interactive3DCard({
         className="pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-300"
         style={{
           opacity: glare.opacity,
-          background: `radial-gradient(circle at ${glare.x}% ${glare.y}%, rgba(196,154,85,0.45), transparent 58%)`,
+          background: `radial-gradient(circle at ${glare.x}% ${glare.y}%, rgba(85, 122, 196,0.45), transparent 58%)`,
         }}
       />
       {children}

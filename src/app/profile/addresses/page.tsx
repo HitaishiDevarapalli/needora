@@ -210,22 +210,22 @@ export default function ProfileAddressesPage() {
           <div
             key={a.id}
             className={`rounded-xl border p-4 flex flex-wrap items-center justify-between gap-3 ${
-              a.is_default ? 'border-[#584632] bg-[#f5f4ec]' : 'border-[#e5e7df] bg-white'
+              a.is_default ? 'border-[#0B1830] bg-[#F5F8FC]' : 'border-[#CBD5E1] bg-white'
             }`}
           >
             <div>
               <div className="flex items-center gap-2">
-                <span className="rounded bg-[#584632] px-2 py-0.5 text-[10px] font-bold uppercase text-white">
+                <span className="rounded bg-[#0B1830] px-2 py-0.5 text-[10px] font-bold uppercase text-white">
                   {a.label}
                 </span>
                 {a.is_default && (
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#584632]">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-[#496d3b]" /> Default Address
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#0B1830]">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-[#0D3076]" /> Default Address
                   </span>
                 )}
               </div>
-              <p className="mt-1 font-bold text-[#182b2a]">{a.address_line}</p>
-              <p className="text-xs text-[#687761]">
+              <p className="mt-1 font-bold text-[#142C50]">{a.address_line}</p>
+              <p className="text-xs text-[#64748B]">
                 {a.locality}, {a.city}, {a.state} — {a.pincode}
               </p>
             </div>
@@ -243,7 +243,7 @@ export default function ProfileAddressesPage() {
                   setPincode(a.pincode);
                   setCoords({ latitude: a.latitude, longitude: a.longitude });
                 }}
-                className="rounded-lg border border-[#dce1d2] bg-white px-3 py-1.5 text-xs font-semibold text-[#182b2a] hover:bg-[#edf0e8] cursor-pointer"
+                className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#142C50] hover:bg-[#F5F8FC] cursor-pointer"
               >
                 Edit
               </button>
@@ -251,7 +251,7 @@ export default function ProfileAddressesPage() {
                 <button
                   type="button"
                   onClick={() => setDefault(a.id)}
-                  className="rounded-lg border border-[#dce1d2] bg-white px-3 py-1.5 text-xs font-bold text-[#584632] hover:bg-[#edf0e8] cursor-pointer"
+                  className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#0B1830] hover:bg-[#F5F8FC] cursor-pointer"
                 >
                   Set Default
                 </button>
@@ -259,7 +259,7 @@ export default function ProfileAddressesPage() {
               <button
                 type="button"
                 onClick={() => remove(a.id)}
-                className="rounded-lg p-2 text-[#687761] hover:bg-[#f8e8e2] hover:text-[#a24a35] cursor-pointer"
+                className="rounded-lg p-2 text-[#64748B] hover:bg-[#EAF3FF] hover:text-[#2663DC] cursor-pointer"
                 aria-label="Delete address"
               >
                 <Trash2 className="h-4 w-4" />
@@ -269,25 +269,25 @@ export default function ProfileAddressesPage() {
         ))}
       </div>
 
-      <form onSubmit={handleAdd} className="rounded-2xl border border-[#e5e7df] bg-[#f5f4ec] p-5 space-y-4">
+      <form onSubmit={handleAdd} className="rounded-2xl border border-[#CBD5E1] bg-[#F5F8FC] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="flex items-center gap-2 text-sm font-bold text-[#182b2a]">
-            <Plus className="h-4 w-4 text-[#ed6c37]" />{' '}
+          <h3 className="flex items-center gap-2 text-sm font-bold text-[#142C50]">
+            <Plus className="h-4 w-4 text-[#2563EB]" />{' '}
             {editingId ? 'Edit saved address' : 'Add New Neighbourhood Address'}
           </h3>
           <button
             type="button"
             onClick={handleAutoDetect}
             disabled={detecting}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#dce1d2] bg-white px-3 py-1.5 text-xs font-semibold text-[#584632] hover:bg-[#edf0e8] cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#0B1830] hover:bg-[#F5F8FC] cursor-pointer disabled:opacity-50"
           >
-            {detecting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Compass className="h-3.5 w-3.5 text-[#ed6c37]" />}
+            {detecting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Compass className="h-3.5 w-3.5 text-[#2563EB]" />}
             <span>{detecting ? 'Detecting location…' : 'Auto-Detect Location'}</span>
           </button>
         </div>
 
         {detectMsg && (
-          <p className="rounded-lg bg-[#e9efe1] border border-[#d8e6c9] px-3 py-2 text-xs font-semibold text-[#496d3b]">
+          <p className="rounded-lg bg-[#EAF3FF] border border-[#EAF3FF] px-3 py-2 text-xs font-semibold text-[#0D3076]">
             {detectMsg}
           </p>
         )}
@@ -296,7 +296,7 @@ export default function ProfileAddressesPage() {
           <select
             value={label}
             onChange={(e) => setLabel(e.target.value as 'Home' | 'Work' | 'Other')}
-            className="rounded-xl border border-[#dde1d4] bg-white px-3 py-2.5 text-sm text-[#182b2a]"
+            className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-2.5 text-sm text-[#142C50]"
           >
             <option value="Home">Home</option>
             <option value="Work">Work</option>
@@ -305,7 +305,7 @@ export default function ProfileAddressesPage() {
           <select
             value={stateName}
             onChange={(e) => setStateName(e.target.value as AllowedState)}
-            className="rounded-xl border border-[#dde1d4] bg-white px-3 py-2.5 text-sm text-[#182b2a]"
+            className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-2.5 text-sm text-[#142C50]"
           >
             {ALLOWED_STATES.map((s) => (
               <option key={s} value={s}>
@@ -320,7 +320,7 @@ export default function ProfileAddressesPage() {
             value={pincode}
             onChange={(e) => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
             placeholder="Pincode (e.g. 520010)"
-            className="rounded-xl border border-[#dde1d4] bg-white px-3 py-2.5 text-sm text-[#182b2a]"
+            className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-2.5 text-sm text-[#142C50]"
           />
         </div>
 
@@ -330,21 +330,21 @@ export default function ProfileAddressesPage() {
             value={addressLine}
             onChange={(e) => setAddressLine(e.target.value)}
             placeholder="House / Flat / Street Address *"
-            className="sm:col-span-3 rounded-xl border border-[#dde1d4] bg-white px-3 py-2.5 text-sm text-[#182b2a]"
+            className="sm:col-span-3 rounded-xl border border-[#CBD5E1] bg-white px-3 py-2.5 text-sm text-[#142C50]"
           />
           <input
             type="text"
             value={locality}
             onChange={(e) => setLocality(e.target.value)}
             placeholder="Locality (e.g. Benz Circle) *"
-            className="sm:col-span-2 rounded-xl border border-[#dde1d4] bg-white px-3 py-2.5 text-sm text-[#182b2a]"
+            className="sm:col-span-2 rounded-xl border border-[#CBD5E1] bg-white px-3 py-2.5 text-sm text-[#142C50]"
           />
           <input
             type="text"
             value={city}
             onChange={(e) => setCity(e.target.value)}
             placeholder="City (e.g. Nidamanuru, Vijayawada, Ramavarapadu) *"
-            className="rounded-xl border border-[#dde1d4] bg-white px-3 py-2.5 text-sm text-[#182b2a]"
+            className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-2.5 text-sm text-[#142C50]"
           />
         </div>
 
@@ -369,7 +369,7 @@ export default function ProfileAddressesPage() {
         />
 
         {error && (
-          <p className="flex items-center gap-1.5 text-xs font-bold text-[#a24a35]">
+          <p className="flex items-center gap-1.5 text-xs font-bold text-[#2663DC]">
             <AlertCircle className="h-4 w-4" /> {error}
           </p>
         )}
@@ -378,7 +378,7 @@ export default function ProfileAddressesPage() {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#584632] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#433425] cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#0B1830] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0B1830] cursor-pointer disabled:opacity-50"
           >
             <MapPin className="h-4 w-4" />
             <span>{saving ? 'Saving Address…' : editingId ? 'Update Address' : 'Save Address'}</span>
@@ -393,7 +393,7 @@ export default function ProfileAddressesPage() {
                 setCity('');
                 setPincode('');
               }}
-              className="rounded-lg border border-[#dde1d4] bg-white px-4 py-2.5 text-xs font-semibold text-[#182b2a]"
+              className="rounded-lg border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-semibold text-[#142C50]"
             >
               Cancel Edit
             </button>

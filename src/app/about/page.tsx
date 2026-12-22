@@ -60,7 +60,7 @@ export default function AboutPage() {
           </div>
 
           <div className="bg-white p-6 rounded-2xl border border-slate-200 space-y-3">
-            <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
               <HeartHandshake className="w-6 h-6" />
             </div>
             <h3 className="text-base font-bold text-slate-900">Fair Commission for Merchants</h3>
@@ -70,7 +70,7 @@ export default function AboutPage() {
           </div>
 
           <div className="bg-white p-6 rounded-2xl border border-slate-200 space-y-3">
-            <div className="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+            <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
               <Users className="w-6 h-6" />
             </div>
             <h3 className="text-base font-bold text-slate-900">Vernacular Voice Search</h3>

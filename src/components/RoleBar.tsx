@@ -50,7 +50,7 @@ export default function RoleBar() {
     <div className="bg-slate-900 text-white text-xs py-2 px-4 border-b border-slate-800">
       <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center justify-center w-2 h-2 rounded-full bg-emerald-400" />
+          <span className="inline-flex items-center justify-center w-2 h-2 rounded-full bg-blue-400" />
           <span className="font-medium text-slate-300">Approved Role Switcher</span>
         </div>
 
@@ -67,7 +67,7 @@ export default function RoleBar() {
             <button
               type="button"
               onClick={() => void switchRole('retailer_partner')}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-medium text-[#C8792C] hover:bg-slate-800 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-medium text-[#2563EB] hover:bg-slate-800 cursor-pointer"
             >
               <Store className="w-3.5 h-3.5" /> Retailer
             </button>
@@ -77,7 +77,7 @@ export default function RoleBar() {
             <button
               type="button"
               onClick={() => void switchRole('service_provider')}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-medium text-[#C8792C] hover:bg-slate-800 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-medium text-[#2563EB] hover:bg-slate-800 cursor-pointer"
             >
               <Wrench className="w-3.5 h-3.5" /> Service Partner
             </button>
@@ -87,7 +87,7 @@ export default function RoleBar() {
             <button
               type="button"
               onClick={() => void switchRole('admin')}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-medium text-amber-300 hover:bg-slate-800 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-medium text-blue-300 hover:bg-slate-800 cursor-pointer"
             >
               <ShieldCheck className="w-3.5 h-3.5" /> Admin
             </button>
@@ -96,7 +96,7 @@ export default function RoleBar() {
           <button
             type="button"
             onClick={() => void logout()}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md font-medium text-rose-300 hover:bg-rose-950/50 cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md font-medium text-blue-300 hover:bg-blue-950/50 cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" /> Sign Out
           </button>

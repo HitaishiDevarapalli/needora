@@ -72,8 +72,8 @@ export default function ProfileLanguagePage() {
             onClick={() => void choose(l.code)}
             className={`w-full flex items-center justify-between rounded-xl border p-4 text-left transition cursor-pointer ${
               selected === l.code
-                ? 'border-[#584632] bg-[#584632] text-white'
-                : 'border-[#e5e7df] bg-white text-[#182b2a] hover:bg-[#f5f4ec]'
+                ? 'border-[#0B1830] bg-[#0B1830] text-white'
+                : 'border-[#CBD5E1] bg-white text-[#142C50] hover:bg-[#F5F8FC]'
             }`}
           >
             <div>
@@ -86,7 +86,7 @@ export default function ProfileLanguagePage() {
           </button>
         ))}
         {saved && (
-          <p className="text-xs font-bold text-emerald-700 pt-1">
+          <p className="text-xs font-bold text-blue-700 pt-1">
             {t('lang.saved', 'Language preference saved cleanly.')}
           </p>
         )}

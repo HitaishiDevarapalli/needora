@@ -21,6 +21,6 @@ export default function DeactivateBusinessPage() {
   return <ProfileSubpageShell title="Business availability" subtitle="Choose whether your approved business listings appear in discovery." error={error} loading={loading}>
     {profiles.map(profile => <p className="mb-3" key={profile.id}>{profile.name} — {profile.active ? 'Active' : 'Inactive'}</p>)}
     {!profiles.length && !loading && <p>No business profile is linked to this account.</p>}
-    {!!profiles.length && <div className="mt-5 flex gap-3"><button disabled={loading} className="rounded-xl bg-red-600 px-4 py-2 text-white" onClick={() => void change(false)}>Deactivate listings</button><button disabled={loading} className="rounded-xl bg-emerald-700 px-4 py-2 text-white" onClick={() => void change(true)}>Activate eligible listings</button></div>}
+    {!!profiles.length && <div className="mt-5 flex gap-3"><button disabled={loading} className="rounded-xl bg-blue-600 px-4 py-2 text-white" onClick={() => void change(false)}>Deactivate listings</button><button disabled={loading} className="rounded-xl bg-blue-700 px-4 py-2 text-white" onClick={() => void change(true)}>Activate eligible listings</button></div>}
   </ProfileSubpageShell>;
 }

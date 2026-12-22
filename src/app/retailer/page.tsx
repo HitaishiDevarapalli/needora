@@ -286,8 +286,8 @@ export default function RetailerPartnerDashboard() {
 
   if (loading) {
     return (
-      <div className="premium-site min-h-screen bg-white flex items-center justify-center text-xs text-[#584632] font-semibold gap-2">
-        <Loader2 className="w-4 h-4 animate-spin text-[#584632]" /> Loading Retailer Partner Dashboard...
+      <div className="premium-site min-h-screen bg-white flex items-center justify-center text-xs text-[#0B1830] font-semibold gap-2">
+        <Loader2 className="w-4 h-4 animate-spin text-[#0B1830]" /> Loading Retailer Partner Dashboard...
       </div>
     );
   }
@@ -306,12 +306,12 @@ export default function RetailerPartnerDashboard() {
   if (!data.shop.verified) {
     if (showPendingKyc) {
       return (
-        <div className="min-h-[100dvh] bg-[#FAF6EE] text-[#584632]">
-          <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#584632]/12">
+        <div className="min-h-[100dvh] bg-[#F5F8FC] text-[#0B1830]">
+          <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#0B1830]/12">
             <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <NeedoraLogo variant="horizontal" size="sm" />
-                <span className="hidden sm:inline-block px-2 py-0.5 rounded-md bg-[#FAF3E3] text-[#8C6419] text-[10px] font-bold uppercase tracking-wider">
+                <span className="hidden sm:inline-block px-2 py-0.5 rounded-md bg-[#F5F8FC] text-[#1D4ED8] text-[10px] font-bold uppercase tracking-wider">
                   Retailer Partner KYC
                 </span>
               </div>
@@ -319,7 +319,7 @@ export default function RetailerPartnerDashboard() {
                 <button
                   type="button"
                   onClick={() => setShowPendingKyc(false)}
-                  className="px-3 py-1.5 rounded-xl border border-[#584632]/20 bg-white text-xs font-semibold text-[#584632] hover:bg-[#FAF3E3] cursor-pointer transition"
+                  className="px-3 py-1.5 rounded-xl border border-[#0B1830]/20 bg-white text-xs font-semibold text-[#0B1830] hover:bg-[#F5F8FC] cursor-pointer transition"
                 >
                   Back to Status
                 </button>
@@ -327,7 +327,7 @@ export default function RetailerPartnerDashboard() {
                   type="button"
                   onClick={() => void handleSignOut()}
                   disabled={signingOut}
-                  className="px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-60 cursor-pointer transition"
+                  className="px-3 py-1.5 rounded-xl border border-blue-200 bg-blue-50 text-xs font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-60 cursor-pointer transition"
                 >
                   Sign out
                 </button>
@@ -374,21 +374,21 @@ export default function RetailerPartnerDashboard() {
   ];
 
   return (
-    <div className="premium-site min-h-screen bg-white text-[#584632] flex flex-col lg:flex-row">
+    <div className="premium-site min-h-screen bg-white text-[#0B1830] flex flex-col lg:flex-row">
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-[#584632] text-white text-xs font-semibold shadow-2xl">
+        <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-[#0B1830] text-white text-xs font-semibold shadow-2xl">
           {toast}
         </div>
       )}
 
       {/* Retailer Left Sidebar — horizontal scrollable bar on mobile/tablet, fixed sidebar on laptop/desktop */}
-      <aside className="nd-3d-sidebar w-full lg:w-64 lg:min-h-screen lg:sticky lg:top-0 flex flex-col justify-between shrink-0 text-[#584632] border-b lg:border-b-0">
+      <aside className="nd-3d-sidebar w-full lg:w-64 lg:min-h-screen lg:sticky lg:top-0 flex flex-col justify-between shrink-0 text-[#0B1830] border-b lg:border-b-0">
         <div>
-          <div className="h-14 lg:h-16 px-4 border-b border-[rgba(88,70,50,0.16)] flex items-center justify-between gap-2">
+          <div className="h-14 lg:h-16 px-4 border-b border-[rgba(11, 24, 48,0.16)] flex items-center justify-between gap-2">
             <Link href="/">
               <NeedoraLogo variant="horizontal" size="sm" />
             </Link>
-            <span className="px-2 py-0.5 rounded-md bg-[#FAF3E3] text-[#584632] text-[10px] font-bold tracking-wider shrink-0">
+            <span className="px-2 py-0.5 rounded-md bg-[#F5F8FC] text-[#0B1830] text-[10px] font-bold tracking-wider shrink-0">
               RETAILER
             </span>
           </div>
@@ -404,18 +404,18 @@ export default function RetailerPartnerDashboard() {
                   aria-pressed={active}
                   className={`shrink-0 lg:shrink lg:w-full flex items-center justify-between gap-2 px-3 py-2 lg:py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer transition-all ${
                     active
-                      ? 'bg-[#584632] text-white shadow-sm'
-                      : 'text-[#584632] hover:bg-[#FAF3E3] hover:text-[#584632]'
+                      ? 'bg-[#0B1830] text-white shadow-sm'
+                      : 'text-[#0B1830] hover:bg-[#F5F8FC] hover:text-[#0B1830]'
                   }`}
                 >
                   <span className="flex items-center gap-2">
-                    <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-[#584632]'}`} />
+                    <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-[#0B1830]'}`} />
                     <span>{item.label}</span>
                   </span>
                   {Number(countsMap[item.id] || 0) > 0 && (
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums ${
-                        active ? 'bg-white/20 text-white' : 'bg-[#FAF3E3] text-[#584632]'
+                        active ? 'bg-white/20 text-white' : 'bg-[#F5F8FC] text-[#0B1830]'
                       }`}
                     >
                       {countsMap[item.id]}
@@ -427,16 +427,16 @@ export default function RetailerPartnerDashboard() {
           </nav>
         </div>
 
-        <div className="p-2.5 lg:p-3 border-t border-[rgba(88,70,50,0.16)] flex flex-wrap lg:flex-col gap-2">
+        <div className="p-2.5 lg:p-3 border-t border-[rgba(11, 24, 48,0.16)] flex flex-wrap lg:flex-col gap-2">
           <Link
             href="/"
-            className="flex-1 lg:flex-none lg:w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-[#584632]/25 bg-[#FAF3E3] text-xs font-semibold text-[#584632] hover:bg-[#584632] hover:text-white transition whitespace-nowrap"
+            className="flex-1 lg:flex-none lg:w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-[#0B1830]/25 bg-[#F5F8FC] text-xs font-semibold text-[#0B1830] hover:bg-[#0B1830] hover:text-white transition whitespace-nowrap"
           >
             <span>Back to Storefront</span>
           </Link>
           <Link
             href="/profile"
-            className="flex-1 lg:flex-none lg:w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-[#584632] bg-white text-xs font-semibold text-[#584632] hover:bg-[#584632] hover:text-white transition whitespace-nowrap"
+            className="flex-1 lg:flex-none lg:w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-[#0B1830] bg-white text-xs font-semibold text-[#0B1830] hover:bg-[#0B1830] hover:text-white transition whitespace-nowrap"
           >
             <ArrowRightLeft className="w-3.5 h-3.5 shrink-0" />
             <span>Switch to Customer</span>
@@ -445,7 +445,7 @@ export default function RetailerPartnerDashboard() {
             type="button"
             onClick={() => void handleSignOut()}
             disabled={signingOut}
-            className="flex-1 lg:flex-none lg:w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-60 cursor-pointer transition whitespace-nowrap"
+            className="flex-1 lg:flex-none lg:w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-blue-200 bg-blue-50 text-xs font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-60 cursor-pointer transition whitespace-nowrap"
           >
             <LogOut className="w-3.5 h-3.5 shrink-0" />
             <span>{signingOut ? 'Signing out...' : 'Sign out'}</span>
@@ -472,8 +472,8 @@ export default function RetailerPartnerDashboard() {
 
         {!data?.shop?.verified && (
           <div className="nd-3d-surface rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div className="text-[#6E5A47]">
-              <strong className="text-[#584632]">KYC Status: {data?.shop?.kycStatus || 'pending'}.</strong>{' '}
+            <div className="text-[#64748B]">
+              <strong className="text-[#0B1830]">KYC Status: {data?.shop?.kycStatus || 'pending'}.</strong>{' '}
               Admin verification is required before your store &amp; products publish publicly to customers. You can review or update your application &amp; KYC anytime.
             </div>
             <button
@@ -521,38 +521,38 @@ export default function RetailerPartnerDashboard() {
 
         {tab === 'orders' && (
           <div className="nd-3d-surface rounded-2xl p-6 space-y-4">
-            <h2 className="font-serif text-lg font-semibold text-[#584632]">
+            <h2 className="font-serif text-lg font-semibold text-[#0B1830]">
               Incoming Shop Orders
             </h2>
             {(data?.orders || []).length === 0 ? (
-              <div className="py-8 text-center text-xs text-[#6E5A47]">No orders placed for your shop yet.</div>
+              <div className="py-8 text-center text-xs text-[#64748B]">No orders placed for your shop yet.</div>
             ) : (
               <div className="space-y-3">
                 {data.orders.map((o: any) => (
-                  <div key={o.id} className="rounded-xl border border-[#584632]/15 bg-[#FFFFFF] p-4 space-y-3 text-xs">
+                  <div key={o.id} className="rounded-xl border border-[#0B1830]/15 bg-[#FFFFFF] p-4 space-y-3 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <span className="font-bold text-[#584632]">Order #{o.orderNumber}</span>
-                        <span className="text-[#6E5A47] ml-2">
+                        <span className="font-bold text-[#0B1830]">Order #{o.orderNumber}</span>
+                        <span className="text-[#64748B] ml-2">
                           {o.customerName} ({o.customerPhone}) &bull; {o.deliveryAddress}
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
                         <StatusBadge status={o.status} />
-                        <span className="font-bold text-[#584632] tabular-nums">
+                        <span className="font-bold text-[#0B1830] tabular-nums">
                           ₹{Number(o.totalAmount).toLocaleString('en-IN')}
                         </span>
                       </div>
                     </div>
-                    <div className="text-[#2D2116]">
+                    <div className="text-[#334155]">
                       {(o.items || []).map((it: any) => `${it.productName} × ${it.quantity}`).join(', ')}
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      <button type="button" onClick={() => updateOrderStatus(o.id, 'accepted')} className="px-3 py-1.5 rounded-lg bg-[#584632] text-[#FFFFFF] font-semibold cursor-pointer">Accept</button>
-                      <button type="button" onClick={() => updateOrderStatus(o.id, 'packed')} className="px-3 py-1.5 rounded-lg bg-[#FAF3E3] border border-[#584632]/20 text-[#584632] font-semibold cursor-pointer">Packed</button>
-                      <button type="button" onClick={() => updateOrderStatus(o.id, 'out_for_delivery')} className="px-3 py-1.5 rounded-lg bg-[#faf4e6] text-[#8c6419] border border-[#C8792C]/45 font-semibold cursor-pointer">Out for Delivery</button>
-                      <button type="button" onClick={() => updateOrderStatus(o.id, 'delivered')} className="px-3 py-1.5 rounded-lg bg-emerald-700 text-white font-bold cursor-pointer">Delivered</button>
-                      <button type="button" onClick={() => updateOrderStatus(o.id, 'rejected')} className="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-semibold cursor-pointer">Reject</button>
+                      <button type="button" onClick={() => updateOrderStatus(o.id, 'accepted')} className="px-3 py-1.5 rounded-lg bg-[#0B1830] text-[#FFFFFF] font-semibold cursor-pointer">Accept</button>
+                      <button type="button" onClick={() => updateOrderStatus(o.id, 'packed')} className="px-3 py-1.5 rounded-lg bg-[#F5F8FC] border border-[#0B1830]/20 text-[#0B1830] font-semibold cursor-pointer">Packed</button>
+                      <button type="button" onClick={() => updateOrderStatus(o.id, 'out_for_delivery')} className="px-3 py-1.5 rounded-lg bg-[#F5F8FC] text-[#1D4ED8] border border-[#2563EB]/45 font-semibold cursor-pointer">Out for Delivery</button>
+                      <button type="button" onClick={() => updateOrderStatus(o.id, 'delivered')} className="px-3 py-1.5 rounded-lg bg-blue-700 text-white font-bold cursor-pointer">Delivered</button>
+                      <button type="button" onClick={() => updateOrderStatus(o.id, 'rejected')} className="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 font-semibold cursor-pointer">Reject</button>
                     </div>
                   </div>
                 ))}
@@ -564,53 +564,53 @@ export default function RetailerPartnerDashboard() {
         {tab === 'shop-profile' && (
           <div className="nd-3d-surface rounded-2xl p-6 space-y-4 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-serif text-lg font-semibold text-[#584632]">Shop Profile &amp; Business Images</h2>
+              <h2 className="font-serif text-lg font-semibold text-[#0B1830]">Shop Profile &amp; Business Images</h2>
               <button
                 type="button"
                 onClick={() => setTab('storefront-builder')}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#584632] px-3.5 py-1.5 text-[11px] font-bold text-white hover:bg-[#C8792C] transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#0B1830] px-3.5 py-1.5 text-[11px] font-bold text-white hover:bg-[#2563EB] transition cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Open 3-Step Storefront Builder</span>
               </button>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <input type="text" placeholder="Shop Name" value={shopForm.name} onChange={(e) => setShopForm({ ...shopForm, name: e.target.value })} className="sm:col-span-2 px-3 py-2.5 rounded-xl border border-[#584632]/20 bg-white text-[#2D2116]" />
-              <input type="url" placeholder="Store Website URL (optional, e.g. https://yourstore.com)" value={shopForm.websiteUrl} onChange={(e) => setShopForm({ ...shopForm, websiteUrl: e.target.value })} className="sm:col-span-2 px-3 py-2.5 rounded-xl border border-[#584632]/20 bg-white text-[#2D2116]" />
-              <div className="space-y-2 rounded-xl border border-[#584632]/15 bg-[#FFFFFF] p-3">
+              <input type="text" placeholder="Shop Name" value={shopForm.name} onChange={(e) => setShopForm({ ...shopForm, name: e.target.value })} className="sm:col-span-2 px-3 py-2.5 rounded-xl border border-[#0B1830]/20 bg-white text-[#334155]" />
+              <input type="url" placeholder="Store Website URL (optional, e.g. https://yourstore.com)" value={shopForm.websiteUrl} onChange={(e) => setShopForm({ ...shopForm, websiteUrl: e.target.value })} className="sm:col-span-2 px-3 py-2.5 rounded-xl border border-[#0B1830]/20 bg-white text-[#334155]" />
+              <div className="space-y-2 rounded-xl border border-[#0B1830]/15 bg-[#FFFFFF] p-3">
                 <MediaUpload
                   purpose="image"
                   label="Upload Shop Logo"
                   onUploaded={({ url }) => setShopForm((prev) => ({ ...prev, logo: url }))}
                 />
                 {shopForm.logo && (
-                  <img src={shopForm.logo} alt="Shop logo" className="h-14 w-14 rounded-lg object-cover border border-[#584632]/20" />
+                  <img src={shopForm.logo} alt="Shop logo" className="h-14 w-14 rounded-lg object-cover border border-[#0B1830]/20" />
                 )}
               </div>
-              <div className="space-y-2 rounded-xl border border-[#584632]/15 bg-[#FFFFFF] p-3">
+              <div className="space-y-2 rounded-xl border border-[#0B1830]/15 bg-[#FFFFFF] p-3">
                 <MediaUpload
                   purpose="image"
                   label="Upload Storefront Cover Image"
                   onUploaded={({ url }) => setShopForm((prev) => ({ ...prev, coverImage: url }))}
                 />
                 {shopForm.coverImage && (
-                  <img src={shopForm.coverImage} alt="Shop cover" className="h-14 w-28 rounded-lg object-cover border border-[#584632]/20" />
+                  <img src={shopForm.coverImage} alt="Shop cover" className="h-14 w-28 rounded-lg object-cover border border-[#0B1830]/20" />
                 )}
               </div>
-              <textarea rows={3} placeholder="Shop Description" value={shopForm.description} onChange={(e) => setShopForm({ ...shopForm, description: e.target.value })} className="sm:col-span-2 px-3 py-2.5 rounded-xl border border-[#584632]/20 bg-white text-[#2D2116]" />
+              <textarea rows={3} placeholder="Shop Description" value={shopForm.description} onChange={(e) => setShopForm({ ...shopForm, description: e.target.value })} className="sm:col-span-2 px-3 py-2.5 rounded-xl border border-[#0B1830]/20 bg-white text-[#334155]" />
             </div>
-            <div className="rounded-xl border border-[#EEE9E3] bg-white p-4">
+            <div className="rounded-xl border border-[#CBD5E1] bg-white p-4">
               <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h3 className="text-sm font-bold text-[#292929]">Business Hours</h3>
-                  <p className="mt-1 text-[11px] text-[#77716B]">Times use your shop's local timezone.</p>
+                  <h3 className="text-sm font-bold text-[#334155]">Business Hours</h3>
+                  <p className="mt-1 text-[11px] text-[#64748B]">Times use your shop's local timezone.</p>
                 </div>
-                <label className="flex items-center gap-2 text-xs font-semibold text-[#514237]">
+                <label className="flex items-center gap-2 text-xs font-semibold text-[#0B1830]">
                   <input
                     type="checkbox"
                     checked={temporarilyClosed}
                     onChange={(event) => setTemporarilyClosed(event.target.checked)}
-                    className="h-4 w-4 accent-[#514237]"
+                    className="h-4 w-4 accent-[#0B1830]"
                   />
                   Temporarily closed
                 </label>
@@ -620,8 +620,8 @@ export default function RetailerPartnerDashboard() {
                   const key = String(index);
                   const hours = businessHours[key] || DEFAULT_BUSINESS_HOURS[key];
                   return (
-                    <div key={day} className="grid grid-cols-[92px_1fr_1fr] items-center gap-2 rounded-lg border border-[#EEE9E3] px-3 py-2 sm:grid-cols-[120px_120px_120px_1fr]">
-                      <span className="text-xs font-semibold text-[#292929]">{day}</span>
+                    <div key={day} className="grid grid-cols-[92px_1fr_1fr] items-center gap-2 rounded-lg border border-[#CBD5E1] px-3 py-2 sm:grid-cols-[120px_120px_120px_1fr]">
+                      <span className="text-xs font-semibold text-[#334155]">{day}</span>
                       <input
                         type="time"
                         value={hours.open}
@@ -630,7 +630,7 @@ export default function RetailerPartnerDashboard() {
                           ...current,
                           [key]: { ...hours, open: event.target.value },
                         }))}
-                        className="rounded-lg border border-[#EEE9E3] px-2 py-1.5 text-xs disabled:bg-[#F5F0EA]"
+                        className="rounded-lg border border-[#CBD5E1] px-2 py-1.5 text-xs disabled:bg-[#F5F8FC]"
                       />
                       <input
                         type="time"
@@ -640,9 +640,9 @@ export default function RetailerPartnerDashboard() {
                           ...current,
                           [key]: { ...hours, close: event.target.value },
                         }))}
-                        className="rounded-lg border border-[#EEE9E3] px-2 py-1.5 text-xs disabled:bg-[#F5F0EA]"
+                        className="rounded-lg border border-[#CBD5E1] px-2 py-1.5 text-xs disabled:bg-[#F5F8FC]"
                       />
-                      <label className="flex items-center gap-2 text-[11px] font-semibold text-[#77716B]">
+                      <label className="flex items-center gap-2 text-[11px] font-semibold text-[#64748B]">
                         <input
                           type="checkbox"
                           checked={hours.isClosed}
@@ -650,7 +650,7 @@ export default function RetailerPartnerDashboard() {
                             ...current,
                             [key]: { ...hours, isClosed: event.target.checked },
                           }))}
-                          className="h-4 w-4 accent-[#514237]"
+                          className="h-4 w-4 accent-[#0B1830]"
                         />
                         Closed
                       </label>
@@ -667,10 +667,10 @@ export default function RetailerPartnerDashboard() {
 
         {tab === 'shop-location' && (
           <div className="nd-3d-surface rounded-2xl p-6 space-y-4 text-xs">
-            <h2 className="font-serif text-lg font-semibold text-[#584632]">Shop OpenStreetMap Location</h2>
+            <h2 className="font-serif text-lg font-semibold text-[#0B1830]">Shop OpenStreetMap Location</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <input type="text" placeholder="Address" value={locForm.address} onChange={(e) => setLocForm({ ...locForm, address: e.target.value })} className="sm:col-span-2 px-3 py-2.5 rounded-xl border border-[#584632]/20 bg-white text-[#2D2116]" />
-              <input type="text" placeholder="City" value={locForm.city} onChange={(e) => setLocForm({ ...locForm, city: e.target.value })} className="px-3 py-2.5 rounded-xl border border-[#584632]/20 bg-white text-[#2D2116]" />
+              <input type="text" placeholder="Address" value={locForm.address} onChange={(e) => setLocForm({ ...locForm, address: e.target.value })} className="sm:col-span-2 px-3 py-2.5 rounded-xl border border-[#0B1830]/20 bg-white text-[#334155]" />
+              <input type="text" placeholder="City" value={locForm.city} onChange={(e) => setLocForm({ ...locForm, city: e.target.value })} className="px-3 py-2.5 rounded-xl border border-[#0B1830]/20 bg-white text-[#334155]" />
             </div>
             <GoogleMapsView
               mode="picker"

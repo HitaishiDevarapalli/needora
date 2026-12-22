@@ -52,7 +52,7 @@ function NeedoraPinMark({
         cy="39.5"
         rx="9"
         ry="2.2"
-        fill="#3A251A"
+        fill="#0B1830"
         fillOpacity="0.22"
       />
       <g className="needora-pin-body">
@@ -184,7 +184,7 @@ export default function NeedoraLogo({
       <span style={{ color: textColor }}>ra</span>
 
       {variant === 'partner' && (
-        <span className="ml-2 rounded-md bg-[#F7E8BF] border border-[var(--nd-royal)]/45 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[var(--nd-ink)]">
+        <span className="ml-2 rounded-md bg-[#EAF3FF] border border-[var(--nd-royal)]/45 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[var(--nd-ink)]">
           {partnerLabel}
         </span>
       )}

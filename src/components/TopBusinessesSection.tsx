@@ -158,7 +158,7 @@ export default function TopBusinessesSection({ onEnquire }: TopBusinessesSection
                   {/* Rating & Distance */}
                   <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100 text-xs">
                     <div className="flex items-center gap-1 font-semibold text-slate-800">
-                      <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                      <Star className="w-3.5 h-3.5 fill-blue-400 text-blue-400" />
                       <span>{merchant.rating.toFixed(1)}</span>
                       <span className="text-slate-400 font-normal">
                         ({merchant.ratingCount})

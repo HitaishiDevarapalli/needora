@@ -56,7 +56,7 @@ export default function WelcomePage() {
 
       <section className="mx-auto flex max-w-5xl flex-1 flex-col justify-center px-6 py-16">
         <div className="rounded-3xl border border-slate-200 bg-white p-8 md:p-12 shadow-sm">
-          <div className="inline-flex items-center gap-2 rounded-full bg-orange-50 px-3.5 py-1.5 text-xs font-semibold text-brand-700 border border-orange-200">
+          <div className="inline-flex items-center gap-2 rounded-full bg-[#EAF3FF] px-3.5 py-1.5 text-xs font-semibold text-[#1D4ED8] border border-blue-200">
             <MapPin className="h-3.5 w-3.5" />
             Nidamanuru, Vijayawada &amp; Ramavarapadu Hyperlocal Network
           </div>
@@ -82,7 +82,7 @@ export default function WelcomePage() {
               </p>
             </div>
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-              <ShieldCheck className="h-6 w-6 text-emerald-600" />
+              <ShieldCheck className="h-6 w-6 text-blue-600" />
               <h3 className="mt-3 font-bold text-navy-900">Passwordless OTP &amp; TOTP</h3>
               <p className="mt-1 text-xs text-slate-600">
                 Secure +91 SMS OTP login for customers and Google Authenticator 2FA protection for verified merchants.

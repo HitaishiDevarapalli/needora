@@ -33,15 +33,15 @@ export default function SpriteReelPlayer({ src, poster, sprite, silent = false }
     if (!player.paused) player.pause();
     else void player.play().catch(() => setError('Tap play to start the reel.'));
   };
-  return <div ref={viewport} className="absolute inset-0 overflow-hidden bg-[#FAF3E3]">
+  return <div ref={viewport} className="absolute inset-0 overflow-hidden bg-[#F5F8FC]">
     {poster && <img src={poster} alt="" className="absolute max-w-none" style={crop}/>}
     <video ref={video} src={src} className={`absolute max-w-none transition-opacity ${ready ? 'opacity-100' : 'opacity-0'}`} style={crop}
       autoPlay loop muted={muted} playsInline preload="metadata" onLoadedData={() => setReady(true)}
       onPlay={() => { setPaused(false); setError(''); }} onPause={() => setPaused(true)} onError={() => setError('This reel could not load. Please try another reel.')}/>
     <div className="absolute top-4 left-1/2 z-20 flex -translate-x-1/2 gap-2">
-      <button type="button" onClick={togglePlayback} aria-label={paused ? 'Play reel' : 'Pause reel'} className="grid h-9 w-9 place-items-center rounded-full bg-[#FAF3E3] text-[#F5F8EF]">{paused ? <Play size={16}/> : <Pause size={16}/>}</button>
-      {!silent && <button type="button" onClick={() => setMuted(value => !value)} aria-label={muted ? 'Unmute reel' : 'Mute reel'} className="grid h-9 w-9 place-items-center rounded-full bg-[#FAF3E3] text-[#F5F8EF]">{muted ? <VolumeX size={16}/> : <Volume2 size={16}/>}</button>}
+      <button type="button" onClick={togglePlayback} aria-label={paused ? 'Play reel' : 'Pause reel'} className="grid h-9 w-9 place-items-center rounded-full bg-[#F5F8FC] text-[#EAF3FF]">{paused ? <Play size={16}/> : <Pause size={16}/>}</button>
+      {!silent && <button type="button" onClick={() => setMuted(value => !value)} aria-label={muted ? 'Unmute reel' : 'Mute reel'} className="grid h-9 w-9 place-items-center rounded-full bg-[#F5F8FC] text-[#EAF3FF]">{muted ? <VolumeX size={16}/> : <Volume2 size={16}/>}</button>}
     </div>
-    {error && <p role="status" className="absolute left-5 right-5 top-20 z-20 rounded-xl bg-[#FAF3E3] p-3 text-xs text-[#F5F8EF]">{error}</p>}
+    {error && <p role="status" className="absolute left-5 right-5 top-20 z-20 rounded-xl bg-[#F5F8FC] p-3 text-xs text-[#EAF3FF]">{error}</p>}
   </div>;
 }

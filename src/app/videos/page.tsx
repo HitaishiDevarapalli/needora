@@ -178,13 +178,13 @@ export default function VideosPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white text-[#2D2116] flex flex-col font-sans">
+    <div className="min-h-screen bg-white text-[#334155] flex flex-col font-sans">
       <Header />
       {actionError && (
-        <div role="alert" className="bg-rose-50 border-b border-rose-200 px-4 py-3 text-sm text-rose-800 flex flex-wrap items-center justify-center gap-3">
+        <div role="alert" className="bg-blue-50 border-b border-blue-200 px-4 py-3 text-sm text-blue-800 flex flex-wrap items-center justify-center gap-3">
           <span>{actionError}</span>
           {needsSignIn && (
-            <Link href="/login?next=%2Fvideos" className="underline font-bold text-[#584632] hover:text-[#C8792C]">
+            <Link href="/login?next=%2Fvideos" className="underline font-bold text-[#0B1830] hover:text-[#2563EB]">
               Sign in now →
             </Link>
           )}
@@ -194,11 +194,11 @@ export default function VideosPage() {
       <main className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 relative bg-white">
         {/* Top Back Navigation */}
         <div className="w-full max-w-lg flex items-center justify-between py-2 mb-2">
-          <Link href="/explore" className="text-xs font-semibold text-[#6E5A47] hover:text-[#584632] flex items-center gap-1.5 transition-colors">
+          <Link href="/explore" className="text-xs font-semibold text-[#64748B] hover:text-[#0B1830] flex items-center gap-1.5 transition-colors">
             <ArrowLeft className="w-4 h-4" /> Back to Explore
           </Link>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-[#584632]">Needora Reels</span>
+            <span className="text-xs font-bold text-[#0B1830]">Needora Reels</span>
           </div>
         </div>
 
@@ -218,8 +218,8 @@ export default function VideosPage() {
               }}
               className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
                 reelFeed === feed.id
-                  ? 'bg-[#584632] text-white border-[#584632] shadow-sm'
-                  : 'bg-[#FAF3E3]/50 text-[#584632] border-[#584632]/15 hover:border-[#C8792C]'
+                  ? 'bg-[#0B1830] text-white border-[#0B1830] shadow-sm'
+                  : 'bg-[#F5F8FC]/50 text-[#0B1830] border-[#0B1830]/15 hover:border-[#2563EB]'
               }`}
             >
               {feed.label}
@@ -239,8 +239,8 @@ export default function VideosPage() {
               }}
               className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                 selectedCategory === cat
-                  ? 'bg-[#C8792C] text-white shadow-sm'
-                  : 'bg-white hover:bg-[#FAF3E3] text-[#584632] border border-[#584632]/20'
+                  ? 'bg-[#2563EB] text-white shadow-sm'
+                  : 'bg-white hover:bg-[#F5F8FC] text-[#0B1830] border border-[#0B1830]/20'
               }`}
             >
               {cat}
@@ -250,25 +250,25 @@ export default function VideosPage() {
 
         {/* Empty State */}
         {filteredVideos.length === 0 ? (
-          <div className="bg-white border border-[#584632]/15 rounded-3xl p-10 max-w-md w-full text-center my-12 shadow-sm">
-            <div className="w-16 h-16 rounded-2xl bg-[#FAF3E3] text-[#C8792C] flex items-center justify-center mx-auto mb-4 border border-[#F4D9A0]">
+          <div className="bg-white border border-[#0B1830]/15 rounded-3xl p-10 max-w-md w-full text-center my-12 shadow-sm">
+            <div className="w-16 h-16 rounded-2xl bg-[#F5F8FC] text-[#2563EB] flex items-center justify-center mx-auto mb-4 border border-[#EAF3FF]">
               <PlusCircle className="w-8 h-8" />
             </div>
-            <h2 className="font-serif text-xl font-bold text-[#2D2116] mb-2">
+            <h2 className="font-serif text-xl font-bold text-[#334155] mb-2">
               No {reelFeed !== 'all' ? `${reelFeed} ` : ''}{selectedCategory !== 'All' ? selectedCategory : ''} reels yet
             </h2>
-            <p className="text-xs text-[#6E5A47] mb-6 leading-relaxed">
+            <p className="text-xs text-[#64748B] mb-6 leading-relaxed">
               Verified local retailers and service partners publish product walkthroughs and service showcases here.
             </p>
             <Link
               href={reelFeed === 'service' ? '/services' : '/shops'}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#584632] hover:bg-[#C8792C] text-white text-sm font-bold rounded-full transition-all"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#0B1830] hover:bg-[#2563EB] text-white text-sm font-bold rounded-full transition-all"
             >
               {reelFeed === 'service' ? 'Browse Services' : 'Browse Local Shops'}
             </Link>
           </div>
         ) : (
-          <div className="relative w-full max-w-[420px] aspect-[9/16] max-h-[80vh] bg-[#2D2116] rounded-3xl overflow-hidden shadow-xl border border-[#584632]/20 flex flex-col justify-end">
+          <div className="relative w-full max-w-[420px] aspect-[9/16] max-h-[80vh] bg-[#334155] rounded-3xl overflow-hidden shadow-xl border border-[#0B1830]/20 flex flex-col justify-end">
             {/* Real HTML5 Video Player with thumbnail fallback */}
             {currentVideo.videoUrl && !/\.(jpg|jpeg|png|webp)$/i.test(currentVideo.videoUrl) ? (
               <video
@@ -335,7 +335,7 @@ export default function VideosPage() {
                     aria-label={isLiked ? 'Unlike reel' : 'Like reel'}
                   >
                     <div className="w-11 h-11 rounded-full bg-black/75 border border-white/25 backdrop-blur-md flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-transform">
-                      <Heart className={`w-6 h-6 ${isLiked ? 'text-rose-500 fill-rose-500' : 'text-white'}`} />
+                      <Heart className={`w-6 h-6 ${isLiked ? 'text-blue-500 fill-blue-500' : 'text-white'}`} />
                     </div>
                     <span className="rounded-full bg-black/75 px-2.5 py-0.5 text-[11px] font-bold text-white shadow">
                       {currentVideo.likes.length}
@@ -390,7 +390,7 @@ export default function VideosPage() {
             <div className="relative z-10 p-5 bg-gradient-to-t from-black via-black/70 to-transparent pointer-events-auto">
               <div className="flex items-center gap-2 mb-2 flex-wrap">
                 {currentVideo.isPremium && (
-                  <span className="bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 text-slate-950 font-black text-[10px] px-2.5 py-0.5 rounded-full shadow-md flex items-center gap-1 border border-amber-300">
+                  <span className="bg-gradient-to-r from-blue-500 via-blue-400 to-blue-500 text-slate-950 font-black text-[10px] px-2.5 py-0.5 rounded-full shadow-md flex items-center gap-1 border border-blue-300">
                     <Sparkles className="w-3 h-3 text-slate-950 fill-current" />
                     <span>PREMIUM</span>
                   </span>
@@ -416,7 +416,7 @@ export default function VideosPage() {
                     name: currentVideo.merchantName,
                     category: currentVideo.category,
                   })}
-                  className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-lg transition-all flex items-center justify-center gap-1 cursor-pointer"
+                  className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-lg transition-all flex items-center justify-center gap-1 cursor-pointer"
                 >
                   <span>Send Free Enquiry</span>
                 </button>
@@ -478,7 +478,7 @@ export default function VideosPage() {
               {/* Add Comment Form */}
               <form onSubmit={handleAddComment} className="pt-2 border-t border-slate-800 space-y-2">
                 {!activeUid && (
-                  <p className="text-[11px] text-amber-300 flex items-center justify-between">
+                  <p className="text-[11px] text-blue-300 flex items-center justify-between">
                     <span>Sign in to post a comment cleanly.</span>
                     <Link href="/login?next=%2Fvideos" className="underline font-bold text-white">Sign in →</Link>
                   </p>

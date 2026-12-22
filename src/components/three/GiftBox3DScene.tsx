@@ -15,7 +15,7 @@ function ParticleBurst({ active, sequenceKey }: { active: boolean; sequenceKey: 
   const progressRef = useRef(0);
 
   const particles = useMemo(() => {
-    const colors = ['#FBBF24', '#FF6B1A', '#FFFFFF', '#38BDF8', '#F472B6', '#34D399'];
+    const colors = ['#246CFB', '#2563EB', '#FFFFFF', '#38BDF8', '#729DF4', '#3469D3'];
     return Array.from({ length: 24 }, (_, idx) => {
       const angle = (idx / 24) * Math.PI * 2 + (idx % 3) * 0.2;
       const radius = 1.05 + (idx % 4) * 0.35;
@@ -103,7 +103,7 @@ function EmergingPassCards({ active }: { active: boolean }) {
           <meshStandardMaterial color="#FFFFFF" roughness={0.25} />
         </RoundedBox>
         <RoundedBox args={[0.82, 0.12, 0.07]} position={[0, 0.08, 0.01]} radius={0.02}>
-          <meshStandardMaterial color="#FF6B1A" emissive="#FF6B1A" emissiveIntensity={0.2} />
+          <meshStandardMaterial color="#2563EB" emissive="#2563EB" emissiveIntensity={0.2} />
         </RoundedBox>
         <Text
           position={[0, -0.08, 0.04]}
@@ -124,7 +124,7 @@ function EmergingPassCards({ active }: { active: boolean }) {
         <Text
           position={[0, 0, 0.04]}
           fontSize={0.09}
-          color="#FBBF24"
+          color="#246CFB"
           anchorX="center"
           anchorY="middle"
         >
@@ -187,50 +187,50 @@ function InteractiveGiftBox({ opened, sequenceKey }: GiftBoxRigProps) {
     <group ref={rootRef} position={[0, -0.35, 0]} scale={1.12}>
       {/* Box Base */}
       <RoundedBox args={[1.38, 1.05, 1.38]} radius={0.08} smoothness={4}>
-        <meshStandardMaterial color="#FFA73B" roughness={0.32} metalness={0.14} />
+        <meshStandardMaterial color="#3B7CFF" roughness={0.32} metalness={0.14} />
       </RoundedBox>
 
       {/* Vertical Satin Ribbons on Box Base */}
       <RoundedBox args={[0.24, 1.07, 1.41]} radius={0.02}>
-        <meshStandardMaterial color="#FF5722" roughness={0.22} metalness={0.2} />
+        <meshStandardMaterial color="#226CFF" roughness={0.22} metalness={0.2} />
       </RoundedBox>
       <RoundedBox args={[1.41, 1.07, 0.24]} radius={0.02}>
-        <meshStandardMaterial color="#FF5722" roughness={0.22} metalness={0.2} />
+        <meshStandardMaterial color="#226CFF" roughness={0.22} metalness={0.2} />
       </RoundedBox>
 
       {/* Golden Interior Glow Core */}
-      <pointLight ref={glowLightRef} position={[0, 0.55, 0]} color="#FDE047" distance={4.5} intensity={0.6} />
+      <pointLight ref={glowLightRef} position={[0, 0.55, 0]} color="#4784FD" distance={4.5} intensity={0.6} />
       <mesh ref={glowSphereRef} position={[0, 0.42, 0]}>
         <sphereGeometry args={[0.65, 24, 24]} />
-        <meshBasicMaterial color="#FDE047" transparent opacity={0.58} />
+        <meshBasicMaterial color="#4784FD" transparent opacity={0.58} />
       </mesh>
 
       {/* Hinged Lid (pivot placed cleanly at rear top edge z = -0.72, y = 0.52) */}
       <group ref={lidRef} position={[0, 0.52, -0.72]}>
         <group position={[0, 0.14, 0.72]}>
           <RoundedBox args={[1.5, 0.28, 1.5]} radius={0.07} smoothness={4}>
-            <meshStandardMaterial color="#FFB347" roughness={0.28} metalness={0.16} />
+            <meshStandardMaterial color="#4784FF" roughness={0.28} metalness={0.16} />
           </RoundedBox>
           <RoundedBox args={[0.26, 0.3, 1.53]} radius={0.02}>
-            <meshStandardMaterial color="#FF5722" roughness={0.22} metalness={0.2} />
+            <meshStandardMaterial color="#226CFF" roughness={0.22} metalness={0.2} />
           </RoundedBox>
           <RoundedBox args={[1.53, 0.3, 0.26]} radius={0.02}>
-            <meshStandardMaterial color="#FF5722" roughness={0.22} metalness={0.2} />
+            <meshStandardMaterial color="#226CFF" roughness={0.22} metalness={0.2} />
           </RoundedBox>
 
           {/* Satin Bow */}
           <group ref={bowRef} position={[0, 0.24, 0]}>
             <mesh position={[-0.22, 0.05, 0]} rotation={[0.25, 0.2, 0.55]}>
               <torusGeometry args={[0.2, 0.055, 14, 28]} />
-              <meshStandardMaterial color="#FF4D1A" roughness={0.22} metalness={0.25} />
+              <meshStandardMaterial color="#1A66FF" roughness={0.22} metalness={0.25} />
             </mesh>
             <mesh position={[0.22, 0.05, 0]} rotation={[0.25, -0.2, -0.55]}>
               <torusGeometry args={[0.2, 0.055, 14, 28]} />
-              <meshStandardMaterial color="#FF4D1A" roughness={0.22} metalness={0.25} />
+              <meshStandardMaterial color="#1A66FF" roughness={0.22} metalness={0.25} />
             </mesh>
             <mesh position={[0, 0.02, 0]}>
               <sphereGeometry args={[0.11, 18, 18]} />
-              <meshStandardMaterial color="#E63E11" roughness={0.2} />
+              <meshStandardMaterial color="#1158E6" roughness={0.2} />
             </mesh>
           </group>
         </group>
@@ -257,7 +257,7 @@ export default function GiftBox3DScene({ opened, sequenceKey }: GiftBoxRigProps)
   if (reducedMotion) {
     return (
       <div className="w-full h-full flex items-center justify-center">
-        <div className="w-28 h-28 rounded-3xl bg-gradient-to-br from-amber-400 to-brand-500 shadow-glow flex items-center justify-center text-white text-4xl">
+        <div className="w-28 h-28 rounded-3xl bg-gradient-to-br from-blue-400 to-brand-500 shadow-glow flex items-center justify-center text-white text-4xl">
           🎁
         </div>
       </div>
@@ -271,8 +271,8 @@ export default function GiftBox3DScene({ opened, sequenceKey }: GiftBoxRigProps)
       gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
     >
       <ambientLight intensity={1.1} />
-      <directionalLight position={[4, 6, 5]} intensity={1.35} color="#FFF7ED" />
-      <directionalLight position={[-4, 2, -3]} intensity={0.45} color="#FDE68A" />
+      <directionalLight position={[4, 6, 5]} intensity={1.35} color="#EDF3FF" />
+      <directionalLight position={[-4, 2, -3]} intensity={0.45} color="#8AB0FD" />
       <InteractiveGiftBox opened={opened} sequenceKey={sequenceKey} />
     </Canvas>
   );

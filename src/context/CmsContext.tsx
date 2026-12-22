@@ -23,13 +23,13 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
   const [cms, setCms] = useState<CmsPlatformState>(DEFAULT_CMS_STATE);
   const [isPreviewMode, setIsPreviewMode] = useState(false);
 
-  const applyCmsThemeCss = (state: CmsPlatformState) => {
+  const applyCmsThemeCss = (_state: CmsPlatformState) => {
     if (typeof document === 'undefined') return;
     const root = document.documentElement;
-    root.style.setProperty('--needora-navy', state.theme.primaryNavy || '#101A43');
-    root.style.setProperty('--needora-navy-secondary', state.theme.secondaryNavy || '#18275B');
-    root.style.setProperty('--needora-orange', state.theme.brandOrange || '#FF681E');
-    root.style.setProperty('--needora-orange-hover', state.theme.orangeHover || '#F15A16');
+    root.style.setProperty('--needora-navy', '#0B1830');
+    root.style.setProperty('--needora-navy-secondary', '#142C50');
+    root.style.setProperty('--needora-orange', '#2563EB');
+    root.style.setProperty('--needora-orange-hover', '#1D4ED8');
   };
 
   const refreshCms = async () => {

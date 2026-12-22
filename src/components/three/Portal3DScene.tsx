@@ -90,13 +90,13 @@ export default function Portal3DScene({ accent = 'emerald', className = '' }: Po
 
     const palette =
       accent === 'mint'
-        ? { main: '#f2d58a', glow: '#d9a441', rim: '#f7e8bf' }
+        ? { main: '#EAF3FF', glow: '#4174D9', rim: '#EAF3FF' }
         : accent === 'teal'
-          ? { main: '#F4D9A0', glow: '#C8792C', rim: '#f4dfaa' }
-          : { main: '#edd082', glow: '#cf9e3c', rim: '#faecc8' };
+          ? { main: '#EAF3FF', glow: '#2563EB', rim: '#AAC3F4' }
+          : { main: '#82A6ED', glow: '#3C6DCF', rim: '#C8D9FA' };
 
-    scene.add(new THREE.AmbientLight('#f7e8bf', 0.5));
-    const key = new THREE.DirectionalLight('#fff8eb', 1.45);
+    scene.add(new THREE.AmbientLight('#EAF3FF', 0.5));
+    const key = new THREE.DirectionalLight('#EBF2FF', 1.45);
     key.position.set(3, 5, 4);
     const rim = new THREE.PointLight(palette.glow, 2.6, 12);
     rim.position.set(-2.4, 1.5, 2.5);
@@ -108,8 +108,8 @@ export default function Portal3DScene({ accent = 'emerald', className = '' }: Po
     // Sculpted 3D Needora Burnished Gold Pin
     const pinGeo = buildNeedoraPinShape();
     const pinMat = new THREE.MeshPhysicalMaterial({
-      color: '#d4a345',
-      emissive: '#6e4d12',
+      color: '#4575D4',
+      emissive: '#12316E',
       emissiveIntensity: 0.45,
       metalness: 0.72,
       roughness: 0.18,
@@ -143,7 +143,7 @@ export default function Portal3DScene({ accent = 'emerald', className = '' }: Po
     const cubeGeo = new THREE.BoxGeometry(0.24, 0.24, 0.24);
     const cubeMat = new THREE.MeshPhysicalMaterial({
       color: '#1e3f78',
-      emissive: '#0d1d3b',
+      emissive: '#0B1830',
       emissiveIntensity: 0.5,
       metalness: 0.55,
       roughness: 0.16,

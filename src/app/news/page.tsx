@@ -27,7 +27,7 @@ export default function NewsPage() {
     category === 'All' ? articles : articles.filter((a) => a.category === category);
 
   return (
-    <div className="min-h-screen bg-white text-[#2D2116] flex flex-col">
+    <div className="min-h-screen bg-white text-[#334155] flex flex-col">
       <Header />
       <main className="flex-1 py-10">
         <div className="premium-container space-y-6">
@@ -35,11 +35,11 @@ export default function NewsPage() {
             <div>
               <Link
                 href="/"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6E5A47] hover:text-[#584632]"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#64748B] hover:text-[#0B1830]"
               >
                 <ArrowLeft size={15} /> Back to Home
               </Link>
-              <h1 className="mt-2 font-serif text-3xl font-semibold text-[#2D2116]">
+              <h1 className="mt-2 font-serif text-3xl font-semibold text-[#334155]">
                 Today&apos;s News
               </h1>
             </div>
@@ -51,8 +51,8 @@ export default function NewsPage() {
                   onClick={() => setCategory(cat)}
                   className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
                     category === cat
-                      ? 'bg-[#584632] text-white'
-                      : 'border border-[#584632]/20 bg-white text-[#584632] hover:bg-[#FAF3E3]'
+                      ? 'bg-[#0B1830] text-white'
+                      : 'border border-[#0B1830]/20 bg-white text-[#0B1830] hover:bg-[#F5F8FC]'
                   }`}
                 >
                   {cat}
@@ -64,7 +64,7 @@ export default function NewsPage() {
           {loading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {[1, 2, 3, 4, 5, 6].map((n) => (
-                <div key={n} className="h-64 rounded-2xl border border-[#584632]/10 bg-[#FAF3E3]/40 animate-pulse" />
+                <div key={n} className="h-64 rounded-2xl border border-[#0B1830]/10 bg-[#F5F8FC]/40 animate-pulse" />
               ))}
             </div>
           ) : (
@@ -75,10 +75,10 @@ export default function NewsPage() {
                   href={item.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group overflow-hidden rounded-2xl border border-[#584632]/15 bg-white shadow-sm transition hover:-translate-y-1 hover:border-[#C8792C] flex flex-col justify-between"
+                  className="group overflow-hidden rounded-2xl border border-[#0B1830]/15 bg-white shadow-sm transition hover:-translate-y-1 hover:border-[#2563EB] flex flex-col justify-between"
                 >
                   <div>
-                    <div className="aspect-[16/9] w-full overflow-hidden bg-[#FAF3E3]">
+                    <div className="aspect-[16/9] w-full overflow-hidden bg-[#F5F8FC]">
                       <img
                         src={item.image}
                         alt={item.title}
@@ -86,19 +86,19 @@ export default function NewsPage() {
                       />
                     </div>
                     <div className="p-4 space-y-2">
-                      <span className="inline-block rounded-full bg-[#FAF3E3] px-2.5 py-0.5 text-[10px] font-bold text-[#C8792C]">
+                      <span className="inline-block rounded-full bg-[#F5F8FC] px-2.5 py-0.5 text-[10px] font-bold text-[#2563EB]">
                         {item.category}
                       </span>
-                      <h2 className="text-sm font-bold leading-snug text-[#2D2116] group-hover:text-[#C8792C]">
+                      <h2 className="text-sm font-bold leading-snug text-[#334155] group-hover:text-[#2563EB]">
                         {item.title}
                       </h2>
                     </div>
                   </div>
-                  <div className="flex items-center justify-between px-4 pb-4 text-xs text-[#6E5A47]">
+                  <div className="flex items-center justify-between px-4 pb-4 text-xs text-[#64748B]">
                     <span className="font-semibold flex items-center gap-1.5">
-                      <Newspaper size={14} className="text-[#584632]" /> {item.source}
+                      <Newspaper size={14} className="text-[#0B1830]" /> {item.source}
                     </span>
-                    <ArrowUpRight size={15} className="text-[#C8792C]" />
+                    <ArrowUpRight size={15} className="text-[#2563EB]" />
                   </div>
                 </a>
               ))}
