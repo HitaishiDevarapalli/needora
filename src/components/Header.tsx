@@ -39,6 +39,7 @@ export default function Header({
   onOpenAuth?: (mode: 'login' | 'signup') => void;
 }) {
   const pathname = usePathname();
+  const isHome = pathname === '/';
   const { t } = useLanguage();
   const [city, setCity] = useState(DEFAULT_CITY);
   const [session, setSession] = useState<UnifiedUserSession | null>(null);
@@ -213,7 +214,7 @@ export default function Header({
 
   return (
     <>
-      <header className="premium-header !bg-white border-b border-[#0B1830]/15">
+      <header className={`premium-header${isHome ? ' home-header' : ''}`}>
         <div className="premium-container header-main">
           <Link href="/" aria-label="Needora home" className="brand-link">
             <NeedoraLogo size="lg" />
@@ -239,7 +240,7 @@ export default function Header({
             >
               <Search size={19} />
             </button>
-            {session && (
+            {(session || isHome) && (
               <Link
                 href="/saved"
                 className="header-icon hover:!bg-[#EAF3FF]/40 !text-[#0B1830]"
@@ -304,6 +305,10 @@ export default function Header({
                   </div>
                 )}
               </div>
+            ) : isHome ? (
+              <Link className="home-header-profile" href="/login" aria-label="Sign in or open your account">
+                H
+              </Link>
             ) : !authLoaded ? (
               <Link className="header-sign-in opacity-80" href={`/login?next=${encodeURIComponent(pathname || '/')}`}>
                 <User size={16} /> {t('nav.signIn', 'Sign in')}
@@ -311,6 +316,12 @@ export default function Header({
             ) : (
               <Link className="header-sign-in" href={`/login?next=${encodeURIComponent(pathname || '/')}`}>
                 <User size={16} /> {t('nav.signIn', 'Sign in')}
+              </Link>
+            )}
+
+            {isHome && (
+              <Link href="/profile/become-merchant" className="home-header-business">
+                List Your Business <ArrowRight size={15} />
               </Link>
             )}
 
