@@ -178,27 +178,27 @@ export default function VideosPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white text-[#334155] flex flex-col font-sans">
+    <div className="min-h-screen bg-[#FFFDF9] text-[#584632] flex flex-col font-sans">
       <Header />
       {actionError && (
-        <div role="alert" className="bg-blue-50 border-b border-blue-200 px-4 py-3 text-sm text-blue-800 flex flex-wrap items-center justify-center gap-3">
+        <div role="alert" className="bg-[#FAF3E3] border-b border-[#584632]/15 px-4 py-3 text-sm text-[#584632] flex flex-wrap items-center justify-center gap-3">
           <span>{actionError}</span>
           {needsSignIn && (
-            <Link href="/login?next=%2Fvideos" className="underline font-bold text-[#0B1830] hover:text-[#2563EB]">
+            <Link href="/login?next=%2Fvideos" className="underline font-bold text-[#584632] hover:text-[#C8792C]">
               Sign in now →
             </Link>
           )}
         </div>
       )}
 
-      <main className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 relative bg-white">
+      <main className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 relative bg-[#FFFDF9]">
         {/* Top Back Navigation */}
         <div className="w-full max-w-lg flex items-center justify-between py-2 mb-2">
-          <Link href="/explore" className="text-xs font-semibold text-[#64748B] hover:text-[#0B1830] flex items-center gap-1.5 transition-colors">
+          <Link href="/explore" className="text-xs font-semibold text-[#6E5A47] hover:text-[#584632] flex items-center gap-1.5 transition-colors">
             <ArrowLeft className="w-4 h-4" /> Back to Explore
           </Link>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-[#0B1830]">Needora Reels</span>
+            <span className="text-xs font-bold text-[#584632]">Needora Reels</span>
           </div>
         </div>
 
@@ -218,8 +218,8 @@ export default function VideosPage() {
               }}
               className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
                 reelFeed === feed.id
-                  ? 'bg-[#0B1830] text-white border-[#0B1830] shadow-sm'
-                  : 'bg-[#F5F8FC]/50 text-[#0B1830] border-[#0B1830]/15 hover:border-[#2563EB]'
+                  ? 'bg-[#584632] text-white border-[#584632] shadow-sm'
+                  : 'bg-[#FAF3E3]/70 text-[#584632] border-[#584632]/15 hover:border-[#C8792C]'
               }`}
             >
               {feed.label}
@@ -239,8 +239,8 @@ export default function VideosPage() {
               }}
               className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                 selectedCategory === cat
-                  ? 'bg-[#2563EB] text-white shadow-sm'
-                  : 'bg-white hover:bg-[#F5F8FC] text-[#0B1830] border border-[#0B1830]/20'
+                  ? 'bg-[#C8792C] text-white shadow-sm'
+                  : 'bg-white hover:bg-[#FAF3E3] text-[#584632] border border-[#584632]/20'
               }`}
             >
               {cat}
@@ -250,25 +250,25 @@ export default function VideosPage() {
 
         {/* Empty State */}
         {filteredVideos.length === 0 ? (
-          <div className="bg-white border border-[#0B1830]/15 rounded-3xl p-10 max-w-md w-full text-center my-12 shadow-sm">
-            <div className="w-16 h-16 rounded-2xl bg-[#F5F8FC] text-[#2563EB] flex items-center justify-center mx-auto mb-4 border border-[#EAF3FF]">
+          <div className="bg-white border border-[#584632]/15 rounded-3xl p-10 max-w-md w-full text-center my-12 shadow-sm">
+            <div className="w-16 h-16 rounded-2xl bg-[#FAF3E3] text-[#C8792C] flex items-center justify-center mx-auto mb-4 border border-[#584632]/10">
               <PlusCircle className="w-8 h-8" />
             </div>
-            <h2 className="font-serif text-xl font-bold text-[#334155] mb-2">
+            <h2 className="font-serif text-xl font-bold text-[#584632] mb-2">
               No {reelFeed !== 'all' ? `${reelFeed} ` : ''}{selectedCategory !== 'All' ? selectedCategory : ''} reels yet
             </h2>
-            <p className="text-xs text-[#64748B] mb-6 leading-relaxed">
+            <p className="text-xs text-[#6E5A47] mb-6 leading-relaxed">
               Verified local retailers and service partners publish product walkthroughs and service showcases here.
             </p>
             <Link
               href={reelFeed === 'service' ? '/services' : '/shops'}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#0B1830] hover:bg-[#2563EB] text-white text-sm font-bold rounded-full transition-all"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#584632] hover:bg-[#C8792C] text-white text-sm font-bold rounded-full transition-all"
             >
               {reelFeed === 'service' ? 'Browse Services' : 'Browse Local Shops'}
             </Link>
           </div>
         ) : (
-          <div className="relative w-full max-w-[420px] aspect-[9/16] max-h-[80vh] bg-[#334155] rounded-3xl overflow-hidden shadow-xl border border-[#0B1830]/20 flex flex-col justify-end">
+          <div className="relative w-full max-w-[420px] aspect-[9/16] max-h-[80vh] bg-[#584632] rounded-3xl overflow-hidden shadow-xl border border-[#584632]/20 flex flex-col justify-end">
             {/* Real HTML5 Video Player with thumbnail fallback */}
             {currentVideo.videoUrl && !/\.(jpg|jpeg|png|webp)$/i.test(currentVideo.videoUrl) ? (
               <video
@@ -335,7 +335,7 @@ export default function VideosPage() {
                     aria-label={isLiked ? 'Unlike reel' : 'Like reel'}
                   >
                     <div className="w-11 h-11 rounded-full bg-black/75 border border-white/25 backdrop-blur-md flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-transform">
-                      <Heart className={`w-6 h-6 ${isLiked ? 'text-blue-500 fill-blue-500' : 'text-white'}`} />
+                      <Heart className={`w-6 h-6 ${isLiked ? 'text-[#C8792C] fill-[#C8792C]' : 'text-white'}`} />
                     </div>
                     <span className="rounded-full bg-black/75 px-2.5 py-0.5 text-[11px] font-bold text-white shadow">
                       {currentVideo.likes.length}
@@ -390,16 +390,16 @@ export default function VideosPage() {
             <div className="relative z-10 p-5 bg-gradient-to-t from-black via-black/70 to-transparent pointer-events-auto">
               <div className="flex items-center gap-2 mb-2 flex-wrap">
                 {currentVideo.isPremium && (
-                  <span className="bg-gradient-to-r from-blue-500 via-blue-400 to-blue-500 text-slate-950 font-black text-[10px] px-2.5 py-0.5 rounded-full shadow-md flex items-center gap-1 border border-blue-300">
+                  <span className="bg-gradient-to-r from-[#F4D9A0] via-[#C8792C] to-[#F4D9A0] text-[#2D2116] font-black text-[10px] px-2.5 py-0.5 rounded-full shadow-md flex items-center gap-1 border border-[#F4D9A0]">
                     <Sparkles className="w-3 h-3 text-slate-950 fill-current" />
                     <span>PREMIUM</span>
                   </span>
                 )}
-                <div className="w-7 h-7 rounded-full bg-blue-600 flex items-center justify-center text-xs font-bold text-white">
+                <div className="w-7 h-7 rounded-full bg-[#584632] border border-[#F4D9A0]/60 flex items-center justify-center text-xs font-bold text-white">
                   {currentVideo.merchantName.slice(0, 1)}
                 </div>
                 <span className="text-sm font-bold text-white truncate max-w-[150px]">{currentVideo.merchantName}</span>
-                <span className="text-[10px] font-bold text-blue-300 bg-blue-900/60 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-bold text-[#F4D9A0] bg-[#2D2116]/70 px-2 py-0.5 rounded-full">
                   {currentVideo.category}
                 </span>
               </div>
@@ -416,7 +416,7 @@ export default function VideosPage() {
                     name: currentVideo.merchantName,
                     category: currentVideo.category,
                   })}
-                  className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-lg transition-all flex items-center justify-center gap-1 cursor-pointer"
+                  className="flex-1 py-2.5 bg-[#584632] hover:bg-[#C8792C] text-white text-xs font-bold rounded-xl shadow-lg transition-all flex items-center justify-center gap-1 cursor-pointer"
                 >
                   <span>Send Free Enquiry</span>
                 </button>
@@ -438,10 +438,10 @@ export default function VideosPage() {
             onClick={() => setCommentsModalOpen(false)}
           >
             <div 
-              className="bg-slate-900 border border-slate-800 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 max-h-[75vh] flex flex-col text-slate-100"
+              className="bg-[#2D2116] border border-[#584632] w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 max-h-[75vh] flex flex-col text-[#FFFDF9]"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center justify-between pb-3 border-b border-slate-800 mb-4">
+              <div className="flex items-center justify-between pb-3 border-b border-[#584632] mb-4">
                 <h4 className="font-bold text-sm text-white">
                   Comments ({currentVideo.comments.length})
                 </h4>
@@ -462,9 +462,9 @@ export default function VideosPage() {
                   </div>
                 ) : (
                   currentVideo.comments.map(c => (
-                    <div key={c.id} className="bg-slate-800/60 p-3 rounded-xl border border-slate-800">
+                    <div key={c.id} className="bg-[#584632]/45 p-3 rounded-xl border border-[#6E5A47]/50">
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-xs font-bold text-blue-400">{c.userName}</span>
+                        <span className="text-xs font-bold text-[#F4D9A0]">{c.userName}</span>
                         <span className="text-[10px] text-slate-500">
                           {new Date(c.createdAt).toLocaleDateString()}
                         </span>
@@ -478,7 +478,7 @@ export default function VideosPage() {
               {/* Add Comment Form */}
               <form onSubmit={handleAddComment} className="pt-2 border-t border-slate-800 space-y-2">
                 {!activeUid && (
-                  <p className="text-[11px] text-blue-300 flex items-center justify-between">
+                  <p className="text-[11px] text-[#F4D9A0] flex items-center justify-between">
                     <span>Sign in to post a comment cleanly.</span>
                     <Link href="/login?next=%2Fvideos" className="underline font-bold text-white">Sign in →</Link>
                   </p>
@@ -489,7 +489,7 @@ export default function VideosPage() {
                     value={commentAuthor}
                     onChange={(e) => setCommentAuthor(e.target.value)}
                     placeholder="Your Name (optional)..."
-                    className="w-full px-3 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-400 focus:outline-none focus:border-blue-500"
+                    className="w-full px-3 py-1.5 bg-[#584632] border border-[#6E5A47] rounded-lg text-xs text-white placeholder-[#E7D8C2] focus:outline-none focus:border-[#C8792C]"
                   />
                 )}
                 <div className="flex items-center gap-2">
@@ -498,12 +498,12 @@ export default function VideosPage() {
                     value={newComment}
                     onChange={(e) => setNewComment(e.target.value)}
                     placeholder="Write a comment..."
-                    className="flex-1 px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-400 focus:outline-none focus:border-blue-500"
+                    className="flex-1 px-3 py-2 bg-[#584632] border border-[#6E5A47] rounded-xl text-xs text-white placeholder-[#E7D8C2] focus:outline-none focus:border-[#C8792C]"
                   />
                   <button
                     type="submit"
                     disabled={!newComment.trim()}
-                    className="p-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white rounded-xl transition-all"
+                    className="p-2 bg-[#C8792C] hover:bg-[#584632] disabled:opacity-40 text-white rounded-xl transition-all"
                   >
                     <Send className="w-4 h-4" />
                   </button>

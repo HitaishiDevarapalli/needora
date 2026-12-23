@@ -5,6 +5,7 @@ import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import {accountTransaction} from '@/lib/supabase/transactions';
 import { createPreviewAppointment, mutatePreviewSaved } from '@/lib/catalog/previewStore';
+import { isValidPersonName } from '@/lib/trValidation';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,14 +25,14 @@ export async function POST(req: NextRequest) {
       const parsed = z.object({
         provider_id: z.string().uuid(),
         service_id: z.string().uuid(),
-        customer_name: z.string().trim().min(2).max(100),
+        customer_name: z.string().trim().min(2).max(100).refine(isValidPersonName, 'Use letters, spaces, apostrophes, or hyphens only for your name.'),
         customer_phone: z.string().regex(/^\+?[0-9\s-]{8,20}$/),
         service_address: z.string().trim().min(4).max(2000),
         appointment_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
         time_slot: z.string().min(2),
       }).safeParse(payload);
       if (!parsed.success) {
-        return NextResponse.json({ error: 'Complete the appointment contact, address and date.' }, { status: 400 });
+        return NextResponse.json({ error: parsed.error.issues[0]?.message || 'Complete the appointment contact, address and date.' }, { status: 400 });
       }
       const appointment = createPreviewAppointment({
         serviceId: parsed.data.service_id,
@@ -63,13 +64,13 @@ export async function POST(req: NextRequest) {
       case 'book_appointment': {
         const parsed = z.object({
           provider_id: z.string().uuid(), service_id: z.string().uuid(),
-          customer_name: z.string().trim().min(2).max(100),
+          customer_name: z.string().trim().min(2).max(100).refine(isValidPersonName, 'Use letters, spaces, apostrophes, or hyphens only for your name.'),
           customer_phone: z.string().trim().transform(v => v.replace(/[\s\-()]/g, '')).refine(v => /^\+?[0-9]{10,15}$/.test(v), 'Enter a valid 10 to 15 digit mobile number.'),
           service_address: z.string().trim().min(5).max(2000), appointment_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
           time_slot: z.string(), service_latitude: z.number().min(-90).max(90).nullable().optional(), service_longitude: z.number().min(-180).max(180).nullable().optional(),
           customer_notes: z.string().max(5000).optional(),
         }).safeParse(payload);
-        if (!parsed.success) return NextResponse.json({ error: 'Complete the appointment contact, address and date. Coordinates are optional.' }, { status: 400 });
+        if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message || 'Complete the appointment contact, address and date. Coordinates are optional.' }, { status: 400 });
         const slot = SERVICE_TIME_SLOTS.find(slot => slot.label === parsed.data.time_slot);
         const startsAt = slot ? Date.parse(parsed.data.appointment_date + 'T' + String(slot.startHour).padStart(2, '0') + ':00:00+05:30') : NaN;
         if (!Number.isFinite(startsAt) || startsAt <= Date.now() + 60 * 60 * 1000) return NextResponse.json({ error: 'Choose an arrival window at least one hour from now.' }, { status: 400 });

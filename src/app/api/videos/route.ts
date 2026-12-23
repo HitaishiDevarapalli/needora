@@ -7,6 +7,37 @@ import { LOCAL_PROVIDERS, LOCAL_REELS, LOCAL_RETAILERS } from '@/lib/catalog/loc
 
 export const dynamic = 'force-dynamic';
 
+type ReelPreviewRow = {
+  id: string;
+  product_id: string | null;
+  caption: string;
+  video_storage_path: string;
+  thumbnail_storage_path: string;
+  created_at: string;
+  retailer: { business_name: string; is_active: boolean; kyc_status: string } | null;
+  provider: { provider_name: string; is_active: boolean; approval_status: string } | null;
+};
+
+function isVisibleReelPreview(value: unknown): value is ReelPreviewRow {
+  if (!value || typeof value !== 'object') return false;
+  const row = value as Record<string, unknown>;
+  const retailer = row.retailer && typeof row.retailer === 'object'
+    ? row.retailer as Record<string, unknown>
+    : null;
+  const provider = row.provider && typeof row.provider === 'object'
+    ? row.provider as Record<string, unknown>
+    : null;
+  const validRow = typeof row.id === 'string' && typeof row.caption === 'string' &&
+    typeof row.video_storage_path === 'string' && typeof row.thumbnail_storage_path === 'string' &&
+    typeof row.created_at === 'string';
+  const activeRetailer = retailer?.is_active === true && retailer.kyc_status === 'approved' &&
+    typeof retailer.business_name === 'string';
+  const activeProvider = provider?.is_active === true && provider.approval_status === 'active' &&
+    typeof provider.provider_name === 'string';
+  return validRow && Boolean(activeRetailer || activeProvider) &&
+    (row.product_id === null || typeof row.product_id === 'string');
+}
+
 export async function GET(request: Request) {
   const database = getSupabaseServiceClient();
   if (!database) {
@@ -52,9 +83,22 @@ export async function GET(request: Request) {
     });
   }
   if(new URL(request.url).searchParams.get('preview')==='1'){
-    const result=await database.from('product_reels').select('id,caption,thumbnail_storage_path,retailer:retailer_profiles(business_name,is_active,kyc_status),provider:service_provider_profiles(provider_name,is_active,approval_status)').eq('is_active',true).in('moderation_status',['approved','published']).order('created_at',{ascending:false}).limit(24);
-    if(result.error)return NextResponse.json({error:'Unable to load reels.'},{status:503});
-    return NextResponse.json({data:(result.data as unknown as Record<string,any>[]).filter(row=>row.retailer?.is_active&&row.retailer.kyc_status==='approved'||row.provider?.is_active&&row.provider.approval_status==='active').slice(0,6).map(row=>({id:row.id,title:row.caption.split('\n')[0],merchantName:row.retailer?.business_name||row.provider?.provider_name,thumbnailUrl:publicAssetUrl('product-images',row.thumbnail_storage_path)}))});
+    const select='id,product_id,caption,video_storage_path,thumbnail_storage_path,created_at,retailer:retailer_profiles(business_name,is_active,kyc_status),provider:service_provider_profiles(provider_name,is_active,approval_status)';
+    const reelQuery=()=>database.from('product_reels').select(select).eq('is_active',true).in('moderation_status',['approved','published']).order('created_at',{ascending:false}).limit(20);
+    const [products,shops,services]=await Promise.all([
+      reelQuery().not('product_id','is',null).not('retailer_id','is',null),
+      reelQuery().is('product_id',null).not('retailer_id','is',null),
+      reelQuery().not('provider_id','is',null),
+    ]);
+    if(products.error||shops.error||services.error)return NextResponse.json({error:'Unable to load reels.'},{status:503});
+    const visible=(result:{data:unknown[]|null})=>(result.data||[]).filter(isVisibleReelPreview);
+    const rows=[...visible(products).slice(0,4),...visible(shops).slice(0,4),...visible(services).slice(0,4)]
+      .sort((a,b)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime());
+    return NextResponse.json({data:rows.map((row:Record<string,any>)=>({
+      id:row.id,title:row.caption.split('\n')[0],merchantName:row.retailer?.business_name||row.provider?.provider_name,
+      productId:row.product_id||null,reelType:row.provider?'service':row.product_id?'product':'shop',
+      videoUrl:publicAssetUrl('reels-videos',row.video_storage_path),thumbnailUrl:publicAssetUrl('product-images',row.thumbnail_storage_path),
+    }))});
   }
   let query = database.from('product_reels')
     .select('*, retailer:retailer_profiles(id,business_name,primary_category,is_active,kyc_status), provider:service_provider_profiles(id,provider_name,primary_category,is_active,approval_status), likes:reel_likes(user_id), comments:reel_comments(id,comment_text,user_id,created_at)')

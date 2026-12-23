@@ -1,14 +1,14 @@
 
 /* Shared by the storefront and the four portal shells. */
 .needora-site {
-  --nd-night:#060E1D;
-  --nd-panel:#101A2E;
-  --nd-raised:#19243B;
-  --nd-ivory:#F5F8FC;
-  --nd-secondary:#C7CBD4;
-  --nd-gold:#779FEF;
-  --nd-border:#46609580;
-  --nd-gold-fill:linear-gradient(115deg,#BCD2FF 0%,#729CEF 56%,#3868C9 100%);
+  --nd-night:#2D211E;
+  --nd-panel:#3B2B26;
+  --nd-raised:#514036;
+  --nd-ivory:#FFFDF9;
+  --nd-secondary:#D8CABC;
+  --nd-gold:#C09A72;
+  --nd-border:#79645880;
+  --nd-gold-fill:linear-gradient(115deg,#E0C5A3 0%,#B98A5E 56%,#7A543B 100%);
   --nd-charcoal:var(--nd-ivory);--nd-beige:var(--nd-night);--nd-sage:var(--nd-raised);
   --nd-olive:var(--nd-secondary);--nd-brown:var(--nd-gold);
   --needora-bg-light:var(--nd-night);--needora-text-primary:var(--nd-ivory);

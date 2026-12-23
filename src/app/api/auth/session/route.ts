@@ -5,6 +5,8 @@ import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { createSupabaseAuthClient, getSupabaseServiceClient } from '@/lib/supabase/server';
 import { clearSupabaseSession, isAdminMfaVerified, resolveSupabaseUser, saveSupabaseSession } from '@/lib/supabase/session';
 import { checkDatabaseConnection } from '@/lib/db';
+import { isValidPersonName } from '@/lib/trValidation';
+import { isRegistrationEmailAllowed, isStrongPassword } from '@/lib/auth/validation';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,9 +16,28 @@ const credentialsSchema = z.object({
   email: z.string().trim().email().optional(),
   phone: z.string().regex(/^\+?[0-9]{10,15}$/).optional(),
   rememberMe: z.boolean().optional(),
-  password: z.string().min(6),
-  name: z.string().trim().min(2).optional(),
-}).refine((value) => Boolean(value.email) || (value.mode === 'login' && Boolean(value.phone)));
+  password: z.string().min(6).max(128),
+  name: z.string().trim().min(2).max(100).optional(),
+}).superRefine((value, context) => {
+  if (!value.email && !(value.mode === 'login' && value.phone)) {
+    context.addIssue({ code: 'custom', message: 'Enter a valid email address.', path: ['email'] });
+  }
+  if (value.mode === 'signup') {
+    if (!value.email || !isRegistrationEmailAllowed(value.email)) {
+      context.addIssue({ code: 'custom', message: 'Use an email address without numbers.', path: ['email'] });
+    }
+    if (!value.name || !isValidPersonName(value.name)) {
+      context.addIssue({ code: 'custom', message: 'Use a name with letters, spaces, apostrophes, or hyphens only.', path: ['name'] });
+    }
+    if (!isStrongPassword(value.password)) {
+      context.addIssue({
+        code: 'custom',
+        message: 'Use at least 8 characters with uppercase and lowercase letters, a number, and a symbol.',
+        path: ['password'],
+      });
+    }
+  }
+});
 
 export async function GET(request: Request) {
   try {
@@ -93,7 +114,7 @@ export async function POST(request: Request) {
       const parsed = credentialsSchema.safeParse(body);
       if (!parsed.success) {
         return NextResponse.json(
-          { error: 'Provide a valid email and a password of at least six characters.' },
+          { error: parsed.error.issues[0]?.message || 'Provide valid sign-in details.' },
           { status: 400 }
         );
       }

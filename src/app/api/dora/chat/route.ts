@@ -330,7 +330,7 @@ export async function POST(request: NextRequest) {
 
   const parsed = z
     .object({
-      message: z.string().trim().min(1).max(1500),
+      message: z.string().trim().min(1).max(15000),
       language: z.enum(['en', 'te', 'hi']).default('en'),
       city: z.string().trim().max(150).default(''),
       latitude: z.number().min(-90).max(90).optional(),
@@ -349,7 +349,7 @@ export async function POST(request: NextRequest) {
     .safeParse(await request.json().catch(() => null));
 
   if (!parsed.success) {
-    return NextResponse.json({ error: 'Enter a message of up to 1,500 characters.' }, { status: 400 });
+    return NextResponse.json({ error: 'Enter a message of up to 15,000 characters.' }, { status: 400 });
   }
 
   const body = parsed.data;

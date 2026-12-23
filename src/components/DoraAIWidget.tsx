@@ -4,8 +4,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  Sparkles,
-  X,
   Send,
   Mic,
   Plus,
@@ -18,6 +16,7 @@ import {
 } from 'lucide-react';
 import { Modal } from './ui/Controls';
 import { getStoredCity } from '@/lib/preferences';
+import DoraAvatar from './DoraAvatar';
 
 type DoraRecommendation = {
   id: string;
@@ -461,14 +460,13 @@ export default function DoraAIWidget() {
 
   return (
     <>
-      {!isOpen && <button className="dora-launch" onClick={()=>setIsOpen(true)} aria-label="Ask Dora AI"><Sparkles size={21}/><span>Ask Dora</span></button>}
       {isOpen && (
-        <Modal label="Dora AI" className="dora-chat" onClose={()=>setIsOpen(false)}>
+        <Modal label="Dora AI" className="dora-chat" modal={false} onClose={()=>setIsOpen(false)}>
           <aside>
             <div className="dora-head">
               <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
-                <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-[#2563EB]/20 border border-[#93C5FD]/40 text-white">
-                  <Sparkles className="h-4 w-4" />
+                <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#e4c69f] bg-[#f7e5cd]">
+                  <DoraAvatar />
                 </div>
                 <div className="min-w-0">
                   <p className="truncate text-sm font-bold leading-tight text-white">Dora AI</p>
@@ -687,13 +685,13 @@ export default function DoraAIWidget() {
 
             {/* Quick Prompts + Composer */}
             <div className="border-t border-[#0B1830]/15 bg-white p-3 space-y-2.5">
-              <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-                {['Split AC gas refill', 'Daikin AC Nidamanuru', 'Emergency plumber'].map((chip) => (
+              <div className="grid grid-cols-2 gap-1.5 pb-1">
+                {['Find shops', 'Explore reels', 'Local offers', 'Services'].map((chip) => (
                   <button
                     key={chip}
                     type="button"
                     onClick={() => void sendMessage(chip)}
-                    className="shrink-0 rounded-full border border-[#0B1830]/20 bg-white px-3 py-1 text-[11px] font-semibold text-[#0B1830] hover:border-[#2563EB] hover:bg-[#F5F8FC] cursor-pointer transition-colors"
+                    className="shrink-0 rounded-full border border-[#eadbc9] bg-[#fff7eb] px-3 py-1 text-[11px] font-semibold text-[#584632] hover:border-[#bb7a3a] hover:bg-[#f7e5cd] cursor-pointer transition-colors"
                   >
                     {chip}
                   </button>
@@ -724,8 +722,9 @@ export default function DoraAIWidget() {
                   aria-label="Ask Dora"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
+                  maxLength={15000}
                   placeholder={
-                    isListening ? 'Listening… speak now' : 'Ask Dora in EN, తెలుగు or हिंदी…'
+                    isListening ? 'Listening… speak now' : 'Type your query…'
                   }
                   className="h-10 min-w-0 flex-1 rounded-xl border border-[#0B1830]/20 bg-white px-3 text-sm text-[#334155] placeholder:text-[#64748B] outline-none focus:border-[#0B1830]"
                 />
@@ -733,7 +732,7 @@ export default function DoraAIWidget() {
                   type="submit"
                   aria-label="Send message to Dora"
                   disabled={!input.trim() || isLoading}
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-royal text-white hover:bg-brand-600 disabled:opacity-40 cursor-pointer transition-colors"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#6f3f20] text-white hover:bg-[#8b552b] disabled:opacity-40 cursor-pointer transition-colors"
                 >
                   <Send className="h-4 w-4" />
                 </button>
@@ -741,6 +740,17 @@ export default function DoraAIWidget() {
             </div>
           </aside>
         </Modal>
+      )}
+      {!isOpen && (
+        <button
+          type="button"
+          className="dora-launch"
+          onClick={() => setIsOpen(true)}
+          aria-label="Open Dora AI chat"
+        >
+          <DoraAvatar />
+          <span><strong>Dora AI</strong><small>Need local help?</small></span>
+        </button>
       )}
     </>
   );

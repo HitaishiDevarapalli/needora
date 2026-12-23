@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
+import { isValidPersonName } from '@/lib/trValidation';
 
 function normalizeMobileInput(raw: unknown): string | null | undefined {
   if (raw === undefined) return undefined;
@@ -19,7 +20,7 @@ const profileSchema = z.object({
   avatarUrl: z.string().url().optional().or(z.literal('')),
   city: z.string().trim().max(150).optional(),
   locationLabel: z.string().trim().max(500).optional(),
-  fullName: z.string().trim().min(2).max(100).optional(),
+  fullName: z.string().trim().min(2).max(100).refine(isValidPersonName, 'Use letters, spaces, apostrophes, or hyphens only for your name.').optional(),
   state: z.enum(['Andhra Pradesh']).optional(),
   preferredLanguage: z.enum(['en', 'te', 'hi']).optional(),
 }).refine((value) => Object.values(value).some((item) => item !== undefined));

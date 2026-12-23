@@ -4,6 +4,7 @@ import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import {changeAppointment} from '@/lib/supabase/appointments';
 import { createPreviewAppointment, getPreviewAppointments, updatePreviewAppointment } from '@/lib/catalog/previewStore';
+import { isValidPersonName } from '@/lib/trValidation';
 
 export async function GET() {
   const database = getSupabaseServiceClient();
@@ -25,10 +26,10 @@ export async function POST(request: Request) {
       providerId: z.string().uuid().optional(),
       date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
       slot: z.string().min(2),
-      contactName: z.string().trim().min(2),
+      contactName: z.string().trim().min(2).max(100).refine(isValidPersonName, 'Use letters, spaces, apostrophes, or hyphens only for your name.'),
       address: z.string().trim().min(4),
     }).safeParse(await request.json().catch(() => null));
-    if (!parsed.success) return NextResponse.json({ error: 'Complete all appointment fields.' }, { status: 400 });
+    if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message || 'Complete all appointment fields.' }, { status: 400 });
     const appointment = createPreviewAppointment(parsed.data);
     return NextResponse.json({ success: true, previewMode: true, appointment }, { status: 201 });
   }

@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { requireOwnedVerification } from '@/lib/supabase/verification';
+import { isValidPersonName } from '@/lib/trValidation';
+import { isRegistrationEmailAllowed } from '@/lib/auth/validation';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,9 +41,9 @@ const partnerPhoneSchema = z
 const retailerApplySchema = z.object({
   type: z.literal('retailer'),
   businessName: z.string().trim().min(2, 'Enter a valid business / shop name.'),
-  ownerName: z.string().trim().min(2, 'Enter the owner full name.'),
+  ownerName: z.string().trim().min(2, 'Enter the owner full name.').max(100).refine(isValidPersonName, 'Use letters, spaces, apostrophes, or hyphens only for the owner name.'),
   phone: partnerPhoneSchema,
-  email: z.string().trim().email('Enter a valid email address.'),
+  email: z.string().trim().email('Enter a valid email address.').refine(isRegistrationEmailAllowed, 'Use an email address without numbers.'),
   categoryName: z.string().trim().min(2, 'Select a business category.'),
   description: z.string().trim().min(5, 'Enter at least 5 characters for business description.'),
   address: z.string().trim().min(4, 'Enter the shop street address.'),
@@ -67,9 +69,9 @@ const serviceApplySchema = z.object({
   type: z.literal('service'),
   pincode: z.string().trim().regex(/^[1-9][0-9]{5}$/, 'Enter a valid 6-digit Indian pincode (e.g. 520001).'),
   providerName: z.string().trim().min(2, 'Enter a valid practice / technician name.'),
-  contactPerson: z.string().trim().min(2, 'Enter the contact person name.'),
+  contactPerson: z.string().trim().min(2, 'Enter the contact person name.').max(100).refine(isValidPersonName, 'Use letters, spaces, apostrophes, or hyphens only for the contact person name.'),
   phone: partnerPhoneSchema,
-  email: z.string().trim().email('Enter a valid email address.'),
+  email: z.string().trim().email('Enter a valid email address.').refine(isRegistrationEmailAllowed, 'Use an email address without numbers.'),
   serviceCategories: z.array(z.string()).min(1, 'Select at least one service category.'),
   skills: z.array(z.string()).min(1, 'Enter at least one skill.'),
   description: z.string().trim().min(5, 'Enter at least 5 characters describing your services.'),

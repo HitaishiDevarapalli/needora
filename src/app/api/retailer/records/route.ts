@@ -1,6 +1,7 @@
 import { createHash } from 'crypto';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { isValidPersonName } from '@/lib/trValidation';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 
@@ -63,7 +64,7 @@ const branchSchema = z.object({
 
 const offlineCustomerSchema = z.object({
   action: z.literal('add_offline_customer'),
-  customer_name: z.string().trim().min(2, 'Enter the customer name.').max(100),
+  customer_name: z.string().trim().min(2, 'Enter the customer name.').max(100).refine(isValidPersonName, 'Use letters, spaces, apostrophes, or hyphens only for the customer name.'),
   customer_mobile: z.string().trim().min(10, 'Enter a valid 10-digit customer mobile number.').max(15),
   product_category: z.string().trim().min(2, 'Select or enter a product category.').max(100),
   brand_model: z.string().trim().min(2, 'Enter the purchased product brand & model.').max(150),

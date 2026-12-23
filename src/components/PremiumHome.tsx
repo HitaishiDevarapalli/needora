@@ -2,26 +2,28 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import dynamic from 'next/dynamic';
-import { ArrowRight, ArrowUpRight, MapPin, Store, Sparkles, Mic, Search, ShieldCheck, MessagesSquare, Compass, Play, Package, PanelsTopLeft } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, MapPin, Store, Sparkles, Search, ShieldCheck, MessagesSquare, Compass, Play, Package, PanelsTopLeft } from 'lucide-react';
 import Header from './Header';
 import Footer from './Footer';
 import PublishedAiStorefronts from './PublishedAiStorefronts';
 import PublishedPromotions from './PublishedPromotions';
 import PublishedReels from './PublishedReels';
+import HomeDoraChat from './HomeDoraChat';
 import { useCms } from '@/context/CmsContext';
 import { getStoredCity, DEFAULT_CITY } from '@/lib/preferences';
 import { useMarketplace } from './marketplace/useMarketplace';
-import { Button, Modal, openDora } from './ui/Controls';
+import { Modal, openDora } from './ui/Controls';
 import { ListingShelf } from './marketplace/ListingShelf';
 
 const Builder = dynamic(()=>import('./AiStorefrontThreeSteps'));
 
 const discover = [
-  ['Local Shops','Explore neighbourhood stores','/shops'],
-  ['Products','Find everyday essentials','/products'],
-  ['Services','Connect with local experts','/services'],
-  ['Local Reels','Watch shops and services','/reels'],
+  ['Local Shops','Explore neighbourhood stores','/shops','/images/pillar-shops.webp'],
+  ['Products','Find everyday essentials','/products','/images/pillar-products.webp'],
+  ['Services','Connect with local experts','/services','/images/pillar-services.webp'],
+  ['Local Reels','Watch shops and services','/reels','/images/needora-neighbourhood-night.jpg'],
 ];
 
 function Actions() {
@@ -36,7 +38,6 @@ export default function PremiumHome(){
   const {cms}=useCms();
   const [city,setCity]=useState(DEFAULT_CITY);
   const [builder,setBuilder]=useState(false);
-  const [query,setQuery]=useState('');
   const [heroQuery,setHeroQuery]=useState('');
   useEffect(()=>{
     const update=()=>setCity(getStoredCity());
@@ -81,46 +82,13 @@ export default function PremiumHome(){
       </section>
       {enabled('explore_categories') && <section className="home-discover premium-container">
         <div className="nd-heading"><h2>Local Discovery</h2><Link href="/categories">View all categories <ArrowRight size={17}/></Link></div>
-        <div className="discover-grid">{discover.map(([title,detail,href],index)=>
+        <div className="discover-grid">{discover.map(([title,detail,href,image])=>
           <Link href={href} key={href}>
-            <span aria-hidden className={'discovery-art art-'+index}/>
+            <Image src={image} alt="" width={900} height={900} className="discovery-art"/>
             <div><h3>{title}</h3><p>{detail}</p></div><ArrowUpRight size={18}/>
           </Link>)}</div>
       </section>}
-      <section className="home-assistant">
-        <div className="premium-container">
-          <div><h2><Sparkles/> Ask Dora AI</h2><p>Search in English, తెలుగు or हिंदी by text or voice.</p></div>
-          <form onSubmit={e=>{e.preventDefault();openDora(query)}}>
-            <Search size={20}/><input value={query} onChange={e=>setQuery(e.target.value)} aria-label="Search with Dora AI" placeholder="What are you looking for nearby?"/>
-            <button type="button" aria-label="Open Dora voice input" onClick={()=>window.dispatchEvent(new CustomEvent('needora_open_dora',{detail:{voice:true}}))}><Mic size={20}/></button>
-            <Button type="submit" aria-label="Open question in Dora"><ArrowRight size={19}/></Button>
-          </form>
-        </div>
-      </section>
-      <section className="home-dora" aria-labelledby="home-dora-title">
-        <div className="premium-container home-dora-grid">
-          <div className="home-dora-copy">
-            <span className="eyebrow">MEET DORA AI</span>
-            <h2 id="home-dora-title">From a question to the right local choice.</h2>
-            <p>Dora helps you search in English, తెలుగు or हिंदी, then opens the live Needora listings that match your request.</p>
-            <button type="button" className="nd-button" onClick={()=>openDora()}><Sparkles size={17}/> Ask Dora now <ArrowRight size={17}/></button>
-          </div>
-          <div className="home-dora-journey" aria-label="How Dora guides local discovery">
-            <article>
-              <span>01</span>
-              <div><h3>Ask naturally</h3><p>Type or speak what you need.</p></div>
-            </article>
-            <article>
-              <span>02</span>
-              <div><h3>Find nearby</h3><p>Use your chosen neighbourhood.</p></div>
-            </article>
-            <article>
-              <span>03</span>
-              <div><h3>Compare live listings</h3><p>Open real shops, products or services.</p></div>
-            </article>
-          </div>
-        </div>
-      </section>
+      <HomeDoraChat/>
       <section className="home-info premium-container">
         <div className="nd-heading"><h2>Your digital storefront in three steps</h2><button onClick={()=>setBuilder(true)}>Build your storefront <ArrowRight size={17}/></button></div>
         <div className="home-steps">{[
@@ -136,7 +104,7 @@ export default function PremiumHome(){
       <section className="home-shelf soft"><div className="premium-container"><ListingShelf market={market} kind="products" title="Product Discovery" city={city}/></div><PublishedPromotions/></section>
       <section className="home-shelf premium-container">
         <div className="nd-heading"><h2>Local Reels</h2><Link href="/reels">View all reels <ArrowRight size={16}/></Link></div>
-        <PublishedReels/>
+        <PublishedReels products={market.data.products}/>
         <div className="home-actions"><Link className="nd-button nd-soft" href="/reels?type=product"><Play size={16}/>Product reels</Link><Link className="nd-button nd-soft" href="/reels?type=service"><Play size={16}/>Service reels</Link></div>
       </section>
       <section className="home-info soft"><div className="premium-container">

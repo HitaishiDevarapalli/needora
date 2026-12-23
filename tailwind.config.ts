@@ -19,19 +19,26 @@ const config: Config = {
       zinc: colors.slate,
       neutral: colors.slate,
       stone: colors.slate,
-      blue: colors.blue,
+      blue: {
+        50:'#FFF9F0',100:'#FAF3E3',200:'#E7D8C2',300:'#D5BC91',400:'#C8792C',
+        500:'#584632',600:'#584632',700:'#584632',800:'#2D2116',900:'#2D2116',950:'#1D1610'
+      },
       sky: colors.blue,
       cyan: colors.blue,
       teal: colors.blue,
       green: colors.blue,
-      emerald: colors.blue,
+      emerald: {
+        50:'#FFF9F0',100:'#FAF3E3',500:'#584632',600:'#584632',700:'#584632',800:'#584632',900:'#2D2116'
+      },
       lime: colors.blue,
-      yellow: colors.blue,
-      amber: colors.blue,
-      orange: colors.blue,
-      red: colors.blue,
-      rose: colors.blue,
-      pink: colors.blue,
+      yellow: colors.amber,
+      amber: colors.amber,
+      orange: colors.amber,
+      red: colors.amber,
+      rose: {
+        50:'#FFF9F0',100:'#FAF3E3',500:'#C8792C',600:'#584632',700:'#584632'
+      },
+      pink: colors.amber,
       fuchsia: colors.blue,
       purple: colors.blue,
       violet: colors.blue,
@@ -39,10 +46,10 @@ const config: Config = {
     },
     extend: {
       colors: {
-        royal: 'var(--nd-royal)', soft: 'var(--nd-soft)', ink: {primary:'#334155', secondary:'#64748B',success:'#2563EB'},
-        navy: {50:'#F5F8FC',100:'#EAF3FF',200:'#CBD5E1',400:'#64748B',500:'#64748B',700:'#1D4ED8',800:'#334155',900:'#0B1830',950:'#0B1830'},
-        brand: {50:'#F5F8FC',100:'#EAF3FF',200:'#CBD5E1',300:'#2563EB',400:'#2563EB',500:'#2563EB',600:'#1D4ED8',700:'#1D4ED8',800:'#142C50',900:'#0B1830',950:'#0B1830'},
-        surface: {white:'#FFFFFF',light:'#F5F8FC',lavender:'#EAF3FF',border:'#CBD5E1'},
+        royal: 'var(--nd-royal)', soft: 'var(--nd-soft)', ink: {primary:'#584632', secondary:'#6E5A47',success:'#166534'},
+        navy: {50:'#FFF9F0',100:'#FAF3E3',200:'#E7D8C2',400:'#6E5A47',500:'#6E5A47',700:'#584632',800:'#584632',900:'#584632',950:'#2D2116'},
+        brand: {50:'#FFF9F0',100:'#FAF3E3',200:'#F4D9A0',300:'#E7C980',400:'#C8792C',500:'#C8792C',600:'#584632',700:'#584632',800:'#584632',900:'#2D2116',950:'#1D1610'},
+        surface: {white:'#FFFFFF',light:'#FFF9F0',lavender:'#FAF3E3',border:'rgba(88,70,50,.16)'},
       },
       fontFamily: {
         sans: ['var(--font-jakarta)', 'system-ui', 'sans-serif'],

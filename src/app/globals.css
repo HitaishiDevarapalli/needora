@@ -5,21 +5,21 @@
 :root {
   color-scheme:light;
   --nd-surface:#FFFFFF;
-  --nd-soft:#EAF3FF;
-  --nd-royal:#2563EB;
-  --nd-link:#1D4ED8;
-  --nd-ink:#334155;
-  --nd-muted:#64748B;
-  --nd-border:#CBD5E1;
-  --nd-light:#F5F8FC;
-  --nd-midnight:#0B1830;
-  --nd-navy:#142C50;
-  --nd-teal:#2563EB;
-  --nd-gold:#2563EB;
-  --nd-soft-slate:#CBD5E1;
-  --nd-success:#2563EB;
-  --nd-warning:#2563EB;
-  --nd-error:#2563EB;
+  --nd-soft:#FAF3E3;
+  --nd-royal:#584632;
+  --nd-link:#584632;
+  --nd-ink:#584632;
+  --nd-muted:#6E5A47;
+  --nd-border:rgba(88,70,50,.16);
+  --nd-light:#FFF9F0;
+  --nd-midnight:#2D2116;
+  --nd-navy:#584632;
+  --nd-teal:#584632;
+  --nd-gold:#F4D9A0;
+  --nd-soft-slate:#E7D8C2;
+  --nd-success:#166534;
+  --nd-warning:#C8792C;
+  --nd-error:#A14D35;
   --font-sans:var(--font-jakarta),system-ui,sans-serif;
   --font-serif:var(--font-sans);
   --font-display:var(--font-sans);
@@ -32,7 +32,7 @@
   --premium-orange:var(--nd-royal);
   --premium-line:var(--nd-border);
 }
-body {background:white;color:var(--nd-ink);font-family:var(--font-sans);min-height:100dvh}
+body {background:var(--nd-surface);color:var(--nd-ink);font-family:var(--font-sans);min-height:100dvh}
 *,::before,::after {border-color:var(--nd-border)}
 :where(h1,h2,h3,h4) {font-weight:700;letter-spacing:-.03em;overflow-wrap:anywhere}
 :where(a,button) {transition:background-color .18s,color .18s,border-color .18s,transform .18s;touch-action:manipulation}
@@ -69,7 +69,7 @@ button:disabled {cursor:not-allowed;opacity:.58}
 .nd-dialog::backdrop,.premium-modal-backdrop {background:rgb(38 54 74 / .4)}
 .nd-dialog>div {padding:28px}
 .nd-close {float:right;position:relative;z-index:2;display:grid;place-items:center;width:36px;height:36px;background:var(--nd-light);border-radius:10px}
-body:has(dialog[open]) {overflow:hidden}
+body:has(dialog:modal) {overflow:hidden}
 .nd-builder {width:1280px}
 .nd-heading,.section-heading {display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:24px}
 .nd-heading h2,.section-heading h2,.home h2 {font-size:clamp(23px,2.2vw,32px);font-weight:800;line-height:1.25;letter-spacing:-.04em}

@@ -31,13 +31,14 @@ export function Notice({children,error=false}:{children:ReactNode;error?:boolean
   return <p role={error?'alert':'status'} className="nd-notice">{children}</p>;
 }
 
-export function Modal({label,children,onClose,className=''}:{label:string;children:ReactNode;onClose:()=>void;className?:string}) {
+export function Modal({label,children,onClose,className='',modal=true}:{label:string;children:ReactNode;onClose:()=>void;className?:string;modal?:boolean}) {
   const ref=useRef<HTMLDialogElement>(null);
   useEffect(()=>{
     const dialog=ref.current!;
-    dialog.showModal();
+    if(modal)dialog.showModal();
+    else dialog.show();
     return ()=>dialog.close();
-  },[]);
+  },[modal]);
   return <dialog aria-label={label} className={'nd-dialog '+className} ref={ref}
     onCancel={event=>{event.preventDefault();onClose()}}
     onClick={event=>{if(event.target===event.currentTarget) onClose()}}>

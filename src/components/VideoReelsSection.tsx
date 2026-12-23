@@ -214,7 +214,7 @@ export default function VideoReelsSection() {
                       aria-label="Share reel"
                       className="w-6 h-6 rounded-full bg-white/90 text-navy-900 flex items-center justify-center cursor-pointer"
                     >
-                      {wasShared ? <Check className="w-3 h-3 text-blue-600" /> : <Share2 className="w-3 h-3" />}
+                      {wasShared ? <Check className="w-3 h-3 text-[#584632]" /> : <Share2 className="w-3 h-3" />}
                     </button>
                   </div>
 
