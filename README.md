@@ -36,11 +36,12 @@ The marketplace landing page exactly replicates the reference design:
 
 ---
 
-## 👥 Three Separated Roles
+## 👥 Four Separated Roles
 
-- **Customer Marketplace (`/`)**: Discover local services, pick dates & time slots, calculate GST/delivery fees, checkout via UPI/Card/COD, use Vernacular Voice Search (Telugu, Hindi, English).
-- **Merchant Workspace (`/merchant`)**: Manage store profile, live order fulfilment queue (Accept -> Prepare -> Dispatch -> Deliver), catalogue & pricing, promotional offers.
-- **Admin Trust & Safety Suite (`/admin`)**: Merchant verification queue, GSTIN/FSSAI credential inspection, geographic proximity duplicate detector, customer complaints log, user directory.
+- **Customer Marketplace (`/`)**: Discover local shops, products, services, and local reels; book appointments, manage cart & checkout, save favourites, and search with Dora AI (Telugu, Hindi, English).
+- **Retailer Workspace (`/retailer`)**: Manage storefront profile, product catalogue & pricing, inventory, live order fulfilment queue (Accept → Prepare → Dispatch → Deliver), local reels, and promotional offers.
+- **Service Partner Workspace (`/service-partner`)**: Manage service listings, appointment bookings & time slots, customer enquiries, service reels, and availability.
+- **Admin Trust & Safety Suite (`/admin`)**: Partner verification queue, GSTIN/FSSAI credential inspection, geographic proximity duplicate detector, customer complaints log, CMS controls, and user directory.
 
 ---
 
