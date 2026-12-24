@@ -10,6 +10,7 @@ import Footer from './Footer';
 import PublishedAiStorefronts from './PublishedAiStorefronts';
 import PublishedPromotions from './PublishedPromotions';
 import NeedoraReelCarousel from './NeedoraReelCarousel';
+import NeedoraIntroSplash from './NeedoraIntroSplash';
 import HomeDoraChat from './HomeDoraChat';
 import { useCms } from '@/context/CmsContext';
 import { getStoredCity, DEFAULT_CITY } from '@/lib/preferences';
@@ -93,6 +94,7 @@ export default function PremiumHome(){
   const scrollPopular=(direction:'left'|'right')=>popularListRef.current?.scrollBy({left:direction==='left'?-280:280,behavior:'smooth'});
 
   return <div className="premium-site">
+    <NeedoraIntroSplash/>
     <Header/>
     <main className="home">
       <section className="home-hero home-hero-editorial">

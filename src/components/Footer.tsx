@@ -132,7 +132,7 @@ export default function Footer() {
         <div className={styles.footerGrid}>
           <div className={styles.brandColumn}>
             <Link href="/" aria-label="Needora home">
-              <NeedoraLogo variant="white" />
+              <NeedoraLogo variant="horizontal" />
             </Link>
             <p>Find shops, products and trusted services in your neighbourhood.</p>
             <div className={styles.socialLinks} aria-label="Needora social links">
