@@ -11,7 +11,7 @@ import {
   Flower2,
   GraduationCap,
 } from 'lucide-react';
-import { POPULAR_SERVICES } from '@/data/mockData';
+import { POPULAR_SERVICES } from '@/lib/catalog/taxonomy';
 import { ServiceItem } from '@/types';
 
 interface PopularServicesSectionProps {

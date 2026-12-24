@@ -11,7 +11,7 @@ import {
   ShieldCheck,
   ArrowRight,
 } from 'lucide-react';
-import { MOCK_MERCHANT_LISTINGS } from '@/data/mockData';
+import { VERIFIED_MERCHANT_LISTINGS as MOCK_MERCHANT_LISTINGS } from '@/lib/catalog/taxonomy';
 import { getStoredBusinesses } from '@/lib/storage';
 import { DEFAULT_CITY, getCityKey, getStoredCity } from '@/lib/preferences';
 import { MerchantListing } from '@/types';

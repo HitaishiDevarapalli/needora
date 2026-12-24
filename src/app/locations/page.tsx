@@ -107,7 +107,7 @@ export default function LocationsPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B1830] hover:text-[#2563EB] transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#062B2A] hover:text-[#0B7268] transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Storefront
           </Link>
@@ -116,7 +116,7 @@ export default function LocationsPage() {
               href={`https://www.openstreetmap.org/?mlat=${chosen.lat}&mlon=${chosen.lng}#map=15/${chosen.lat}/${chosen.lng}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#0B1830] bg-white px-4 py-2 text-xs font-bold text-[#0B1830] transition-colors hover:bg-[#0B1830] hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#062B2A] bg-white px-4 py-2 text-xs font-bold text-[#062B2A] transition-colors hover:bg-[#062B2A] hover:text-white"
             >
               <MapPin className="h-3.5 w-3.5" />
               <span>Open in OpenStreetMap</span>
@@ -125,7 +125,7 @@ export default function LocationsPage() {
             <button
               type="button"
               onClick={() => selectCity(chosen, true)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#0B1830] px-4 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#2563EB] cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#062B2A] px-4 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#0B7268] cursor-pointer"
             >
               <Navigation className="h-3.5 w-3.5" />
               <span>Explore {chosen.city} Now</span>
@@ -136,10 +136,10 @@ export default function LocationsPage() {
 
         <div className="space-y-2">
           <span className="eyebrow">OPENSTREETMAP NEIGHBOURHOOD EXPLORER</span>
-          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#0B1830] tracking-tight">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#062B2A] tracking-tight">
             Choose Your Neighbourhood
           </h1>
-          <p className="text-sm text-[#64748B] max-w-2xl">
+          <p className="text-sm text-[#546C68] max-w-2xl">
             Explore Nidamanuru, Vijayawada &amp; Ramavarapadu on interactive OpenStreetMap with
             Leaflet, check live OSRM driving routes, or pin your exact area to filter nearby verified
             shops and service experts.
@@ -176,18 +176,18 @@ export default function LocationsPage() {
                 onClick={() => selectCity(c, false)}
                 onDoubleClick={() => selectCity(c, true)}
                 className={`nd-3d-card rounded-2xl p-5 text-left cursor-pointer transition-all ${
-                  active ? 'ring-2 ring-[#0B1830] bg-white' : 'bg-white'
+                  active ? 'ring-2 ring-[#062B2A] bg-white' : 'bg-white'
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <span className="nd-3d-icon-orb w-9 h-9 rounded-xl flex items-center justify-center">
                     <MapPin className="h-4 w-4" />
                   </span>
-                  {active && <CheckCircle2 className="h-4 w-4 text-[#0B1830]" />}
+                  {active && <CheckCircle2 className="h-4 w-4 text-[#062B2A]" />}
                 </div>
-                <h2 className="mt-3.5 font-serif text-base font-bold text-[#0B1830]">{c.city}</h2>
-                <p className="text-xs text-[#64748B]">{c.state}</p>
-                <p className="mt-2.5 text-[11px] font-bold text-[#0B1830]">{c.stores}</p>
+                <h2 className="mt-3.5 font-serif text-base font-bold text-[#062B2A]">{c.city}</h2>
+                <p className="text-xs text-[#546C68]">{c.state}</p>
+                <p className="mt-2.5 text-[11px] font-bold text-[#062B2A]">{c.stores}</p>
               </button>
             );
           })}

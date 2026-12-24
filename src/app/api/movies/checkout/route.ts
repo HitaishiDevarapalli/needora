@@ -1,15 +1,22 @@
 import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 
 const createSchema = z.object({
   action: z.literal('create'),
-  amountInr: z.number().positive().max(50000),
   movieTitle: z.string().trim().min(1).max(160),
   theatre: z.string().trim().min(1).max(160),
   showTime: z.string().trim().min(1).max(60),
-  seats: z.array(z.string().trim().min(1).max(10)).min(1).max(20),
+  seats: z.array(z.string().trim().regex(/^[A-Z]{1,2}\d{1,2}$/i, 'Invalid seat label')).min(1).max(20),
 });
+
+function computeSeatPriceInr(seatCode: string): number {
+  const rowChar = seatCode.trim().toUpperCase().charCodeAt(0);
+  if (rowChar >= 74) return 320; // Premium Recliner / Row J+
+  if (rowChar >= 68) return 220; // Executive / Row D-I
+  return 150; // Standard / Row A-C
+}
 
 const verifySchema = z.object({
   action: z.literal('verify'),
@@ -19,6 +26,11 @@ const verifySchema = z.object({
 });
 
 export async function POST(request: Request) {
+  const session = await getServerUnifiedSession();
+  if (!session) {
+    return NextResponse.json({ error: 'Sign in required to book movie tickets.' }, { status: 401 });
+  }
+
   const keyId = process.env.RAZORPAY_KEY_ID || '';
   const keySecret = process.env.RAZORPAY_KEY_SECRET || '';
   if (!keyId || !keySecret) {
@@ -38,7 +50,9 @@ export async function POST(request: Request) {
     if (!parsed.success) {
       return NextResponse.json({ error: 'Invalid movie booking details.' }, { status: 400 });
     }
-    const amountPaise = Math.round(parsed.data.amountInr * 100);
+    const uniqueSeats = Array.from(new Set(parsed.data.seats.map((s) => s.toUpperCase())));
+    const computedInr = uniqueSeats.reduce((sum, s) => sum + computeSeatPriceInr(s), 0);
+    const amountPaise = Math.round(computedInr * 100);
     const authHeader = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
     const rzpRes = await fetch('https://api.razorpay.com/v1/orders', {
       method: 'POST',
@@ -51,10 +65,11 @@ export async function POST(request: Request) {
         currency: 'INR',
         receipt: `ndm_${Date.now()}`,
         notes: {
+          userId: session.userId,
           movie: parsed.data.movieTitle,
           theatre: parsed.data.theatre,
           showTime: parsed.data.showTime,
-          seats: parsed.data.seats.join(','),
+          seats: uniqueSeats.join(','),
         },
       }),
     });

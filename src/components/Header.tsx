@@ -61,11 +61,29 @@ export default function Header({
     }
   }, []);
 
+  const refreshCartCount = useCallback(async () => {
+    try {
+      const res = await fetch('/api/cart', { cache: 'no-store' });
+      if (!res.ok) {
+        setCount(0);
+        return;
+      }
+      const data = await res.json();
+      const total = Array.isArray(data.items)
+        ? data.items.reduce((sum: number, item: { quantity?: number }) => sum + Math.max(1, Number(item.quantity || 1)), 0)
+        : 0;
+      setCount(total);
+    } catch {
+      // Keep existing count if transient failure
+    }
+  }, []);
+
   const load = useCallback(async (force = false) => {
     try {
       const data = await getClientAuthSession(force);
       if (data.authenticated && data.session) {
         setSession(data.session);
+        void refreshCartCount();
       } else {
         setSession(null);
         setCount(0);
@@ -75,33 +93,41 @@ export default function Header({
     } finally {
       setAuthLoaded(true);
     }
-  }, []);
+  }, [refreshCartCount]);
 
   useEffect(() => {
     setCity(getStoredCity());
     void load(false);
     const cityUpdate = () => setCity(getStoredCity());
+    const openLoc = () => setLocation(true);
     const refresh = () => {
       invalidateClientSessionCache();
       void load(true);
     };
-    const refreshLight = () => void load(false);
+    const refreshLight = () => {
+      void load(false);
+    };
+    const onCartUpdate = () => {
+      void refreshCartCount();
+    };
     window.addEventListener('needora_city_change', cityUpdate);
+    window.addEventListener('needora_open_location', openLoc);
     window.addEventListener('needora_storage_update', refreshLight);
     window.addEventListener('needora_auth_update', refresh);
-    window.addEventListener('needora_cart_update', refreshLight);
+    window.addEventListener('needora_cart_update', onCartUpdate);
     const close = (event: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) setAccount(false);
     };
     document.addEventListener('pointerdown', close);
     return () => {
       window.removeEventListener('needora_city_change', cityUpdate);
+      window.removeEventListener('needora_open_location', openLoc);
       window.removeEventListener('needora_storage_update', refreshLight);
       window.removeEventListener('needora_auth_update', refresh);
-      window.removeEventListener('needora_cart_update', refreshLight);
+      window.removeEventListener('needora_cart_update', onCartUpdate);
       document.removeEventListener('pointerdown', close);
     };
-  }, [load]);
+  }, [load, refreshCartCount]);
 
   useEffect(() => {
     setMenu(false);
@@ -207,9 +233,16 @@ export default function Header({
   };
 
   const nav = [
-    ['Home', '/'], ['Discover', '/explore'], ['Products', '/products'], ['Services', '/services'], ['Reels', '/reels']
+    ['Shops', '/shops'],
+    ['Products', '/products'],
+    ['Services', '/services'],
+    ['Reels', '/reels'],
+    ['Offers', '/offers'],
+    ['Events', '/events'],
   ].map(([label, href]) => (
-    <Link key={href} href={href} aria-current={pathname === href ? 'page' : undefined}>{label}</Link>
+    <Link key={href} href={href} aria-current={pathname === href ? 'page' : undefined}>
+      {label}
+    </Link>
   ));
 
   return (
@@ -217,15 +250,15 @@ export default function Header({
       <header className={`premium-header${isHome ? ' home-header' : ''}`}>
         <div className="premium-container header-main">
           <Link href="/" aria-label="Needora home" className="brand-link">
-            <NeedoraLogo size="lg" />
+            <NeedoraLogo size="lg" dark={isHome} />
           </Link>
-          <button className="header-location" onClick={() => setLocation(true)} aria-haspopup="dialog">
-            <MapPin size={16} style={{ color: 'var(--nd-gold)' }} />
-            <span>
-              <strong className="text-[#0B1830]">{city.split(',')[0]}</strong>
-            </span>
-            <ChevronDown size={13} className="text-[#0B1830]" />
-          </button>
+            <button className="header-location" onClick={() => setLocation(true)} aria-haspopup="dialog">
+              <MapPin size={16} className="shrink-0" />
+              <span>
+                <strong>{city.split(',')[0]}</strong>
+              </span>
+              <ChevronDown size={13} />
+            </button>
 
           <nav className="desktop-navigation" aria-label="Main navigation">
             {nav}
@@ -243,14 +276,30 @@ export default function Header({
             {(session || isHome) && (
               <Link
                 href="/saved"
-                className="header-icon hover:!bg-[#EAF3FF]/40 !text-[#0B1830]"
+                className="header-icon"
                 aria-label="Saved items"
                 title="Saved"
               >
                 <Heart size={19} />
               </Link>
             )}
+            <Link
+              href="/cart"
+              className="header-icon relative"
+              aria-label="Shopping bag"
+              title="Cart"
+            >
+              <ShoppingBag size={19} />
+              {count > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#0B7268] px-1 text-[10px] font-bold text-white">
+                  {count}
+                </span>
+              )}
+            </Link>
 
+            <Link href="/profile/become-merchant" className="header-list-business">
+              List your business
+            </Link>
             {session ? (
               <div ref={menuRef} className="account-menu-wrap">
                 <button
@@ -305,10 +354,6 @@ export default function Header({
                   </div>
                 )}
               </div>
-            ) : isHome ? (
-              <Link className="home-header-profile" href="/login" aria-label="Sign in or open your account">
-                H
-              </Link>
             ) : !authLoaded ? (
               <Link className="header-sign-in opacity-80" href={`/login?next=${encodeURIComponent(pathname || '/')}`}>
                 <User size={16} /> {t('nav.signIn', 'Sign in')}
@@ -316,12 +361,6 @@ export default function Header({
             ) : (
               <Link className="header-sign-in" href={`/login?next=${encodeURIComponent(pathname || '/')}`}>
                 <User size={16} /> {t('nav.signIn', 'Sign in')}
-              </Link>
-            )}
-
-            {isHome && (
-              <Link href="/profile/become-merchant" className="home-header-business">
-                List Your Business <ArrowRight size={15} />
               </Link>
             )}
 
@@ -348,6 +387,7 @@ export default function Header({
                 Sign in to Needora <ArrowUpRight size={18} />
               </Link>
             )}
+            <Link href="/categories" onClick={() => setMenu(false)}>All categories <ArrowUpRight size={18} /></Link>
             <Link href="/explore">Discover <ArrowUpRight size={18} /></Link>
             {links.map((item) => (
               <Link key={item.href} href={item.href} onClick={() => setMenu(false)}>
@@ -363,18 +403,28 @@ export default function Header({
               Local events <ArrowUpRight size={18} />
             </Link>
             <button onClick={()=>{setMenu(false); window.dispatchEvent(new CustomEvent("needora_open_dora"))}}>Ask Dora AI</button>
-            <Link href="/profile">
-              Customer Dashboard <ArrowUpRight size={18} />
-            </Link>
-            <Link href="/retailer">
-              Retailer Dashboard <ArrowUpRight size={18} />
-            </Link>
-            <Link href="/service-partner">
-              Service Partner Dashboard <ArrowUpRight size={18} />
-            </Link>
-            <Link href="/admin">
-              Admin Dashboard <ArrowUpRight size={18} />
-            </Link>
+            {session && (
+              <Link href="/profile" onClick={() => setMenu(false)}>
+                Customer Dashboard <ArrowUpRight size={18} />
+              </Link>
+            )}
+            {session?.roles?.includes('retailer_partner') && (
+              <Link href="/retailer" onClick={() => setMenu(false)}>
+                Retailer Dashboard <ArrowUpRight size={18} />
+              </Link>
+            )}
+            {session?.roles?.includes('service_partner') && (
+              <Link href="/service-partner" onClick={() => setMenu(false)}>
+                Service Partner Dashboard <ArrowUpRight size={18} />
+              </Link>
+            )}
+            {session?.roles?.some((role) =>
+              ['admin', 'super_admin', 'content_manager', 'moderator', 'verification_manager'].includes(role)
+            ) && (
+              <Link href="/admin" onClick={() => setMenu(false)}>
+                Admin Dashboard <ArrowUpRight size={18} />
+              </Link>
+            )}
           </nav>
           <p>Good things. Great people. Closer to you.</p>
         </div>

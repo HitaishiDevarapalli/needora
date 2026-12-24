@@ -27,13 +27,22 @@ export async function saveSupabaseSession(session: Session, rememberMe?: boolean
 
 export async function clearSupabaseSession() {
   const store = await cookies();
-  clearServerCaches(store.get(ACCESS_COOKIE)?.value);
+  const token = store.get(ACCESS_COOKIE)?.value;
+  let userId: string | undefined;
+  try {
+    const identity = await getSupabaseIdentity();
+    userId = identity?.id;
+  } catch {
+    userId = undefined;
+  }
+  clearServerCaches(token, userId);
   const client = await getSupabaseUserClient();
   if (client) await client.auth.signOut({ scope: 'local' });
   store.delete(ACCESS_COOKIE);
   store.delete(REFRESH_COOKIE);
   store.delete('needora_user_session');
   store.delete('needora_admin_session');
+  store.delete('needora_active_role');
   store.delete('needora_auth_persistence');
 }
 

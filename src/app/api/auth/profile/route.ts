@@ -17,7 +17,7 @@ const profileSchema = z.object({
     (v) => normalizeMobileInput(v),
     z.string().regex(/^\+[0-9]{10,15}$/, 'Enter a valid 10–15 digit mobile number with country code.').nullable().optional()
   ),
-  avatarUrl: z.string().url().optional().or(z.literal('')),
+  avatarUrl: z.string().trim().regex(/^https:\/\/[^\s/$.?#].[^\s]*$/i, 'Use a valid HTTPS URL for avatar.').optional().or(z.literal('')),
   city: z.string().trim().max(150).optional(),
   locationLabel: z.string().trim().max(500).optional(),
   fullName: z.string().trim().min(2).max(100).refine(isValidPersonName, 'Use letters, spaces, apostrophes, or hyphens only for your name.').optional(),

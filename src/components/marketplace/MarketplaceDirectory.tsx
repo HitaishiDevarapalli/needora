@@ -1,10 +1,26 @@
 "use client";
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Search, ArrowRight, ArrowUpRight, Compass, SlidersHorizontal, X, MapPin, Map as MapIcon, LayoutGrid, Award, Check } from 'lucide-react';
+import {
+  Search,
+  ArrowRight,
+  ArrowUpRight,
+  Compass,
+  SlidersHorizontal,
+  X,
+  MapPin,
+  Map as MapIcon,
+  LayoutGrid,
+  Columns2,
+  Award,
+  Check,
+  Clock,
+  Sparkles,
+} from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import GoogleMapsView, { type MapMarkerItem } from '@/components/maps/GoogleMapsView';
+import { DISCOVERY_CATEGORIES } from '@/lib/catalog/taxonomy';
 import ListingCard, { ListingKind } from './ListingCard';
 import { useMarketplace } from './useMarketplace';
 
@@ -32,16 +48,59 @@ export default function MarketplaceDirectory({
   const [city, setCity] = useState('');
   const [category, setCategory] = useState(categoryName === 'all' ? '' : categoryName);
   const [goldBadgeOnly, setGoldBadgeOnly] = useState(initialGoldBadgeOnly);
+  const [maxPriceFilter, setMaxPriceFilter] = useState('');
   const [sort, setSort] = useState('recommended');
   const [filters, setFilters] = useState(false);
   const [active, setActive] = useState<Kind>(kind);
-  const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
+  const [viewMode, setViewMode] = useState<'list' | 'split' | 'map'>('list');
   const [mapMarkers, setMapMarkers] = useState<MapMarkerItem[]>([]);
   const [mapLoading, setMapLoading] = useState(false);
   const [userPos, setUserPos] = useState<{ latitude: number; longitude: number; label?: string } | null>(null);
+  const [focusedLocation, setFocusedLocation] = useState<{ latitude: number; longitude: number; address?: string; city?: string } | null>(null);
+  const [focusedId, setFocusedId] = useState<string | null>(null);
+  const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  const [remoteSuggestions, setRemoteSuggestions] = useState<string[]>([]);
+  const [searchFocused, setSearchFocused] = useState(false);
+  const searchBoxRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (viewMode !== 'map') return;
+    try {
+      const saved = JSON.parse(localStorage.getItem('needora_recent_searches') || '[]');
+      if (Array.isArray(saved)) setRecentSearches(saved.slice(0, 6));
+    } catch {
+      // ignore storage failure
+    }
+    const onOutside = (ev: MouseEvent) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(ev.target as Node)) {
+        setSearchFocused(false);
+      }
+    };
+    document.addEventListener('pointerdown', onOutside);
+    return () => document.removeEventListener('pointerdown', onOutside);
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      fetch(`/api/search?q=${encodeURIComponent(query)}&kind=${active}&limit=8`, {
+        signal: controller.signal,
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((json) => {
+          if (json && Array.isArray(json.suggestions)) {
+            setRemoteSuggestions(json.suggestions);
+          }
+        })
+        .catch(() => {});
+    }, 180);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query, active]);
+
+  useEffect(() => {
+    if (viewMode === 'list') return;
     let cancelled = false;
     setMapLoading(true);
     const loadNearby = async (lat: number, lng: number) => {
@@ -132,11 +191,18 @@ export default function MarketplaceDirectory({
         selectedCategory.includes(itemCategory);
       const cityOk = !city || location.includes(city.trim().toLowerCase());
       const goldOk = !goldBadgeOnly || Boolean(item.verified || item.goldBadge);
+      const maxBudget = Number(maxPriceFilter);
+      const itemPrice = Number(item.price ?? item.priceRange);
+      const priceOk =
+        !maxPriceFilter ||
+        !Number.isFinite(maxBudget) ||
+        (Number.isFinite(itemPrice) && itemPrice > 0 && itemPrice <= maxBudget);
       return (
         (!query || query.toLowerCase().split(/\s+/).every((word) => text.includes(word))) &&
         cityOk &&
         catOk &&
-        goldOk
+        goldOk &&
+        priceOk
       );
     });
 
@@ -151,7 +217,7 @@ export default function MarketplaceDirectory({
       );
     }
     return filtered;
-  }, [data, active, query, city, category, goldBadgeOnly, sort]);
+  }, [data, active, query, city, category, goldBadgeOnly, maxPriceFilter, sort]);
 
   const goldVerifiedCount = useMemo(() => {
     const list = (['shops', 'products', 'services'] as const)
@@ -199,13 +265,43 @@ export default function MarketplaceDirectory({
     return scoped.length ? scoped : data.categories;
   }, [data, active]);
 
+  const persistSearch = (term: string) => {
+    const trimmed = term.trim();
+    if (!trimmed) return;
+    setRecentSearches((prev) => {
+      const next = [trimmed, ...prev.filter((x) => x.toLowerCase() !== trimmed.toLowerCase())].slice(0, 6);
+      try {
+        localStorage.setItem('needora_recent_searches', JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
+    persistSearch(query);
+    setSearchFocused(false);
     const url = new URL(window.location.href);
     if (query) url.searchParams.set('q', query);
     else url.searchParams.delete('q');
     window.history.replaceState(null, '', url);
   };
+
+  const applySuggestion = (term: string) => {
+    setQuery(term);
+    persistSearch(term);
+    setSearchFocused(false);
+  };
+
+  const autocompleteItems = useMemo(() => {
+    const qLower = query.trim().toLowerCase();
+    const taxonomyMatches = DISCOVERY_CATEGORIES.map((c) => c.name);
+    const pool = Array.from(new Set([...remoteSuggestions, ...taxonomyMatches]));
+    if (!qLower) return pool.slice(0, 6);
+    return pool.filter((item) => item.toLowerCase().includes(qLower)).slice(0, 6);
+  }, [query, remoteSuggestions]);
 
   return (
     <div className="premium-site">
@@ -213,7 +309,7 @@ export default function MarketplaceDirectory({
       <main className="directory-page">
         <div className="premium-container">
           <nav className="directory-breadcrumb">
-            <Link href="/" className="font-semibold text-[#0B1830] hover:underline">← Back to Storefront</Link>
+            <Link href="/" className="font-semibold text-[#0C2422] hover:text-[#0B7268] hover:underline">← Back to Storefront</Link>
             <ArrowRight size={11} />
             <span>{kind === 'all' ? 'Discover' : kind}</span>
           </nav>
@@ -240,18 +336,87 @@ export default function MarketplaceDirectory({
             </span>
           </div>
 
-          <form className="directory-search" onSubmit={submit}>
-            <Search size={20} />
-            <input
-              aria-label="Search listings"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search a shop, a product, a little help…"
-            />
-            <button type="submit">
-              Find something good <ArrowRight size={17} />
-            </button>
-          </form>
+          <div ref={searchBoxRef} className="relative">
+            <form className="directory-search" onSubmit={submit}>
+              <Search size={20} className="text-[#0B7268]" />
+              <input
+                aria-label="Search listings"
+                value={query}
+                onFocus={() => setSearchFocused(true)}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  setSearchFocused(true);
+                }}
+                placeholder="Try “plumber near Nidamanuru” or “organic groceries under ₹500”…"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery('')}
+                  aria-label="Clear search query"
+                  className="!w-8 !h-8 !min-h-0 !bg-slate-100 !text-slate-600 hover:!bg-slate-200 !p-0 rounded-full"
+                >
+                  <X size={14} />
+                </button>
+              )}
+              <button type="submit">
+                Find nearby <ArrowRight size={17} />
+              </button>
+            </form>
+            {searchFocused && (autocompleteItems.length > 0 || recentSearches.length > 0) && (
+              <div className="absolute left-0 right-0 top-[calc(100%+8px)] z-30 rounded-2xl border border-[#DAE5E1] bg-white p-4 shadow-xl">
+                {recentSearches.length > 0 && (
+                  <div className="mb-3">
+                    <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#546C68] mb-2">
+                      <span className="inline-flex items-center gap-1.5"><Clock size={12} /> Recent searches</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRecentSearches([]);
+                          try { localStorage.removeItem('needora_recent_searches'); } catch {}
+                        }}
+                        className="text-[11px] font-semibold text-[#0B7268] hover:underline cursor-pointer"
+                      >
+                        Clear
+                      </button>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {recentSearches.map((term) => (
+                        <button
+                          key={term}
+                          type="button"
+                          onClick={() => applySuggestion(term)}
+                          className="rounded-full border border-[#DAE5E1] bg-[#F5F8F6] px-3 py-1 text-xs font-medium text-[#2C4643] hover:border-[#0B7268] hover:bg-[#E3F1EC] hover:text-[#095A54] cursor-pointer transition-colors"
+                        >
+                          {term}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {autocompleteItems.length > 0 && (
+                  <div>
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#546C68] mb-2 inline-flex items-center gap-1.5">
+                      <Sparkles size={12} className="text-[#0B7268]" /> Smart suggestions {city ? `for ${city.split(',')[0]}` : ''}
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
+                      {autocompleteItems.map((item) => (
+                        <button
+                          key={item}
+                          type="button"
+                          onClick={() => applySuggestion(item)}
+                          className="flex items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold text-[#0C2422] hover:bg-[#E3F1EC] hover:text-[#095A54] cursor-pointer transition-colors"
+                        >
+                          <span>{item}</span>
+                          <ArrowUpRight size={13} className="text-[#546C68]" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
 
           {kind === 'all' && (
             <div className="editorial-tabs directory-tabs" role="tablist" aria-label="Listing types">
@@ -286,7 +451,6 @@ export default function MarketplaceDirectory({
                 )}
               </span>
 
-              {/* Dedicated Verified Verified Filter Pill */}
               <button
                 type="button"
                 role="switch"
@@ -294,30 +458,51 @@ export default function MarketplaceDirectory({
                 onClick={toggleGoldBadge}
                 className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold tracking-wide transition-all cursor-pointer border ${
                   goldBadgeOnly
-                    ? 'border-[#2563EB] bg-gradient-to-r from-[#EAF3FF] via-[#EAF3FF] to-[#2563EB] text-[#0B1830] shadow-[0_3px_0_#15377A,0_8px_20px_-4px_rgba(61, 107, 198,0.45)]'
-                    : 'border-[#2563EB]/55 bg-white text-[#1D4ED8] hover:border-[#2563EB] hover:bg-[#F5F8FC]'
+                    ? 'border-[#0B7268] bg-gradient-to-r from-[#E3F1EC] via-[#E3F1EC] to-[#1FB592]/20 text-[#0C2422] shadow-sm'
+                    : 'border-[#DAE5E1] bg-white text-[#095A54] hover:border-[#0B7268] hover:bg-[#F5F8F6]'
                 }`}
               >
-                <Award size={14} className={goldBadgeOnly ? 'text-[#0B1830]' : 'text-[#2563EB]'} />
+                <Award size={14} className={goldBadgeOnly ? 'text-[#0C2422]' : 'text-[#0B7268]'} />
                 <span>Verified</span>
                 {goldBadgeOnly ? (
-                  <Check size={13} className="text-[#0B1830]" />
+                  <Check size={13} className="text-[#1FB592]" />
                 ) : (
-                  <span className="rounded-full bg-[#F5F8FC] border border-[#2563EB]/35 px-1.5 py-0.5 text-[10px] font-bold text-[#1D4ED8]">
+                  <span className="rounded-full bg-[#F5F8F6] border border-[#DAE5E1] px-1.5 py-0.5 text-[10px] font-bold text-[#095A54]">
                     {goldVerifiedCount}
                   </span>
                 )}
               </button>
             </div>
-            <div>
-              <button
-                type="button"
-                onClick={() => setViewMode((m) => (m === 'list' ? 'map' : 'list'))}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#0B1830]/20 bg-white px-3.5 py-2 text-xs font-semibold text-[#0B1830] hover:border-[#2563EB] hover:bg-[#F5F8FC] cursor-pointer transition-colors"
-              >
-                {viewMode === 'list' ? <MapIcon size={14} /> : <LayoutGrid size={14} />}
-                <span>{viewMode === 'list' ? 'Map View' : 'Grid View'}</span>
-              </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex rounded-full border border-[#DAE5E1] bg-white p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('list')}
+                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold cursor-pointer transition-colors ${
+                    viewMode === 'list' ? 'bg-[#062B2A] text-white' : 'text-[#2C4643] hover:text-[#0B7268]'
+                  }`}
+                >
+                  <LayoutGrid size={13} /> Grid
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('split')}
+                  className={`hidden lg:inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold cursor-pointer transition-colors ${
+                    viewMode === 'split' ? 'bg-[#062B2A] text-white' : 'text-[#2C4643] hover:text-[#0B7268]'
+                  }`}
+                >
+                  <Columns2 size={13} /> Split
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('map')}
+                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold cursor-pointer transition-colors ${
+                    viewMode === 'map' ? 'bg-[#062B2A] text-white' : 'text-[#2C4643] hover:text-[#0B7268]'
+                  }`}
+                >
+                  <MapIcon size={13} /> Map
+                </button>
+              </div>
               <button
                 className="directory-filter-toggle"
                 aria-expanded={filters}
@@ -372,7 +557,16 @@ export default function MarketplaceDirectory({
                     ) && <option value={category}>{category}</option>}
                 </select>
               </label>
-              <div className="rounded-2xl border border-[#2563EB]/45 bg-[#F5F8FC] p-3.5">
+              <label>
+                Budget limit
+                <select value={maxPriceFilter} onChange={(event) => setMaxPriceFilter(event.target.value)}>
+                  <option value="">Any price</option>
+                  <option value="500">Under ₹500</option>
+                  <option value="1500">Under ₹1,500</option>
+                  <option value="5000">Under ₹5,000</option>
+                </select>
+              </label>
+              <div className="rounded-2xl border border-[#DAE5E1] bg-[#F5F8F6] p-3.5">
                 <button
                   type="button"
                   role="switch"
@@ -380,13 +574,13 @@ export default function MarketplaceDirectory({
                   onClick={toggleGoldBadge}
                   className="flex w-full items-center justify-between gap-2 text-left cursor-pointer"
                 >
-                  <span className="flex items-center gap-2 text-xs font-bold text-[#0B1830]">
-                    <Award size={15} className="text-[#2563EB]" />
+                  <span className="flex items-center gap-2 text-xs font-bold text-[#0C2422]">
+                    <Award size={15} className="text-[#0B7268]" />
                     Verified
                   </span>
                   <span
                     className={`inline-flex h-5 w-9 items-center rounded-full p-0.5 transition-colors ${
-                      goldBadgeOnly ? 'bg-[#2563EB]' : 'bg-[#BAC4D9]'
+                      goldBadgeOnly ? 'bg-[#0B7268]' : 'bg-slate-300'
                     }`}
                   >
                     <span
@@ -396,17 +590,18 @@ export default function MarketplaceDirectory({
                     />
                   </span>
                 </button>
-                <p className="mt-1.5 text-[11px] leading-relaxed text-[#64748B]">
+                <p className="mt-1.5 text-[11px] leading-relaxed text-[#546C68]">
                   Show only verified businesses.
                 </p>
               </div>
-              {(query || city || category || goldBadgeOnly) && (
+              {(query || city || category || goldBadgeOnly || maxPriceFilter) && (
                 <button
                   className="auth-text-link"
                   onClick={() => {
                     setQuery('');
                     setCity('');
                     setCategory('');
+                    setMaxPriceFilter('');
                     setGoldBadgeOnly(false);
                   }}
                 >
@@ -431,7 +626,7 @@ export default function MarketplaceDirectory({
               {viewMode === 'map' && (
                 <div className="mb-6 space-y-2">
                   {mapLoading ? (
-                    <div className="h-96 rounded-2xl border border-[#0B1830]/15 bg-[#F5F8FC] flex items-center justify-center text-xs font-semibold text-[#64748B]">
+                    <div className="h-96 rounded-2xl border border-[#DAE5E1] bg-[#F5F8F6] flex items-center justify-center text-xs font-semibold text-[#546C68]">
                       Loading nearby shops &amp; service partners on OpenStreetMap…
                     </div>
                   ) : (
@@ -440,11 +635,43 @@ export default function MarketplaceDirectory({
                       heightClass="h-96"
                       markers={visibleMapMarkers}
                       customerPosition={userPos}
+                      selectedLocation={focusedLocation ?? undefined}
                     />
                   )}
                 </div>
               )}
-              {error ? (
+              {data.dbConnected === false && !loading && !error ? (
+                <div className="rounded-2xl border border-[#DAE5E1] bg-white p-8 shadow-sm">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#DAE5E1] pb-6 mb-6">
+                    <div>
+                      <span className="text-[11px] font-bold uppercase tracking-widest text-[#0B7268]">Database Setup Required</span>
+                      <h3 className="mt-1 text-xl font-bold text-[#0C2422]">Live Directory Index Pending Configuration</h3>
+                      <p className="mt-1.5 text-sm text-[#546C68] max-w-2xl">
+                        Needora never displays fabricated business listings. Configure your Supabase credentials to stream verified merchants, real-time inventory, and local service specialists.
+                      </p>
+                    </div>
+                    <Link
+                      href="/profile/become-merchant"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#0B7268] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#095A54] transition-colors shrink-0"
+                    >
+                      Register Business <ArrowUpRight size={14} />
+                    </Link>
+                  </div>
+                  <div className="text-xs font-bold uppercase tracking-wider text-[#546C68] mb-3">Browse Verified Taxonomy Sectors</div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                    {DISCOVERY_CATEGORIES.slice(0, 8).map((cat) => (
+                      <Link
+                        key={cat.id}
+                        href={`/categories/${cat.slug}`}
+                        className="rounded-xl border border-[#DAE5E1] bg-[#F5F8F6] p-3 text-left hover:border-[#0B7268] hover:bg-[#E3F1EC]/60 transition-colors"
+                      >
+                        <div className="text-xs font-bold text-[#0C2422]">{cat.name}</div>
+                        <div className="mt-0.5 text-[11px] text-[#546C68]">{cat.count || 'Explore'}</div>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ) : error ? (
                 <div className="premium-empty">
                   <Compass size={32} />
                   <h3>Let’s try again.</h3>
@@ -460,10 +687,41 @@ export default function MarketplaceDirectory({
                   ))}
                 </div>
               ) : rows.length ? (
-                <div className="listing-grid">
-                  {rows.map(({ kind, item }) => (
-                    <ListingCard key={kind + item.id} kind={kind} item={item} />
-                  ))}
+                <div className={viewMode === 'split' ? 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start' : ''}>
+                  <div className={viewMode === 'split' ? 'lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4' : 'listing-grid'}>
+                    {rows.map(({ kind, item }) => (
+                      <ListingCard
+                        key={kind + item.id}
+                        kind={kind}
+                        item={item}
+                        highlighted={focusedId === item.id}
+                        onHover={(hovered) => {
+                          setFocusedId(hovered.id);
+                          const lat = Number(hovered.latitude ?? hovered.lat);
+                          const lng = Number(hovered.longitude ?? hovered.lng);
+                          if (Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0) {
+                            setFocusedLocation({
+                              latitude: lat,
+                              longitude: lng,
+                              address: hovered.address || hovered.city,
+                              city: hovered.city,
+                            });
+                          }
+                        }}
+                      />
+                    ))}
+                  </div>
+                  {viewMode === 'split' && (
+                    <div className="hidden lg:block lg:col-span-5 sticky top-24">
+                      <GoogleMapsView
+                        mode="directory"
+                        heightClass="h-[580px]"
+                        markers={visibleMapMarkers}
+                        customerPosition={userPos}
+                        selectedLocation={focusedLocation ?? undefined}
+                      />
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="premium-empty">

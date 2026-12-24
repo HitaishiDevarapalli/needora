@@ -1,9 +1,9 @@
 import {
+  CATEGORIES,
   PRODUCT_CATEGORIES,
   SERVICE_CATEGORIES,
   SHOP_CATEGORIES,
-} from '@/data/futuristicCatalog';
-import { CATEGORIES } from '@/data/mockData';
+} from '@/lib/catalog/taxonomy';
 
 export interface CanonicalCategoryItem {
   id: string;

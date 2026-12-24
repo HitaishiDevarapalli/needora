@@ -12,24 +12,63 @@ import { LanguageProvider } from '@/context/LanguageContext';
 import PrivacyAnalytics from '@/components/PrivacyAnalytics';
 import AutoLocationPrompt from '@/components/AutoLocationPrompt';
 
-const jakarta = localFont({
-  src: './jakarta-latin.woff2',
-  weight: '400 800',
-  variable: '--font-jakarta',
+/* Anek is one family drawn for all three of Needora's languages. The Telugu and
+   Devanagari files are only downloaded when a page contains those scripts. */
+const anek = localFont({
+  src: './fonts/anek-latin.woff2',
+  weight: '100 800',
+  variable: '--font-anek',
   display: 'swap',
+  declarations: [{ prop: 'font-stretch', value: '75% 125%' }],
+});
+
+const anekTelugu = localFont({
+  src: './fonts/anek-telugu.woff2',
+  weight: '100 800',
+  variable: '--font-anek-telugu',
+  display: 'swap',
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [{ prop: 'unicode-range', value: 'U+0951-0952, U+0964-0965, U+0C00-0C7F, U+200C-200D, U+25CC' }],
+});
+
+const anekDevanagari = localFont({
+  src: './fonts/anek-devanagari.woff2',
+  weight: '100 800',
+  variable: '--font-anek-devanagari',
+  display: 'swap',
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [{ prop: 'unicode-range', value: 'U+0900-097F, U+1CD0-1CF9, U+20B9, U+A8E0-A8FF' }],
 });
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#FFFFFF',
+  themeColor: '#062B2A',
 };
 
 export const metadata: Metadata = {
-  title: 'Needora — Discover the Good Nearby',
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://needora-theta.vercel.app'),
+  title: {
+    default: 'Needora — Everything you need. Right around you.',
+    template: '%s · Needora',
+  },
   description:
-    'Discover verified local shops, explore curated everyday products, book trusted service professionals, watch local reels, and experience everything happening around you.',
+    'Discover trusted local businesses, products and services near you. Search in English, Telugu or Hindi, or ask Dora, Needora’s discovery assistant.',
+  openGraph: {
+    type: 'website',
+    siteName: 'Needora',
+    title: 'Needora — Everything you need. Right around you.',
+    description:
+      'AI-powered hyperlocal discovery connecting customers with verified local shops, products, and service professionals.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Needora — Everything you need. Right around you.',
+    description: 'Everything you need, intelligently discovered around you.',
+  },
 };
 
 export default function RootLayout({
@@ -40,10 +79,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`scroll-smooth ${jakarta.variable}`}
+      className={`scroll-smooth ${anek.variable} ${anekTelugu.variable} ${anekDevanagari.variable}`}
       data-scroll-behavior="smooth"
     >
-      <body className="min-h-screen bg-white font-sans antialiased selection:bg-royal selection:text-white">
+      <body className="min-h-screen bg-[#F5F8F6] font-sans text-[#0C2422] antialiased selection:bg-[#0B7268] selection:text-white">
         <LanguageProvider>
           <CmsProvider>
             <AuthLinkHandler />

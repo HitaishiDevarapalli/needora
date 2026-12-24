@@ -28,7 +28,7 @@ import {
   SERVICE_CATEGORIES,
   SERVICE_EXPERTS,
   ServiceExpertItem,
-} from '@/data/futuristicCatalog';
+} from '@/lib/catalog/taxonomy';
 
 const SHOP_ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   'grocery-stores': ShoppingBag,

@@ -7,7 +7,7 @@ export const CATEGORIES: Category[] = [
     slug: 'home-decor',
     iconName: 'Armchair',
     bgColor: '#EFF6FF',
-    color: '#2563EB',
+    color: '#0B7268',
     count: '2,840+ Stores',
     description: 'Room furniture, designer furnishings, lamps, modular kitchens & luxury interior architects.',
     subcategories: [
@@ -23,8 +23,8 @@ export const CATEGORIES: Category[] = [
     name: 'Real Estate',
     slug: 'real-estate',
     iconName: 'Building',
-    bgColor: '#0B1830',
-    color: '#0D3076',
+    bgColor: '#062B2A',
+    color: '#095A54',
     count: '3,120+ Agents',
     description: 'Trusted estate agents for commercial plots, residential flats, farm lands, and rental leases.',
     subcategories: [
@@ -39,7 +39,7 @@ export const CATEGORIES: Category[] = [
     slug: 'restaurants',
     iconName: 'Utensils',
     bgColor: '#EBF2FF',
-    color: '#2563EB',
+    color: '#0B7268',
     count: '5,420+ Outlets',
     description: 'Pure vegetarian thalis, authentic Dum Biryanis, sweet houses, rooftop dining, and bakeries.',
     subcategories: [
@@ -67,8 +67,8 @@ export const CATEGORIES: Category[] = [
     name: 'Beauty Spa',
     slug: 'beauty-spa',
     iconName: 'Flower2',
-    bgColor: '#EAF3FF',
-    color: '#2563EB',
+    bgColor: '#E3F1EC',
+    color: '#0B7268',
     count: '2,150+ Salons',
     description: 'Unisex hair salons, Ayurvedic spas, bridal makeup studios, and clinical skincare.',
     subcategories: [
@@ -81,7 +81,7 @@ export const CATEGORIES: Category[] = [
     name: 'Contractors',
     slug: 'contractors',
     iconName: 'HardHat',
-    bgColor: '#EAF3FF',
+    bgColor: '#E3F1EC',
     color: '#0C49C2',
     count: '1,640+ Vendors',
     description: 'Civil building contractors, electrical supervisors, plumbing masters, and waterproofers.',

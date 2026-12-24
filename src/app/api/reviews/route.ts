@@ -7,11 +7,9 @@ export async function GET(request:Request){
  const db=getSupabaseServiceClient();
  if(!db){
   return NextResponse.json({
-   reviews:[
-    {id:'rev-1',rating:5,review_text:'Prompt response and transparent pricing with zero hidden platform commission.',created_at:'2026-12-05T10:15:00.000Z'},
-    {id:'rev-2',rating:5,review_text:'Trusted local partner in Nidamanuru — easy pickup and great service.',created_at:'2026-12-07T14:20:00.000Z'},
-   ],
-   average:5.0,
+   dbConnected:false,
+   reviews:[],
+   average:null,
   });
  }
  const params=new URL(request.url).searchParams;const kind=params.get('kind');const id=params.get('entityId');

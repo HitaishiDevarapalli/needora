@@ -67,7 +67,7 @@ export default function RoleBar() {
             <button
               type="button"
               onClick={() => void switchRole('retailer_partner')}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-medium text-[#2563EB] hover:bg-slate-800 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-medium text-[#0B7268] hover:bg-slate-800 cursor-pointer"
             >
               <Store className="w-3.5 h-3.5" /> Retailer
             </button>
@@ -77,7 +77,7 @@ export default function RoleBar() {
             <button
               type="button"
               onClick={() => void switchRole('service_provider')}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-medium text-[#2563EB] hover:bg-slate-800 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-medium text-[#0B7268] hover:bg-slate-800 cursor-pointer"
             >
               <Wrench className="w-3.5 h-3.5" /> Service Partner
             </button>

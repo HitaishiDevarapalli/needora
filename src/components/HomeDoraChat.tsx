@@ -271,7 +271,7 @@ export default function HomeDoraChat() {
               id="home-dora-input"
               value={input}
               onChange={(event) => setInput(event.target.value)}
-              placeholder="Ask about services, shops, or products…"
+              placeholder="Ask Dora about stores or pros…"
               maxLength={15000}
               disabled={isLoading}
             />

@@ -1,12 +1,12 @@
 "use client";
 import {useCallback,useEffect,useState} from 'react';
-export type MarketplaceData={shops:Record<string,any>[];products:Record<string,any>[];services:Record<string,any>[];events:Record<string,any>[];categories:Record<string,any>[]};
-const empty:MarketplaceData={shops:[],products:[],services:[],events:[],categories:[]};
+export type MarketplaceData={shops:Record<string,any>[];products:Record<string,any>[];services:Record<string,any>[];events:Record<string,any>[];categories:Record<string,any>[];dbConnected?:boolean};
+const empty:MarketplaceData={shops:[],products:[],services:[],events:[],categories:[],dbConnected:true};
 let pending:Promise<MarketplaceData>|null=null;let cached:MarketplaceData|null=null;let loadedAt=0;
 export function loadMarketplace(force=false){
  if(!force&&cached&&Date.now()-loadedAt<30000)return Promise.resolve(cached);
  if(pending)return pending;
- pending=Promise.all([fetch('/api/discovery',{cache:'no-store'}),fetch('/api/categories',{cache:'no-store'})]).then(async([catalog,taxonomy])=>{const[data,categories]=await Promise.all([catalog.json(),taxonomy.json()]);if(!catalog.ok||!taxonomy.ok||data.previewMode||!data.dbConnected)throw new Error('We couldn’t load the latest local listings. Please try again.');cached={...empty,...data,categories:categories.categories||[]};loadedAt=Date.now();return cached!;}).finally(()=>{pending=null;});return pending;
+ pending=Promise.all([fetch('/api/discovery',{cache:'no-store'}),fetch('/api/categories',{cache:'no-store'})]).then(async([catalog,taxonomy])=>{const[data,categories]=await Promise.all([catalog.json(),taxonomy.json()]);if(!catalog.ok||!taxonomy.ok)throw new Error('We couldn’t load the latest local listings. Please try again.');cached={...empty,...data,dbConnected:Boolean(data.dbConnected),categories:categories.categories||[]};loadedAt=Date.now();return cached!;}).finally(()=>{pending=null;});return pending;
 }
 export function useMarketplace(){
  const[data,setData]=useState<MarketplaceData>(cached||empty);const[loading,setLoading]=useState(!cached);const[error,setError]=useState('');

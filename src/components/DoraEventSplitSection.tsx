@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Calendar, ArrowRight, Store, Wrench, ShieldCheck } from 'lucide-react';
-import { LOCAL_EVENTS } from '@/data/futuristicCatalog';
+import { LOCAL_EVENTS } from '@/lib/catalog/taxonomy';
 
 export default function DoraEventSplitSection() {
   const [liveEvents, setLiveEvents] = useState<any[]>([]);

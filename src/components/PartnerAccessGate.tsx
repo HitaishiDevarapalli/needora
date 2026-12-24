@@ -57,14 +57,14 @@ export default function PartnerAccessGate({
       : 'Sign in with your approved service partner account or register your profile to access the dashboard.';
 
   return (
-    <div className="min-h-[100dvh] w-full bg-[#F5F8FC] flex items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-[440px] rounded-3xl bg-white border border-[#0B1830]/12 shadow-[0_24px_60px_-28px_rgba(11, 24, 48,0.28)] overflow-hidden">
+    <div className="min-h-[100dvh] w-full bg-[#F5F8F6] flex items-center justify-center p-4 sm:p-6">
+      <div className="w-full max-w-[440px] rounded-3xl bg-white border border-[#062B2A]/12 shadow-[0_24px_60px_-28px_rgba(6,43,42,0.28)] overflow-hidden">
         {/* Top accent strip */}
         <div
           className={`h-1.5 w-full ${
             isPending && isRejected
               ? 'bg-gradient-to-r from-blue-500 via-blue-500 to-blue-400'
-              : 'bg-gradient-to-r from-[#0B1830] via-[#2563EB] to-[#EAF3FF]'
+              : 'bg-gradient-to-r from-[#062B2A] via-[#0B7268] to-[#E3F1EC]'
           }`}
         />
 
@@ -79,7 +79,7 @@ export default function PartnerAccessGate({
             className={`w-14 h-14 rounded-2xl border flex items-center justify-center mb-4 shadow-sm ${
               isPending && isRejected
                 ? 'bg-blue-50 border-blue-200 text-blue-600'
-                : 'bg-[#F5F8FC] border-[#2563EB]/25 text-[#0B1830]'
+                : 'bg-[#F5F8F6] border-[#0B7268]/25 text-[#062B2A]'
             }`}
           >
             <Icon className="w-6 h-6" />
@@ -91,14 +91,14 @@ export default function PartnerAccessGate({
                 ? isRejected
                   ? 'bg-blue-50 text-blue-700'
                   : 'bg-blue-50 text-blue-800 border border-blue-200/70'
-                : 'bg-[#F5F8FC] text-[#1D4ED8]'
+                : 'bg-[#F5F8F6] text-[#095A54]'
             }`}
           >
             <ShieldCheck className="w-3 h-3" />
             {isPending ? `Status: ${normStatus.replace(/_/g, ' ')}` : 'Partner Workspace'}
           </span>
 
-          <h1 className="font-serif text-2xl font-semibold text-[#334155] tracking-tight">
+          <h1 className="font-serif text-2xl font-semibold text-[#2C4643] tracking-tight">
             {isPending
               ? isRejected
                 ? 'Verification Required'
@@ -107,10 +107,10 @@ export default function PartnerAccessGate({
           </h1>
 
           {isPending && partnerName && (
-            <p className="mt-1 text-xs font-semibold text-[#1D4ED8]">{partnerName}</p>
+            <p className="mt-1 text-xs font-semibold text-[#095A54]">{partnerName}</p>
           )}
 
-          <p className="mt-2 text-sm leading-relaxed text-[#64748B] max-w-[340px]">
+          <p className="mt-2 text-sm leading-relaxed text-[#546C68] max-w-[340px]">
             {message || defaultMsg}
           </p>
 
@@ -120,7 +120,7 @@ export default function PartnerAccessGate({
               <button
                 type="button"
                 onClick={onOpenKyc}
-                className="group flex flex-col items-center justify-center gap-2 rounded-2xl bg-[#0B1830] hover:bg-[#0B1830] text-white p-4 min-h-[112px] text-center shadow-[0_12px_24px_-12px_rgba(11, 24, 48,0.55)] transition-all hover:-translate-y-0.5 cursor-pointer"
+                className="group flex flex-col items-center justify-center gap-2 rounded-2xl bg-[#062B2A] hover:bg-[#062B2A] text-white p-4 min-h-[112px] text-center shadow-[0_12px_24px_-12px_rgba(6,43,42,0.55)] transition-all hover:-translate-y-0.5 cursor-pointer"
               >
                 <span className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
                   <FileCheck2 className="w-4 h-4" />
@@ -135,9 +135,9 @@ export default function PartnerAccessGate({
               <button
                 type="button"
                 onClick={onRefresh}
-                className="group flex flex-col items-center justify-center gap-2 rounded-2xl bg-[#F5F8FC] hover:bg-[#EAF3FF] text-[#0B1830] border border-[#2563EB]/35 p-4 min-h-[112px] text-center transition-all hover:-translate-y-0.5 cursor-pointer"
+                className="group flex flex-col items-center justify-center gap-2 rounded-2xl bg-[#F5F8F6] hover:bg-[#E3F1EC] text-[#062B2A] border border-[#0B7268]/35 p-4 min-h-[112px] text-center transition-all hover:-translate-y-0.5 cursor-pointer"
               >
-                <span className="w-9 h-9 rounded-xl bg-[#0B1830]/10 flex items-center justify-center text-[#0B1830]">
+                <span className="w-9 h-9 rounded-xl bg-[#062B2A]/10 flex items-center justify-center text-[#062B2A]">
                   <RefreshCw className="w-4 h-4 transition-transform group-hover:rotate-45" />
                 </span>
                 <span className="text-xs font-bold leading-snug">
@@ -151,7 +151,7 @@ export default function PartnerAccessGate({
             <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-3 mt-7">
               <Link
                 href={loginHref}
-                className="group flex flex-col items-center justify-center gap-2 rounded-2xl bg-[#0B1830] hover:bg-[#0B1830] text-white p-4 min-h-[112px] text-center shadow-[0_12px_24px_-12px_rgba(11, 24, 48,0.55)] transition-all hover:-translate-y-0.5"
+                className="group flex flex-col items-center justify-center gap-2 rounded-2xl bg-[#062B2A] hover:bg-[#062B2A] text-white p-4 min-h-[112px] text-center shadow-[0_12px_24px_-12px_rgba(6,43,42,0.55)] transition-all hover:-translate-y-0.5"
               >
                 <span className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
                   <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
@@ -165,9 +165,9 @@ export default function PartnerAccessGate({
 
               <Link
                 href={registerHref}
-                className="group flex flex-col items-center justify-center gap-2 rounded-2xl bg-[#F5F8FC] hover:bg-[#EAF3FF] text-[#0B1830] border border-[#2563EB]/35 p-4 min-h-[112px] text-center transition-all hover:-translate-y-0.5"
+                className="group flex flex-col items-center justify-center gap-2 rounded-2xl bg-[#F5F8F6] hover:bg-[#E3F1EC] text-[#062B2A] border border-[#0B7268]/35 p-4 min-h-[112px] text-center transition-all hover:-translate-y-0.5"
               >
-                <span className="w-9 h-9 rounded-xl bg-[#0B1830]/10 flex items-center justify-center text-[#0B1830]">
+                <span className="w-9 h-9 rounded-xl bg-[#062B2A]/10 flex items-center justify-center text-[#062B2A]">
                   <UserPlus className="w-4 h-4" />
                 </span>
                 <span className="text-xs font-bold leading-snug">
@@ -180,10 +180,10 @@ export default function PartnerAccessGate({
           )}
 
           {/* Subtle footer actions */}
-          <div className="w-full mt-6 pt-5 border-t border-[#0B1830]/10 flex items-center justify-between gap-3">
+          <div className="w-full mt-6 pt-5 border-t border-[#062B2A]/10 flex items-center justify-between gap-3">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#64748B] hover:text-[#0B1830] transition"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#546C68] hover:text-[#062B2A] transition"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               Back to Home

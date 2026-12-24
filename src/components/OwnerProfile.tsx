@@ -3,8 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import MediaUpload from './MediaUpload';
 import GoogleMapsView, { type PickedLocationPayload } from './maps/GoogleMapsView';
-import { SERVICE_CATEGORIES } from '@/data/futuristicCatalog';
-import { CATEGORIES } from '@/data/mockData';
+import { CATEGORIES, SERVICE_CATEGORIES } from '@/lib/catalog/taxonomy';
 
 const EXTRA_SERVICE_NAMES = [
   'Appliance Repair',
@@ -287,7 +286,7 @@ export default function OwnerProfile({ kind }: { kind: 'retailer' | 'provider' }
           {notice && <p role="status" className="text-sm text-blue-800 sm:col-span-2">{notice}</p>}
           <button
             disabled={busy}
-            className="rounded-lg bg-[#0B1830] px-5 py-3 text-sm text-white disabled:opacity-50"
+            className="rounded-lg bg-[#062B2A] px-5 py-3 text-sm text-white disabled:opacity-50"
           >
             {busy ? 'Saving…' : 'Save profile & location'}
           </button>

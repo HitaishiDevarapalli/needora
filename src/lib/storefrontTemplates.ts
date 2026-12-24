@@ -40,17 +40,17 @@ export interface PublishedAiStorefront {
 }
 
 const NEEDORA_STORE_THEME = {
-  surfaceBg: '#F5F8FC',
+  surfaceBg: '#F5F8F6',
   cardBg: '#FFFFFF',
-  bannerBg: '#EAF3FF',
-  borderColor: '#CBD5E1',
-  accentColor: '#2563EB',
+  bannerBg: '#E3F1EC',
+  borderColor: '#BFD0CB',
+  accentColor: '#0B7268',
   accentText: '#FFFFFF',
-  badgeBg: '#EAF3FF',
-  badgeTextColor: '#1D4ED8',
-  textPrimary: '#0B1830',
-  textMuted: '#64748B',
-  pillBg: '#EAF3FF',
+  badgeBg: '#E3F1EC',
+  badgeTextColor: '#095A54',
+  textPrimary: '#062B2A',
+  textMuted: '#546C68',
+  pillBg: '#E3F1EC',
 };
 
 export const STOREFRONT_TEMPLATES: StorefrontTemplateOption[] = [

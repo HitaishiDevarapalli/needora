@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import { LOCAL_EVENTS } from '@/data/futuristicCatalog';
+import { LOCAL_EVENTS } from '@/lib/catalog/taxonomy';
 import { Calendar, MapPin, Ticket, CheckCircle2 } from 'lucide-react';
 
 export default function EventsPage() {

@@ -8,12 +8,14 @@ import { mapReel } from '@/lib/supabase/catalog';
 import { mapEnquiry } from '@/lib/supabase/enquiries';
 import { LOCAL_PROVIDERS, LOCAL_REELS, LOCAL_SERVICES } from '@/lib/catalog/localCatalog';
 import { getPreviewAppointments, getPreviewEnquiries } from '@/lib/catalog/previewStore';
+import { directoryUnavailable, previewCatalogAllowed } from '@/lib/catalog/previewGate';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
   const database = getSupabaseServiceClient();
   if (!database) {
+    if (!previewCatalogAllowed()) return directoryUnavailable();
     const provider = LOCAL_PROVIDERS[0];
     const providerServices = LOCAL_SERVICES.filter((s) => s.provider_id === provider.id);
     const providerReels = LOCAL_REELS.filter((r) => r.provider_id === provider.id);
@@ -147,6 +149,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: Request) {
   const database = getSupabaseServiceClient();
   if (!database) {
+    if (!previewCatalogAllowed()) return directoryUnavailable();
     return NextResponse.json({ success: true, previewMode: true, message: 'Saved in Service Partner preview workspace.' });
   }
   const session = await getServerUnifiedSession();

@@ -361,25 +361,25 @@ interface LandingIconCategory {
 
 const LANDING_ICON_CATEGORIES: LandingIconCategory[] = [
   { label: 'Restaurants', href: '/search?category=restaurants', color: '#064CD9', bg: '#C7D9FE', icon: UtensilsCrossed },
-  { label: 'Home Services', href: '/services?category=home-services', color: '#0B1830', bg: '#F5F8FC', icon: Wrench },
-  { label: 'Hotels', href: '/search?category=hotels', color: '#0B1830', bg: '#F5F8FC', icon: Building2 },
-  { label: 'Beauty Spa', href: '/search?category=beauty-spa', color: '#2563EB', bg: '#EAF3FF', icon: Sparkles },
-  { label: 'Home Decor', href: '/search?category=home-decor', color: '#2563EB', bg: '#DBEAFE', icon: Armchair },
+  { label: 'Home Services', href: '/services?category=home-services', color: '#062B2A', bg: '#F5F8F6', icon: Wrench },
+  { label: 'Hotels', href: '/search?category=hotels', color: '#062B2A', bg: '#F5F8F6', icon: Building2 },
+  { label: 'Beauty Spa', href: '/search?category=beauty-spa', color: '#0B7268', bg: '#E3F1EC', icon: Sparkles },
+  { label: 'Home Decor', href: '/search?category=home-decor', color: '#0B7268', bg: '#DBEAFE', icon: Armchair },
   { label: 'Wedding Planning', href: '/search?category=wedding-planning', color: '#2660D3', bg: '#E8F0FF', icon: Heart },
-  { label: 'Education', href: '/search?category=education', color: '#0D3076', bg: '#D1DFFA', icon: GraduationCap },
+  { label: 'Education', href: '/search?category=education', color: '#095A54', bg: '#D1DFFA', icon: GraduationCap },
   { label: 'Rent & Hire', href: '/search?category=rent-hire', color: '#0284C7', bg: '#E0F2FE', icon: KeyRound },
   { label: 'Hospitals', href: '/search?category=hospitals', color: '#2663DC', bg: '#E2EBFE', icon: Cross },
-  { label: 'Contractors', href: '/search?category=contractors', color: '#2563EB', bg: '#EAF3FF', icon: HardHat },
+  { label: 'Contractors', href: '/search?category=contractors', color: '#0B7268', bg: '#E3F1EC', icon: HardHat },
   { label: 'Pet Shops', href: '/search?category=pet-shops', color: '#0D3A94', bg: '#CCDCFB', icon: PawPrint },
-  { label: 'PG/Hostels', href: '/search?category=pg-hostels', color: '#4F46E5', bg: '#E0E7FF', icon: BedDouble },
-  { label: 'Estate Agent', href: '/search?category=real-estate', color: '#0B1830', bg: '#F5F8FC', icon: Home },
+  { label: 'PG/Hostels', href: '/search?category=pg-hostels', color: '#095A54', bg: '#C9E6DD', icon: BedDouble },
+  { label: 'Estate Agent', href: '/search?category=real-estate', color: '#062B2A', bg: '#F5F8F6', icon: Home },
   { label: 'Dentists', href: '/search?category=dentists', color: '#0891B2', bg: '#CFDFFE', icon: Stethoscope },
   { label: 'Gym', href: '/search?category=gym', color: '#1645A3', bg: '#DCE7FC', icon: Dumbbell },
   { label: 'Loans', href: '/search?category=loans', color: '#0F3176', bg: '#CCDCFB', icon: Landmark },
   { label: 'Event Organisers', href: '/events', color: '#3A76ED', bg: '#E9F0FE', icon: PartyPopper },
-  { label: 'Driving Schools', href: '/search?category=driving-schools', color: '#1D4ED8', bg: '#DBEAFE', icon: Car },
-  { label: 'Packers & Movers', href: '/search?category=packers-movers', color: '#0B1830', bg: '#F5F8FC', icon: Truck },
-  { label: 'Popular Categories', href: '/categories', popular: true, color: '#FFFFFF', bg: '#0B1830', icon: LayoutGrid },
+  { label: 'Driving Schools', href: '/search?category=driving-schools', color: '#095A54', bg: '#DBEAFE', icon: Car },
+  { label: 'Packers & Movers', href: '/search?category=packers-movers', color: '#062B2A', bg: '#F5F8F6', icon: Truck },
+  { label: 'Popular Categories', href: '/categories', popular: true, color: '#FFFFFF', bg: '#062B2A', icon: LayoutGrid },
 ];
 
 export default function DiscoveryHero({ city, categoriesEnabled }: DiscoveryHeroProps) {
@@ -531,7 +531,7 @@ export default function DiscoveryHero({ city, categoriesEnabled }: DiscoveryHero
                   aria-expanded={cityPickerOpen}
                   aria-label="Choose neighbourhood"
                 >
-                  <MapPin size={15} className="text-[#2563EB] shrink-0" />
+                  <MapPin size={15} className="text-[#0B7268] shrink-0" />
                   <span>{primaryCity}</span>
                   <ChevronDown size={13} className="opacity-75 shrink-0" />
                 </button>
@@ -672,63 +672,63 @@ export default function DiscoveryHero({ city, categoriesEnabled }: DiscoveryHero
 
       {/* Hero Bottom Trust Metrics + Explore Reels Bar (Pure White + Warm Champagne Accent) */}
       <div className="mx-auto mt-5 w-[min(calc(100%-2*clamp(20px,3.6vw,64px)),1440px)] grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="lg:col-span-7 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#0B1830]/15 bg-[#EAEFFA]/70 px-6 py-4">
+        <div className="lg:col-span-7 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#062B2A]/15 bg-[#E3F1EC]/70 px-6 py-4">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white border border-[#0B1830]/15 text-[#0B1830]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white border border-[#062B2A]/15 text-[#062B2A]">
               <Store size={19} />
             </span>
             <div>
-              <p className="text-base font-extrabold text-[#334155] leading-tight">10K+</p>
-              <p className="text-xs text-[#64748B]">Local Businesses</p>
+              <p className="text-base font-extrabold text-[#2C4643] leading-tight">10K+</p>
+              <p className="text-xs text-[#546C68]">Local Businesses</p>
             </div>
           </div>
-          <div className="hidden sm:block h-8 w-px bg-[#0B1830]/15" />
+          <div className="hidden sm:block h-8 w-px bg-[#062B2A]/15" />
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white border border-[#0B1830]/15 text-[#0B1830]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white border border-[#062B2A]/15 text-[#062B2A]">
               <Users size={19} />
             </span>
             <div>
-              <p className="text-base font-extrabold text-[#334155] leading-tight">1M+</p>
-              <p className="text-xs text-[#64748B]">Happy Users</p>
+              <p className="text-base font-extrabold text-[#2C4643] leading-tight">1M+</p>
+              <p className="text-xs text-[#546C68]">Happy Users</p>
             </div>
           </div>
-          <div className="hidden sm:block h-8 w-px bg-[#0B1830]/15" />
+          <div className="hidden sm:block h-8 w-px bg-[#062B2A]/15" />
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white border border-[#0B1830]/15 text-[#2563EB]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white border border-[#062B2A]/15 text-[#0B7268]">
               <Zap size={19} />
             </span>
             <div>
-              <p className="text-sm font-extrabold text-[#334155] leading-tight">Instant Access</p>
-              <p className="text-xs text-[#64748B]">Nearby &amp; Trusted</p>
+              <p className="text-sm font-extrabold text-[#2C4643] leading-tight">Instant Access</p>
+              <p className="text-xs text-[#546C68]">Nearby &amp; Trusted</p>
             </div>
           </div>
         </div>
 
         <Link
           href="/reels"
-          className="lg:col-span-5 group flex items-center justify-between gap-4 rounded-2xl border border-[#0B1830]/15 bg-white px-5 py-3.5 transition-all hover:border-[#2563EB] hover:shadow-[0_14px_28px_-20px_rgba(11, 24, 48,0.28)]"
+          className="lg:col-span-5 group flex items-center justify-between gap-4 rounded-2xl border border-[#062B2A]/15 bg-white px-5 py-3.5 transition-all hover:border-[#0B7268] hover:shadow-[0_14px_28px_-20px_rgba(6,43,42,0.28)]"
         >
           <div className="flex items-center gap-3 min-w-0">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0B1830] text-[#EAF3FF] group-hover:bg-[#2563EB] group-hover:text-white transition-colors">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#062B2A] text-[#E3F1EC] group-hover:bg-[#0B7268] group-hover:text-white transition-colors">
               <Play size={16} fill="currentColor" />
             </span>
             <div className="min-w-0">
-              <p className="text-sm font-bold text-[#334155] truncate">Explore Reels</p>
-              <p className="text-xs text-[#64748B] truncate">Discover products &amp; services</p>
+              <p className="text-sm font-bold text-[#2C4643] truncate">Explore Reels</p>
+              <p className="text-xs text-[#546C68] truncate">Discover products &amp; services</p>
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <img
               src="/images/catalog/electronics-headphones.jpg"
               alt="Product reels preview"
-              className="h-11 w-14 rounded-lg object-cover border border-[#0B1830]/15"
+              className="h-11 w-14 rounded-lg object-cover border border-[#062B2A]/15"
             />
             <img
               src="/images/catalog/service-beauty-salon.jpg"
               alt="Service reels preview"
-              className="h-11 w-14 rounded-lg object-cover border border-[#0B1830]/15"
+              className="h-11 w-14 rounded-lg object-cover border border-[#062B2A]/15"
             />
-            <ArrowRight size={18} className="text-[#0B1830] group-hover:translate-x-1 group-hover:text-[#2563EB] transition-all" />
+            <ArrowRight size={18} className="text-[#062B2A] group-hover:translate-x-1 group-hover:text-[#0B7268] transition-all" />
           </div>
         </Link>
       </div>
@@ -789,7 +789,7 @@ export default function DiscoveryHero({ city, categoriesEnabled }: DiscoveryHero
               <div>
                 <span className={styles.categoriesEyebrow}>— CURATED DEPARTMENTS</span>
                 <h2>
-                  Explore <em className="italic text-[#2563EB]">Categories</em>
+                  Explore <em className="italic text-[#0B7268]">Categories</em>
                 </h2>
               </div>
               <Link href="/categories" className={styles.viewAllLink}>

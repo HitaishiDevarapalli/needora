@@ -4,6 +4,7 @@ import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { mapProduct } from '@/lib/supabase/catalog';
 import { LOCAL_CATEGORIES, LOCAL_POSTS, LOCAL_PRODUCTS, LOCAL_RETAILERS } from '@/lib/catalog/localCatalog';
+import { directoryUnavailable, previewCatalogAllowed } from '@/lib/catalog/previewGate';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,6 +16,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
   const database = getSupabaseServiceClient();
   if (!database) {
+    if (!previewCatalogAllowed()) return directoryUnavailable();
     const row = LOCAL_RETAILERS.find((r) => (isUuid ? r.id === id : r.slug === id));
     if (!row) return NextResponse.json({ error: 'Business not found.' }, { status: 404 });
     const cat = LOCAL_CATEGORIES.find((c) => c.name.toLowerCase() === row.primary_category.toLowerCase()) || null;

@@ -77,18 +77,15 @@ export default function PrivacyAnalytics() {
     <aside
       role="dialog"
       aria-label="Privacy-conscious analytics consent"
-      className="fixed bottom-4 left-4 right-4 z-[90] max-w-md rounded-2xl border border-[#CBD5E1] bg-white p-4 text-sm shadow-xl sm:left-auto sm:right-6"
+      className="fixed bottom-[84px] left-3 z-[60] flex max-w-[calc(100vw-24px)] flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-white py-2 pl-4 pr-2 text-sm text-[#2C4643] shadow-xl"
     >
-      <p className="font-semibold text-[#334155]">Improve Needora with anonymous visits</p>
-      <p className="mt-1 text-xs leading-relaxed text-[#64748B]">
-        With your consent, we count page visits using an anonymous session identifier. We do not store names or contact details for analytics.
-      </p>
-      <div className="mt-3 flex gap-2">
-        <button type="button" onClick={() => choose(false)} className="rounded-xl border border-[#CBD5E1] px-3 py-2 text-xs font-semibold text-[#0B1830]">
-          Not now
+      <p>Can we count this visit anonymously?</p>
+      <div className="flex gap-1">
+        <button type="button" onClick={() => choose(false)} className="min-h-10 rounded-xl px-3 font-semibold hover:bg-[#E3F1EC]">
+          No
         </button>
-        <button type="button" onClick={() => choose(true)} className="rounded-xl bg-[#0B1830] px-3 py-2 text-xs font-bold text-white">
-          Allow anonymous analytics
+        <button type="button" onClick={() => choose(true)} className="min-h-10 rounded-xl bg-[#062B2A] px-4 font-semibold text-white">
+          Allow
         </button>
       </div>
     </aside>

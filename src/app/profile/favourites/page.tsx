@@ -20,7 +20,7 @@ export default function ProfileFavouritesPage() {
         {favs.map((f) => (
           <div key={f.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-4">
             <div>
-              <span className="rounded bg-[#EAF3FF] px-2 py-0.5 text-[10px] font-bold uppercase text-[#1D4ED8]">
+              <span className="rounded bg-[#E3F1EC] px-2 py-0.5 text-[10px] font-bold uppercase text-[#095A54]">
                 {f.merchant_type === 'retailer' ? 'Retailer Partner' : 'Service Provider'}
               </span>
               <h3 className="mt-1 font-bold text-navy-900">{f.name}</h3>

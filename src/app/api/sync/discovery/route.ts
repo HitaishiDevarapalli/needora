@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { filterLocalCatalog } from '@/lib/catalog/localCatalog';
 import { DEFAULT_CMS_STATE } from '@/lib/cmsDefaults';
+import { directoryUnavailable, previewCatalogAllowed } from '@/lib/catalog/previewGate';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,6 +16,7 @@ export async function GET(req: NextRequest) {
 
   const supabase = getSupabaseServiceClient();
   if (!supabase) {
+    if (!previewCatalogAllowed()) return directoryUnavailable();
     const local = filterLocalCatalog({ city, q, category });
     return NextResponse.json({
       dbConnected: false,

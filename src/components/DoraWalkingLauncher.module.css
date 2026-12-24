@@ -35,7 +35,7 @@
   padding: 0 24px;
   border-radius: 9999px;
   border: 1.5px solid rgba(37, 99, 235, 0.58);
-  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+  background: linear-gradient(135deg, #0B7268 0%, #1D4ED8 100%);
   color: #FFFFFF;
   font-size: 16.5px;
   font-weight: 700;
@@ -52,8 +52,8 @@
 
 .pill:hover {
   transform: translateY(-2px);
-  border-color: #EAF3FF;
-  background: linear-gradient(135deg, #2563EB 0%, #143D8F 100%);
+  border-color: #E3F1EC;
+  background: linear-gradient(135deg, #0B7268 0%, #143D8F 100%);
   box-shadow: 0 18px 36px -10px rgba(22, 30, 45, 0.65);
 }
 
@@ -62,7 +62,7 @@
 }
 
 .pill:focus-visible {
-  outline: 2px solid #0B1830;
+  outline: 2px solid #062B2A;
   outline-offset: 3px;
 }
 

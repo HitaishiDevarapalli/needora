@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Star, ArrowRight } from 'lucide-react';
-import { TESTIMONIALS } from '@/data/mockData';
+import { TESTIMONIALS } from '@/lib/catalog/taxonomy';
 
 export default function TestimonialsSection() {
   return (

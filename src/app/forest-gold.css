@@ -34,10 +34,10 @@
 .needora-site :is(.brand-link,.premium-footer,.admin-brand,.auth-mobile-brand) .needora-pin-body>circle {fill:var(--nd-night)}
 .needora-site :is(.premium-button,.header-sign-in,.auth-submit,.nd-3d-gold-btn,.nd-3d-btn,.footer-newsletter button),
 .needora-site .workspace-actions .nd-3d-gold-btn {
-  color:#0B1830;background:var(--nd-gold-fill);border:1px solid #93B1EC;
+  color:#062B2A;background:var(--nd-gold-fill);border:1px solid #93B1EC;
   border-radius:99px;box-shadow:0 3px 0 #274279,0 8px 16px -10px #719AEB88;
 }
-.needora-site :is(.premium-button,.header-sign-in,.auth-submit,.nd-3d-gold-btn):hover {color:#0B1830;filter:brightness(1.07)}
+.needora-site :is(.premium-button,.header-sign-in,.auth-submit,.nd-3d-gold-btn):hover {color:#062B2A;filter:brightness(1.07)}
 .needora-site :focus-visible {outline:3px solid #6594F1;outline-offset:3px}
 .needora-site :is(.mobile-navigation,.account-menu,.directory-filters,.listing-card,.premium-empty,.local-empty,.auth-form-side,.admin-topbar,.admin-panel,.nd-3d-card,.nd-3d-surface,.admin-stat-grid>button) {
   background:var(--nd-panel);color:var(--nd-ivory);border-color:var(--nd-border);
@@ -51,17 +51,17 @@
 .needora-site :is(.editorial-tabs button.active,.admin-nav-item[aria-current=page],.nd-3d-sidebar nav a[aria-current=page]) {color:#0B1425;background:var(--nd-gold-fill)}
 .needora-site :is(.directory-search,.auth-fields input,.auth-password-field,.footer-newsletter form) {background:#F5F8FC;color:#182235;border-color:#6B8ED4}
 .needora-site :is(.directory-search input,.auth-fields input,.auth-password-field input,.footer-newsletter input) {color:#182235}
-.needora-site :is(.directory-search button,.listing-cart) {background:var(--nd-gold-fill);color:#0B1830}
+.needora-site :is(.directory-search button,.listing-cart) {background:var(--nd-gold-fill);color:#062B2A}
 .needora-site .workspace-scene {border-color:var(--nd-border)}
 .needora-site .nd-workspace :is(.nd-3d-card,.admin-stat-grid>button):hover {border-color:#5F7FBE}
 .needora-site .workspace-emblem {color:var(--nd-gold);background:#93B5F818;border-color:var(--nd-border)}
 /* Older pages use utility classes for the same neutral cards and text. Keep semantic alerts and media colours. */
 .needora-site :is(.bg-white,.bg-slate-50,.bg-gray-50,.bg-cream,.bg-\[\#F5F8FC\],.bg-\[\#F5F8FC\],.bg-\[\#F5F8FC\],.bg-\[\#F5F8FC\],.bg-\[\#FFFFFF\]) {background-color:var(--nd-panel);color:var(--nd-ivory)}
-.needora-site :is(.bg-slate-100,.bg-\[\#EAF3FF\],.bg-\[\#F5F8FC\],.bg-\[\#F5F8FC\]) {background-color:var(--nd-raised);color:var(--nd-ivory)}
-.needora-site :is(.text-slate-900,.text-slate-800,.text-navy-900,.text-gray-900,.text-\[\#142C50\],.text-\[\#262930\],.text-\[\#0B1830\]) {color:var(--nd-ivory)}
-.needora-site :is(.text-slate-700,.text-slate-600,.text-slate-500,.text-gray-600,.text-\[\#64748B\],.text-\[\#6A7996\]) {color:var(--nd-secondary)}
-.needora-site :is(.text-brand-600,.text-\[\#18253F\],.text-\[\#0D3076\],.text-\[\#2563EB\]) {color:var(--nd-gold)}
-.needora-site :is(.border-slate-200,.border-gray-200,.border-\[\#CBD5E1\]) {border-color:var(--nd-border)}
+.needora-site :is(.bg-slate-100,.bg-\[\#E3F1EC\],.bg-\[\#F5F8FC\],.bg-\[\#F5F8FC\]) {background-color:var(--nd-raised);color:var(--nd-ivory)}
+.needora-site :is(.text-slate-900,.text-slate-800,.text-navy-900,.text-gray-900,.text-\[\#142C50\],.text-\[\#262930\],.text-\[\#062B2A\]) {color:var(--nd-ivory)}
+.needora-site :is(.text-slate-700,.text-slate-600,.text-slate-500,.text-gray-600,.text-\[\#546C68\],.text-\[\#6A7996\]) {color:var(--nd-secondary)}
+.needora-site :is(.text-brand-600,.text-\[\#0A3B39\],.text-\[\#095A54\],.text-\[\#0B7268\]) {color:var(--nd-gold)}
+.needora-site :is(.border-slate-200,.border-gray-200,.border-\[\#BFD0CB\]) {border-color:var(--nd-border)}
 .needora-site .brand-tagline-progress {display:flex;gap:9px;margin:clamp(22px,3.3vw,48px) 0 24px}
 .brand-tagline-progress i {height:5px;width:22px;background:#415376;border-radius:20px}
 .brand-tagline-progress [data-active=true] {width:48px;background:var(--nd-gold-fill);box-shadow:0 0 12px #5386ED59}
@@ -82,6 +82,6 @@
 
 @media(max-width:760px) {.needora-site .site-utility .utility-neighbourhood {display:none}}
 
-.needora-site :is(.bg-\[\#EAF3FF\],.bg-\[\#EAF3FF\],.bg-slate-50\/40,.bg-slate-50\/50) {background-color:var(--nd-night)}
+.needora-site :is(.bg-\[\#E3F1EC\],.bg-\[\#E3F1EC\],.bg-slate-50\/40,.bg-slate-50\/50) {background-color:var(--nd-night)}
 .needora-site :is(.text-\[\#101114\],.text-\[\#06183B\]) {color:var(--nd-ivory)}
-.needora-site ::selection {background:#799FEB;color:#0B1830}
+.needora-site ::selection {background:#799FEB;color:#062B2A}

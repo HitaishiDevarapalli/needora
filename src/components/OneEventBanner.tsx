@@ -54,7 +54,7 @@ export default function OneEventBanner() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div
           ref={bannerRef}
-          className="relative overflow-hidden rounded-[28px] bg-gradient-to-r from-[#EAF3FF] via-white to-[#F5F8FC] border border-blue-200/60 shadow-glass px-6 py-8 sm:px-10 sm:py-9"
+          className="relative overflow-hidden rounded-[28px] bg-gradient-to-r from-[#E3F1EC] via-white to-[#F5F8F6] border border-blue-200/60 shadow-glass px-6 py-8 sm:px-10 sm:py-9"
         >
           {/* Soft blue glow accents */}
           <div

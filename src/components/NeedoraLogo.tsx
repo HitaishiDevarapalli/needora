@@ -52,7 +52,7 @@ function NeedoraPinMark({
         cy="39.5"
         rx="9"
         ry="2.2"
-        fill="#0B1830"
+        fill="#062B2A"
         fillOpacity="0.22"
       />
       <g className="needora-pin-body">
@@ -72,7 +72,7 @@ export default function NeedoraLogo({
   partnerLabel = 'PARTNER',
   className = '',
   dark = false,
-  mapClickEnabled = true,
+  mapClickEnabled = false,
 }: NeedoraLogoProps) {
   const router = useRouter();
   const isDarkSurface = dark || variant === 'dark' || variant === 'white';
@@ -85,7 +85,7 @@ export default function NeedoraLogo({
       : 'var(--nd-ink)';
 
   const pinColor = isMonochrome ? 'var(--nd-ink)' : 'var(--nd-gold)';
-  const holeColor = isDarkSurface ? 'var(--nd-ink)' : '#FFFFFF';
+  const holeColor = isDarkSurface ? 'var(--nd-midnight)' : '#FFFFFF';
 
   const sizeScale =
     size === 'sm'
@@ -139,7 +139,7 @@ export default function NeedoraLogo({
           mapClickEnabled ? 'cursor-pointer transition-transform duration-200 hover:scale-105' : ''
         } ${sizeScale.badge} ${className}`}
       >
-        <NeedoraPinMark pinColor="#FFFFFF" holeColor="var(--nd-ink)" className="w-[62%] h-[68%]" />
+        <NeedoraPinMark pinColor="#FFFFFF" holeColor="var(--nd-midnight)" className="w-[62%] h-[68%]" />
       </span>
     );
   }
@@ -184,7 +184,7 @@ export default function NeedoraLogo({
       <span style={{ color: textColor }}>ra</span>
 
       {variant === 'partner' && (
-        <span className="ml-2 rounded-md bg-[#EAF3FF] border border-[var(--nd-royal)]/45 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[var(--nd-ink)]">
+        <span className="ml-2 rounded-md bg-[#E3F1EC] border border-[#0B7268]/35 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#0C2422]">
           {partnerLabel}
         </span>
       )}

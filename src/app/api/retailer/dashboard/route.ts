@@ -8,12 +8,14 @@ import {mapEnquiry} from '@/lib/supabase/enquiries';
 import { mapProduct, mapReel, mapOrder } from '@/lib/supabase/catalog';
 import { LOCAL_PRODUCTS, LOCAL_REELS, LOCAL_RETAILERS } from '@/lib/catalog/localCatalog';
 import { getPreviewEnquiries, getPreviewOrders } from '@/lib/catalog/previewStore';
+import { directoryUnavailable, previewCatalogAllowed } from '@/lib/catalog/previewGate';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
   const database = getSupabaseServiceClient();
   if (!database) {
+    if (!previewCatalogAllowed()) return directoryUnavailable();
     const shop = LOCAL_RETAILERS[0];
     const shopProducts = LOCAL_PRODUCTS.filter((p) => p.retailer_id === shop.id);
     const shopReels = LOCAL_REELS.filter((r) => r.retailer_id === shop.id);
@@ -108,6 +110,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const database = getSupabaseServiceClient();
   if (!database) {
+    if (!previewCatalogAllowed()) return directoryUnavailable();
     return NextResponse.json({ success: true, previewMode: true, message: 'Changes saved in Retailer preview workspace.' });
   }
   const session = await getServerUnifiedSession();

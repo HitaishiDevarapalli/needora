@@ -72,8 +72,8 @@ export default function ProfileLanguagePage() {
             onClick={() => void choose(l.code)}
             className={`w-full flex items-center justify-between rounded-xl border p-4 text-left transition cursor-pointer ${
               selected === l.code
-                ? 'border-[#0B1830] bg-[#0B1830] text-white'
-                : 'border-[#CBD5E1] bg-white text-[#142C50] hover:bg-[#F5F8FC]'
+                ? 'border-[#062B2A] bg-[#062B2A] text-white'
+                : 'border-[#BFD0CB] bg-white text-[#0A3B39] hover:bg-[#F5F8F6]'
             }`}
           >
             <div>

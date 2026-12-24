@@ -6,6 +6,7 @@ import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import {accountTransaction} from '@/lib/supabase/transactions';
 import { createPreviewAppointment, mutatePreviewSaved } from '@/lib/catalog/previewStore';
 import { isValidPersonName } from '@/lib/trValidation';
+import { directoryUnavailable, previewCatalogAllowed } from '@/lib/catalog/previewGate';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,6 +22,7 @@ export async function POST(req: NextRequest) {
   const supabase = getSupabaseServiceClient();
 
   if (!supabase) {
+    if (!previewCatalogAllowed()) return directoryUnavailable();
     if (action === 'book_appointment') {
       const parsed = z.object({
         provider_id: z.string().uuid(),

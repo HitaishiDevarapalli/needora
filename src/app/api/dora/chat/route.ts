@@ -4,6 +4,7 @@ import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { GET as discover } from '@/app/api/sync/discovery/route';
 import { accountTransaction } from '@/lib/supabase/transactions';
+import { extractQueryConstraints, buildGroundedSummary } from '@/lib/dora/intelligence';
 
 const rateBucket = new Map<string, { start: number; count: number }>();
 
@@ -453,15 +454,19 @@ export async function POST(request: NextRequest) {
 
   const parsedTerms = buildSearchTerms(rawWords, terms);
   let results: any[] = [];
-  if (intentType === 'search' && (parsedTerms.phrases.length > 0 || parsedTerms.subjectWords.length > 0 || parsedTerms.modifierWords.length > 0)) {
+  let catalogDbConnected = true;
+  const extractedConstraints = extractQueryConstraints(body.message);
+  if (intentType === 'search' && (parsedTerms.phrases.length > 0 || parsedTerms.subjectWords.length > 0 || parsedTerms.modifierWords.length > 0 || extractedConstraints.subjectWords.length > 0)) {
     const response = await discover(new NextRequest(new URL('/api/sync/discovery', request.url)));
     const catalog = await response.json();
     if (!response.ok || !catalog.dbConnected) {
-      return NextResponse.json(
-        { error: 'Unable to load current listings. Please try again.' },
-        { status: 503 }
-      );
-    }
+      catalogDbConnected = false;
+      customReply = buildGroundedSummary({
+        constraints: extractedConstraints,
+        ranked: [],
+        dbConnected: false,
+      });
+    } else {
 
     const retailers = new Map<string, any>((catalog.retailers || []).map((row: any) => [row.id, row]));
     const providers = new Map<string, any>((catalog.providers || []).map((row: any) => [row.id, row]));
@@ -666,6 +671,7 @@ export async function POST(request: NextRequest) {
             ? `"${body.message}" के लिए ${city} में कोई परिणाम नहीं मिला, लेकिन आसपास की Needora लिस्टिंग में ${results.length} विकल्प मिले हैं।`
             : `No listings matched "${body.message}" directly in ${city}, so here ${results.length === 1 ? 'is' : 'are'} ${results.length} matching Needora option${results.length === 1 ? '' : 's'} nearby.`;
     }
+    }
   }
 
   const greetingReply =
@@ -703,13 +709,17 @@ export async function POST(request: NextRequest) {
       wrapper_status: wrapperStatus,
       error_message: providerError,
     });
-    await db.from('customer_searches').insert({
-      customer_id: identity?.userId || null,
-      search_query: body.message,
-      search_mode: mode === 'services' ? 'services' : 'products',
-      search_location: city || 'All neighbourhoods',
-      result_count: results.length,
-    });
+    try {
+      await db.from('customer_searches').insert({
+        customer_id: identity?.userId || null,
+        search_query: body.message,
+        search_mode: mode === 'services' ? 'services' : 'products',
+        search_city: city || 'All neighbourhoods',
+        result_count: results.length,
+      });
+    } catch {
+      // Non-fatal analytics insert
+    }
   }
 
   if (identity) {
@@ -746,10 +756,16 @@ export async function POST(request: NextRequest) {
   }
 
   return NextResponse.json({
-    dbConnected: true,
+    dbConnected: catalogDbConnected,
     reply,
     detectedLanguage: body.language,
-    intent: { mode, category: terms.join(', '), locality: city, budget },
+    intent: {
+      mode,
+      category: terms.join(', '),
+      locality: extractedConstraints.cityHint || city,
+      budget: extractedConstraints.maxPriceInr ?? budget,
+      verifiedOnly: extractedConstraints.verifiedOnly,
+    },
     recommendations: results,
     wrapperStatus,
     conversationId,

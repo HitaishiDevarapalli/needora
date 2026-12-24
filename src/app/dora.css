@@ -1,23 +1,23 @@
-.dora-launch {position:fixed;right:24px;bottom:22px;z-index:45;display:flex;align-items:center;gap:8px;min-height:64px;border:1px solid #e7d2b8;border-radius:999px;background:#fff7eb;padding:7px 17px 7px 8px;color:#4e321e;box-shadow:0 10px 30px #4e321e30;cursor:pointer;transition:transform .2s,box-shadow .2s}
-.dora-launch:hover {transform:translateY(-2px);box-shadow:0 14px 34px #4e321e40}
+.dora-launch {position:fixed;right:24px;bottom:22px;z-index:45;display:flex;align-items:center;gap:10px;min-height:60px;border:1px solid rgba(11,114,104,.28);border-radius:999px;background:linear-gradient(135deg,#062B2A,#0A3B39);padding:7px 18px 7px 9px;color:#F5F8F6;box-shadow:0 12px 32px rgba(6,43,42,.26);cursor:pointer;transition:transform .18s,box-shadow .18s,border-color .18s}
+.dora-launch:hover {transform:translateY(-2px);border-color:rgba(11,114,104,.55);box-shadow:0 16px 38px rgba(6,43,42,.34)}
 .dora-launch .dora-avatar {width:48px;height:48px;flex:none}
 .dora-launch span {display:flex;flex-direction:column;align-items:flex-start;gap:2px}
-.dora-launch strong {font-size:13px}
-.dora-launch small {font-size:10px;color:#8a715c}
-.dora-chat {position:fixed;inset:auto 24px 96px auto;width:350px;max-width:calc(100vw - 24px);height:min(560px,calc(100dvh - 112px));max-height:calc(100dvh - 112px);margin:0;border:1px solid #e7d2b8;border-radius:22px;overflow:hidden;background:#fffaf3;box-shadow:0 18px 55px #3d281b30}
+.dora-launch strong {font-size:15px}
+.dora-launch small {font-size:10px;color:#8FA8A3}
+.dora-chat {position:fixed;inset:auto 24px 96px auto;width:360px;max-width:calc(100vw - 24px);height:min(570px,calc(100dvh - 112px));max-height:calc(100dvh - 112px);margin:0;border:1px solid var(--nd-border);border-radius:22px;overflow:hidden;background:var(--nd-surface);box-shadow:0 24px 64px rgba(6,43,42,.24)}
 .dora-chat>div {padding:0;height:100%}
 .dora-chat .nd-close {position:absolute;right:12px;top:16px}
 .dora-chat aside {display:flex;flex-direction:column;height:100%;overflow-wrap:anywhere}
-.dora-head {display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:68px;border-bottom:1px solid #efdfcb;padding:12px 56px 12px 15px;background:linear-gradient(135deg,#fff5e8,#f7e3cb);color:#4a2d1b}
-.dora-head :is(p,button) {color:#4a2d1b!important}
+.dora-head {display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:68px;border-bottom:1px solid rgba(255,255,255,.1);padding:12px 56px 12px 15px;background:linear-gradient(135deg,#062B2A,#0A3B39);color:#F5F8F6}
+.dora-head :is(p,button) {color:#F5F8F6!important}
 .dora-head .dora-avatar {width:32px;height:32px}
-.dora-head button:hover,.dora-head button[aria-label],.dora-head>div:first-child>div:first-child {background:#f1ddc2!important;color:#68431f!important;border:1px solid #e4c69f}
-.dora-head button {border-color:#e4c69f}
+.dora-head button:hover,.dora-head button[aria-label],.dora-head>div:first-child>div:first-child {background:rgba(255,255,255,.1)!important;color:#F5F8F6!important;border:1px solid rgba(255,255,255,.18)}
+.dora-head button {border-color:rgba(255,255,255,.18)}
 .dora-head button:focus-visible {outline-offset:0}
 .dora-chat aside>.flex-1 {min-height:0}
 .dora-chat aside>div:last-child {padding-bottom:max(14px,env(safe-area-inset-bottom))}
-.dora-chat .bg-royal {background:#6f3f20}
-.dora-chat .bg-brand-600 {background:#8b552b}
+.dora-chat .bg-royal {background:#095A54}
+.dora-chat .bg-brand-600 {background:#0B7268}
 @media(max-width:520px){
  .dora-launch {bottom:18px;right:16px;padding:7px 14px 7px 7px}
  .dora-launch .dora-avatar {width:42px;height:42px}

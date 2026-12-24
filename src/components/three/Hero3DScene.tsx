@@ -42,7 +42,7 @@ function ShoppingCube3D({ position }: { position: [number, number, number] }) {
       <group position={position} rotation={[0.25, -0.35, 0.1]}>
         {/* Bag body */}
         <RoundedBox args={[0.72, 0.78, 0.42]} radius={0.1} smoothness={4}>
-          <meshStandardMaterial color="#2563EB" roughness={0.28} metalness={0.18} />
+          <meshStandardMaterial color="#635BFF" roughness={0.28} metalness={0.18} />
         </RoundedBox>
         {/* Bag handle torus */}
         <mesh position={[0, 0.48, 0]}>
@@ -138,7 +138,7 @@ export default function Hero3DScene() {
       >
         <ambientLight intensity={1.15} />
         <directionalLight position={[4, 6, 5]} intensity={1.4} color="#EDF3FF" />
-        <pointLight position={[-4, -2, 3]} intensity={0.7} color="#2563EB" />
+        <pointLight position={[-4, -2, 3]} intensity={0.7} color="#635BFF" />
         <ParallaxRig>
           <ShoppingCube3D position={[-1.75, 1.05, 0.4]} />
           <HealthcareCross3D position={[1.7, 0.95, 0.2]} />

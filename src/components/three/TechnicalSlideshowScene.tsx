@@ -17,7 +17,7 @@ const cameraLooks=[[0,.25,0],[0,.1,0],[0,-.2,0],[0,-.35,0],[-.4,-.05,0],[0,.3,0]
 class SceneBoundary extends Component<{children:ReactNode},{failed:boolean}>{
  state={failed:false};
  static getDerivedStateFromError(){return {failed:true};}
- render(){return this.state.failed?<div data-scene-fallback="true" style={{position:'absolute',inset:0,display:'grid',placeItems:'center',padding:'3rem',color:'#EAF3FF',textAlign:'center',fontSize:12}}>3D viewing is unavailable on this device.<br/>Use the scene controls to explore the complete walkthrough.</div>:this.props.children;}
+ render(){return this.state.failed?<div data-scene-fallback="true" style={{position:'absolute',inset:0,display:'grid',placeItems:'center',padding:'3rem',color:'#EEF0FF',textAlign:'center',fontSize:12}}>3D viewing is unavailable on this device.<br/>Use the scene controls to explore the complete walkthrough.</div>:this.props.children;}
 }
 
 const LocationPin=forwardRef<THREE.Group,{scale?:number}>(function LocationPin({scale=1},ref){
@@ -55,9 +55,9 @@ function City({stage,reducedMotion}:{stage:number;reducedMotion:boolean}){
  return <>
   <RoundedBox args={[7,.16,5.4]} radius={.15} smoothness={3} position={[0,-.12,0]} receiveShadow><meshPhysicalMaterial color="#0E182D" roughness={.38} metalness={.42}/></RoundedBox>
   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.025,0]}><planeGeometry args={[6.65,5.05]}/><meshStandardMaterial color="#17233B" metalness={.2} roughness={.65}/></mesh>
-  <mesh rotation={[-Math.PI/2,0,0]} position={[0,.001,.65]}><planeGeometry args={[6.5,.40]}/><meshStandardMaterial color="#0B1830" roughness={.7}/></mesh>
-  <mesh rotation={[-Math.PI/2,0,0]} position={[0,.002,-.85]}><planeGeometry args={[6.5,.40]}/><meshStandardMaterial color="#0B1830" roughness={.7}/></mesh>
-  <mesh rotation={[-Math.PI/2,0,0]} position={[0,.003,0]}><planeGeometry args={[.38,5]}/><meshStandardMaterial color="#0B1830" roughness={.7}/></mesh>
+  <mesh rotation={[-Math.PI/2,0,0]} position={[0,.001,.65]}><planeGeometry args={[6.5,.40]}/><meshStandardMaterial color="#0B1120" roughness={.7}/></mesh>
+  <mesh rotation={[-Math.PI/2,0,0]} position={[0,.002,-.85]}><planeGeometry args={[6.5,.40]}/><meshStandardMaterial color="#0B1120" roughness={.7}/></mesh>
+  <mesh rotation={[-Math.PI/2,0,0]} position={[0,.003,0]}><planeGeometry args={[.38,5]}/><meshStandardMaterial color="#0B1120" roughness={.7}/></mesh>
   {[-3,-2.3,-1.6,-.9,.9,1.6,2.3,3].map(x=><group key={x}>{[.65,-.85].map(z=><mesh key={z} rotation={[-Math.PI/2,0,0]} position={[x,.01,z]}><planeGeometry args={[.25,.018]}/><meshBasicMaterial color="#94A0B7" transparent opacity={.4}/></mesh>)}</group>)}
   {blocks.map((data,index)=><Building key={index} data={data} index={index} stage={stage}/>)}
   <CityWindows/>
@@ -72,12 +72,12 @@ function PhoneDisplay({stage,query}:{stage:number;query:string}){
  useEffect(()=>{
   const canvas=texture.image as HTMLCanvasElement;const ctx=canvas.getContext('2d');if(!ctx)return;
   const box=(x:number,y:number,w:number,h:number,r:number,fill:string)=>{ctx.fillStyle=fill;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();};
-  const text=(value:string,x:number,y:number,size:number,color='#0B1830',weight=500)=>{ctx.fillStyle=color;ctx.font=`${weight} ${size}px Arial, sans-serif`;ctx.fillText(value,x,y);};
-  ctx.clearRect(0,0,540,1100);const gradient=ctx.createLinearGradient(0,0,540,1100);gradient.addColorStop(0,'#EAF3FF');gradient.addColorStop(1,'#CED7E8');ctx.fillStyle=gradient;ctx.fillRect(0,0,540,1100);
-  ctx.fillStyle='#0B1830';ctx.beginPath();ctx.arc(65,130,13,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(54,138);ctx.lineTo(65,155);ctx.lineTo(76,138);ctx.fill();ctx.fillStyle='#EAF3FF';ctx.beginPath();ctx.arc(65,128,5,0,Math.PI*2);ctx.fill();
-  text('needora',90,145,44,'#0B1830',700);text('YOUR NEIGHBOURHOOD, CONNECTED',50,250,12,'#0D3076',600);
-  if(stage===5){text('A local connection.',48,330,53,'#0B1830',600);text('Ready for you.',48,390,53,'#0B1830',600);box(38,480,464,205,28,'#ffffff');text('A local match to explore',65,535,25,'#0B1830',700);text('AC repair service near you',65,585,24);text('Compare details. Connect directly.',65,635,18,'#0D3076');}
-  else {text('What do you',48,330,59,'#0B1830',600);text('need today?',48,395,59,'#0B1830',600);box(38,470,464,104,23,'#ffffff');text(query+(query.length<9?'|':''),70,532,29);text('→',435,532,30);['Shops','Services','Nearby'].forEach((label,index)=>{const x=40+index*163;box(x,645,137,135,22,'#EAF3FF');text(['⌂','✧','⌖'][index],x+51,700,32);text(label,x+25,745,22);});[0,1,2].forEach((index)=>box(45,845+index*22,440-index*85,10,5,'#BFC7D6'));}
+  const text=(value:string,x:number,y:number,size:number,color='#0B1120',weight=500)=>{ctx.fillStyle=color;ctx.font=`${weight} ${size}px Arial, sans-serif`;ctx.fillText(value,x,y);};
+  ctx.clearRect(0,0,540,1100);const gradient=ctx.createLinearGradient(0,0,540,1100);gradient.addColorStop(0,'#EEF0FF');gradient.addColorStop(1,'#CED7E8');ctx.fillStyle=gradient;ctx.fillRect(0,0,540,1100);
+  ctx.fillStyle='#0B1120';ctx.beginPath();ctx.arc(65,130,13,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(54,138);ctx.lineTo(65,155);ctx.lineTo(76,138);ctx.fill();ctx.fillStyle='#EEF0FF';ctx.beginPath();ctx.arc(65,128,5,0,Math.PI*2);ctx.fill();
+  text('needora',90,145,44,'#0B1120',700);text('YOUR NEIGHBOURHOOD, CONNECTED',50,250,12,'#0D3076',600);
+  if(stage===5){text('A local connection.',48,330,53,'#0B1120',600);text('Ready for you.',48,390,53,'#0B1120',600);box(38,480,464,205,28,'#ffffff');text('A local match to explore',65,535,25,'#0B1120',700);text('AC repair service near you',65,585,24);text('Compare details. Connect directly.',65,635,18,'#0D3076');}
+  else {text('What do you',48,330,59,'#0B1120',600);text('need today?',48,395,59,'#0B1120',600);box(38,470,464,104,23,'#ffffff');text(query+(query.length<9?'|':''),70,532,29);text('→',435,532,30);['Shops','Services','Nearby'].forEach((label,index)=>{const x=40+index*163;box(x,645,137,135,22,'#EEF0FF');text(['⌂','✧','⌖'][index],x+51,700,32);text(label,x+25,745,22);});[0,1,2].forEach((index)=>box(45,845+index*22,440-index*85,10,5,'#BFC7D6'));}
   text('A LITTLE MORE LOCAL',143,1035,16,'#0D3076',500);
   // eslint-disable-next-line react-hooks/immutability -- Three.js requires marking the GPU texture dirty after canvas drawing.
   texture.needsUpdate=true;
@@ -113,14 +113,14 @@ function World({stage,reducedMotion,query}:{stage:number;reducedMotion:boolean;q
   if(particles.current&&!reducedMotion)particles.current.rotation.y=state.clock.elapsedTime*.012;
  });
  return <>
-  <color attach="background" args={['#0B1830']}/><fog attach="fog" args={['#0B1830',12,22]}/>
+  <color attach="background" args={['#0B1120']}/><fog attach="fog" args={['#0B1120',12,22]}/>
   <ambientLight intensity={.65}/><directionalLight position={[3,7,5]} intensity={3} color="#E2ECFF" castShadow shadow-mapSize={[1024,1024]} shadow-bias={-.0008}/><pointLight position={[-4,2,2]} color="#88A5DE" intensity={12} distance={10}/><pointLight position={[4,2,-1]} color="#a39eea" intensity={9} distance={9}/>
   <Environment resolution={128} frames={1}><Lightformer form="rect" intensity={3} position={[0,5,-2]} rotation={[Math.PI/2,0,0]} scale={[10,3,1]}/><Lightformer form="rect" intensity={3} color="#C0D0EF" position={[-5,1,2]} rotation={[0,Math.PI/2,0]} scale={[4,6,1]}/><Lightformer form="rect" intensity={2} color="#a6a2d9" position={[5,2,1]} rotation={[0,-Math.PI/2,0]} scale={[3,5,1]}/></Environment>
   <group ref={city} scale={.001}><City stage={stage} reducedMotion={reducedMotion}/></group>
   <group ref={phone} position={[0,.3,.1]} rotation={[0,-.13,-.055]}><Phone stage={stage} query={query}/></group>
   <LocationPin ref={pin} scale={.001}/><LocationPin ref={secondPin} scale={.001}/>
   <points ref={particles}><bufferGeometry><bufferAttribute attach="attributes-position" args={[dust,3]}/></bufferGeometry><pointsMaterial color="#C2CCDF" size={.017} transparent opacity={.36} sizeAttenuation depthWrite={false}/></points>
-  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-1.55,0]} receiveShadow><planeGeometry args={[80,80]}/><meshStandardMaterial color="#0B1830" roughness={.4} metalness={.25}/></mesh>
+  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-1.55,0]} receiveShadow><planeGeometry args={[80,80]}/><meshStandardMaterial color="#0B1120" roughness={.4} metalness={.25}/></mesh>
  </>;
 }
 

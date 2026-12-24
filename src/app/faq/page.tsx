@@ -28,14 +28,14 @@ export default function FaqPage() {
   const [openIdx, setOpenIdx] = useState(0);
 
   return (
-    <div className="min-h-screen bg-[#F5F8FC] flex flex-col">
+    <div className="min-h-screen bg-[#F5F8F6] flex flex-col">
       <Header />
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-12">
         <div className="text-center mb-8">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF3FF] px-3 py-1 text-xs font-bold text-[#0B1830]">
-            <HelpCircle className="h-3.5 w-3.5 text-[#2563EB]" /> Needora Help Center
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E3F1EC] px-3 py-1 text-xs font-bold text-[#062B2A]">
+            <HelpCircle className="h-3.5 w-3.5 text-[#0B7268]" /> Needora Help Center
           </span>
-          <h1 className="mt-3 font-display text-3xl font-extrabold text-[#0B1830]">
+          <h1 className="mt-3 font-display text-3xl font-extrabold text-[#062B2A]">
             Frequently Asked Questions
           </h1>
         </div>
@@ -44,16 +44,16 @@ export default function FaqPage() {
           {FAQS.map((f, i) => {
             const open = openIdx === i;
             return (
-              <div key={f.q} className="rounded-2xl border border-[#CBD5E1] bg-white overflow-hidden">
+              <div key={f.q} className="rounded-2xl border border-[#BFD0CB] bg-white overflow-hidden">
                 <button
                   type="button"
                   onClick={() => setOpenIdx(open ? -1 : i)}
-                  className="w-full flex items-center justify-between px-6 py-4 text-left font-bold text-sm text-[#0B1830]"
+                  className="w-full flex items-center justify-between px-6 py-4 text-left font-bold text-sm text-[#062B2A]"
                 >
                   <span>{f.q}</span>
-                  <ChevronDown className={`h-4 w-4 text-[#2563EB] transition-transform ${open ? 'rotate-180' : ''}`} />
+                  <ChevronDown className={`h-4 w-4 text-[#0B7268] transition-transform ${open ? 'rotate-180' : ''}`} />
                 </button>
-                {open && <p className="px-6 pb-5 text-xs text-[#64748B] leading-relaxed">{f.a}</p>}
+                {open && <p className="px-6 pb-5 text-xs text-[#546C68] leading-relaxed">{f.a}</p>}
               </div>
             );
           })}

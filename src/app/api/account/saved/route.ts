@@ -5,9 +5,11 @@ import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import {loadPublicListing} from '@/lib/supabase/publicCatalog';
 import { findPublicPost } from '@/lib/supabase/social';
 import { getPreviewSaved, mutatePreviewSaved } from '@/lib/catalog/previewStore';
+import { directoryUnavailable, previewCatalogAllowed } from '@/lib/catalog/previewGate';
 
 export async function GET() {
   const database = getSupabaseServiceClient();
+  if (!database && !previewCatalogAllowed()) return directoryUnavailable();
   if (!database) return NextResponse.json(getPreviewSaved());
   const session = await getServerUnifiedSession();
   if (!session) return NextResponse.json({ error: 'Sign in required.' }, { status: 401 });
@@ -34,6 +36,7 @@ export async function POST(request: Request) {
   const database = getSupabaseServiceClient();
   const body = parsed.data;
   if (!database) {
+    if (!previewCatalogAllowed()) return directoryUnavailable();
     mutatePreviewSaved(body.action, body.entityType, body.entityId, body.value);
     return NextResponse.json({ success: true, value: body.value, previewMode: true });
   }

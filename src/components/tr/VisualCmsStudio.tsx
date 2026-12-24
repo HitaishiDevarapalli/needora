@@ -73,7 +73,7 @@ export default function VisualCmsStudio({
         action === 'publish'
           ? 'Published live! Public website theme, sections, and copy updated immediately.'
           : action === 'reset'
-            ? 'Reset to Needora official #0B1830 / #2563EB defaults.'
+            ? 'Reset to Needora official #062B2A / #0B7268 defaults.'
             : 'Draft saved cleanly! Click Preview Live or Publish when ready.'
       );
     } catch (error) {
@@ -100,7 +100,7 @@ export default function VisualCmsStudio({
       {/* Top CMS Action Bar: Draft / Preview / Publish */}
       <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span className="rounded-full bg-[#2563EB]/20 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-[#2563EB]">
+          <span className="rounded-full bg-[#0B7268]/20 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-[#0B7268]">
             Live Visual CMS Engine · Draft / Preview / Publish
           </span>
           <p className="mt-1 text-xs text-slate-300">
@@ -144,7 +144,7 @@ export default function VisualCmsStudio({
       </div>
 
       {statusMessage && (
-        <div className="flex items-center gap-2 rounded-xl border border-blue-500/40 bg-blue-500/10 px-4 py-3 text-xs font-bold text-[#2563EB]">
+        <div className="flex items-center gap-2 rounded-xl border border-blue-500/40 bg-blue-500/10 px-4 py-3 text-xs font-bold text-[#0B7268]">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{statusMessage}</span>
         </div>
@@ -154,7 +154,7 @@ export default function VisualCmsStudio({
       {(mode === 'cms' || mode === 'banners') && (
         <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 space-y-4">
           <h3 className="flex items-center gap-2 text-sm font-extrabold text-white">
-            <ImageIcon className="h-4 w-4 text-[#2563EB]" /> Hero Copy, Promotional Banners &amp; Footer Content
+            <ImageIcon className="h-4 w-4 text-[#0B7268]" /> Hero Copy, Promotional Banners &amp; Footer Content
           </h3>
           <div className="grid gap-4 md:grid-cols-2">
             <div>
@@ -208,7 +208,7 @@ export default function VisualCmsStudio({
       {(mode === 'homepage-builder' || mode === 'cms') && (
         <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 space-y-3">
           <h3 className="flex items-center gap-2 text-sm font-extrabold text-white">
-            <Layout className="h-4 w-4 text-[#2563EB]" /> Homepage Section Order &amp; Visibility Builder
+            <Layout className="h-4 w-4 text-[#0B7268]" /> Homepage Section Order &amp; Visibility Builder
           </h3>
           <div className="space-y-2">
             {draft.sections.map((sec, idx) => (
@@ -267,17 +267,17 @@ export default function VisualCmsStudio({
       {(mode === 'theme' || mode === 'cms') && (
         <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 space-y-4">
           <h3 className="flex items-center gap-2 text-sm font-extrabold text-white">
-            <Palette className="h-4 w-4 text-[#2563EB]" /> Blue &amp; White Brand System
+            <Palette className="h-4 w-4 text-[#0B7268]" /> Blue &amp; White Brand System
           </h3>
           <p className="text-xs text-slate-300">
             The Needora palette is fixed to blue, navy, and white across the site and dashboards.
           </p>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { label: 'Midnight Navy', color: '#0B1830' },
-              { label: 'Deep Navy', color: '#142C50' },
-              { label: 'Needora Blue', color: '#2563EB' },
-              { label: 'Hover Blue', color: '#1D4ED8' },
+              { label: 'Midnight Navy', color: '#062B2A' },
+              { label: 'Deep Navy', color: '#0A3B39' },
+              { label: 'Needora Blue', color: '#0B7268' },
+              { label: 'Hover Blue', color: '#095A54' },
             ].map((swatch) => (
               <div key={swatch.label} className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
                 <span className="block text-[11px] font-bold text-slate-400">{swatch.label}</span>
@@ -306,13 +306,13 @@ export default function VisualCmsStudio({
               <div
                 key={v.key}
                 className={`rounded-2xl border p-5 flex flex-col justify-between gap-4 ${
-                  v.darkBg ? 'border-slate-700 bg-[#0B1830]' : 'border-slate-200 bg-white'
+                  v.darkBg ? 'border-slate-700 bg-[#062B2A]' : 'border-slate-200 bg-white'
                 }`}
               >
                 <div className="flex items-center justify-center py-3">
                   <NeedoraLogo variant={v.key} size="md" />
                 </div>
-                <p className={`text-[11px] font-bold text-center ${v.darkBg ? 'text-slate-300' : 'text-[#64748B]'}`}>
+                <p className={`text-[11px] font-bold text-center ${v.darkBg ? 'text-slate-300' : 'text-[#546C68]'}`}>
                   {v.label}
                 </p>
               </div>
@@ -324,7 +324,7 @@ export default function VisualCmsStudio({
       {mode === 'seo' && (
         <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 space-y-3 text-xs text-slate-300">
           <h3 className="flex items-center gap-2 text-sm font-extrabold text-white">
-            <Globe className="h-4 w-4 text-[#2563EB]" /> Route SEO Metadata Manager
+            <Globe className="h-4 w-4 text-[#0B7268]" /> Route SEO Metadata Manager
           </h3>
           <p>
             Configure OpenGraph titles, meta descriptions, and structured JSON-LD across <code className="text-blue-300">/</code>,{' '}

@@ -50,7 +50,7 @@ export default function PublishedReels({products=[]}:{products?:Record<string,un
  if(!rows.length)return <p className="text-sm text-slate-500">Browse product previews and service demonstrations shared by local partners.</p>;
  return <div className="overflow-hidden">
   <div className="mb-4 flex flex-wrap gap-2" aria-label="Filter local reels">
-   {filters.map(option=><button type="button" key={option} onClick={()=>setFilter(option)} aria-pressed={filter===option} className={`rounded-full border px-4 py-2 text-xs font-semibold transition ${filter===option?'border-[#6f3f20] bg-[#6f3f20] text-white':'border-[#d9c6ae] bg-[#fffaf3] text-[#584632] hover:border-[#9b6236]'}`}>{option}</button>)}
+   {filters.map(option=><button type="button" key={option} onClick={()=>setFilter(option)} aria-pressed={filter===option} className={`rounded-full border px-4 py-2 text-xs font-semibold transition ${filter===option?'border-[#6f3f20] bg-[#6f3f20] text-white':'border-[#d9c6ae] bg-[#fffaf3] text-[#0C2422] hover:border-[#9b6236]'}`}>{option}</button>)}
   </div>
   {notice&&<p role="status" className="mb-3 text-sm text-[#6f3f20]">{notice}</p>}
   {!visibleRows.length?<p className="py-6 text-sm text-slate-500">No reels in this category just yet.</p>:
@@ -61,14 +61,14 @@ export default function PublishedReels({products=[]}:{products?:Record<string,un
      return <article key={row.id} className="group min-w-[185px] snap-start overflow-hidden rounded-2xl border border-[#eadbc9] bg-[#fffaf3] shadow-sm sm:min-w-[210px]">
       <Link href={'/reels/'+row.id} aria-label={`Watch ${row.title} by ${row.merchantName}`} className="relative flex aspect-[3/4] items-center justify-center overflow-hidden bg-[#f7ecde]">
       {row.thumbnailUrl?<Image src={row.thumbnailUrl} alt="" fill unoptimized sizes="(max-width: 640px) 185px, 210px" className="object-cover transition-transform duration-300 motion-safe:group-hover:scale-105"/>:playableVideo&&<video src={playableVideo} muted autoPlay loop playsInline preload="none" className="absolute inset-0 h-full w-full object-cover"/>}
-       <span className="relative rounded-full border border-white/70 bg-[#584632]/90 p-3 text-white shadow-lg"><Play size={18}/></span>
+       <span className="relative rounded-full border border-white/70 bg-[#0C2422]/90 p-3 text-white shadow-lg"><Play size={18}/></span>
        <span className="absolute left-2 top-2 rounded-full bg-black/65 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-white">{row.reelType}</span>
       </Link>
       <div className="p-3">
        <p className="truncate text-[11px] text-[#8a715c]">{row.merchantName}</p>
-       <h3 className="mt-1 line-clamp-2 min-h-10 text-sm font-semibold text-[#584632]">{product?.name||row.title}</h3>
+       <h3 className="mt-1 line-clamp-2 min-h-10 text-sm font-semibold text-[#0C2422]">{product?.name||row.title}</h3>
        {product&&product.price>0?<div className="mt-3 flex items-center justify-between gap-2">
-        <strong className="text-sm text-[#584632]">₹{product.price.toLocaleString('en-IN')}</strong>
+        <strong className="text-sm text-[#0C2422]">₹{product.price.toLocaleString('en-IN')}</strong>
         <button type="button" onClick={()=>void addProduct(product)} disabled={addingId===product.id||product.availabilityStatus==='out_of_stock'} className="inline-flex items-center gap-1 rounded-lg bg-[#21170f] px-2.5 py-2 text-[11px] font-semibold text-white hover:bg-[#6f3f20] disabled:opacity-50">
          <ShoppingBag size={13}/>{addingId===product.id?'Adding':'Add to bag'}
         </button>

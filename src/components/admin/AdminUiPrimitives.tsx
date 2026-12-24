@@ -14,7 +14,7 @@ import {
 
 export function StatusBadge({ status }: { status?: string | null }) {
   const s = (status || 'pending').toLowerCase();
-  let classes = 'bg-[#F5F8FC] text-[#0B1830] border-[#0B1830]/20';
+  let classes = 'bg-[#E3F1EC] text-[#0C2422] border-[#DAE5E1]';
   if (
     [
       'active',
@@ -28,15 +28,17 @@ export function StatusBadge({ status }: { status?: string | null }) {
       'available',
       'actioned',
       'delivered',
+      'resolved',
+      'granted',
     ].includes(s)
   ) {
-    classes = 'bg-blue-50 text-blue-800 border-blue-200';
-  } else if (['pending', 'in_discussion', 'review', 'draft'].includes(s)) {
-    classes = 'bg-[#F5F8FC] text-[#1D4ED8] border-[#2563EB]/45';
+    classes = 'bg-teal-50 text-teal-800 border-teal-200';
+  } else if (['pending', 'in_discussion', 'in_review', 'review', 'draft'].includes(s)) {
+    classes = 'bg-amber-50 text-amber-800 border-amber-200';
   } else if (
     ['suspended', 'rejected', 'removed', 'failed', 'cancelled', 'dismissed'].includes(s)
   ) {
-    classes = 'bg-blue-50 text-blue-700 border-blue-200';
+    classes = 'bg-rose-50 text-rose-800 border-rose-200';
   }
 
   return (
@@ -66,10 +68,10 @@ export function KpiStatCard({
   onClick,
 }: KpiStatCardProps) {
   const toneStyles = {
-    navy: 'bg-[#0B1830] text-[#EAF3FF] border-[#2563EB]/45',
-    orange: 'bg-gradient-to-br from-[#EAF3FF] to-[#2563EB] text-[#0B1830] border-[#2563EB]/55',
-    emerald: 'bg-[#0B1830] text-[#EAF3FF] border-[#3A4A6B]/45',
-    sky: 'bg-[#F5F8FC] text-[#0B1830] border-[#0B1830]/20',
+    navy: 'bg-[#062B2A] text-[#E3F1EC] border-[#0B7268]/45',
+    orange: 'bg-gradient-to-br from-[#E3F1EC] to-[#0B7268] text-[#062B2A] border-[#0B7268]/55',
+    emerald: 'bg-[#062B2A] text-[#E3F1EC] border-[#3A4A6B]/45',
+    sky: 'bg-[#F5F8F6] text-[#062B2A] border-[#062B2A]/20',
   }[tone];
 
   return (
@@ -79,11 +81,11 @@ export function KpiStatCard({
       className="nd-3d-card w-full text-left rounded-2xl p-5 flex items-start justify-between gap-3 cursor-pointer"
     >
       <div>
-        <div className="text-xs font-semibold text-[#64748B]">{label}</div>
-        <div className="text-2xl font-serif font-semibold text-[#0B1830] mt-1.5 tracking-tight tabular-nums">
+        <div className="text-xs font-semibold text-[#546C68]">{label}</div>
+        <div className="text-2xl font-serif font-semibold text-[#062B2A] mt-1.5 tracking-tight tabular-nums">
           {value}
         </div>
-        {sublabel && <div className="text-[11px] text-[#505E7A] mt-1">{sublabel}</div>}
+        {sublabel && <div className="text-[11px] text-[#546C68] mt-1">{sublabel}</div>}
       </div>
       <div
         className={`w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 shadow-sm ${toneStyles}`}
@@ -118,28 +120,29 @@ export function ConfirmActionDialog({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#0B1830]/55 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="fixed inset-0 z-50 bg-[#062B2A]/60 backdrop-blur-xs flex items-center justify-center p-4">
       <div className="nd-3d-surface rounded-2xl w-full max-w-md p-6">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <div
               className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                 destructive
-                  ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                  : 'bg-[#F5F8FC] text-[#1D4ED8] border border-[#2563EB]/45'
+                  ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                  : 'bg-[#E3F1EC] text-[#095A54] border border-[#0B7268]/30'
               }`}
             >
               <AlertTriangle className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-[#0B1830]">{title}</h3>
-              <p className="text-xs text-[#64748B] mt-1 leading-relaxed">{description}</p>
+              <h3 className="text-base font-bold text-[#0C2422]">{title}</h3>
+              <p className="text-xs text-[#546C68] mt-1 leading-relaxed">{description}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onCancel}
-            className="p-1 text-[#505E7A] hover:text-[#0B1830] cursor-pointer"
+            aria-label="Close dialog"
+            className="p-1 text-[#546C68] hover:text-[#0C2422] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -150,7 +153,7 @@ export function ConfirmActionDialog({
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="px-4 py-2 rounded-xl border border-[#0B1830]/20 bg-[#F5F8FC] text-xs font-semibold text-[#334155] hover:bg-[#D0D9EB] cursor-pointer"
+            className="px-4 py-2 rounded-xl border border-[#DAE5E1] bg-[#F5F8F6] text-xs font-semibold text-[#2C4643] hover:bg-slate-100 cursor-pointer"
           >
             Cancel
           </button>
@@ -160,8 +163,8 @@ export function ConfirmActionDialog({
             disabled={busy}
             className={`px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
               destructive
-                ? 'bg-blue-600 text-white hover:bg-blue-700'
-                : 'nd-3d-gold-btn'
+                ? 'bg-rose-600 text-white hover:bg-rose-700'
+                : 'bg-[#0B7268] text-white hover:bg-[#095A54]'
             }`}
           >
             {busy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
@@ -258,15 +261,15 @@ export function ReusableDataTable<T>({
 
   return (
     <div className="nd-3d-surface rounded-2xl overflow-hidden">
-      <div className="p-5 border-b border-[#0B1830]/14 bg-[#F5F8FC]/70 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="p-5 border-b border-[#062B2A]/14 bg-[#F5F8F6]/70 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h2 className="font-serif text-lg font-semibold text-[#0B1830]">{title}</h2>
-          {subtitle && <p className="text-xs text-[#64748B] mt-0.5">{subtitle}</p>}
+          <h2 className="font-serif text-lg font-semibold text-[#062B2A]">{title}</h2>
+          {subtitle && <p className="text-xs text-[#546C68] mt-0.5">{subtitle}</p>}
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-[#1D4ED8] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-[#095A54] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
@@ -275,7 +278,7 @@ export function ReusableDataTable<T>({
                 setPage(1);
               }}
               placeholder={searchPlaceholder}
-              className="pl-8 pr-3 py-1.5 rounded-xl border border-[#0B1830]/20 bg-white text-xs text-[#334155] placeholder:text-[#64748B] focus:outline-none focus:border-[#2563EB] w-52"
+              className="pl-8 pr-3 py-1.5 rounded-xl border border-[#062B2A]/20 bg-white text-xs text-[#2C4643] placeholder:text-[#546C68] focus:outline-none focus:border-[#0B7268] w-52"
             />
           </div>
 
@@ -286,7 +289,7 @@ export function ReusableDataTable<T>({
                 setFilterVal(e.target.value);
                 setPage(1);
               }}
-              className="px-3 py-1.5 rounded-xl border border-[#0B1830]/20 text-xs font-medium text-[#334155] bg-white focus:outline-none focus:border-[#2563EB] cursor-pointer"
+              className="px-3 py-1.5 rounded-xl border border-[#062B2A]/20 text-xs font-medium text-[#2C4643] bg-white focus:outline-none focus:border-[#0B7268] cursor-pointer"
             >
               <option value="all">All Statuses</option>
               {filterOptions.map((opt) => (
@@ -302,18 +305,18 @@ export function ReusableDataTable<T>({
       </div>
 
       {loading ? (
-        <div className="p-10 flex items-center justify-center gap-2 text-xs text-[#64748B]">
-          <Loader2 className="w-4 h-4 animate-spin text-[#2563EB]" />
+        <div className="p-10 flex items-center justify-center gap-2 text-xs text-[#546C68]">
+          <Loader2 className="w-4 h-4 animate-spin text-[#0B7268]" />
           <span>Querying live database records...</span>
         </div>
       ) : pagedRows.length === 0 ? (
         <div className="p-12 text-center space-y-2">
-          <div className="w-10 h-10 rounded-xl bg-[#F5F8FC] border border-[#2563EB]/35 text-[#0B1830] flex items-center justify-center mx-auto">
+          <div className="w-10 h-10 rounded-xl bg-[#F5F8F6] border border-[#0B7268]/35 text-[#062B2A] flex items-center justify-center mx-auto">
             <Database className="w-5 h-5" />
           </div>
-          <div className="text-sm font-semibold text-[#0B1830]">{emptyMessage}</div>
+          <div className="text-sm font-semibold text-[#062B2A]">{emptyMessage}</div>
           {!dbConnected && (
-            <p className="text-xs text-[#64748B] max-w-md mx-auto">
+            <p className="text-xs text-[#546C68] max-w-md mx-auto">
               Connect Supabase / PostgreSQL (`DATABASE_URL`) in environment variables to load and
               persist live records here.
             </p>
@@ -323,14 +326,14 @@ export function ReusableDataTable<T>({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-[#F5F8FC] border-b border-[#0B1830]/14 text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+              <tr className="bg-[#F5F8F6] border-b border-[#062B2A]/14 text-[11px] font-bold uppercase tracking-wider text-[#546C68]">
                 {columns.map((col) => (
                   <th key={col.key} className="px-4 py-3 whitespace-nowrap">
                     {col.sortable ? (
                       <button
                         type="button"
                         onClick={() => toggleSort(col.key)}
-                        className="inline-flex items-center gap-1 hover:text-[#0B1830] cursor-pointer"
+                        className="inline-flex items-center gap-1 hover:text-[#062B2A] cursor-pointer"
                       >
                         <span>{col.label}</span>
                         <ArrowUpDown className="w-3 h-3" />
@@ -342,7 +345,7 @@ export function ReusableDataTable<T>({
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#0B1830]/10 text-xs text-[#334155] bg-white">
+            <tbody className="divide-y divide-[#062B2A]/10 text-xs text-[#2C4643] bg-white">
               {pagedRows.map((row, rIdx) => (
                 <tr key={rIdx} className="hover:bg-[#FFFFFF] transition-colors">
                   {columns.map((col) => (
@@ -357,7 +360,7 @@ export function ReusableDataTable<T>({
         </div>
       )}
 
-      <div className="px-5 py-3 border-t border-[#0B1830]/14 bg-[#F5F8FC]/65 flex items-center justify-between text-xs text-[#64748B]">
+      <div className="px-5 py-3 border-t border-[#062B2A]/14 bg-[#F5F8F6]/65 flex items-center justify-between text-xs text-[#546C68]">
         <span className="tabular-nums">
           Showing {pagedRows.length} of {processed.length} records
         </span>
@@ -366,19 +369,19 @@ export function ReusableDataTable<T>({
             type="button"
             disabled={safePage <= 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="p-1.5 rounded-lg border border-[#0B1830]/20 bg-white text-[#0B1830] disabled:opacity-40 hover:bg-[#F5F8FC] cursor-pointer"
+            className="p-1.5 rounded-lg border border-[#062B2A]/20 bg-white text-[#062B2A] disabled:opacity-40 hover:bg-[#F5F8F6] cursor-pointer"
             aria-label="Previous page"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
           </button>
-          <span className="px-2 font-semibold text-[#0B1830] tabular-nums">
+          <span className="px-2 font-semibold text-[#062B2A] tabular-nums">
             Page {safePage} / {totalPages}
           </span>
           <button
             type="button"
             disabled={safePage >= totalPages}
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            className="p-1.5 rounded-lg border border-[#0B1830]/20 bg-white text-[#0B1830] disabled:opacity-40 hover:bg-[#F5F8FC] cursor-pointer"
+            className="p-1.5 rounded-lg border border-[#062B2A]/20 bg-white text-[#062B2A] disabled:opacity-40 hover:bg-[#F5F8F6] cursor-pointer"
             aria-label="Next page"
           >
             <ChevronRight className="w-3.5 h-3.5" />

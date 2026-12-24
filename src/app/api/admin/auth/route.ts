@@ -9,17 +9,12 @@ export const dynamic = 'force-dynamic';
 
 export async function GET() {
   if (!getSupabaseServiceClient()) {
-    const previewSession = {
-      userId: '00000000-0000-4000-8000-000000000001',
-      name: 'Needora Admin',
-      email: 'admin@needora.in',
-      role: 'super_admin' as const,
-    };
     return NextResponse.json({
-      authenticated: true,
-      previewMode: true,
-      session: previewSession,
-      allowedModules: ROLE_ALLOWED_MODULES.super_admin,
+      authenticated: false,
+      dbConnected: false,
+      session: null,
+      allowedModules: [],
+      message: 'Admin authentication requires database credentials.',
     });
   }
   const session = await getServerAdminSession();

@@ -5,6 +5,7 @@ import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { mapOrder } from '@/lib/supabase/catalog';
 import { createPreviewOrder, getPreviewOrders, updatePreviewOrderStatus } from '@/lib/catalog/previewStore';
+import { directoryUnavailable, previewCatalogAllowed } from '@/lib/catalog/previewGate';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,6 +13,7 @@ export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
   const database = getSupabaseServiceClient();
   if (!database) {
+    if (!previewCatalogAllowed()) return directoryUnavailable();
     let orders = getPreviewOrders();
     const orderNumber = params.get('orderNumber');
     const id = params.get('id');
@@ -62,6 +64,7 @@ export async function POST(request: Request) {
   if (!z.string().uuid().safeParse(key).success) return NextResponse.json({ error: 'Invalid checkout key.' }, { status: 400 });
   const database = getSupabaseServiceClient();
   if (!database) {
+    if (!previewCatalogAllowed()) return directoryUnavailable();
     const order = createPreviewOrder({
       customerName: body.customerName,
       customerPhone: body.customerPhone,
@@ -96,6 +99,7 @@ export async function PATCH(request: Request) {
   const status = body.status === 'accepted' ? 'confirmed' : body.status === 'rejected' ? 'cancelled' : body.status;
   const database = getSupabaseServiceClient();
   if (!database) {
+    if (!previewCatalogAllowed()) return directoryUnavailable();
     const order = updatePreviewOrderStatus(body.orderId, status, body.note);
     if (!order) return NextResponse.json({ error: 'Order not found.' }, { status: 404 });
     return NextResponse.json({ success: true, order, message: 'Order status updated.' });

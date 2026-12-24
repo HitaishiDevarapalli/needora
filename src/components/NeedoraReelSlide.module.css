@@ -1,6 +1,6 @@
 .slide {
   overflow: hidden;
-  background: linear-gradient(180deg, #FFFDF9 0%, #F4D9A0 52%, #FFF9F0 100%);
+  background: linear-gradient(180deg, #062B2A 0%, #0A3B39 52%, #062B2A 100%);
   border-top: 1px solid rgba(88, 70, 50, 0.22);
   border-bottom: 1px solid rgba(88, 70, 50, 0.22);
 }
@@ -66,7 +66,7 @@
 }
 
 .top strong {
-  font-family: var(--font-serif), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: clamp(20px, 2vw, 32px);
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -77,7 +77,7 @@
   font-size: 14px;
   letter-spacing: 0.08em;
   font-variant-numeric: tabular-nums;
-  color: #F4D9A0;
+  color: #1FB592;
 }
 
 .controls button,
@@ -96,11 +96,11 @@
 .controls button:hover,
 .top button:hover {
   background: rgba(200, 121, 44, 0.34);
-  border-color: #F4D9A0;
+  border-color: #0B7268;
 }
 
 .viewer :is(a, button):focus-visible {
-  outline: 2px solid #F4D9A0;
+  outline: 2px solid #0B7268;
   outline-offset: 3px;
 }
 
@@ -124,7 +124,7 @@
 
 .front {
   z-index: 3;
-  background: #584632;
+  background: #062B2A;
   touch-action: pan-y;
 }
 
@@ -186,11 +186,11 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #F4D9A0;
+  color: #1FB592;
 }
 
 .caption strong {
-  font-family: var(--font-serif), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: clamp(18px, 2.1vw, 27px);
   line-height: 1.15;
   letter-spacing: -0.015em;
@@ -204,7 +204,7 @@
   font-size: 13px;
   min-height: 40px;
   font-weight: 600;
-  color: #F4D9A0;
+  color: #1FB592;
 }
 
 @keyframes reveal {

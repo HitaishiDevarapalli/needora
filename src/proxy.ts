@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { enforceApiGuard } from '@/lib/security/api-guard';
 
 const ACCESS_COOKIE = 'needora_supabase_access';
 
@@ -39,6 +40,12 @@ function decodeJwtPayload(token: string): { sub?: string; exp?: number; aal?: st
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
+
+  if (pathname.startsWith('/api/')) {
+    const guarded = await enforceApiGuard(req);
+    return guarded ?? NextResponse.next();
+  }
+
   const supabaseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').trim();
   const publicKey = (
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
@@ -61,9 +68,11 @@ export async function proxy(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // In preview environments without live Supabase credentials configured,
-  // allow direct access to portal and account pages so all workflows can be explored.
+  // Fail closed on /admin routes when Supabase credentials are unconfigured.
   if (!supabaseUrl || !publicKey || !serviceKey || supabaseUrl.includes('your-project.supabase.co')) {
+    if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+      return redirectTo(req, '/login', { next: pathname, reason: 'database_unconfigured' });
+    }
     return NextResponse.next();
   }
 
@@ -178,6 +187,7 @@ export async function proxy(req: NextRequest) {
 
 export const config = {
   matcher: [
+    '/api/:path*',
     '/admin',
     '/admin/:path*',
     '/customer',

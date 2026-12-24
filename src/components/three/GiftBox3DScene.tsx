@@ -15,7 +15,7 @@ function ParticleBurst({ active, sequenceKey }: { active: boolean; sequenceKey: 
   const progressRef = useRef(0);
 
   const particles = useMemo(() => {
-    const colors = ['#246CFB', '#2563EB', '#FFFFFF', '#38BDF8', '#729DF4', '#3469D3'];
+    const colors = ['#246CFB', '#635BFF', '#FFFFFF', '#38BDF8', '#729DF4', '#3469D3'];
     return Array.from({ length: 24 }, (_, idx) => {
       const angle = (idx / 24) * Math.PI * 2 + (idx % 3) * 0.2;
       const radius = 1.05 + (idx % 4) * 0.35;
@@ -103,7 +103,7 @@ function EmergingPassCards({ active }: { active: boolean }) {
           <meshStandardMaterial color="#FFFFFF" roughness={0.25} />
         </RoundedBox>
         <RoundedBox args={[0.82, 0.12, 0.07]} position={[0, 0.08, 0.01]} radius={0.02}>
-          <meshStandardMaterial color="#2563EB" emissive="#2563EB" emissiveIntensity={0.2} />
+          <meshStandardMaterial color="#635BFF" emissive="#635BFF" emissiveIntensity={0.2} />
         </RoundedBox>
         <Text
           position={[0, -0.08, 0.04]}

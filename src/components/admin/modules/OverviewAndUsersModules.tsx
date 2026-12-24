@@ -172,46 +172,46 @@ export default function OverviewAndUsersModules({
                 ['Weekly visitors', data.visitorAnalytics.weeklyVisitors],
                 ['Monthly visitors', data.visitorAnalytics.monthlyVisitors],
               ].map(([label, value]) => (
-                <div key={String(label)} className="rounded-2xl border border-[#CBD5E1] bg-white p-4">
-                  <p className="text-[11px] font-semibold text-[#64748B]">{label}</p>
-                  <p className="mt-1 text-2xl font-bold text-[#334155]">{Number(value).toLocaleString()}</p>
+                <div key={String(label)} className="rounded-2xl border border-[#BFD0CB] bg-white p-4">
+                  <p className="text-[11px] font-semibold text-[#546C68]">{label}</p>
+                  <p className="mt-1 text-2xl font-bold text-[#2C4643]">{Number(value).toLocaleString()}</p>
                 </div>
               ))}
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-              <div className="lg:col-span-8 rounded-2xl border border-[#CBD5E1] bg-white p-5">
-                <h3 className="text-base font-bold text-[#334155]">Visitor trend</h3>
-                <p className="mb-4 mt-1 text-xs text-[#64748B]">Daily unique visitors and page views</p>
+              <div className="lg:col-span-8 rounded-2xl border border-[#BFD0CB] bg-white p-5">
+                <h3 className="text-base font-bold text-[#2C4643]">Visitor trend</h3>
+                <p className="mb-4 mt-1 text-xs text-[#546C68]">Daily unique visitors and page views</p>
                 {data.visitorAnalytics.daily?.length ? (
                   <div className="h-64">
                     <ResponsiveContainer width="100%" height="100%">
                       <AreaChart data={data.visitorAnalytics.daily}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#CBD5E1" />
-                        <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#64748B' }} />
-                        <YAxis tick={{ fontSize: 11, fill: '#64748B' }} allowDecimals={false} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#BFD0CB" />
+                        <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#546C68' }} />
+                        <YAxis tick={{ fontSize: 11, fill: '#546C68' }} allowDecimals={false} />
                         <Tooltip />
-                        <Area type="monotone" dataKey="visitors" name="Unique visitors" stroke="#0B1830" fill="#D3DAE9" strokeWidth={2} />
-                        <Area type="monotone" dataKey="views" name="Page views" stroke="#64748B" fill="#F5F8FC" strokeWidth={2} />
+                        <Area type="monotone" dataKey="visitors" name="Unique visitors" stroke="#062B2A" fill="#D3DAE9" strokeWidth={2} />
+                        <Area type="monotone" dataKey="views" name="Page views" stroke="#546C68" fill="#F5F8F6" strokeWidth={2} />
                       </AreaChart>
                     </ResponsiveContainer>
                   </div>
                 ) : (
-                  <div className="flex h-64 items-center justify-center rounded-xl border border-dashed border-[#CBD5E1] text-xs text-[#64748B]">
+                  <div className="flex h-64 items-center justify-center rounded-xl border border-dashed border-[#BFD0CB] text-xs text-[#546C68]">
                     No accepted analytics visits recorded yet.
                   </div>
                 )}
               </div>
-              <div className="lg:col-span-4 rounded-2xl border border-[#CBD5E1] bg-white p-5">
-                <h3 className="text-base font-bold text-[#334155]">Most visited pages</h3>
+              <div className="lg:col-span-4 rounded-2xl border border-[#BFD0CB] bg-white p-5">
+                <h3 className="text-base font-bold text-[#2C4643]">Most visited pages</h3>
                 <div className="mt-4 space-y-3">
                   {(data.visitorAnalytics.topPages || []).map((item: { path: string; views: number }) => (
-                    <div key={item.path} className="flex items-center justify-between gap-3 border-b border-[#CBD5E1] pb-2 text-xs">
-                      <span className="truncate text-[#64748B]">{item.path}</span>
-                      <strong className="text-[#334155]">{item.views}</strong>
+                    <div key={item.path} className="flex items-center justify-between gap-3 border-b border-[#BFD0CB] pb-2 text-xs">
+                      <span className="truncate text-[#546C68]">{item.path}</span>
+                      <strong className="text-[#2C4643]">{item.views}</strong>
                     </div>
                   ))}
                   {!(data.visitorAnalytics.topPages || []).length && (
-                    <p className="text-xs text-[#64748B]">No page visits yet.</p>
+                    <p className="text-xs text-[#546C68]">No page visits yet.</p>
                   )}
                 </div>
               </div>
@@ -239,14 +239,14 @@ export default function OverviewAndUsersModules({
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={growthSeries}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#D0D7E6" />
-                    <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#64748B' }} />
-                    <YAxis tick={{ fontSize: 11, fill: '#64748B' }} />
+                    <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#546C68' }} />
+                    <YAxis tick={{ fontSize: 11, fill: '#546C68' }} />
                     <Tooltip />
                     <Area
                       type="monotone"
                       dataKey="customers"
                       name="Customers"
-                      stroke="#0B1830"
+                      stroke="#062B2A"
                       fill="#DCE4F2"
                       strokeWidth={2}
                     />
@@ -254,7 +254,7 @@ export default function OverviewAndUsersModules({
                       type="monotone"
                       dataKey="retailers"
                       name="Retailers"
-                      stroke="#2563EB"
+                      stroke="#0B7268"
                       fill="#D7E3FA"
                       strokeWidth={2}
                     />
@@ -262,7 +262,7 @@ export default function OverviewAndUsersModules({
                       type="monotone"
                       dataKey="providers"
                       name="Service Providers"
-                      stroke="#0B1830"
+                      stroke="#062B2A"
                       fill="#D6DEEF"
                       strokeWidth={2}
                     />
@@ -272,15 +272,15 @@ export default function OverviewAndUsersModules({
             )}
           </div>
 
-          <div className="lg:col-span-5 bg-white rounded-2xl border border-[#0B1830]/16 p-5 shadow-xs">
+          <div className="lg:col-span-5 bg-white rounded-2xl border border-[#062B2A]/16 p-5 shadow-xs">
             <div className="mb-4">
-              <h3 className="font-display text-base font-bold text-[#0B1830]">
+              <h3 className="font-display text-base font-bold text-[#062B2A]">
                 Popular Service Categories
               </h3>
-              <p className="text-xs text-[#64748B]">Enquiries &amp; businesses per category</p>
+              <p className="text-xs text-[#546C68]">Enquiries &amp; businesses per category</p>
             </div>
             {popularCats.length === 0 ? (
-              <div className="h-60 flex items-center justify-center text-xs text-[#64748B] border border-dashed border-[#0B1830]/20 rounded-xl">
+              <div className="h-60 flex items-center justify-center text-xs text-[#546C68] border border-dashed border-[#062B2A]/20 rounded-xl">
                 No category engagement data recorded yet.
               </div>
             ) : (
@@ -288,11 +288,11 @@ export default function OverviewAndUsersModules({
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={popularCats}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#D0D7E6" />
-                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#64748B' }} />
-                    <YAxis tick={{ fontSize: 11, fill: '#64748B' }} />
+                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#546C68' }} />
+                    <YAxis tick={{ fontSize: 11, fill: '#546C68' }} />
                     <Tooltip />
-                    <Bar dataKey="enquiries" name="Enquiries" fill="#2563EB" radius={[6, 6, 0, 0]} />
-                    <Bar dataKey="businesses" name="Businesses" fill="#0B1830" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="enquiries" name="Enquiries" fill="#0B7268" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="businesses" name="Businesses" fill="#062B2A" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

@@ -18,8 +18,7 @@ import {
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { saveVideo, savePost, getCurrentUser } from '@/lib/storage';
-import { CATEGORIES } from '@/data/mockData';
-import { PRODUCT_CATEGORIES, SERVICE_CATEGORIES, SHOP_CATEGORIES } from '@/data/futuristicCatalog';
+import { CATEGORIES, PRODUCT_CATEGORIES, SERVICE_CATEGORIES, SHOP_CATEGORIES } from '@/lib/catalog/taxonomy';
 
 const CREATE_REEL_CATEGORIES = Array.from(
   new Set([
@@ -187,58 +186,58 @@ export default function CreateHubPage() {
   };
 
   return (
-    <div className="premium-site min-h-screen bg-[#F5F8FC] text-[#142C50] flex flex-col">
+    <div className="premium-site min-h-screen bg-[#F5F8F6] text-[#0A3B39] flex flex-col">
       <Header />
 
       <main className="flex-1 max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
         {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-xs text-[#64748B] mb-4">
-          <Link href="/explore" className="hover:text-[#0B1830] flex items-center gap-1">
+        <div className="flex items-center gap-2 text-xs text-[#546C68] mb-4">
+          <Link href="/explore" className="hover:text-[#062B2A] flex items-center gap-1">
             <ArrowLeft className="w-3.5 h-3.5" /> Back to Discover
           </Link>
           <span>/</span>
-          <span className="text-[#142C50] font-semibold">Publish &amp; Upload</span>
+          <span className="text-[#0A3B39] font-semibold">Publish &amp; Upload</span>
         </div>
 
         {/* Page Title */}
         <div className="mb-6">
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#142C50] tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#0A3B39] tracking-tight">
             Needora Creator &amp; Merchant Studio
           </h1>
-          <p className="text-sm text-[#64748B] mt-1">
+          <p className="text-sm text-[#546C68] mt-1">
             Publish promotional videos or local business announcements directly to Customer Reels and Discover for free.
           </p>
         </div>
 
         {/* Tab Switcher */}
         {isPartner === false ? (
-          <div className="rounded-3xl border border-[#CBD5E1] bg-white p-8 text-center space-y-4">
-            <div className="mx-auto w-12 h-12 rounded-2xl bg-[#F5F8FC] text-[#0B1830] flex items-center justify-center">
+          <div className="rounded-3xl border border-[#BFD0CB] bg-white p-8 text-center space-y-4">
+            <div className="mx-auto w-12 h-12 rounded-2xl bg-[#F5F8F6] text-[#062B2A] flex items-center justify-center">
               <Store className="w-6 h-6" />
             </div>
-            <h2 className="text-xl font-bold text-[#142C50]">Partner Workspace Only</h2>
-            <p className="text-sm text-[#64748B] max-w-md mx-auto">
+            <h2 className="text-xl font-bold text-[#0A3B39]">Partner Workspace Only</h2>
+            <p className="text-sm text-[#546C68] max-w-md mx-auto">
               Only verified Retailer Partners and Service Partners can upload reels to Needora. Customer accounts can browse, save, and share reels directly on the Reels page.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <Link href="/videos" className="px-5 py-2.5 rounded-xl bg-[#0B1830] text-white text-sm font-semibold">
+              <Link href="/videos" className="px-5 py-2.5 rounded-xl bg-[#062B2A] text-white text-sm font-semibold">
                 Watch Local Reels
               </Link>
-              <Link href="/profile/become-merchant" className="px-5 py-2.5 rounded-xl border border-[#CBD5E1] text-sm font-semibold text-[#142C50]">
+              <Link href="/profile/become-merchant" className="px-5 py-2.5 rounded-xl border border-[#BFD0CB] text-sm font-semibold text-[#0A3B39]">
                 Register as Partner
               </Link>
             </div>
           </div>
         ) : (
         <>
-        <div className="flex items-center gap-3 border-b border-[#CBD5E1] pb-4 mb-8">
+        <div className="flex items-center gap-3 border-b border-[#BFD0CB] pb-4 mb-8">
           <button
             type="button"
             onClick={() => setActiveTab('video')}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
               activeTab === 'video'
-                ? 'bg-[#0B1830] text-white shadow-xs'
-                : 'bg-white text-[#142C50] hover:bg-[#F5F8FC] border border-[#CBD5E1]'
+                ? 'bg-[#062B2A] text-white shadow-xs'
+                : 'bg-white text-[#0A3B39] hover:bg-[#F5F8F6] border border-[#BFD0CB]'
             }`}
           >
             <Video className="w-4 h-4" />
@@ -250,8 +249,8 @@ export default function CreateHubPage() {
             onClick={() => setActiveTab('post')}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
               activeTab === 'post'
-                ? 'bg-[#0B1830] text-white shadow-xs'
-                : 'bg-white text-[#142C50] hover:bg-[#F5F8FC] border border-[#CBD5E1]'
+                ? 'bg-[#062B2A] text-white shadow-xs'
+                : 'bg-white text-[#0A3B39] hover:bg-[#F5F8F6] border border-[#BFD0CB]'
             }`}
           >
             <Sparkles className="w-4 h-4" />
@@ -260,7 +259,7 @@ export default function CreateHubPage() {
 
           <Link
             href="/profile/become-merchant"
-            className="ml-auto hidden sm:flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-[#0B1830] hover:bg-[#F5F8FC] rounded-xl transition-colors"
+            className="ml-auto hidden sm:flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-[#062B2A] hover:bg-[#F5F8F6] rounded-xl transition-colors"
           >
             <Store className="w-4 h-4" />
             <span>Partner Onboarding &rarr;</span>
@@ -272,7 +271,7 @@ export default function CreateHubPage() {
           <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs">
             {videoSuccess ? (
               <div className="py-12 text-center">
-                <CheckCircle className="w-16 h-16 text-[#0B1830]0 mx-auto mb-4 animate-bounce" />
+                <CheckCircle className="w-16 h-16 text-[#062B2A]0 mx-auto mb-4 animate-bounce" />
                 <h2 className="text-xl font-bold text-slate-900 mb-2">Video Uploaded Successfully!</h2>
                 <p className="text-xs text-slate-500">Redirecting to Needora Video Reels player...</p>
               </div>
@@ -339,7 +338,7 @@ export default function CreateHubPage() {
                     <select
                       value={videoCategory}
                       onChange={(e) => setVideoCategory(e.target.value)}
-                      className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0B1830] font-medium text-slate-700"
+                      className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#062B2A] font-medium text-slate-700"
                     >
                       {CREATE_REEL_CATEGORIES.map((catName) => (
                         <option key={catName} value={catName}>{catName}</option>
@@ -390,7 +389,7 @@ export default function CreateHubPage() {
           <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs">
             {postSuccess ? (
               <div className="py-12 text-center">
-                <CheckCircle className="w-16 h-16 text-[#0B1830]0 mx-auto mb-4 animate-bounce" />
+                <CheckCircle className="w-16 h-16 text-[#062B2A]0 mx-auto mb-4 animate-bounce" />
                 <h2 className="text-xl font-bold text-slate-900 mb-2">Update Published Successfully!</h2>
                 <p className="text-xs text-slate-500">Redirecting to Needora Community Feed...</p>
               </div>

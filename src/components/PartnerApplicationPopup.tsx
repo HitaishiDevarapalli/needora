@@ -53,9 +53,9 @@ export function ApplicationStatusTimeline({
   ];
 
   return (
-    <div className="rounded-2xl border border-[#0B1830]/15 bg-[#F5F8FC]/65 p-4 space-y-3">
+    <div className="rounded-2xl border border-[#062B2A]/15 bg-[#F5F8F6]/65 p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-[#0B1830]">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-[#062B2A]">
           Application Tracking Stage
         </span>
         <span
@@ -65,8 +65,8 @@ export function ApplicationStatusTimeline({
               : isRejected
                 ? 'bg-blue-50 text-blue-800 border-blue-200'
                 : isPending
-                  ? 'bg-blue-50 text-[#2563EB] border-[#2563EB]/40'
-                  : 'bg-white text-[#0B1830] border-[#0B1830]/20'
+                  ? 'bg-blue-50 text-[#0B7268] border-[#0B7268]/40'
+                  : 'bg-white text-[#062B2A] border-[#062B2A]/20'
           }`}
         >
           {isAccepted ? 'Accepted' : isRejected ? 'Action Required' : isPending ? 'Pending' : 'Drafted'}
@@ -85,8 +85,8 @@ export function ApplicationStatusTimeline({
                   : step.done
                     ? 'border-blue-200 bg-white'
                     : step.current
-                      ? 'border-[#2563EB] bg-white shadow-xs'
-                      : 'border-[#0B1830]/12 bg-white/60 opacity-75'
+                      ? 'border-[#0B7268] bg-white shadow-xs'
+                      : 'border-[#062B2A]/12 bg-white/60 opacity-75'
               }`}
             >
               <span
@@ -96,17 +96,17 @@ export function ApplicationStatusTimeline({
                     : step.done
                       ? 'bg-blue-600 text-white'
                       : step.current
-                        ? 'bg-[#2563EB] text-white'
-                        : 'bg-[#F5F8FC] text-[#64748B]'
+                        ? 'bg-[#0B7268] text-white'
+                        : 'bg-[#F5F8F6] text-[#546C68]'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
               </span>
               <div className="min-w-0">
-                <div className="text-[11px] font-bold text-[#334155]">
+                <div className="text-[11px] font-bold text-[#2C4643]">
                   {index + 1}. {step.label}
                 </div>
-                <div className="text-[10px] text-[#64748B] leading-snug">{step.sub}</div>
+                <div className="text-[10px] text-[#546C68] leading-snug">{step.sub}</div>
               </div>
             </div>
           );
@@ -151,7 +151,7 @@ export default function PartnerApplicationPopup({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-3xl border border-[#0B1830]/20 bg-white p-6 sm:p-7 shadow-2xl space-y-5 text-[#334155]"
+        className="w-full max-w-lg rounded-3xl border border-[#062B2A]/20 bg-white p-6 sm:p-7 shadow-2xl space-y-5 text-[#2C4643]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
@@ -160,12 +160,12 @@ export default function PartnerApplicationPopup({
               <CheckCircle2 className="w-6 h-6" />
             </span>
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#2563EB]">
+              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#0B7268]">
                 {partnerKind === 'retailer' ? 'Retailer KYC' : 'Service Partner KYC'}
               </span>
               <h2
                 id="partner-submit-modal-title"
-                className="font-serif text-xl font-bold text-[#334155]"
+                className="font-serif text-xl font-bold text-[#2C4643]"
               >
                 Submitted Successfully!
               </h2>
@@ -175,14 +175,14 @@ export default function PartnerApplicationPopup({
             type="button"
             onClick={onClose}
             aria-label="Close popup"
-            className="rounded-full p-2 text-[#64748B] hover:bg-[#F5F8FC] hover:text-[#0B1830] cursor-pointer"
+            className="rounded-full p-2 text-[#546C68] hover:bg-[#F5F8F6] hover:text-[#062B2A] cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">
-          <strong className="text-[#0B1830]">{businessName || 'Your application'}</strong> has been submitted for verification.{' '}
+        <p className="text-xs sm:text-sm text-[#546C68] leading-relaxed">
+          <strong className="text-[#062B2A]">{businessName || 'Your application'}</strong> has been submitted for verification.{' '}
           {message}
         </p>
 
@@ -191,14 +191,14 @@ export default function PartnerApplicationPopup({
         <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
           <Link
             href="/merchant/pending-kyc"
-            className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#0B1830] px-4 py-3 text-xs font-bold text-white hover:bg-[#2563EB] transition-colors"
+            className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#062B2A] px-4 py-3 text-xs font-bold text-white hover:bg-[#0B7268] transition-colors"
           >
             <span>Track My Application</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
           <Link
             href={dashboardHref}
-            className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-[#0B1830]/25 bg-[#F5F8FC]/70 px-4 py-3 text-xs font-bold text-[#0B1830] hover:bg-[#EAF3FF]/55 transition-colors"
+            className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-[#062B2A]/25 bg-[#F5F8F6]/70 px-4 py-3 text-xs font-bold text-[#062B2A] hover:bg-[#E3F1EC]/55 transition-colors"
           >
             <span>{isAccepted ? 'Open Dashboard' : 'View Approval Status'}</span>
           </Link>

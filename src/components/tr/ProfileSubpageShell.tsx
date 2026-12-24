@@ -35,33 +35,33 @@ export default function ProfileSubpageShell({
   const fallbackHref = backHref || (PUBLIC_ENTRY_SUBPAGES.has(pathname) ? '/' : '/profile');
 
   return (
-    <div className="premium-site min-h-screen flex flex-col bg-[#FFFFFF] text-[#334155]">
+    <div className="premium-site min-h-screen flex flex-col bg-[#FFFFFF] text-[#2C4643]">
       <Header />
       <main className="nd-perspective mx-auto w-full max-w-4xl flex-1 px-4 py-8">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 text-xs font-bold">
           <button
             type="button"
             onClick={() => navigateBackSafely(router, fallbackHref)}
-            className="inline-flex items-center gap-1.5 text-[#0B1830] hover:text-[#2563EB] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-[#062B2A] hover:text-[#0B7268] transition-colors cursor-pointer"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back</span>
           </button>
-          <div className="flex items-center gap-3 font-semibold text-[#64748B]">
-            <Link href="/" className="hover:text-[#0B1830] transition-colors">
+          <div className="flex items-center gap-3 font-semibold text-[#546C68]">
+            <Link href="/" className="hover:text-[#062B2A] transition-colors">
               Home
             </Link>
             <span aria-hidden="true">·</span>
-            <Link href="/profile" className="hover:text-[#0B1830] transition-colors">
+            <Link href="/profile" className="hover:text-[#062B2A] transition-colors">
               Customer Account
             </Link>
           </div>
         </div>
         <div className="nd-3d-surface rounded-3xl p-6 md:p-8">
-          <h1 className="font-serif text-2xl font-semibold tracking-tight text-[#0B1830]">
+          <h1 className="font-serif text-2xl font-semibold tracking-tight text-[#062B2A]">
             {title}
           </h1>
-          {subtitle && <p className="mt-1 text-sm text-[#64748B]">{subtitle}</p>}
+          {subtitle && <p className="mt-1 text-sm text-[#546C68]">{subtitle}</p>}
           {error && (
             <p
               role="alert"
@@ -70,7 +70,7 @@ export default function ProfileSubpageShell({
               {error}
             </p>
           )}
-          {loading && <p className="mt-4 text-sm text-[#64748B]">Loading your account records…</p>}
+          {loading && <p className="mt-4 text-sm text-[#546C68]">Loading your account records…</p>}
           <div className="mt-6">{children}</div>
         </div>
       </main>

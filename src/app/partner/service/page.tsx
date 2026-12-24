@@ -18,7 +18,7 @@ import {
   Compass,
   MapPin,
 } from 'lucide-react';
-import { SERVICE_CATEGORIES } from '@/data/futuristicCatalog';
+import { SERVICE_CATEGORIES } from '@/lib/catalog/taxonomy';
 import type { UnifiedUserSession } from '@/lib/rbac';
 import { getClientAuthSession } from '@/lib/auth/clientSessionCache';
 import { getStoredAutofill, saveAutofillDetails } from '@/lib/autofill';
@@ -291,7 +291,7 @@ export default function BecomeServicePartnerPage() {
   };
 
   return (
-    <div className="premium-site min-h-screen flex flex-col bg-[#F5F8FC] text-[#142C50]">
+    <div className="premium-site min-h-screen flex flex-col bg-[#F5F8F6] text-[#0A3B39]">
       <Header />
       <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -299,41 +299,41 @@ export default function BecomeServicePartnerPage() {
             <button
               type="button"
               onClick={() => navigateBackSafely(router, '/profile/become-merchant')}
-              className="inline-flex items-center gap-1.5 text-[#0B1830] hover:text-[#2563EB] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-[#062B2A] hover:text-[#0B7268] transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" /> Back
             </button>
-            <span className="text-[#64748B]/50" aria-hidden="true">·</span>
-            <Link href="/" className="text-[#64748B] hover:text-[#0B1830] transition-colors">
+            <span className="text-[#546C68]/50" aria-hidden="true">·</span>
+            <Link href="/" className="text-[#546C68] hover:text-[#062B2A] transition-colors">
               Home
             </Link>
           </div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F5F8FC] text-[#0B1830] text-xs font-bold">
-            <Wrench className="w-3.5 h-3.5 text-[#2563EB]" /> Technician / Service Onboarding
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F5F8F6] text-[#062B2A] text-xs font-bold">
+            <Wrench className="w-3.5 h-3.5 text-[#0B7268]" /> Technician / Service Onboarding
           </span>
         </div>
 
-        <div className="bg-white rounded-2xl border border-[#CBD5E1] p-6 sm:p-8 shadow-xs space-y-6">
-          <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#CBD5E1]">
+        <div className="bg-white rounded-2xl border border-[#BFD0CB] p-6 sm:p-8 shadow-xs space-y-6">
+          <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#BFD0CB]">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#F5F8FC] text-[#0B1830] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-[#F5F8F6] text-[#062B2A] flex items-center justify-center shrink-0">
                 <Wrench className="w-5 h-5" />
               </div>
               <div>
-                <h1 className="text-xl font-bold text-[#142C50]">Become a Service Partner</h1>
-                <p className="text-xs text-[#64748B] mt-0.5">
+                <h1 className="text-xl font-bold text-[#0A3B39]">Become a Service Partner</h1>
+                <p className="text-xs text-[#546C68] mt-0.5">
                   Admin reviews your skills and KYC separately from Retailer Partner verification before unlocking your Service Partner Dashboard.
                 </p>
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-[#F5F8FC] border border-[#CBD5E1] px-3 py-1 text-[11px] font-bold uppercase text-[#0B1830]">
+              <span className="rounded-full bg-[#F5F8F6] border border-[#BFD0CB] px-3 py-1 text-[11px] font-bold uppercase text-[#062B2A]">
                 Status: {existingStatus || 'Drafted'}
               </span>
               {existingStatus && (
                 <Link
                   href="/merchant/pending-kyc"
-                  className="rounded-full bg-[#0B1830] px-3 py-1 text-[11px] font-bold text-white hover:bg-[#2563EB] transition-colors"
+                  className="rounded-full bg-[#062B2A] px-3 py-1 text-[11px] font-bold text-white hover:bg-[#0B7268] transition-colors"
                 >
                   Track Application &rarr;
                 </Link>
@@ -346,33 +346,33 @@ export default function BecomeServicePartnerPage() {
           )}
 
           {/* Clear 3-step guide so next steps & multi-service setup are obvious */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl bg-[#F5F8FC] border border-[#0B1830]/12 p-4 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl bg-[#F5F8F6] border border-[#062B2A]/12 p-4 text-xs">
             <div className="flex items-start gap-2.5">
-              <span className="w-6 h-6 rounded-full bg-[#0B1830] text-white text-[11px] font-bold flex items-center justify-center shrink-0">1</span>
+              <span className="w-6 h-6 rounded-full bg-[#062B2A] text-white text-[11px] font-bold flex items-center justify-center shrink-0">1</span>
               <div>
-                <p className="font-bold text-[#334155]">Select all your services</p>
-                <p className="text-[#64748B] mt-0.5">Use one email for multiple services — they all appear in one dashboard.</p>
+                <p className="font-bold text-[#2C4643]">Select all your services</p>
+                <p className="text-[#546C68] mt-0.5">Use one email for multiple services — they all appear in one dashboard.</p>
               </div>
             </div>
             <div className="flex items-start gap-2.5">
-              <span className="w-6 h-6 rounded-full bg-[#2563EB] text-white text-[11px] font-bold flex items-center justify-center shrink-0">2</span>
+              <span className="w-6 h-6 rounded-full bg-[#0B7268] text-white text-[11px] font-bold flex items-center justify-center shrink-0">2</span>
               <div>
-                <p className="font-bold text-[#334155]">Admin reviews KYC</p>
-                <p className="text-[#64748B] mt-0.5">You’ll see a Pending Approval screen while we verify your profile.</p>
+                <p className="font-bold text-[#2C4643]">Admin reviews KYC</p>
+                <p className="text-[#546C68] mt-0.5">You’ll see a Pending Approval screen while we verify your profile.</p>
               </div>
             </div>
             <div className="flex items-start gap-2.5">
-              <span className="w-6 h-6 rounded-full bg-[#0B1830]/15 text-[#0B1830] text-[11px] font-bold flex items-center justify-center shrink-0">3</span>
+              <span className="w-6 h-6 rounded-full bg-[#062B2A]/15 text-[#062B2A] text-[11px] font-bold flex items-center justify-center shrink-0">3</span>
               <div>
-                <p className="font-bold text-[#334155]">Manage everything in 1 place</p>
-                <p className="text-[#64748B] mt-0.5">Add unlimited services, bookings &amp; reels after approval. Same email works for Retailer too.</p>
+                <p className="font-bold text-[#2C4643]">Manage everything in 1 place</p>
+                <p className="text-[#546C68] mt-0.5">Add unlimited services, bookings &amp; reels after approval. Same email works for Retailer too.</p>
               </div>
             </div>
           </div>
 
           {!loadingSession && !session ? (
-            <div className="p-6 rounded-xl bg-[#F5F8FC] border border-[#CBD5E1] text-center space-y-3">
-              <p className="text-sm font-semibold text-[#142C50]">
+            <div className="p-6 rounded-xl bg-[#F5F8F6] border border-[#BFD0CB] text-center space-y-3">
+              <p className="text-sm font-semibold text-[#0A3B39]">
                 Please sign in with your Needora account first.
               </p>
               <Link href="/login?next=/partner/service" className="premium-button">
@@ -385,8 +385,8 @@ export default function BecomeServicePartnerPage() {
                 <div
                   className={`p-3.5 rounded-xl border flex flex-wrap items-center justify-between gap-2 font-semibold ${
                     result.type === 'success'
-                      ? 'bg-[#EAF3FF] border-[#EAF3FF] text-[#0D3076]'
-                      : 'bg-[#EAF3FF] border-[#CCD8EF] text-[#2663DC]'
+                      ? 'bg-[#E3F1EC] border-[#E3F1EC] text-[#095A54]'
+                      : 'bg-[#E3F1EC] border-[#CCD8EF] text-[#2663DC]'
                   }`}
                 >
                   <div className="flex items-center gap-2">
@@ -401,13 +401,13 @@ export default function BecomeServicePartnerPage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <Link
                         href="/merchant/pending-kyc"
-                        className="rounded-lg border border-[#0B1830]/25 bg-white px-3 py-1.5 text-[11px] font-bold text-[#0B1830] hover:bg-[#F5F8FC]"
+                        className="rounded-lg border border-[#062B2A]/25 bg-white px-3 py-1.5 text-[11px] font-bold text-[#062B2A] hover:bg-[#F5F8F6]"
                       >
                         Track Application &rarr;
                       </Link>
                       <Link
                         href="/service-partner"
-                        className="rounded-lg bg-[#0B1830] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#0B1830]"
+                        className="rounded-lg bg-[#062B2A] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#062B2A]"
                       >
                         Open Service Dashboard &rarr;
                       </Link>
@@ -418,7 +418,7 @@ export default function BecomeServicePartnerPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-semibold text-[#142C50] mb-1">
+                  <label className="block font-semibold text-[#0A3B39] mb-1">
                     Practice / Technician Name *
                   </label>
                   <input
@@ -427,21 +427,21 @@ export default function BecomeServicePartnerPage() {
                     value={form.providerName}
                     onChange={(e) => setForm({ ...form, providerName: e.target.value })}
                     placeholder="e.g. Ramesh Electricals & AC Care"
-                    className="w-full px-3 py-2.5 rounded-lg border border-[#CBD5E1] bg-[#FFFFFF]"
+                    className="w-full px-3 py-2.5 rounded-lg border border-[#BFD0CB] bg-[#FFFFFF]"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-[#142C50] mb-1">Contact Person *</label>
+                  <label className="block font-semibold text-[#0A3B39] mb-1">Contact Person *</label>
                   <input
                     type="text"
                     required
                     value={form.contactPerson}
                     onChange={(e) => setForm({ ...form, contactPerson: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-lg border border-[#CBD5E1] bg-[#FFFFFF]"
+                    className="w-full px-3 py-2.5 rounded-lg border border-[#BFD0CB] bg-[#FFFFFF]"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-[#142C50] mb-1">Mobile Number *</label>
+                  <label className="block font-semibold text-[#0A3B39] mb-1">Mobile Number *</label>
                   <input
                     type="tel"
                     inputMode="tel"
@@ -452,22 +452,22 @@ export default function BecomeServicePartnerPage() {
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value.replace(/[^\d+\s\-()]/g, '') })}
                     placeholder="9876543210"
-                    className="w-full px-3 py-2.5 rounded-lg border border-[#CBD5E1] bg-[#FFFFFF]"
+                    className="w-full px-3 py-2.5 rounded-lg border border-[#BFD0CB] bg-[#FFFFFF]"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-[#142C50] mb-1">Email Address *</label>
+                  <label className="block font-semibold text-[#0A3B39] mb-1">Email Address *</label>
                   <input
                     type="email"
                     required
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-lg border border-[#CBD5E1] bg-[#FFFFFF]"
+                    className="w-full px-3 py-2.5 rounded-lg border border-[#BFD0CB] bg-[#FFFFFF]"
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block font-semibold text-[#142C50] mb-1">
-                    Service Categories * <span className="font-normal text-[#64748B]">(select one or more — all managed in the same dashboard)</span>
+                  <label className="block font-semibold text-[#0A3B39] mb-1">
+                    Service Categories * <span className="font-normal text-[#546C68]">(select one or more — all managed in the same dashboard)</span>
                   </label>
                   <div className="flex flex-wrap gap-2 pt-1">
                     {[...SERVICE_CATEGORIES, { id: 'other-custom', name: 'Other' }].map((sc) => {
@@ -492,8 +492,8 @@ export default function BecomeServicePartnerPage() {
                           }}
                           className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
                             active
-                              ? 'bg-[#0B1830] text-white border-[#0B1830] shadow-xs'
-                              : 'bg-[#FFFFFF] text-[#0B1830] border-[#CBD5E1] hover:border-[#2563EB]'
+                              ? 'bg-[#062B2A] text-white border-[#062B2A] shadow-xs'
+                              : 'bg-[#FFFFFF] text-[#062B2A] border-[#BFD0CB] hover:border-[#0B7268]'
                           }`}
                         >
                           {active ? '✓ ' : '+ '}
@@ -509,22 +509,22 @@ export default function BecomeServicePartnerPage() {
                       value={form.otherCategory}
                       onChange={(e) => setForm({ ...form, otherCategory: e.target.value })}
                       placeholder="Specify your service category (e.g. Solar Installation, CCTV Repair)"
-                      className="mt-2.5 w-full px-3 py-2.5 rounded-lg border border-[#2563EB]/45 bg-[#FFFFFF] text-xs"
+                      className="mt-2.5 w-full px-3 py-2.5 rounded-lg border border-[#0B7268]/45 bg-[#FFFFFF] text-xs"
                     />
                   )}
                 </div>
                 <div>
-                  <label className="block font-semibold text-[#142C50] mb-1">Working Hours *</label>
+                  <label className="block font-semibold text-[#0A3B39] mb-1">Working Hours *</label>
                   <input
                     type="text"
                     required
                     value={form.workingHours}
                     onChange={(e) => setForm({ ...form, workingHours: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-lg border border-[#CBD5E1] bg-[#FFFFFF]"
+                    className="w-full px-3 py-2.5 rounded-lg border border-[#BFD0CB] bg-[#FFFFFF]"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-[#142C50] mb-1">
+                  <label className="block font-semibold text-[#0A3B39] mb-1">
                     Skills &amp; Expertise (comma-separated) *
                   </label>
                   <input
@@ -533,11 +533,11 @@ export default function BecomeServicePartnerPage() {
                     value={form.skillsInput}
                     onChange={(e) => setForm({ ...form, skillsInput: e.target.value })}
                     placeholder="Inverter Setup, MCB Repair, EV Charger"
-                    className="w-full px-3 py-2.5 rounded-lg border border-[#CBD5E1] bg-[#FFFFFF]"
+                    className="w-full px-3 py-2.5 rounded-lg border border-[#BFD0CB] bg-[#FFFFFF]"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-[#142C50] mb-1">
+                  <label className="block font-semibold text-[#0A3B39] mb-1">
                     Service Localities (comma-separated) *
                   </label>
                   <input
@@ -545,13 +545,13 @@ export default function BecomeServicePartnerPage() {
                     required
                     value={form.locationsInput}
                     onChange={(e) => setForm({ ...form, locationsInput: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-lg border border-[#CBD5E1] bg-[#FFFFFF]"
+                    className="w-full px-3 py-2.5 rounded-lg border border-[#BFD0CB] bg-[#FFFFFF]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-semibold text-[#142C50] mb-1">
+                <label className="block font-semibold text-[#0A3B39] mb-1">
                   Service Description *
                 </label>
                 <textarea
@@ -560,32 +560,32 @@ export default function BecomeServicePartnerPage() {
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                   placeholder="Describe your certifications, experience, and typical turnaround time..."
-                  className="w-full px-3 py-2.5 rounded-lg border border-[#CBD5E1] bg-[#FFFFFF]"
+                  className="w-full px-3 py-2.5 rounded-lg border border-[#BFD0CB] bg-[#FFFFFF]"
                 />
               </div>
 
-              <div className="p-4 rounded-xl bg-[#F5F8FC] border border-[#CBD5E1] space-y-3">
+              <div className="p-4 rounded-xl bg-[#F5F8F6] border border-[#BFD0CB] space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="font-bold text-[#142C50] flex items-center gap-1.5">
-                    <MapPin className="w-4 h-4 text-[#2563EB]" /> Base Service Area &amp; Automatic Location
+                  <div className="font-bold text-[#0A3B39] flex items-center gap-1.5">
+                    <MapPin className="w-4 h-4 text-[#0B7268]" /> Base Service Area &amp; Automatic Location
                   </div>
                   <button
                     type="button"
                     onClick={handleAutoDetect}
                     disabled={detectingLoc}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#0B1830] hover:bg-[#F5F8FC] cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#BFD0CB] bg-white px-3 py-1.5 text-xs font-semibold text-[#062B2A] hover:bg-[#F5F8F6] cursor-pointer disabled:opacity-50"
                   >
                     {detectingLoc ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     ) : (
-                      <Compass className="w-3.5 h-3.5 text-[#2563EB]" />
+                      <Compass className="w-3.5 h-3.5 text-[#0B7268]" />
                     )}
                     <span>{detectingLoc ? 'Detecting location…' : 'Auto-Detect Location'}</span>
                   </button>
                 </div>
 
                 {locNotice && (
-                  <p className="rounded-lg bg-[#EAF3FF] border border-[#EAF3FF] px-3 py-2 text-[11px] font-semibold text-[#0D3076]">
+                  <p className="rounded-lg bg-[#E3F1EC] border border-[#E3F1EC] px-3 py-2 text-[11px] font-semibold text-[#095A54]">
                     {locNotice}
                   </p>
                 )}
@@ -597,14 +597,14 @@ export default function BecomeServicePartnerPage() {
                     placeholder="City *"
                     value={form.city}
                     onChange={(e) => setForm({ ...form, city: e.target.value })}
-                    className="px-3 py-2.5 rounded-lg border border-[#CBD5E1] bg-white"
+                    className="px-3 py-2.5 rounded-lg border border-[#BFD0CB] bg-white"
                   />
                   <select
                     value={form.state}
                     onChange={(e) =>
                       setForm({ ...form, state: e.target.value as 'Andhra Pradesh' })
                     }
-                    className="px-3 py-2.5 rounded-lg border border-[#CBD5E1] bg-white"
+                    className="px-3 py-2.5 rounded-lg border border-[#BFD0CB] bg-white"
                   >
                     <option value="Andhra Pradesh">Andhra Pradesh (Nidamanuru · Vijayawada · Ramavarapadu)</option>
                   </select>
@@ -619,7 +619,7 @@ export default function BecomeServicePartnerPage() {
                     onChange={(e) =>
                       setForm({ ...form, pincode: e.target.value.replace(/\D/g, '').slice(0, 6) })
                     }
-                    className="px-3 py-2.5 rounded-lg border border-[#CBD5E1] bg-white"
+                    className="px-3 py-2.5 rounded-lg border border-[#BFD0CB] bg-white"
                   />
                 </div>
 
@@ -649,7 +649,7 @@ export default function BecomeServicePartnerPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
                 <div>
-                  <label className="block font-semibold text-[#142C50] mb-1">
+                  <label className="block font-semibold text-[#0A3B39] mb-1">
                     Technician / Practice Photo (Optional)
                   </label>
                   <MediaUpload
@@ -659,13 +659,13 @@ export default function BecomeServicePartnerPage() {
                     onCleared={() => setForm((prev) => ({ ...prev, profileImage: '' }))}
                   />
                   {form.profileImage && (
-                    <div className="mt-2 flex items-center gap-3 rounded-lg border border-[#CBD5E1] bg-[#F5F8FC] p-2">
+                    <div className="mt-2 flex items-center gap-3 rounded-lg border border-[#BFD0CB] bg-[#F5F8F6] p-2">
                       <img
                         src={form.profileImage}
                         alt="Uploaded profile"
-                        className="h-11 w-11 rounded-md object-cover border border-[#CBD5E1]"
+                        className="h-11 w-11 rounded-md object-cover border border-[#BFD0CB]"
                       />
-                      <span className="text-[11px] font-medium text-[#0D3076] flex-1 truncate">
+                      <span className="text-[11px] font-medium text-[#095A54] flex-1 truncate">
                         Photo uploaded
                       </span>
                       <button
@@ -689,7 +689,7 @@ export default function BecomeServicePartnerPage() {
                     onCleared={() => setForm((prev) => ({ ...prev, kycDocUrl: '' }))}
                   />
                   {form.kycDocUrl ? (
-                    <p className="mt-1 text-xs font-semibold text-[#0D3076]">
+                    <p className="mt-1 text-xs font-semibold text-[#095A54]">
                       KYC document attached for admin review.
                     </p>
                   ) : (

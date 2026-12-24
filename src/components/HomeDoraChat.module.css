@@ -2,7 +2,7 @@
   padding-block: clamp(48px, 6vw, 82px);
   background:
     radial-gradient(circle at 8% 15%, rgba(200, 121, 44, 0.1), transparent 28%),
-    linear-gradient(135deg, #faf3e3, #fffdf9 68%);
+    linear-gradient(135deg, #F5F8F6, #FFFFFF 68%);
   border-block: 1px solid rgba(88, 70, 50, 0.12);
 }
 
@@ -21,7 +21,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #a45e28;
+  color: #0B7268;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -29,8 +29,8 @@
 
 .intro h2 {
   margin-top: 17px;
-  color: #584632;
-  font-family: var(--font-serif), Georgia, serif;
+  color: #0C2422;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: clamp(34px, 4vw, 54px);
   font-weight: 600;
   letter-spacing: -0.045em;
@@ -40,7 +40,7 @@
 .intro p {
   max-width: 390px;
   margin-top: 18px;
-  color: #6e5a47;
+  color: #2C4643;
   font-size: 15px;
   line-height: 1.75;
 }
@@ -61,7 +61,7 @@
   gap: 12px;
   padding: 14px 20px;
   border-bottom: 1px solid rgba(88, 70, 50, 0.12);
-  background: #fffdf9;
+  background: #F5F8F6;
 }
 
 .avatar,
@@ -72,8 +72,8 @@
   flex: none;
   place-items: center;
   border-radius: 50%;
-  background: #584632;
-  color: #f4d9a0;
+  background: #062B2A;
+  color: #1FB592;
 }
 
 .chatHeader strong,
@@ -82,19 +82,19 @@
 }
 
 .chatHeader strong {
-  color: #3c2d20;
+  color: #0C2422;
   font-size: 14px;
 }
 
 .chatHeader small {
   margin-top: 3px;
-  color: #857363;
+  color: #546C68;
   font-size: 11px;
 }
 
 .status {
   margin-left: auto;
-  color: #76644f;
+  color: #3E5955;
   font-size: 11px;
 }
 
@@ -104,7 +104,7 @@
   height: 7px;
   margin-right: 6px;
   border-radius: 50%;
-  background: #7a8a57;
+  background: #1FB592;
   content: '';
 }
 
@@ -133,18 +133,18 @@
   width: 46px;
   height: 46px;
   margin-bottom: 13px;
-  background: #faf3e3;
-  color: #a45e28;
+  background: #E3F1EC;
+  color: #0B7268;
 }
 
 .welcome strong {
-  color: #49372a;
+  color: #123F3C;
   font-size: 16px;
 }
 
 .welcome p {
   margin-top: 6px;
-  color: #857363;
+  color: #546C68;
   font-size: 12px;
 }
 
@@ -163,16 +163,16 @@
   gap: 6px;
   border: 1px solid rgba(88, 70, 50, 0.16);
   border-radius: 999px;
-  background: #fffdf9;
+  background: #F5F8F6;
   padding: 8px 11px;
-  color: #584632;
+  color: #0C2422;
   font-size: 11px;
   font-weight: 650;
 }
 
 .suggestions button:hover:not(:disabled) {
-  border-color: #c8792c;
-  background: #faf3e3;
+  border-color: #0B7268;
+  background: #E3F1EC;
 }
 
 .message {
@@ -190,7 +190,7 @@
 .userMessage {
   align-self: flex-end;
   border-bottom-right-radius: 5px;
-  background: #584632;
+  background: #062B2A;
   color: #fff;
 }
 
@@ -200,14 +200,14 @@
   align-self: flex-start;
   border: 1px solid rgba(88, 70, 50, 0.1);
   border-bottom-left-radius: 5px;
-  background: #fffdf9;
-  color: #49372a;
+  background: #F5F8F6;
+  color: #123F3C;
 }
 
 .messageLabel {
   display: block;
   margin-bottom: 5px;
-  color: #a45e28;
+  color: #0B7268;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -218,7 +218,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #76644f;
+  color: #3E5955;
 }
 
 .thinking svg,
@@ -239,7 +239,7 @@
 }
 
 .reelHeading strong {
-  color: #584632;
+  color: #0C2422;
   font-size: 12px;
 }
 
@@ -247,7 +247,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: #a45e28;
+  color: #0B7268;
   font-size: 11px;
   font-weight: 700;
 }
@@ -274,7 +274,7 @@
   position: relative;
   aspect-ratio: 3 / 4;
   overflow: hidden;
-  background: #faf3e3;
+  background: #E3F1EC;
 }
 
 .videoFrame video,
@@ -329,17 +329,17 @@
 }
 
 .reelInfo strong {
-  color: #49372a;
+  color: #123F3C;
   font-size: 11px;
 }
 
 .reelInfo span {
-  color: #857363;
+  color: #546C68;
   font-size: 10px;
 }
 
 .reelInfo a {
-  color: #a45e28;
+  color: #0B7268;
   font-size: 10px;
   font-weight: 700;
 }
@@ -348,7 +348,7 @@
 .error {
   display: block;
   margin-top: 8px;
-  color: #9c3d2c;
+  color: #DC2626;
   font-size: 11px;
 }
 
@@ -364,7 +364,7 @@
 }
 
 .composer:focus-within {
-  border-color: #a45e28;
+  border-color: #0B7268;
   box-shadow: 0 0 0 3px rgba(200, 121, 44, 0.12);
 }
 
@@ -374,12 +374,12 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: #49372a;
+  color: #123F3C;
   font-size: 13px;
 }
 
 .composer input::placeholder {
-  color: #998a7d;
+  color: #546C68;
 }
 
 .composer button {
@@ -389,12 +389,12 @@
   flex: none;
   place-items: center;
   border-radius: 11px;
-  background: #584632;
+  background: #062B2A;
   color: white;
 }
 
 .composer button:hover:not(:disabled) {
-  background: #a45e28;
+  background: #0B7268;
 }
 
 .composer button:disabled {
@@ -405,7 +405,7 @@
 .disclaimer {
   display: block;
   padding: 10px 18px 14px;
-  color: #998a7d;
+  color: #546C68;
   font-size: 10px;
   text-align: center;
 }

@@ -271,12 +271,24 @@ export async function POST(request: Request) {
             ? 'admin'
             : 'customer';
 
+    // Map cleanly to user_roles DB CHECK constraint:
+    // ('customer', 'retailer_partner', 'service_provider', 'admin', 'super_admin')
     const roleToPersist =
       board === 'admin'
-        ? payload.roles.find((r) => adminRoles.includes(r)) || 'customer'
-        : activeRole;
+        ? payload.roles.includes('super_admin')
+          ? 'super_admin'
+          : 'admin'
+        : board === 'retailer'
+          ? payload.retailerStatus === 'approved'
+            ? 'retailer_partner'
+            : 'customer'
+          : board === 'service'
+            ? payload.serviceStatus === 'approved'
+              ? 'service_provider'
+              : 'customer'
+            : 'customer';
 
-    // Only persist roles the user legitimately holds in the database.
+    // Only persist active roles the user legitimately holds in the database.
     await database.from('user_roles').upsert(
       {
         user_id: user.id,

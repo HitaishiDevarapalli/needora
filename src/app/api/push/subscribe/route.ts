@@ -6,7 +6,7 @@ import { getSupabaseServiceClient } from '@/lib/supabase/server';
 export const dynamic = 'force-dynamic';
 
 const subscriptionSchema = z.object({
-  endpoint: z.string().url().max(2000),
+  endpoint: z.string().trim().regex(/^https:\/\/[^\s/$.?#].[^\s]*$/i, 'Provide a valid HTTPS push endpoint.').max(2000),
   keys: z.object({
     p256dh: z.string().min(20).max(500),
     auth: z.string().min(10).max(500),

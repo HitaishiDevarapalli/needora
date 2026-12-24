@@ -4,6 +4,7 @@ import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { canReadEnquiry, mapEnquiry, ownedMerchantIds, canManageEnquiries } from '@/lib/supabase/enquiries';
 import { getPreviewEnquiries, updatePreviewEnquiry } from '@/lib/catalog/previewStore';
+import { directoryUnavailable, previewCatalogAllowed } from '@/lib/catalog/previewGate';
 
 async function loadEnquiry(id: string) {
   return getSupabaseServiceClient()?.from('customer_enquiries').select('*, customer:customers(full_name,mobile_number)').eq('id', id).maybeSingle();
@@ -14,6 +15,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (!z.string().uuid().safeParse(id).success) return NextResponse.json({ error: 'Enquiry not found.' }, { status: 404 });
   const database = getSupabaseServiceClient();
   if (!database) {
+    if (!previewCatalogAllowed()) return directoryUnavailable();
     const found = getPreviewEnquiries().find((e) => e.id === id);
     if (!found) return NextResponse.json({ error: 'Enquiry not found.' }, { status: 404 });
     return NextResponse.json({ enquiry: found });
@@ -36,6 +38,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   if (!parsed.success) return NextResponse.json({ error: 'Invalid enquiry update.' }, { status: 400 });
   const database = getSupabaseServiceClient();
   if (!database) {
+    if (!previewCatalogAllowed()) return directoryUnavailable();
     const updated = updatePreviewEnquiry(id, parsed.data.status, parsed.data.responseNotes || parsed.data.quoteDetails);
     if (!updated) return NextResponse.json({ error: 'Enquiry not found.' }, { status: 404 });
     return NextResponse.json({ success: true, enquiry: updated });

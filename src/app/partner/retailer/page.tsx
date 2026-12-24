@@ -19,7 +19,7 @@ import {
   Compass,
   MapPin,
 } from 'lucide-react';
-import { SHOP_CATEGORIES } from '@/data/futuristicCatalog';
+import { SHOP_CATEGORIES } from '@/lib/catalog/taxonomy';
 import type { UnifiedUserSession } from '@/lib/rbac';
 import { getClientAuthSession } from '@/lib/auth/clientSessionCache';
 import { getStoredAutofill, saveAutofillDetails } from '@/lib/autofill';
@@ -266,7 +266,7 @@ export default function BecomeRetailerPartnerPage() {
   };
 
   return (
-    <div className="premium-site min-h-screen flex flex-col bg-[#F5F8FC] text-[#142C50]">
+    <div className="premium-site min-h-screen flex flex-col bg-[#F5F8F6] text-[#0A3B39]">
       <Header />
       <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -274,41 +274,41 @@ export default function BecomeRetailerPartnerPage() {
             <button
               type="button"
               onClick={() => navigateBackSafely(router, '/profile/become-merchant')}
-              className="inline-flex items-center gap-1.5 text-[#0B1830] hover:text-[#2563EB] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-[#062B2A] hover:text-[#0B7268] transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" /> Back
             </button>
-            <span className="text-[#64748B]/50" aria-hidden="true">·</span>
-            <Link href="/" className="text-[#64748B] hover:text-[#0B1830] transition-colors">
+            <span className="text-[#546C68]/50" aria-hidden="true">·</span>
+            <Link href="/" className="text-[#546C68] hover:text-[#062B2A] transition-colors">
               Home
             </Link>
           </div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F5F8FC] text-[#0B1830] text-xs font-bold">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#2563EB]" /> Retailer KYC Verification
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F5F8F6] text-[#062B2A] text-xs font-bold">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#0B7268]" /> Retailer KYC Verification
           </span>
         </div>
 
-        <div className="bg-white rounded-2xl border border-[#CBD5E1] p-6 sm:p-8 shadow-xs space-y-6">
-          <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#CBD5E1]">
+        <div className="bg-white rounded-2xl border border-[#BFD0CB] p-6 sm:p-8 shadow-xs space-y-6">
+          <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#BFD0CB]">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#F5F8FC] text-[#0B1830] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-[#F5F8F6] text-[#062B2A] flex items-center justify-center shrink-0">
                 <Store className="w-5 h-5" />
               </div>
               <div>
-                <h1 className="text-xl font-bold text-[#142C50]">Become a Retailer Partner</h1>
-                <p className="text-xs text-[#64748B] mt-0.5">
+                <h1 className="text-xl font-bold text-[#0A3B39]">Become a Retailer Partner</h1>
+                <p className="text-xs text-[#546C68] mt-0.5">
                   Uses your existing Customer account. Admin verifies your KYC before publishing your shop &amp; unlocking the Retailer Dashboard.
                 </p>
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-[#F5F8FC] border border-[#CBD5E1] px-3 py-1 text-[11px] font-bold uppercase text-[#0B1830]">
+              <span className="rounded-full bg-[#F5F8F6] border border-[#BFD0CB] px-3 py-1 text-[11px] font-bold uppercase text-[#062B2A]">
                 Status: {existingStatus || 'Drafted'}
               </span>
               {existingStatus && (
                 <Link
                   href="/merchant/pending-kyc"
-                  className="rounded-full bg-[#0B1830] px-3 py-1 text-[11px] font-bold text-white hover:bg-[#2563EB] transition-colors"
+                  className="rounded-full bg-[#062B2A] px-3 py-1 text-[11px] font-bold text-white hover:bg-[#0B7268] transition-colors"
                 >
                   Track Application &rarr;
                 </Link>
@@ -321,33 +321,33 @@ export default function BecomeRetailerPartnerPage() {
           )}
 
           {/* Clear 3-step guide so next steps are obvious */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl bg-[#F5F8FC] border border-[#0B1830]/12 p-4 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl bg-[#F5F8F6] border border-[#062B2A]/12 p-4 text-xs">
             <div className="flex items-start gap-2.5">
-              <span className="w-6 h-6 rounded-full bg-[#0B1830] text-white text-[11px] font-bold flex items-center justify-center shrink-0">1</span>
+              <span className="w-6 h-6 rounded-full bg-[#062B2A] text-white text-[11px] font-bold flex items-center justify-center shrink-0">1</span>
               <div>
-                <p className="font-bold text-[#334155]">Fill store &amp; KYC details</p>
-                <p className="text-[#64748B] mt-0.5">Use the same Needora email — it works for both Retailer &amp; Service Partner.</p>
+                <p className="font-bold text-[#2C4643]">Fill store &amp; KYC details</p>
+                <p className="text-[#546C68] mt-0.5">Use the same Needora email — it works for both Retailer &amp; Service Partner.</p>
               </div>
             </div>
             <div className="flex items-start gap-2.5">
-              <span className="w-6 h-6 rounded-full bg-[#2563EB] text-white text-[11px] font-bold flex items-center justify-center shrink-0">2</span>
+              <span className="w-6 h-6 rounded-full bg-[#0B7268] text-white text-[11px] font-bold flex items-center justify-center shrink-0">2</span>
               <div>
-                <p className="font-bold text-[#334155]">Admin reviews KYC</p>
-                <p className="text-[#64748B] mt-0.5">You’ll see a Pending Approval screen while we verify your store.</p>
+                <p className="font-bold text-[#2C4643]">Admin reviews KYC</p>
+                <p className="text-[#546C68] mt-0.5">You’ll see a Pending Approval screen while we verify your store.</p>
               </div>
             </div>
             <div className="flex items-start gap-2.5">
-              <span className="w-6 h-6 rounded-full bg-[#0B1830]/15 text-[#0B1830] text-[11px] font-bold flex items-center justify-center shrink-0">3</span>
+              <span className="w-6 h-6 rounded-full bg-[#062B2A]/15 text-[#062B2A] text-[11px] font-bold flex items-center justify-center shrink-0">3</span>
               <div>
-                <p className="font-bold text-[#334155]">Manage products in 1 dashboard</p>
-                <p className="text-[#64748B] mt-0.5">Add unlimited products, orders, reels &amp; offline customers once approved.</p>
+                <p className="font-bold text-[#2C4643]">Manage products in 1 dashboard</p>
+                <p className="text-[#546C68] mt-0.5">Add unlimited products, orders, reels &amp; offline customers once approved.</p>
               </div>
             </div>
           </div>
 
           {!loadingSession && !session ? (
-            <div className="p-6 rounded-xl bg-[#F5F8FC] border border-[#CBD5E1] text-center space-y-3">
-              <p className="text-sm font-semibold text-[#142C50]">
+            <div className="p-6 rounded-xl bg-[#F5F8F6] border border-[#BFD0CB] text-center space-y-3">
+              <p className="text-sm font-semibold text-[#0A3B39]">
                 Sign in with your Customer account to apply as a Retailer Partner.
               </p>
               <Link href="/login?next=/partner/retailer" className="premium-button">
@@ -360,8 +360,8 @@ export default function BecomeRetailerPartnerPage() {
                 <div
                   className={`p-3.5 rounded-xl border flex flex-wrap items-center justify-between gap-2 font-semibold ${
                     result.type === 'success'
-                      ? 'bg-[#EAF3FF] border-[#EAF3FF] text-[#0D3076]'
-                      : 'bg-[#EAF3FF] border-[#CCD8EF] text-[#2663DC]'
+                      ? 'bg-[#E3F1EC] border-[#E3F1EC] text-[#095A54]'
+                      : 'bg-[#E3F1EC] border-[#CCD8EF] text-[#2663DC]'
                   }`}
                 >
                   <div className="flex items-center gap-2">
@@ -376,13 +376,13 @@ export default function BecomeRetailerPartnerPage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <Link
                         href="/merchant/pending-kyc"
-                        className="rounded-lg border border-[#0B1830]/25 bg-white px-3 py-1.5 text-[11px] font-bold text-[#0B1830] hover:bg-[#F5F8FC]"
+                        className="rounded-lg border border-[#062B2A]/25 bg-white px-3 py-1.5 text-[11px] font-bold text-[#062B2A] hover:bg-[#F5F8F6]"
                       >
                         Track Application &rarr;
                       </Link>
                       <Link
                         href="/retailer"
-                        className="rounded-lg bg-[#0B1830] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#0B1830]"
+                        className="rounded-lg bg-[#062B2A] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#062B2A]"
                       >
                         Open Retailer Dashboard &rarr;
                       </Link>
@@ -393,7 +393,7 @@ export default function BecomeRetailerPartnerPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-semibold text-[#142C50] mb-1">
+                  <label className="block font-semibold text-[#0A3B39] mb-1">
                     Business / Shop Name *
                   </label>
                   <input
@@ -402,21 +402,21 @@ export default function BecomeRetailerPartnerPage() {
                     value={form.businessName}
                     onChange={(e) => setForm({ ...form, businessName: e.target.value })}
                     placeholder="e.g. Sri Sai Digital Electronics"
-                    className="w-full px-3 py-2.5 rounded-lg border border-[#CBD5E1] bg-[#FFFFFF] focus:outline-none focus:border-[#0B1830]"
+                    className="w-full px-3 py-2.5 rounded-lg border border-[#BFD0CB] bg-[#FFFFFF] focus:outline-none focus:border-[#062B2A]"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-[#142C50] mb-1">Owner Name *</label>
+                  <label className="block font-semibold text-[#0A3B39] mb-1">Owner Name *</label>
                   <input
                     type="text"
                     required
                     value={form.ownerName}
                     onChange={(e) => setForm({ ...form, ownerName: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-lg border border-[#CBD5E1] bg-[#FFFFFF] focus:outline-none focus:border-[#0B1830]"
+                    className="w-full px-3 py-2.5 rounded-lg border border-[#BFD0CB] bg-[#FFFFFF] focus:outline-none focus:border-[#062B2A]"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-[#142C50] mb-1">Mobile Number *</label>
+                  <label className="block font-semibold text-[#0A3B39] mb-1">Mobile Number *</label>
                   <input
                     type="tel"
                     inputMode="tel"
@@ -427,25 +427,25 @@ export default function BecomeRetailerPartnerPage() {
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value.replace(/[^\d+\s\-()]/g, '') })}
                     placeholder="9876543210"
-                    className="w-full px-3 py-2.5 rounded-lg border border-[#CBD5E1] bg-[#FFFFFF] focus:outline-none focus:border-[#0B1830]"
+                    className="w-full px-3 py-2.5 rounded-lg border border-[#BFD0CB] bg-[#FFFFFF] focus:outline-none focus:border-[#062B2A]"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-[#142C50] mb-1">Email Address *</label>
+                  <label className="block font-semibold text-[#0A3B39] mb-1">Email Address *</label>
                   <input
                     type="email"
                     required
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-lg border border-[#CBD5E1] bg-[#FFFFFF] focus:outline-none focus:border-[#0B1830]"
+                    className="w-full px-3 py-2.5 rounded-lg border border-[#BFD0CB] bg-[#FFFFFF] focus:outline-none focus:border-[#062B2A]"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-[#142C50] mb-1">Business Category *</label>
+                  <label className="block font-semibold text-[#0A3B39] mb-1">Business Category *</label>
                   <select
                     value={form.categoryName}
                     onChange={(e) => setForm({ ...form, categoryName: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-lg border border-[#CBD5E1] bg-white focus:outline-none focus:border-[#0B1830]"
+                    className="w-full px-3 py-2.5 rounded-lg border border-[#BFD0CB] bg-white focus:outline-none focus:border-[#062B2A]"
                   >
                     {SHOP_CATEGORIES.map((c) => (
                       <option key={c.id} value={c.name}>
@@ -461,12 +461,12 @@ export default function BecomeRetailerPartnerPage() {
                       value={form.otherCategory}
                       onChange={(e) => setForm({ ...form, otherCategory: e.target.value })}
                       placeholder="Specify your store category (e.g. Organic Bakery, Pet Supplies)"
-                      className="mt-2 w-full px-3 py-2.5 rounded-lg border border-[#2563EB]/45 bg-[#FFFFFF] text-xs focus:outline-none focus:border-[#0B1830]"
+                      className="mt-2 w-full px-3 py-2.5 rounded-lg border border-[#0B7268]/45 bg-[#FFFFFF] text-xs focus:outline-none focus:border-[#062B2A]"
                     />
                   )}
                 </div>
                 <div>
-                  <label className="block font-semibold text-[#142C50] mb-1">
+                  <label className="block font-semibold text-[#0A3B39] mb-1">
                     Upload Shop / Storefront Photo (Optional)
                   </label>
                   <MediaUpload
@@ -475,13 +475,13 @@ export default function BecomeRetailerPartnerPage() {
                     onUploaded={({ url }) => setForm((prev) => ({ ...prev, imageUrl: url }))}
                   />
                   {form.imageUrl && (
-                    <div className="mt-2 flex items-center gap-3 rounded-lg border border-[#CBD5E1] bg-[#F5F8FC] p-2">
+                    <div className="mt-2 flex items-center gap-3 rounded-lg border border-[#BFD0CB] bg-[#F5F8F6] p-2">
                       <img
                         src={form.imageUrl}
                         alt="Uploaded storefront"
-                        className="h-11 w-11 rounded-md object-cover border border-[#CBD5E1]"
+                        className="h-11 w-11 rounded-md object-cover border border-[#BFD0CB]"
                       />
-                      <span className="text-[11px] font-medium text-[#0D3076] flex-1 truncate">
+                      <span className="text-[11px] font-medium text-[#095A54] flex-1 truncate">
                         Storefront photo uploaded
                       </span>
                       <button
@@ -497,7 +497,7 @@ export default function BecomeRetailerPartnerPage() {
               </div>
 
               <div>
-                <label className="block font-semibold text-[#142C50] mb-1">
+                <label className="block font-semibold text-[#0A3B39] mb-1">
                   Business Description *
                 </label>
                 <textarea
@@ -506,33 +506,33 @@ export default function BecomeRetailerPartnerPage() {
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                   placeholder="Describe your products, brands stocked, and customer service highlights..."
-                  className="w-full px-3 py-2.5 rounded-lg border border-[#CBD5E1] bg-[#FFFFFF] focus:outline-none focus:border-[#0B1830]"
+                  className="w-full px-3 py-2.5 rounded-lg border border-[#BFD0CB] bg-[#FFFFFF] focus:outline-none focus:border-[#062B2A]"
                 />
               </div>
 
               {/* Clean Shop Address with Automatic Location Detection (No Manual Lat/Lng or Failing Map) */}
-              <div className="p-4 rounded-xl bg-[#F5F8FC] border border-[#CBD5E1] space-y-3">
+              <div className="p-4 rounded-xl bg-[#F5F8F6] border border-[#BFD0CB] space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="font-bold text-[#142C50] flex items-center gap-1.5">
-                    <MapPin className="w-4 h-4 text-[#2563EB]" /> Shop Address &amp; Automatic Location
+                  <div className="font-bold text-[#0A3B39] flex items-center gap-1.5">
+                    <MapPin className="w-4 h-4 text-[#0B7268]" /> Shop Address &amp; Automatic Location
                   </div>
                   <button
                     type="button"
                     onClick={handleAutoDetect}
                     disabled={detectingLoc}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#0B1830] hover:bg-[#F5F8FC] cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#BFD0CB] bg-white px-3 py-1.5 text-xs font-semibold text-[#062B2A] hover:bg-[#F5F8F6] cursor-pointer disabled:opacity-50"
                   >
                     {detectingLoc ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     ) : (
-                      <Compass className="w-3.5 h-3.5 text-[#2563EB]" />
+                      <Compass className="w-3.5 h-3.5 text-[#0B7268]" />
                     )}
                     <span>{detectingLoc ? 'Detecting location…' : 'Auto-Detect Shop Location'}</span>
                   </button>
                 </div>
 
                 {locNotice && (
-                  <p className="rounded-lg bg-[#EAF3FF] border border-[#EAF3FF] px-3 py-2 text-[11px] font-semibold text-[#0D3076]">
+                  <p className="rounded-lg bg-[#E3F1EC] border border-[#E3F1EC] px-3 py-2 text-[11px] font-semibold text-[#095A54]">
                     {locNotice}
                   </p>
                 )}
@@ -544,7 +544,7 @@ export default function BecomeRetailerPartnerPage() {
                     placeholder="Shop Address *"
                     value={form.address}
                     onChange={(e) => setForm({ ...form, address: e.target.value })}
-                    className="sm:col-span-2 px-3 py-2.5 rounded-lg border border-[#CBD5E1] bg-white"
+                    className="sm:col-span-2 px-3 py-2.5 rounded-lg border border-[#BFD0CB] bg-white"
                   />
                   <input
                     type="text"
@@ -552,7 +552,7 @@ export default function BecomeRetailerPartnerPage() {
                     placeholder="City *"
                     value={form.city}
                     onChange={(e) => setForm({ ...form, city: e.target.value })}
-                    className="px-3 py-2.5 rounded-lg border border-[#CBD5E1] bg-white"
+                    className="px-3 py-2.5 rounded-lg border border-[#BFD0CB] bg-white"
                   />
                   <input
                     type="text"
@@ -565,7 +565,7 @@ export default function BecomeRetailerPartnerPage() {
                     onChange={(e) =>
                       setForm({ ...form, pincode: e.target.value.replace(/\D/g, '').slice(0, 6) })
                     }
-                    className="px-3 py-2.5 rounded-lg border border-[#CBD5E1] bg-white"
+                    className="px-3 py-2.5 rounded-lg border border-[#BFD0CB] bg-white"
                   />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -574,14 +574,14 @@ export default function BecomeRetailerPartnerPage() {
                     placeholder="Locality / Area (optional)"
                     value={form.locality}
                     onChange={(e) => setForm({ ...form, locality: e.target.value })}
-                    className="px-3 py-2.5 rounded-lg border border-[#CBD5E1] bg-white"
+                    className="px-3 py-2.5 rounded-lg border border-[#BFD0CB] bg-white"
                   />
                   <select
                     value={form.state}
                     onChange={(e) =>
                       setForm({ ...form, state: e.target.value as 'Andhra Pradesh' })
                     }
-                    className="px-3 py-2.5 rounded-lg border border-[#CBD5E1] bg-white"
+                    className="px-3 py-2.5 rounded-lg border border-[#BFD0CB] bg-white"
                   >
                     <option value="Andhra Pradesh">Andhra Pradesh (Nidamanuru · Vijayawada · Ramavarapadu)</option>
                   </select>
@@ -613,13 +613,13 @@ export default function BecomeRetailerPartnerPage() {
               </div>
 
               {/* Separate Retailer KYC Section */}
-              <div className="p-4 rounded-xl bg-[#F5F8FC]/70 border border-[#CBD5E1] space-y-3">
-                <div className="font-bold text-[#142C50]">KYC Verification Documents *</div>
+              <div className="p-4 rounded-xl bg-[#F5F8F6]/70 border border-[#BFD0CB] space-y-3">
+                <div className="font-bold text-[#0A3B39]">KYC Verification Documents *</div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-start">
                   <select
                     value={form.kycDocType}
                     onChange={(e) => setForm({ ...form, kycDocType: e.target.value })}
-                    className="px-3 py-2.5 rounded-lg border border-[#CBD5E1] bg-white"
+                    className="px-3 py-2.5 rounded-lg border border-[#BFD0CB] bg-white"
                   >
                     <option>Shop &amp; Establishment License / GSTIN</option>
                     <option>Udyam MSME Registration</option>
@@ -631,7 +631,7 @@ export default function BecomeRetailerPartnerPage() {
                     placeholder="GSTIN (Optional)"
                     value={form.gstin}
                     onChange={(e) => setForm({ ...form, gstin: e.target.value.toUpperCase() })}
-                    className="px-3 py-2.5 rounded-lg border border-[#CBD5E1] bg-white uppercase"
+                    className="px-3 py-2.5 rounded-lg border border-[#BFD0CB] bg-white uppercase"
                   />
                   <div>
                     <MediaUpload
@@ -643,7 +643,7 @@ export default function BecomeRetailerPartnerPage() {
                       onCleared={() => setForm((prev) => ({ ...prev, kycDocUrl: '' }))}
                     />
                     {form.kycDocUrl ? (
-                      <p className="mt-1 text-xs font-semibold text-[#0D3076]">
+                      <p className="mt-1 text-xs font-semibold text-[#095A54]">
                         KYC document attached for admin review.
                       </p>
                     ) : (

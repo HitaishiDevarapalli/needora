@@ -8,12 +8,12 @@ import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import {requireOwnedVerification} from '@/lib/supabase/verification';
 
 export async function POST(request: Request) {
-  const database = getSupabaseServiceClient();
-  if (!database) {
-    return NextResponse.json({ success: true, previewMode: true, message: 'Changes saved in Admin preview workspace.' });
-  }
   const session = await getServerAdminSession();
   if (!session) return NextResponse.json({ error: 'Admin sign-in required.' }, { status: 401 });
+  const database = getSupabaseServiceClient();
+  if (!database) {
+    return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
+  }
   const parsed = z.object({
     action: z.string(), targetId: z.string().uuid().optional(),
     payload: z.record(z.string(), z.unknown()).default({}),

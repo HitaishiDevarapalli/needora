@@ -14,7 +14,7 @@ import {
   LayoutGrid,
   ArrowRight,
 } from 'lucide-react';
-import { CATEGORIES } from '@/data/mockData';
+import { CATEGORIES } from '@/lib/catalog/taxonomy';
 
 interface CategoriesSectionProps {
   onSelectCategory?: (categoryName: string) => void;

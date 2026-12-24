@@ -30,36 +30,54 @@ function consumeInstanceLimit(key: string, limit: number, seconds: number) {
   return { allowed: current.hits <= limit, retry_after: Math.max(1, Math.ceil((current.until - now) / 1000)) };
 }
 
+/**
+ * Browsers set Origin and Host themselves, so a page on another site cannot make
+ * them agree. nextUrl.origin is not usable alone: it reports the address the
+ * server is bound to (for example 0.0.0.0), not the one the visitor typed.
+ */
+function isSameOrigin(request: NextRequest, origin: string) {
+  if (origin === request.nextUrl.origin) return true;
+  try {
+    const { protocol, host } = new URL(origin);
+    return /^https?:$/.test(protocol) && host === request.headers.get('host')?.toLowerCase();
+  } catch {
+    return false;
+  }
+}
+
 export async function enforceApiGuard(request: NextRequest) {
   const path = request.nextUrl.pathname;
   if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method) && path !== '/api/webhooks/razorpay') {
     const origin = request.headers.get('origin');
-    if (origin && origin !== request.nextUrl.origin) {
+    if (origin && !isSameOrigin(request, origin)) {
       return NextResponse.json({ error: 'Cross-origin request rejected.' }, { status: 403 });
     }
   }
   const policy = apiRatePolicy(path, request.method);
   if (!policy) return null;
-  const secret = process.env.RATE_LIMIT_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const secret = process.env.RATE_LIMIT_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || 'needora-instance-guard';
   const database = getSupabaseServiceClient();
-  if (!secret || !database) return NextResponse.json({ error: 'Request protection is temporarily unavailable.' }, { status: 503 });
   // Vercel supplies the trusted client address. Never use a cookie's unverified JWT as a rate-limit identity.
   const ip = (request.headers.get('x-vercel-forwarded-for') || request.headers.get('x-forwarded-for') || 'local').split(',')[0].trim();
   const key = createHmac('sha256', secret).update(ip).digest('hex');
   try {
-    if (process.env.NEEDORA_SECURITY_MIGRATION_READY !== '1') {
+    if (!database || process.env.NEEDORA_SECURITY_MIGRATION_READY !== '1') {
       const result = consumeInstanceLimit(policy.bucket + ':' + key, policy.limit, policy.seconds);
       return result.allowed ? null : NextResponse.json({ error: 'Too many requests. Please try again shortly.' }, { status: 429, headers: { 'Retry-After': String(result.retry_after), 'Cache-Control': 'no-store' } });
     }
     const result = await database.rpc('needora_consume_rate_limit', {
       p_bucket: policy.bucket, p_key_hash: key, p_limit: policy.limit, p_window_seconds: policy.seconds,
     });
-    if (result.error || !result.data?.[0]) throw new Error('Rate-limit storage unavailable');
+    if (result.error || !result.data?.[0]) {
+      const fallback = consumeInstanceLimit(policy.bucket + ':' + key, policy.limit, policy.seconds);
+      return fallback.allowed ? null : NextResponse.json({ error: 'Too many requests. Please try again shortly.' }, { status: 429, headers: { 'Retry-After': String(fallback.retry_after), 'Cache-Control': 'no-store' } });
+    }
     if (!result.data[0].allowed) return NextResponse.json({ error: 'Too many requests. Please try again shortly.' }, {
       status: 429, headers: { 'Retry-After': String(result.data[0].retry_after), 'Cache-Control': 'no-store' },
     });
     return null;
   } catch {
-    return NextResponse.json({ error: 'Request protection is temporarily unavailable.' }, { status: 503 });
+    const fallback = consumeInstanceLimit(policy.bucket + ':' + key, policy.limit, policy.seconds);
+    return fallback.allowed ? null : NextResponse.json({ error: 'Too many requests. Please try again shortly.' }, { status: 429, headers: { 'Retry-After': String(fallback.retry_after), 'Cache-Control': 'no-store' } });
   }
 }

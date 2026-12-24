@@ -254,26 +254,26 @@ export default function StoreTemplateShowcase() {
   return (
     <section
       aria-label="Launch Your Own Online Store on Needora"
-      className="border-y border-[rgba(11, 24, 48,0.16)] bg-gradient-to-b from-[#F5F8FC] to-[#EAF3FF]/35 py-16 sm:py-20"
+      className="border-y border-[rgba(6,43,42,0.16)] bg-gradient-to-b from-[#F5F8F6] to-[#E3F1EC]/35 py-16 sm:py-20"
     >
       <div className="premium-container">
         {/* Top 2-Column Editorial Showcase */}
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Left Copy + #0B1830 CTAs */}
+          {/* Left Copy + #062B2A CTAs */}
           <div className="lg:col-span-5 space-y-5">
-            <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-[#2563EB]">
+            <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-[#0B7268]">
               NEEDORA STOREFRONT STUDIO
             </span>
 
-            <h2 className="font-serif text-3xl sm:text-[42px] font-semibold leading-[1.12] tracking-tight text-[#0B1830]">
+            <h2 className="font-serif text-3xl sm:text-[42px] font-semibold leading-[1.12] tracking-tight text-[#062B2A]">
               Launch Your Own Online Store
             </h2>
 
             <div className="pt-1 space-y-3">
-              <h3 className="text-xl sm:text-2xl font-semibold text-[#0B1830]">
+              <h3 className="text-xl sm:text-2xl font-semibold text-[#062B2A]">
                 {active.label}
               </h3>
-              <p className="text-sm sm:text-[15px] leading-relaxed text-[#64748B] max-w-md">
+              <p className="text-sm sm:text-[15px] leading-relaxed text-[#546C68] max-w-md">
                 {active.description}
               </p>
             </div>
@@ -281,13 +281,13 @@ export default function StoreTemplateShowcase() {
             <div className="flex flex-wrap items-center gap-5 pt-2">
               <Link
                 href="/profile/become-merchant"
-                className="inline-flex items-center justify-center rounded-full bg-[#0B1830] px-7 py-3.5 text-sm font-semibold text-white shadow-[0_12px_26px_-10px_rgba(11, 24, 48,0.45)] transition-all hover:bg-[#2563EB] hover:-translate-y-0.5"
+                className="inline-flex items-center justify-center rounded-full bg-[#062B2A] px-7 py-3.5 text-sm font-semibold text-white shadow-[0_12px_26px_-10px_rgba(6,43,42,0.45)] transition-all hover:bg-[#0B7268] hover:-translate-y-0.5"
               >
                 Create Your Store
               </Link>
               <Link
                 href={active.demoHref}
-                className="text-sm font-semibold text-[#0B1830] underline decoration-[#0B1830]/55 underline-offset-4 transition-colors hover:text-[#2563EB] hover:decoration-[#0B1830]"
+                className="text-sm font-semibold text-[#062B2A] underline decoration-[#062B2A]/55 underline-offset-4 transition-colors hover:text-[#0B7268] hover:decoration-[#062B2A]"
               >
                 View Demo
               </Link>
@@ -296,17 +296,17 @@ export default function StoreTemplateShowcase() {
 
           {/* Right Live Storefront Browser Preview */}
           <div className="lg:col-span-7">
-            <div className="overflow-hidden rounded-2xl border border-[rgba(11, 24, 48,0.16)] bg-white shadow-[0_24px_60px_-28px_rgba(51, 65, 85,0.18)]">
+            <div className="overflow-hidden rounded-2xl border border-[rgba(6,43,42,0.16)] bg-white shadow-[0_24px_60px_-28px_rgba(51,65,85,0.18)]">
               {/* Announcement Top Bar — Pure White Hairline Strip */}
-              <div className="flex items-center justify-between border-b border-[rgba(11, 24, 48,0.16)] bg-white px-4 py-2 text-[9px] sm:text-[10px] font-semibold tracking-[0.14em] text-[#0B1830]">
+              <div className="flex items-center justify-between border-b border-[rgba(6,43,42,0.16)] bg-white px-4 py-2 text-[9px] sm:text-[10px] font-semibold tracking-[0.14em] text-[#062B2A]">
                 <span className="truncate">{active.announcement}</span>
-                <span className="hidden sm:inline-block shrink-0 text-[9px] font-bold text-[#0B1830]">
+                <span className="hidden sm:inline-block shrink-0 text-[9px] font-bold text-[#062B2A]">
                   INR ₹
                 </span>
               </div>
 
               {/* Storefront Hero Frame with Real Local Photography */}
-              <div className="relative h-[270px] sm:h-[330px] w-full overflow-hidden bg-[#0B1830]">
+              <div className="relative h-[270px] sm:h-[330px] w-full overflow-hidden bg-[#062B2A]">
                 {STORE_TEMPLATES.map((tpl, idx) => (
                   <img loading="lazy" decoding="async"
                     key={tpl.id}
@@ -323,7 +323,7 @@ export default function StoreTemplateShowcase() {
                   className="absolute inset-0"
                   style={{
                     background:
-                      'linear-gradient(96deg, rgba(51, 65, 85, 0.78) 0%, rgba(51, 65, 85, 0.45) 54%, rgba(51, 65, 85, 0.2) 100%)',
+                      'linear-gradient(96deg, rgba(51,65,85, 0.78) 0%, rgba(51,65,85, 0.45) 54%, rgba(51,65,85, 0.2) 100%)',
                   }}
                 />
 
@@ -368,11 +368,11 @@ export default function StoreTemplateShowcase() {
               </div>
 
               {/* Storefront Bottom Product Preview Strip */}
-              <div className="grid grid-cols-3 gap-2.5 bg-white p-3 sm:p-3.5 border-t border-[rgba(11, 24, 48,0.16)]">
+              <div className="grid grid-cols-3 gap-2.5 bg-white p-3 sm:p-3.5 border-t border-[rgba(6,43,42,0.16)]">
                 {active.cardImages.map((imgSrc, i) => (
                   <div
                     key={`${active.id}-card-${i}`}
-                    className="group relative overflow-hidden rounded-xl border border-[rgba(11, 24, 48,0.16)] bg-white"
+                    className="group relative overflow-hidden rounded-xl border border-[rgba(6,43,42,0.16)] bg-white"
                   >
                     <div className="h-16 sm:h-20 w-full overflow-hidden">
                       <img loading="lazy" decoding="async"
@@ -382,10 +382,10 @@ export default function StoreTemplateShowcase() {
                       />
                     </div>
                     <div className="flex items-center justify-between px-2.5 py-1.5">
-                      <span className="truncate text-[10px] sm:text-[11px] font-semibold text-[#0B1830]">
+                      <span className="truncate text-[10px] sm:text-[11px] font-semibold text-[#062B2A]">
                         {active.cardTitles[i]}
                       </span>
-                      <span className="shrink-0 text-[9px] font-bold text-[#0B1830]">VIEW</span>
+                      <span className="shrink-0 text-[9px] font-bold text-[#062B2A]">VIEW</span>
                     </div>
                   </div>
                 ))}
@@ -397,7 +397,7 @@ export default function StoreTemplateShowcase() {
         {/* Bottom Storefront Template Selector Strip */}
         <div className="mt-12 sm:mt-14">
           <div className="mb-5 flex items-center justify-between gap-4">
-            <h3 className="font-serif text-lg sm:text-xl font-semibold text-[#0B1830]">
+            <h3 className="font-serif text-lg sm:text-xl font-semibold text-[#062B2A]">
               Select from {STORE_TEMPLATES.length} store templates
             </h3>
 
@@ -406,7 +406,7 @@ export default function StoreTemplateShowcase() {
                 type="button"
                 aria-label="Previous store template"
                 onClick={() => scrollStrip(-1)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#0B1830] bg-white text-[#0B1830] transition-colors hover:bg-[#0B1830] hover:text-white cursor-pointer"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#062B2A] bg-white text-[#062B2A] transition-colors hover:bg-[#062B2A] hover:text-white cursor-pointer"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -414,7 +414,7 @@ export default function StoreTemplateShowcase() {
                 type="button"
                 aria-label="Next store template"
                 onClick={() => scrollStrip(1)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#0B1830] bg-white text-[#0B1830] transition-colors hover:bg-[#0B1830] hover:text-white cursor-pointer"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#062B2A] bg-white text-[#062B2A] transition-colors hover:bg-[#062B2A] hover:text-white cursor-pointer"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -438,21 +438,21 @@ export default function StoreTemplateShowcase() {
                   <div
                     className={`relative h-[116px] w-full overflow-hidden rounded-xl border transition-all duration-300 bg-white ${
                       isSelected
-                        ? 'border-[#0B1830] ring-2 ring-[#0B1830] shadow-[0_12px_24px_-12px_rgba(11, 24, 48,0.3)]'
-                        : 'border-[rgba(11, 24, 48,0.16)] hover:border-[#0B1830]/55'
+                        ? 'border-[#062B2A] ring-2 ring-[#062B2A] shadow-[0_12px_24px_-12px_rgba(6,43,42,0.3)]'
+                        : 'border-[rgba(6,43,42,0.16)] hover:border-[#062B2A]/55'
                     }`}
                   >
                     {/* Mini top bar */}
                     <div
                       className={`flex h-3.5 items-center justify-between px-2 border-b ${
                         isSelected
-                          ? 'bg-[#0B1830] border-[#0B1830]'
-                          : 'bg-[#F5F8FC] border-[rgba(11, 24, 48,0.16)]'
+                          ? 'bg-[#062B2A] border-[#062B2A]'
+                          : 'bg-[#F5F8F6] border-[rgba(6,43,42,0.16)]'
                       }`}
                     >
                       <span
                         className={`text-[6px] font-bold tracking-wider uppercase truncate ${
-                          isSelected ? 'text-white' : 'text-[#64748B]'
+                          isSelected ? 'text-white' : 'text-[#546C68]'
                         }`}
                       >
                         {tpl.brandName}
@@ -494,8 +494,8 @@ export default function StoreTemplateShowcase() {
                   <span
                     className={`mt-2.5 text-xs sm:text-[13px] font-medium transition-colors ${
                       isSelected
-                        ? 'font-bold text-[#0B1830]'
-                        : 'text-[#0B1830] group-hover:text-[#0B1830]'
+                        ? 'font-bold text-[#062B2A]'
+                        : 'text-[#062B2A] group-hover:text-[#062B2A]'
                     }`}
                   >
                     {tpl.label}

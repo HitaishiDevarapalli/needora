@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, Utensils, Home, ShoppingBag, Flower2, Users, Store, LayoutGrid, Star } from 'lucide-react';
-import { FEATURED_ITEMS, STATS } from '@/data/mockData';
+import { FEATURED_ITEMS, STATS } from '@/lib/catalog/taxonomy';
 
 export default function FeaturedSection() {
   const getBadgeIcon = (iconName: string) => {
@@ -121,8 +121,8 @@ export default function FeaturedSection() {
             </div>
 
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-[#EAF3FF] border border-blue-100 flex items-center justify-center shrink-0">
-                <Users className="w-5 h-5 text-[#0D3076]" />
+              <div className="w-12 h-12 rounded-2xl bg-[#E3F1EC] border border-blue-100 flex items-center justify-center shrink-0">
+                <Users className="w-5 h-5 text-[#095A54]" />
               </div>
               <div>
                 <div className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
@@ -135,7 +135,7 @@ export default function FeaturedSection() {
             </div>
 
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-[#EAF3FF] border border-blue-100 flex items-center justify-center shrink-0">
+              <div className="w-12 h-12 rounded-2xl bg-[#E3F1EC] border border-blue-100 flex items-center justify-center shrink-0">
                 <LayoutGrid className="w-5 h-5 text-blue-600" />
               </div>
               <div>
@@ -149,7 +149,7 @@ export default function FeaturedSection() {
             </div>
 
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-[#EAF3FF] border border-blue-100 flex items-center justify-center shrink-0">
+              <div className="w-12 h-12 rounded-2xl bg-[#E3F1EC] border border-blue-100 flex items-center justify-center shrink-0">
                 <Star className="w-5 h-5 text-[#376BD4]" />
               </div>
               <div>

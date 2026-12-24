@@ -305,8 +305,8 @@ export default function OperationsAndSecurityModules({
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <div className="lg:col-span-1 rounded-2xl border border-[#CBD5E1] bg-white p-4">
-            <h3 className="text-sm font-bold text-[#334155]">Conversations</h3>
+          <div className="lg:col-span-1 rounded-2xl border border-[#BFD0CB] bg-white p-4">
+            <h3 className="text-sm font-bold text-[#2C4643]">Conversations</h3>
             <div className="mt-3 max-h-96 space-y-2 overflow-y-auto">
               {(data?.aiConversations || []).map((conversation: any) => (
                 <button
@@ -315,41 +315,41 @@ export default function OperationsAndSecurityModules({
                   onClick={() => setSelectedConversation(conversation)}
                   className={`w-full rounded-xl border px-3 py-3 text-left transition ${
                     selectedConversation?.id === conversation.id
-                      ? 'border-[#0B1830] bg-[#F5F8FC]'
-                      : 'border-[#CBD5E1] bg-white hover:bg-[#F5F8FC]'
+                      ? 'border-[#062B2A] bg-[#F5F8F6]'
+                      : 'border-[#BFD0CB] bg-white hover:bg-[#F5F8F6]'
                   }`}
                 >
-                  <p className="text-xs font-bold text-[#334155]">{conversation.title || 'Conversation'}</p>
-                  <p className="mt-1 line-clamp-2 text-[11px] text-[#64748B]">{conversation.lastMessage || 'No messages yet'}</p>
-                  <p className="mt-1 text-[10px] text-[#64748B]">{conversation.userLabel} · {conversation.messageCount || 0} messages</p>
+                  <p className="text-xs font-bold text-[#2C4643]">{conversation.title || 'Conversation'}</p>
+                  <p className="mt-1 line-clamp-2 text-[11px] text-[#546C68]">{conversation.lastMessage || 'No messages yet'}</p>
+                  <p className="mt-1 text-[10px] text-[#546C68]">{conversation.userLabel} · {conversation.messageCount || 0} messages</p>
                 </button>
               ))}
               {!(data?.aiConversations || []).length && (
-                <p className="text-xs text-[#64748B]">No Dora AI conversations found.</p>
+                <p className="text-xs text-[#546C68]">No Dora AI conversations found.</p>
               )}
             </div>
           </div>
-          <div className="lg:col-span-2 rounded-2xl border border-[#CBD5E1] bg-white p-4">
-            <h3 className="text-sm font-bold text-[#334155]">Selected conversation</h3>
+          <div className="lg:col-span-2 rounded-2xl border border-[#BFD0CB] bg-white p-4">
+            <h3 className="text-sm font-bold text-[#2C4643]">Selected conversation</h3>
             {selectedConversation ? (
               <div className="mt-3 max-h-[480px] space-y-3 overflow-y-auto">
                 {(selectedConversation.messages || []).map((message: any) => (
-                  <article key={message.id} className="rounded-xl border border-[#CBD5E1] bg-[#F5F8FC]/50 px-3 py-2.5">
+                  <article key={message.id} className="rounded-xl border border-[#BFD0CB] bg-[#F5F8F6]/50 px-3 py-2.5">
                     <div className="flex items-center justify-between gap-3">
-                      <strong className="text-xs text-[#334155]">{message.sender}</strong>
-                      <time className="text-[10px] text-[#64748B]">
+                      <strong className="text-xs text-[#2C4643]">{message.sender}</strong>
+                      <time className="text-[10px] text-[#546C68]">
                         {message.createdAt ? new Date(message.createdAt).toLocaleString() : ''}
                       </time>
                     </div>
-                    <p className="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-[#0B1830]">{message.text}</p>
+                    <p className="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-[#062B2A]">{message.text}</p>
                   </article>
                 ))}
                 {!(selectedConversation.messages || []).length && (
-                  <p className="text-xs text-[#64748B]">No message content is available for this conversation.</p>
+                  <p className="text-xs text-[#546C68]">No message content is available for this conversation.</p>
                 )}
               </div>
             ) : (
-              <p className="mt-3 text-xs text-[#64748B]">Select a conversation to view privacy-masked message content.</p>
+              <p className="mt-3 text-xs text-[#546C68]">Select a conversation to view privacy-masked message content.</p>
             )}
           </div>
         </div>
@@ -1004,7 +1004,7 @@ export default function OperationsAndSecurityModules({
             <div className="font-bold text-[#262930]">{r.subject}</div>
             <div className="text-xs text-[#262930]/75 mt-0.5 line-clamp-2">{r.description}</div>
             {r.adminResolutionNotes && (
-              <div className="text-[11px] text-[#0B1830] mt-1 font-medium">
+              <div className="text-[11px] text-[#062B2A] mt-1 font-medium">
                 Admin Note: {r.adminResolutionNotes}
               </div>
             )}
@@ -1016,8 +1016,8 @@ export default function OperationsAndSecurityModules({
         label: 'Customer',
         render: (r) => (
           <div>
-            <div className="font-semibold text-[#334155]">{r.customerName}</div>
-            <div className="text-[11px] text-[#64748B]">{r.customerEmail || r.customerPhone || r.customerId}</div>
+            <div className="font-semibold text-[#2C4643]">{r.customerName}</div>
+            <div className="text-[11px] text-[#546C68]">{r.customerEmail || r.customerPhone || r.customerId}</div>
           </div>
         ),
       },
@@ -1039,7 +1039,7 @@ export default function OperationsAndSecurityModules({
                   adminResolutionNotes: 'Assigned to Needora Support Desk for verification.',
                 })
               }
-              className="px-2.5 py-1 rounded-lg bg-[#F5F8FC] border border-[#2563EB]/55 text-[#1D4ED8] text-xs font-semibold cursor-pointer hover:bg-[#CCD9F4]"
+              className="px-2.5 py-1 rounded-lg bg-[#F5F8F6] border border-[#0B7268]/55 text-[#095A54] text-xs font-semibold cursor-pointer hover:bg-[#DAE5E1]"
             >
               In Review
             </button>
@@ -1051,7 +1051,7 @@ export default function OperationsAndSecurityModules({
                   adminResolutionNotes: 'Resolved by Needora Admin.',
                 })
               }
-              className="px-2.5 py-1 rounded-lg bg-[#0B1830] text-[#FFFFFF] text-xs font-semibold cursor-pointer hover:bg-[#142C50]"
+              className="px-2.5 py-1 rounded-lg bg-[#062B2A] text-[#FFFFFF] text-xs font-semibold cursor-pointer hover:bg-[#0A3B39]"
             >
               Resolve
             </button>
@@ -1067,6 +1067,7 @@ export default function OperationsAndSecurityModules({
         rows={data?.supportTickets || []}
         columns={cols}
         loading={loading}
+        dbConnected={data?.dbConnected}
         getSearchText={(r) => `${r.subject} ${r.description} ${r.customerName} ${r.customerEmail} ${r.status}`}
       />
     );
@@ -1080,8 +1081,8 @@ export default function OperationsAndSecurityModules({
         label: 'Walk-in Customer',
         render: (r) => (
           <div>
-            <div className="font-bold text-[#0B1830]">{r.customerName}</div>
-            <div className="text-[11px] text-[#64748B]">{r.shopName}</div>
+            <div className="font-bold text-[#062B2A]">{r.customerName}</div>
+            <div className="text-[11px] text-[#546C68]">{r.shopName}</div>
           </div>
         ),
       },
@@ -1090,8 +1091,8 @@ export default function OperationsAndSecurityModules({
         label: 'Product & Brand',
         render: (r) => (
           <div>
-            <div className="font-semibold text-[#334155]">{r.brandModel}</div>
-            <div className="text-[11px] text-[#64748B]">{r.productCategory}</div>
+            <div className="font-semibold text-[#2C4643]">{r.brandModel}</div>
+            <div className="text-[11px] text-[#546C68]">{r.productCategory}</div>
           </div>
         ),
       },
@@ -1100,8 +1101,8 @@ export default function OperationsAndSecurityModules({
         label: 'Invoice & Warranty',
         render: (r) => (
           <div>
-            <div className="font-mono text-xs text-[#1D4ED8] font-semibold">{r.invoiceNumber}</div>
-            <div className="text-[11px] text-[#64748B]">
+            <div className="font-mono text-xs text-[#095A54] font-semibold">{r.invoiceNumber}</div>
+            <div className="text-[11px] text-[#546C68]">
               {r.purchaseDate} &bull; {r.warrantyMonths} mo warranty
             </div>
           </div>

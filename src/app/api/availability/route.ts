@@ -7,11 +7,13 @@ import {SERVICE_TIME_SLOTS} from '@/lib/trValidation';
 import {validAppointmentWindow} from '@/lib/supabase/appointments';
 import {LOCAL_PROVIDERS} from '@/lib/catalog/localCatalog';
 import {getPreviewAppointments} from '@/lib/catalog/previewStore';
+import { directoryUnavailable, previewCatalogAllowed } from '@/lib/catalog/previewGate';
 export async function GET(request:Request){
  const params=new URL(request.url).searchParams;const providerId=params.get('providerId');const date=params.get('date');
  if(!z.string().uuid().safeParse(providerId).success||!date||!/^\d{4}-\d{2}-\d{2}$/.test(date))return NextResponse.json({error:'Choose a provider and date.'},{status:400});
  const db=getSupabaseServiceClient();
  if(!db){
+   if (!previewCatalogAllowed()) return directoryUnavailable();
   const exists=LOCAL_PROVIDERS.some(p=>p.id===providerId);
   if(!exists)return NextResponse.json({error:'Provider unavailable.'},{status:404});
   const bookedSlots=getPreviewAppointments().filter(a=>a.providerId===providerId&&a.date===date&&a.status!=='cancelled').map(a=>a.slot);

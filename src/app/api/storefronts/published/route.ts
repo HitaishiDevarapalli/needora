@@ -25,7 +25,7 @@ const publishSchema = z.object({
     .optional()
     .default('')
     .refine(
-      (val) => !val || /^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(val),
+      (val) => !val || /^https:\/\/[^\s/$.?#].[^\s]*$/i.test(val),
       'Provide a valid http:// or https:// website URL.'
     ),
   logoUrl: z.string().max(400000).nullable().optional(),
@@ -100,8 +100,16 @@ export async function POST(request: NextRequest) {
       .maybeSingle(),
   ]);
 
+  const isAdmin = session.roles.some((r) => ['admin', 'super_admin', 'content_manager'].includes(r));
+  if (!retailerProfile && !isAdmin) {
+    return NextResponse.json(
+      { error: 'Retailer partner profile required to publish a live storefront.' },
+      { status: 403 }
+    );
+  }
+
   const input = parsed.data;
-  const entryId = retailerProfile?.id || input.id || `user-${session.userId}`;
+  const entryId = isAdmin && input.id ? input.id : retailerProfile?.id || `user-${session.userId}`;
   const newEntry: PublishedAiStorefront = {
     id: entryId,
     retailerId: retailerProfile?.id || undefined,

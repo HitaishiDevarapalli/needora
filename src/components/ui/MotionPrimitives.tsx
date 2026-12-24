@@ -99,10 +99,10 @@ export function AnimatedCounter({ value, suffix = '' }: { value: number; suffix?
 
 export function SkeletonCard({ className = '' }: { className?: string }) {
   return (
-    <div className={`animate-pulse rounded-2xl border border-[#CBD5E1] bg-white p-4 space-y-3 ${className}`}>
-      <div className="h-36 w-full rounded-xl bg-[#F5F8FC]" />
-      <div className="h-4 w-3/4 rounded bg-[#CBD5E1]" />
-      <div className="h-3 w-1/2 rounded bg-[#F5F8FC]" />
+    <div className={`animate-pulse rounded-2xl border border-[#BFD0CB] bg-white p-4 space-y-3 ${className}`}>
+      <div className="h-36 w-full rounded-xl bg-[#F5F8F6]" />
+      <div className="h-4 w-3/4 rounded bg-[#BFD0CB]" />
+      <div className="h-3 w-1/2 rounded bg-[#F5F8F6]" />
     </div>
   );
 }

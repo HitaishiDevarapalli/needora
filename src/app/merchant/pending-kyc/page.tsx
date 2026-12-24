@@ -66,7 +66,7 @@ export default function PendingKycPage() {
             type="button"
             onClick={() => loadStatus()}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#0B1830]/20 bg-white px-3.5 py-2 text-xs font-bold text-[#0B1830] hover:bg-[#F5F8FC] cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#062B2A]/20 bg-white px-3.5 py-2 text-xs font-bold text-[#062B2A] hover:bg-[#F5F8F6] cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>Refresh Live Status</span>
@@ -81,18 +81,18 @@ export default function PendingKycPage() {
           return (
             <div
               key={`${row.kind}-${row.name}`}
-              className="rounded-2xl border border-[#CBD5E1] bg-[#F5F8FC] p-5 space-y-4"
+              className="rounded-2xl border border-[#BFD0CB] bg-[#F5F8F6] p-5 space-y-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-white border border-[#CBD5E1] flex items-center justify-center text-[#0B1830] shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-white border border-[#BFD0CB] flex items-center justify-center text-[#062B2A] shrink-0">
                     {row.kind === 'retailer' ? <Store className="w-5 h-5" /> : <Wrench className="w-5 h-5" />}
                   </div>
                   <div>
-                    <div className="font-bold text-[#142C50] text-base">{row.name}</div>
+                    <div className="font-bold text-[#0A3B39] text-base">{row.name}</div>
                     <div className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold">
                       {isApproved ? (
-                        <span className="text-[#0D3076] inline-flex items-center gap-1">
+                        <span className="text-[#095A54] inline-flex items-center gap-1">
                           <CheckCircle2 className="w-3.5 h-3.5" /> Accepted &amp; Active
                         </span>
                       ) : isRejected ? (
@@ -100,7 +100,7 @@ export default function PendingKycPage() {
                           <AlertCircle className="w-3.5 h-3.5" /> {row.status} {row.reason ? `— ${row.reason}` : ''}
                         </span>
                       ) : (
-                        <span className="text-[#2563EB] inline-flex items-center gap-1">
+                        <span className="text-[#0B7268] inline-flex items-center gap-1">
                           <Clock className="w-3.5 h-3.5" /> Pending Admin KYC Verification
                         </span>
                       )}
@@ -117,7 +117,7 @@ export default function PendingKycPage() {
                   ) : (
                     <Link
                       href={editHref}
-                      className="rounded-lg border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-bold text-[#0B1830] hover:bg-[#F5F8FC]"
+                      className="rounded-lg border border-[#BFD0CB] bg-white px-4 py-2.5 text-xs font-bold text-[#062B2A] hover:bg-[#F5F8F6]"
                     >
                       View / Update Application &amp; KYC
                     </Link>
@@ -130,15 +130,15 @@ export default function PendingKycPage() {
         })}
 
         {!loading && !records.length && !error && (
-          <div className="rounded-2xl border border-[#CBD5E1] bg-[#F5F8FC] p-6 text-center space-y-3">
-            <p className="text-sm font-semibold text-[#142C50]">No partner application submitted yet.</p>
+          <div className="rounded-2xl border border-[#BFD0CB] bg-[#F5F8F6] p-6 text-center space-y-3">
+            <p className="text-sm font-semibold text-[#0A3B39]">No partner application submitted yet.</p>
             <div className="flex flex-wrap justify-center gap-3">
               <Link href="/partner/retailer" className="premium-button">
                 Apply as Retailer Partner
               </Link>
               <Link
                 href="/partner/service"
-                className="rounded-lg border border-[#CBD5E1] bg-white px-4 py-3 text-xs font-bold text-[#0B1830] hover:bg-[#F5F8FC]"
+                className="rounded-lg border border-[#BFD0CB] bg-white px-4 py-3 text-xs font-bold text-[#062B2A] hover:bg-[#F5F8F6]"
               >
                 Apply as Service Provider
               </Link>

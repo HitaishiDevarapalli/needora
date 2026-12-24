@@ -83,7 +83,7 @@ export default function AutoLocationPrompt() {
         .query({ name: 'geolocation' as PermissionName })
         .then((status) => {
           if (cancelled) return;
-          if (status.state === 'prompt' || status.state === 'granted') {
+          if (status.state === 'granted') {
             requestPosition();
           }
         })

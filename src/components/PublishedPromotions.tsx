@@ -60,7 +60,7 @@ export default function PublishedPromotions() {
             {data.banners.map((row) => (
               <article
                 key={row.id}
-                className="overflow-hidden rounded-3xl border border-[rgba(11, 24, 48,0.16)] bg-white shadow-sm transition hover:border-[#0B1830]/40"
+                className="overflow-hidden rounded-3xl border border-[rgba(6,43,42,0.16)] bg-white shadow-sm transition hover:border-[#062B2A]/40"
               >
                 {row.image_url && (
                   <img
@@ -71,11 +71,11 @@ export default function PublishedPromotions() {
                   />
                 )}
                 <div className="p-6 md:p-8">
-                  <h3 className="font-serif text-2xl font-semibold text-[#0B1830]">
+                  <h3 className="font-serif text-2xl font-semibold text-[#062B2A]">
                     {row.headline}
                   </h3>
                   {row.subtext && (
-                    <p className="mt-3 text-sm leading-relaxed text-[#64748B]">{row.subtext}</p>
+                    <p className="mt-3 text-sm leading-relaxed text-[#546C68]">{row.subtext}</p>
                   )}
                   {row.cta_href && (
                     <Link className="text-arrow mt-5" href={row.cta_href}>
@@ -93,24 +93,24 @@ export default function PublishedPromotions() {
             {data.offers.map((row) => (
               <article
                 key={row.id}
-                className="rounded-2xl border border-[rgba(11, 24, 48,0.16)] bg-white p-6 shadow-sm transition hover:border-[#0B1830]/40"
+                className="rounded-2xl border border-[rgba(6,43,42,0.16)] bg-white p-6 shadow-sm transition hover:border-[#062B2A]/40"
               >
-                <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#F5F8FC] text-[#0B1830]">
+                <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#F5F8F6] text-[#062B2A]">
                   <TicketPercent size={22} />
                 </div>
-                <h3 className="mt-4 font-serif text-xl font-semibold text-[#0B1830]">
+                <h3 className="mt-4 font-serif text-xl font-semibold text-[#062B2A]">
                   {row.title}
                 </h3>
-                <p className="mt-2 text-sm text-[#64748B] tabular-nums">
+                <p className="mt-2 text-sm text-[#546C68] tabular-nums">
                   {row.discount_type === 'percentage'
                     ? `${row.discount_value}%`
                     : `₹${row.discount_value}`}{' '}
                   off · minimum ₹{row.min_order_inr}
                 </p>
-                <p className="mt-3 inline-block rounded-lg border border-[#0B1830]/20 bg-[#F5F8FC] px-3 py-1 font-mono text-xs font-bold tracking-widest text-[#0B1830]">
+                <p className="mt-3 inline-block rounded-lg border border-[#062B2A]/20 bg-[#F5F8F6] px-3 py-1 font-mono text-xs font-bold tracking-widest text-[#062B2A]">
                   {row.code}
                 </p>
-                <p className="mt-3 text-xs text-[#64748B]">
+                <p className="mt-3 text-xs text-[#546C68]">
                   {row.retailer_id ? 'Selected store only. ' : ''}
                   {row.valid_until
                     ? `Valid until ${new Date(row.valid_until).toLocaleDateString('en-IN')}. `

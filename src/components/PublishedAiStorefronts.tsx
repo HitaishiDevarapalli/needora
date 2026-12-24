@@ -49,24 +49,24 @@ export default function PublishedAiStorefronts() {
   return (
     <section
       aria-label="Published storefronts"
-      className="border-b border-[rgba(11, 24, 48,0.16)] bg-[#EAEFFA] py-14 sm:py-16"
+      className="border-b border-[rgba(6,43,42,0.16)] bg-[#E3F1EC] py-14 sm:py-16"
     >
       <div className="premium-container space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-1.5">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#2563EB]">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#0B7268]">
               <Sparkles className="w-3.5 h-3.5" /> LIVE ON NEEDORA LANDING PAGE
             </span>
-            <h2 className="font-serif text-2xl sm:text-[36px] font-semibold leading-tight tracking-tight text-[#0B1830]">
+            <h2 className="font-serif text-2xl sm:text-[36px] font-semibold leading-tight tracking-tight text-[#062B2A]">
               Published Partner Storefronts
             </h2>
-            <p className="text-sm text-[#64748B]">
+            <p className="text-sm text-[#546C68]">
               Live storefronts created and published using the Needora AI Storefront Builder.
             </p>
           </div>
           <Link
             href="/shops"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B1830] hover:text-[#2563EB] transition-colors shrink-0"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#062B2A] hover:text-[#0B7268] transition-colors shrink-0"
           >
             Browse All Stores <ArrowUpRight className="w-4 h-4" />
           </Link>
@@ -88,7 +88,7 @@ export default function PublishedAiStorefronts() {
                   backgroundColor: tpl.surfaceBg,
                   borderColor: tpl.borderColor,
                 }}
-                className="rounded-3xl border overflow-hidden shadow-[0_14px_34px_-22px_rgba(11, 24, 48,0.2)] flex flex-col justify-between transition-all hover:-translate-y-1"
+                className="rounded-3xl border overflow-hidden shadow-[0_14px_34px_-22px_rgba(6,43,42,0.2)] flex flex-col justify-between transition-all hover:-translate-y-1"
               >
                 <div>
                   {/* Template Header Band */}

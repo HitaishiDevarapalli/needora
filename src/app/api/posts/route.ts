@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
-import { LOCAL_POSTS } from '@/lib/catalog/localCatalog';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,10 +11,10 @@ export async function GET(request: Request) {
   const limit = Math.max(1, Math.min(50, Number(params.get('limit')) || 10));
   const database = getSupabaseServiceClient();
   if (!database) {
-    const slice = LOCAL_POSTS.slice((page - 1) * limit, page * limit);
     return NextResponse.json({
-      data: slice,
-      pagination: { total: LOCAL_POSTS.length, page, limit, totalPages: Math.ceil(LOCAL_POSTS.length / limit) },
+      dbConnected: false,
+      data: [],
+      pagination: { total: 0, page, limit, totalPages: 0 },
     });
   }
   const { data, error, count } = await database.from('community_posts')
@@ -23,12 +22,12 @@ export async function GET(request: Request) {
     .eq('is_active', true).eq('moderation_status', 'approved').order('created_at', { ascending: false })
     .range((page - 1) * limit, page * limit - 1);
   if (error) return NextResponse.json({ error: 'Unable to load posts.' }, { status: 503 });
-  return NextResponse.json({ data: data.map(row => ({
-    id: row.id, businessId: '', businessName: row.author.full_name, authorName: row.author.full_name,
+  return NextResponse.json({ dbConnected: true, data: (data || []).map(row => ({
+    id: row.id, businessId: '', businessName: row.author?.full_name || 'Needora Member', authorName: row.author?.full_name || 'Needora Member',
     content: row.content, imageUrl: row.image_url, createdAt: row.created_at,
-    likes: row.likes.map((like: Record<string, any>) => like.user_id),
-    comments: row.comments.map((comment: Record<string, any>) => ({
-      id: comment.id, text: comment.comment_text, userName: comment.author.full_name, createdAt: comment.created_at,
+    likes: (row.likes || []).map((like: Record<string, any>) => like.user_id),
+    comments: (row.comments || []).map((comment: Record<string, any>) => ({
+      id: comment.id, text: comment.comment_text, userName: comment.author?.full_name || 'Member', createdAt: comment.created_at,
     })),
   })), pagination: { total: count, page, limit, totalPages: Math.ceil((count || 0) / limit) } });
 }
@@ -37,7 +36,8 @@ export async function POST(request: Request) {
   const session = await getServerUnifiedSession();
   if (!session) return NextResponse.json({ error: 'Sign in to publish a post.' }, { status: 401 });
   const parsed = z.object({
-    content: z.string().trim().min(1).max(5000), imageUrl: z.string().url().max(2000).optional(),
+    content: z.string().trim().min(1).max(5000),
+    imageUrl: z.string().trim().regex(/^https:\/\/[^\s/$.?#].[^\s]*$/i, 'Provide a valid HTTPS image URL.').max(2000).optional(),
   }).safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: 'Provide post content and a valid uploaded image URL.' }, { status: 400 });
   const database = getSupabaseServiceClient();

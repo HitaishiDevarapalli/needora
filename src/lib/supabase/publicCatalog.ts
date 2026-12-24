@@ -3,6 +3,7 @@ import {z} from 'zod';
 import {getSupabaseServiceClient} from './server';
 import {publicAssetUrl} from './catalog';
 import {LOCAL_PRODUCTS,LOCAL_PROVIDERS,LOCAL_RETAILERS,LOCAL_SERVICES} from '@/lib/catalog/localCatalog';
+import {previewCatalogAllowed} from '@/lib/catalog/previewGate';
 
 export type PublicListingKind='product'|'service'|'business'|'provider';
 export function identifierColumn(value:string){
@@ -13,6 +14,7 @@ export async function loadPublicListing(kind:PublicListingKind,identifier:string
  const column=identifierColumn(identifier);if(!column)return null;
  const database=getSupabaseServiceClient();
  if(!database){
+  if(!previewCatalogAllowed())throw new Error('The directory is temporarily unavailable.');
   if(kind==='product'){
    const row=LOCAL_PRODUCTS.find(item=>item[column]===identifier);if(!row)return null;
    const shop=LOCAL_RETAILERS.find(item=>item.id===row.retailer_id)||LOCAL_RETAILERS[0];

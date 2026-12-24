@@ -5,10 +5,12 @@ import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import {changeAppointment} from '@/lib/supabase/appointments';
 import { createPreviewAppointment, getPreviewAppointments, updatePreviewAppointment } from '@/lib/catalog/previewStore';
 import { isValidPersonName } from '@/lib/trValidation';
+import { directoryUnavailable, previewCatalogAllowed } from '@/lib/catalog/previewGate';
 
 export async function GET() {
   const database = getSupabaseServiceClient();
   if (!database) {
+    if (!previewCatalogAllowed()) return directoryUnavailable();
     return NextResponse.json({ appointments: getPreviewAppointments(), previewMode: true });
   }
   const session = await getServerUnifiedSession();
@@ -21,6 +23,7 @@ export async function GET() {
 export async function POST(request: Request) {
   const database = getSupabaseServiceClient();
   if (!database) {
+    if (!previewCatalogAllowed()) return directoryUnavailable();
     const parsed = z.object({
       serviceId: z.string().uuid(),
       providerId: z.string().uuid().optional(),
@@ -41,6 +44,7 @@ export async function PATCH(request: Request) {
   if(!parsed.success)return NextResponse.json({error:'Select an appointment and valid action.'},{status:400});
   const database = getSupabaseServiceClient();
   if (!database) {
+    if (!previewCatalogAllowed()) return directoryUnavailable();
     const updated = updatePreviewAppointment(parsed.data.id, parsed.data.action, parsed.data);
     if (!updated) return NextResponse.json({ error: 'Appointment not found.' }, { status: 404 });
     return NextResponse.json({ success: true, appointment: updated });

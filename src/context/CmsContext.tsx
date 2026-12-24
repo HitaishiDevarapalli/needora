@@ -17,19 +17,30 @@ const CmsContext = createContext<CmsContextValue>({
   applyCmsThemeCss: () => {},
 });
 
+/** Colours saved by the previous default theme. They were never a merchant's choice, so they follow the new brand. */
+const PREVIOUS_DEFAULTS: Record<string, string> = {
+  '#0b1120': '#062B2A',
+  '#111827': '#0A3B39',
+  '#635bff': '#0B7268',
+  '#4f46e5': '#095A54',
+};
+const themeColor = (saved: string | undefined, fallback: string) =>
+  saved ? PREVIOUS_DEFAULTS[saved.toLowerCase()] || saved : fallback;
+
 const CMS_LOCAL_KEY = 'needora_published_cms_v4';
 
 export function CmsProvider({ children }: { children: React.ReactNode }) {
   const [cms, setCms] = useState<CmsPlatformState>(DEFAULT_CMS_STATE);
   const [isPreviewMode, setIsPreviewMode] = useState(false);
 
-  const applyCmsThemeCss = (_state: CmsPlatformState) => {
+  const applyCmsThemeCss = (state: CmsPlatformState) => {
     if (typeof document === 'undefined') return;
     const root = document.documentElement;
-    root.style.setProperty('--needora-navy', '#0B1830');
-    root.style.setProperty('--needora-navy-secondary', '#142C50');
-    root.style.setProperty('--needora-orange', '#2563EB');
-    root.style.setProperty('--needora-orange-hover', '#1D4ED8');
+    const t = state?.theme;
+    root.style.setProperty('--nd-midnight', themeColor(t?.primaryNavy, '#062B2A'));
+    root.style.setProperty('--nd-navy-surface', themeColor(t?.secondaryNavy, '#0A3B39'));
+    root.style.setProperty('--nd-electric', themeColor(t?.brandOrange, '#0B7268'));
+    root.style.setProperty('--nd-deep-indigo', themeColor(t?.orangeHover, '#095A54'));
   };
 
   const refreshCms = async () => {

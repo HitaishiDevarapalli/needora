@@ -4,6 +4,7 @@ import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { publicAssetUrl } from '@/lib/supabase/catalog';
 import { LOCAL_PROVIDERS, LOCAL_REELS, LOCAL_RETAILERS } from '@/lib/catalog/localCatalog';
+import { directoryUnavailable, previewCatalogAllowed } from '@/lib/catalog/previewGate';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,6 +42,7 @@ function isVisibleReelPreview(value: unknown): value is ReelPreviewRow {
 export async function GET(request: Request) {
   const database = getSupabaseServiceClient();
   if (!database) {
+    if (!previewCatalogAllowed()) return directoryUnavailable();
     const url = new URL(request.url);
     const merchantId = url.searchParams.get('merchantId');
     const list = merchantId
@@ -83,7 +85,7 @@ export async function GET(request: Request) {
     });
   }
   if(new URL(request.url).searchParams.get('preview')==='1'){
-    const select='id,product_id,caption,video_storage_path,thumbnail_storage_path,created_at,retailer:retailer_profiles(business_name,is_active,kyc_status),provider:service_provider_profiles(provider_name,is_active,approval_status)';
+    const select='id,product_id,retailer_id,provider_id,caption,video_storage_path,thumbnail_storage_path,created_at,retailer:retailer_profiles(business_name,is_active,kyc_status),provider:service_provider_profiles(provider_name,is_active,approval_status)';
     const reelQuery=()=>database.from('product_reels').select(select).eq('is_active',true).in('moderation_status',['approved','published']).order('created_at',{ascending:false}).limit(20);
     const [products,shops,services]=await Promise.all([
       reelQuery().not('product_id','is',null).not('retailer_id','is',null),
@@ -96,7 +98,7 @@ export async function GET(request: Request) {
       .sort((a,b)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime());
     return NextResponse.json({data:rows.map((row:Record<string,any>)=>({
       id:row.id,title:row.caption.split('\n')[0],merchantName:row.retailer?.business_name||row.provider?.provider_name,
-      productId:row.product_id||null,reelType:row.provider?'service':row.product_id?'product':'shop',
+      merchantId:row.retailer_id||row.provider_id,productId:row.product_id||null,reelType:row.provider?'service':row.product_id?'product':'shop',
       videoUrl:publicAssetUrl('reels-videos',row.video_storage_path),thumbnailUrl:publicAssetUrl('product-images',row.thumbnail_storage_path),
     }))});
   }
@@ -138,7 +140,7 @@ export async function POST(request: Request) {
   if (!session) return NextResponse.json({ error: 'Sign in to submit a reel.' }, { status: 401 });
   const parsed = z.object({
     title: z.string().trim().min(1), caption: z.string().trim().default(''),
-    videoUrl: z.string().url().refine(value => /^https?:\/\//.test(value)),
+    videoUrl: z.string().trim().regex(/^https:\/\/[^\s/$.?#].[^\s]*$/i, 'Provide a valid HTTPS video URL.'),
     thumbnailUrl: z.string().url().optional(), businessId: z.string().uuid().optional(),
     videoDurationSeconds: z.number().int().min(3).max(30).default(10),
   }).safeParse(await request.json().catch(() => null));

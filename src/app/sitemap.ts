@@ -1,14 +1,26 @@
 import type { MetadataRoute } from 'next';
+import { getSupabaseServiceClient } from '@/lib/supabase/server';
+import { DISCOVERY_CATEGORIES } from '@/lib/catalog/taxonomy';
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://needora-theta.vercel.app';
-  const routes = [
+export const dynamic = 'force-dynamic';
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://needora.in').replace(/\/$/, '');
+  const now = new Date();
+
+  const staticRoutes = [
     '',
     '/explore',
+    '/search',
+    '/categories',
     '/shops',
     '/products',
     '/services',
+    '/reels',
     '/videos',
+    '/experience',
+    '/dora',
+    '/locations',
     '/compare',
     '/offers',
     '/events',
@@ -21,10 +33,58 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/refund-policy',
   ];
 
-  return routes.map((route) => ({
+  const entries: MetadataRoute.Sitemap = staticRoutes.map((route) => ({
     url: `${baseUrl}${route}`,
-    lastModified: new Date(),
-    changeFrequency: route === '' ? 'daily' : 'weekly',
-    priority: route === '' ? 1.0 : 0.8,
+    lastModified: now,
+    changeFrequency: route === '' || route === '/search' ? 'daily' : 'weekly',
+    priority: route === '' ? 1.0 : route === '/explore' || route === '/search' ? 0.9 : 0.75,
   }));
+
+  for (const cat of DISCOVERY_CATEGORIES) {
+    entries.push({
+      url: `${baseUrl}/categories/${cat.slug}`,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.7,
+    });
+  }
+
+  const db = getSupabaseServiceClient();
+  if (db) {
+    try {
+      const [bizRes, prodRes, svcRes] = await Promise.all([
+        db.from('retailer_profiles').select('id,slug,updated_at').eq('kyc_status', 'approved').eq('is_active', true).limit(200),
+        db.from('products').select('id,slug,updated_at').eq('moderation_status', 'approved').eq('is_available', true).limit(200),
+        db.from('services').select('id,slug,updated_at').eq('is_active', true).limit(200),
+      ]);
+      for (const b of (bizRes.data as any[]) || []) {
+        entries.push({
+          url: `${baseUrl}/businesses/${b.slug || b.id}`,
+          lastModified: b.updated_at ? new Date(b.updated_at) : now,
+          changeFrequency: 'daily',
+          priority: 0.85,
+        });
+      }
+      for (const p of (prodRes.data as any[]) || []) {
+        entries.push({
+          url: `${baseUrl}/products/${p.slug || p.id}`,
+          lastModified: p.updated_at ? new Date(p.updated_at) : now,
+          changeFrequency: 'daily',
+          priority: 0.8,
+        });
+      }
+      for (const s of (svcRes.data as any[]) || []) {
+        entries.push({
+          url: `${baseUrl}/services/${s.slug || s.id}`,
+          lastModified: s.updated_at ? new Date(s.updated_at) : now,
+          changeFrequency: 'weekly',
+          priority: 0.8,
+        });
+      }
+    } catch {
+      // Fallback safely to static + taxonomy sitemap when DB is unreachable
+    }
+  }
+
+  return entries;
 }

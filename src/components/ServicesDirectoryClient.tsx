@@ -113,7 +113,11 @@ export default function ServicesDirectoryClient() {
         </div>
       )}
 
-      {dbConnected === false && <p role="alert" className="mb-5 text-blue-700">Unable to load current services. Please try again.</p>}
+      {dbConnected === false && (
+        <div role="status" className="mb-5 rounded-xl border border-[#DAE5E1] bg-[#E3F1EC]/70 px-4 py-3 text-sm font-medium text-[#2C4643]">
+          Live service database is not configured in this environment. Connect Supabase credentials to browse active specialists.
+        </div>
+      )}
       {/* Breadcrumb & Title */}
       <div className="mb-6">
         <div className="flex items-center gap-3 mb-3">
@@ -130,17 +134,17 @@ export default function ServicesDirectoryClient() {
             <span className="text-slate-800 font-semibold">Services</span>
           </nav>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+        <h1 className="text-3xl sm:text-4xl font-bold text-[#0C2422] tracking-tight">
           Explore All Local Services
         </h1>
-        <p className="text-sm sm:text-base text-[#6A7996] mt-2 max-w-2xl">
+        <p className="text-sm sm:text-base text-[#546C68] mt-2 max-w-2xl">
           Verified service specialists across Nidamanuru, Vijayawada &amp; Ramavarapadu. Direct doorstep payment after inspection.
         </p>
       </div>
 
       {/* Mandatory Disclosure Notice */}
-      <div className="mb-6 flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-xs font-semibold text-blue-900">
-        <AlertTriangle className="h-4 w-4 shrink-0 text-blue-600" />
+      <div className="mb-6 flex items-center gap-2 rounded-xl border border-[#DAE5E1] bg-[#E3F1EC] px-4 py-3 text-xs font-semibold text-[#0C2422]">
+        <AlertTriangle className="h-4 w-4 shrink-0 text-[#0B7268]" />
         <span>{MANDATORY_INSPECTION_DISCLOSURE}</span>
       </div>
 
@@ -152,8 +156,8 @@ export default function ServicesDirectoryClient() {
           onClick={() => setSelectedSlug('all')}
           className={`px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 cursor-pointer ${
             selectedSlug === 'all'
-              ? 'bg-brand-500 text-white'
-              : 'bg-white border border-slate-200 text-navy-800'
+              ? 'bg-[#0B7268] text-white'
+              : 'bg-white border border-[#DAE5E1] text-[#0C2422]'
           }`}
         >
           All Services
@@ -165,8 +169,8 @@ export default function ServicesDirectoryClient() {
             onClick={() => setSelectedSlug(cat.slug)}
             className={`px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-colors cursor-pointer ${
               selectedSlug === cat.slug
-                ? 'bg-brand-500 text-white'
-                : 'bg-white border border-slate-200 text-navy-800 hover:border-brand-500 hover:text-brand-600'
+                ? 'bg-[#0B7268] text-white'
+                : 'bg-white border border-[#DAE5E1] text-[#0C2422] hover:border-[#0B7268] hover:text-[#095A54]'
             }`}
           >
             {cat.name}
@@ -199,7 +203,7 @@ export default function ServicesDirectoryClient() {
                   <div className="min-w-0">
                     <div className="flex items-center gap-1">
                       <h3 className="text-sm font-bold text-navy-900 truncate">{expert.name}</h3>
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#0B1830]0 shrink-0" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#1FB592] shrink-0" />
                     </div>
                     <p className="text-[11px] font-medium text-brand-600 truncate">{expert.role}</p>
                     <div className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1">
@@ -294,11 +298,13 @@ export default function ServicesDirectoryClient() {
                   {serv.badge}
                 </span>
               )}
-              <div className="absolute bottom-3 right-3 bg-slate-900/80 backdrop-blur-xs text-white text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
-                <Star className="w-3.5 h-3.5 fill-blue-400 text-blue-400" />
-                <span>{serv.rating}</span>
-                <span className="text-slate-400 font-normal">({serv.reviewCount})</span>
-              </div>
+              {serv.rating !== null && (
+                <div className="absolute bottom-3 right-3 bg-[#062B2A]/85 backdrop-blur-xs text-white text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
+                  <Star className="w-3.5 h-3.5 fill-[#1FB592] text-[#1FB592]" />
+                  <span>{serv.rating}</span>
+                  <span className="text-slate-300 font-normal">({serv.reviewCount})</span>
+                </div>
+              )}
             </div>
 
             <div className="p-5 flex flex-col flex-1 justify-between">

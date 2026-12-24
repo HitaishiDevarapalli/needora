@@ -76,7 +76,7 @@ class SceneErrorBoundary extends React.Component<
       return (
         <div
           data-scene-fallback="true"
-          className="absolute inset-0 grid place-items-center p-12 text-center text-xs text-[#EAF3FF]"
+          className="absolute inset-0 grid place-items-center p-12 text-center text-xs text-[#E3F1EC]"
         >
           <span>
             3D viewing is unavailable on this device.
@@ -313,15 +313,15 @@ function CityBoard({ stage, reducedMotion }: { stage: number; reducedMotion: boo
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.001, 0.65]}>
         <planeGeometry args={[6.5, 0.4]} />
-        <meshStandardMaterial color="#0B1830" roughness={0.7} />
+        <meshStandardMaterial color="#062B2A" roughness={0.7} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.002, -0.85]}>
         <planeGeometry args={[6.5, 0.4]} />
-        <meshStandardMaterial color="#0B1830" roughness={0.7} />
+        <meshStandardMaterial color="#062B2A" roughness={0.7} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.003, 0]}>
         <planeGeometry args={[0.38, 5]} />
-        <meshStandardMaterial color="#0B1830" roughness={0.7} />
+        <meshStandardMaterial color="#062B2A" roughness={0.7} />
       </mesh>
       {[-3, -2.3, -1.6, -0.9, 0.9, 1.6, 2.3, 3].map((x) => (
         <group key={x}>
@@ -399,7 +399,7 @@ function PhoneScreen({ stage, query }: { stage: number; query: string }) {
       x: number,
       y: number,
       size: number,
-      color = '#0B1830',
+      color = '#062B2A',
       weight = 500
     ) => {
       ctx.fillStyle = color;
@@ -409,12 +409,12 @@ function PhoneScreen({ stage, query }: { stage: number; query: string }) {
 
     ctx.clearRect(0, 0, 540, 1100);
     const gradient = ctx.createLinearGradient(0, 0, 540, 1100);
-    gradient.addColorStop(0, '#EAF3FF');
+    gradient.addColorStop(0, '#E3F1EC');
     gradient.addColorStop(1, '#CED7E8');
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, 540, 1100);
 
-    ctx.fillStyle = '#0B1830';
+    ctx.fillStyle = '#062B2A';
     ctx.beginPath();
     ctx.arc(65, 130, 13, 0, 2 * Math.PI);
     ctx.fill();
@@ -423,37 +423,37 @@ function PhoneScreen({ stage, query }: { stage: number; query: string }) {
     ctx.lineTo(65, 155);
     ctx.lineTo(76, 138);
     ctx.fill();
-    ctx.fillStyle = '#EAF3FF';
+    ctx.fillStyle = '#E3F1EC';
     ctx.beginPath();
     ctx.arc(65, 128, 5, 0, 2 * Math.PI);
     ctx.fill();
 
-    drawText('needora', 90, 145, 44, '#0B1830', 700);
-    drawText('YOUR NEIGHBOURHOOD, CONNECTED', 50, 250, 12, '#0D3076', 600);
+    drawText('needora', 90, 145, 44, '#062B2A', 700);
+    drawText('YOUR NEIGHBOURHOOD, CONNECTED', 50, 250, 12, '#095A54', 600);
 
     if (stage === 5) {
-      drawText('A local connection.', 48, 330, 53, '#0B1830', 600);
-      drawText('Ready for you.', 48, 390, 53, '#0B1830', 600);
+      drawText('A local connection.', 48, 330, 53, '#062B2A', 600);
+      drawText('Ready for you.', 48, 390, 53, '#062B2A', 600);
       roundBox(38, 480, 464, 205, 28, '#ffffff');
-      drawText('A local match to explore', 65, 535, 25, '#0B1830', 700);
+      drawText('A local match to explore', 65, 535, 25, '#062B2A', 700);
       drawText('AC repair service near you', 65, 585, 24);
-      drawText('Compare details. Connect directly.', 65, 635, 18, '#0D3076');
+      drawText('Compare details. Connect directly.', 65, 635, 18, '#095A54');
     } else {
-      drawText('What do you', 48, 330, 59, '#0B1830', 600);
-      drawText('need today?', 48, 395, 59, '#0B1830', 600);
+      drawText('What do you', 48, 330, 59, '#062B2A', 600);
+      drawText('need today?', 48, 395, 59, '#062B2A', 600);
       roundBox(38, 470, 464, 104, 23, '#ffffff');
       drawText(query + (query.length < 9 ? '|' : ''), 70, 532, 29);
       drawText('→', 435, 532, 30);
       ['Shops', 'Services', 'Nearby'].forEach((label, idx) => {
         const x = 40 + 163 * idx;
-        roundBox(x, 645, 137, 135, 22, '#EAF3FF');
+        roundBox(x, 645, 137, 135, 22, '#E3F1EC');
         drawText(['⌂', '✧', '⌖'][idx], x + 51, 700, 32);
         drawText(label, x + 25, 745, 22);
       });
       [0, 1, 2].forEach((idx) => roundBox(45, 845 + 22 * idx, 440 - 85 * idx, 10, 5, '#BFC7D6'));
     }
 
-    drawText('A LITTLE MORE LOCAL', 143, 1035, 16, '#0D3076', 500);
+    drawText('A LITTLE MORE LOCAL', 143, 1035, 16, '#095A54', 500);
     if (matRef.current?.map) {
       matRef.current.map.needsUpdate = true;
     }
@@ -635,8 +635,8 @@ function WalkthroughWorld({
 
   return (
     <>
-      <color attach="background" args={['#0B1830']} />
-      <fog attach="fog" args={['#0B1830', 12, 22]} />
+      <color attach="background" args={['#062B2A']} />
+      <fog attach="fog" args={['#062B2A', 12, 22]} />
       <ambientLight intensity={0.65} />
       <directionalLight
         position={[3, 7, 5]}
@@ -696,7 +696,7 @@ function WalkthroughWorld({
       </points>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.55, 0]} receiveShadow>
         <planeGeometry args={[80, 80]} />
-        <meshStandardMaterial color="#0B1830" roughness={0.4} metalness={0.25} />
+        <meshStandardMaterial color="#062B2A" roughness={0.4} metalness={0.25} />
       </mesh>
     </>
   );
@@ -721,7 +721,7 @@ export default function TechnicalSlideshowScene({
         fallback={
           <div
             data-scene-fallback="true"
-            className="grid h-full w-full place-items-center p-10 text-center text-xs text-[#EAF3FF]"
+            className="grid h-full w-full place-items-center p-10 text-center text-xs text-[#E3F1EC]"
           >
             Explore the journey with the scene controls below.
           </div>

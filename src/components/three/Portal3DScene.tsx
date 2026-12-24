@@ -90,12 +90,12 @@ export default function Portal3DScene({ accent = 'emerald', className = '' }: Po
 
     const palette =
       accent === 'mint'
-        ? { main: '#EAF3FF', glow: '#4174D9', rim: '#EAF3FF' }
+        ? { main: '#EEF0FF', glow: '#4174D9', rim: '#EEF0FF' }
         : accent === 'teal'
-          ? { main: '#EAF3FF', glow: '#2563EB', rim: '#AAC3F4' }
+          ? { main: '#EEF0FF', glow: '#635BFF', rim: '#AAC3F4' }
           : { main: '#82A6ED', glow: '#3C6DCF', rim: '#C8D9FA' };
 
-    scene.add(new THREE.AmbientLight('#EAF3FF', 0.5));
+    scene.add(new THREE.AmbientLight('#EEF0FF', 0.5));
     const key = new THREE.DirectionalLight('#EBF2FF', 1.45);
     key.position.set(3, 5, 4);
     const rim = new THREE.PointLight(palette.glow, 2.6, 12);
@@ -143,7 +143,7 @@ export default function Portal3DScene({ accent = 'emerald', className = '' }: Po
     const cubeGeo = new THREE.BoxGeometry(0.24, 0.24, 0.24);
     const cubeMat = new THREE.MeshPhysicalMaterial({
       color: '#1e3f78',
-      emissive: '#0B1830',
+      emissive: '#0B1120',
       emissiveIntensity: 0.5,
       metalness: 0.55,
       roughness: 0.16,

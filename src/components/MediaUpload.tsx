@@ -56,11 +56,11 @@ export default function MediaUpload({
 
   return (
     <div className="space-y-1.5">
-      <div className="text-xs font-semibold text-[#142C50] flex items-center gap-1.5">
+      <div className="text-xs font-semibold text-[#0A3B39] flex items-center gap-1.5">
         {purpose === 'kyc' ? (
-          <ShieldCheck className="w-3.5 h-3.5 text-[#0B1830]" />
+          <ShieldCheck className="w-3.5 h-3.5 text-[#062B2A]" />
         ) : (
-          <ImageIcon className="w-3.5 h-3.5 text-[#0B1830]" />
+          <ImageIcon className="w-3.5 h-3.5 text-[#062B2A]" />
         )}
         <span>{title}</span>
       </div>
@@ -69,12 +69,12 @@ export default function MediaUpload({
         htmlFor={inputId}
         className={`flex items-center justify-between gap-3 rounded-xl border border-dashed px-3.5 py-2.5 text-xs transition cursor-pointer ${
           busy
-            ? 'border-[#0B1830]/40 bg-[#F5F8FC] opacity-80'
+            ? 'border-[#062B2A]/40 bg-[#F5F8F6] opacity-80'
             : error
               ? 'border-[#96ABD6] bg-[#F1F5FD] hover:bg-[#ECF1FA]'
               : success
                 ? 'border-[#96A1B8] bg-[#EAEEF5] hover:bg-[#E0E5EF]'
-                : 'border-[#C1C7D3] bg-white hover:border-[#0B1830] hover:bg-[#F5F8FC]'
+                : 'border-[#C1C7D3] bg-white hover:border-[#062B2A] hover:bg-[#F5F8F6]'
         }`}
       >
         <input
@@ -92,38 +92,38 @@ export default function MediaUpload({
 
         <div className="flex items-center gap-2.5 min-w-0">
           {busy ? (
-            <Loader2 className="w-4 h-4 animate-spin text-[#0B1830] shrink-0" />
+            <Loader2 className="w-4 h-4 animate-spin text-[#062B2A] shrink-0" />
           ) : success ? (
-            <CheckCircle2 className="w-4 h-4 text-[#0B1830] shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-[#062B2A] shrink-0" />
           ) : error ? (
             <XCircle className="w-4 h-4 text-[#2663DC] shrink-0" />
           ) : purpose === 'kyc' ? (
-            <FileText className="w-4 h-4 text-[#64748B] shrink-0" />
+            <FileText className="w-4 h-4 text-[#546C68] shrink-0" />
           ) : (
-            <UploadCloud className="w-4 h-4 text-[#64748B] shrink-0" />
+            <UploadCloud className="w-4 h-4 text-[#546C68] shrink-0" />
           )}
 
           <div className="min-w-0">
-            <div className="font-semibold text-[#142C50] truncate">
+            <div className="font-semibold text-[#0A3B39] truncate">
               {busy
                 ? `Uploading ${fileName}…`
                 : fileName && success
                   ? fileName
                   : 'Choose file to upload'}
             </div>
-            <div className="text-[11px] text-[#64748B]">
+            <div className="text-[11px] text-[#546C68]">
               {purpose === 'kyc' ? 'PDF, JPG, PNG, WebP · up to 10 MB' : 'JPG, PNG, WebP · up to 10 MB'}
             </div>
           </div>
         </div>
 
-        <span className="shrink-0 rounded-lg bg-[#0B1830] px-2.5 py-1 text-[11px] font-semibold text-white">
+        <span className="shrink-0 rounded-lg bg-[#062B2A] px-2.5 py-1 text-[11px] font-semibold text-white">
           {success ? 'Replace' : 'Browse'}
         </span>
       </label>
 
       {success && (
-        <div role="status" className="flex items-center justify-between gap-2 text-[11px] font-medium text-[#0B1830]">
+        <div role="status" className="flex items-center justify-between gap-2 text-[11px] font-medium text-[#062B2A]">
           <span>
             {purpose === 'kyc'
               ? 'Saved privately. Only you and authorized reviewers can open it.'

@@ -69,13 +69,13 @@ export default function ProfileNotificationsPage() {
   return <ProfileSubpageShell title="Notifications" subtitle="Your appointment updates, quotes and account notices." error={error} loading={loading}>
     <div className="mb-4 flex flex-wrap items-center gap-2">
       <button onClick={() => void read()} className="rounded-lg border px-4 py-2 text-sm">Mark all as read</button>
-      <button type="button" onClick={() => void enablePush()} className="rounded-lg bg-[#0B1830] px-4 py-2 text-sm font-semibold text-white">
+      <button type="button" onClick={() => void enablePush()} className="rounded-lg bg-[#062B2A] px-4 py-2 text-sm font-semibold text-white">
         Enable browser push
       </button>
-      <span className="text-xs text-[#64748B]">{pushStatus}</span>
+      <span className="text-xs text-[#546C68]">{pushStatus}</span>
     </div>
     {!loading && !notices.length && <p>No notifications yet.</p>}
-    <div className="space-y-3">{notices.map(notice => <article key={notice.id} className={`rounded-xl border p-4 ${notice.read ? '' : 'bg-[#EAF3FF]'}`}>
+    <div className="space-y-3">{notices.map(notice => <article key={notice.id} className={`rounded-xl border p-4 ${notice.read ? '' : 'bg-[#E3F1EC]'}`}>
       <p className="font-bold">{notice.title}</p><p className="text-sm">{notice.message}</p>
       <p className="mt-2 text-xs text-slate-500">{new Date(notice.createdAt).toLocaleString()}</p>
       {!notice.read && <button className="mt-2 text-sm underline" onClick={() => void read(notice.id)}>Mark read</button>}

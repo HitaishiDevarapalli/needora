@@ -56,7 +56,7 @@ export default function WelcomePage() {
 
       <section className="mx-auto flex max-w-5xl flex-1 flex-col justify-center px-6 py-16">
         <div className="rounded-3xl border border-slate-200 bg-white p-8 md:p-12 shadow-sm">
-          <div className="inline-flex items-center gap-2 rounded-full bg-[#EAF3FF] px-3.5 py-1.5 text-xs font-semibold text-[#1D4ED8] border border-blue-200">
+          <div className="inline-flex items-center gap-2 rounded-full bg-[#E3F1EC] px-3.5 py-1.5 text-xs font-semibold text-[#095A54] border border-blue-200">
             <MapPin className="h-3.5 w-3.5" />
             Nidamanuru, Vijayawada &amp; Ramavarapadu Hyperlocal Network
           </div>

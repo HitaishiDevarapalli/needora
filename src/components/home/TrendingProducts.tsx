@@ -1,0 +1,57 @@
+'use client';
+
+import Link from 'next/link';
+import { MessageCircle, Send } from 'lucide-react';
+import { whatsappHref } from './hooks';
+import type { EnquiryTarget } from './EnquiryDialog';
+import styles from './Home.module.css';
+
+const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+
+export default function TrendingProducts({ products, onEnquire }: { products: Record<string, any>[]; onEnquire: (target: EnquiryTarget) => void }) {
+  if (!products.length) return null;
+  return (
+    <section className={styles.section} aria-labelledby="products-title">
+      <div className={styles.heading}>
+        <div>
+          <h2 id="products-title">On the shelves right now</h2>
+          <p>Newest stock from nearby shops, at the shop’s own price.</p>
+        </div>
+        <Link href="/products">All products</Link>
+      </div>
+      <div className={styles.shelf}>
+        {products.slice(0, 10).map((p) => {
+          const href = `/products/${p.slug || p.id}`;
+          const price = Number(p.price);
+          const mrp = Number(p.originalPrice);
+          const off = mrp > price && price > 0 ? Math.round((1 - price / mrp) * 100) : 0;
+          const whatsapp = p.sample ? null : whatsappHref(p.shopPhone, `Hello ${p.shopName}, is "${p.name}" available? I found it on Needora.`);
+          return (
+            <article key={p.id} className={styles.product}>
+              <Link href={href} className={styles.productPhoto} tabIndex={-1} aria-hidden="true">
+                <img src={p.image || '/images/categories/local.webp'} alt="" loading="lazy" className={p.image ? undefined : styles.artFallback} />
+                {off > 0 && <span className={styles.off}>{off}% off</span>}
+                {p.sample && <span className={styles.sample}>Sample</span>}
+              </Link>
+              <h3><Link href={href}>{p.name}</Link></h3>
+              <p className={styles.productShop}>{p.shopName}</p>
+              <p className={styles.price}>
+                {price > 0 ? rupees.format(price) : 'Ask for price'}
+                {off > 0 && <s>{rupees.format(mrp)}</s>}
+              </p>
+              <p className={styles.stock} data-in={p.availabilityStatus === 'available'}>
+                {p.availabilityStatus === 'available' ? 'In stock' : 'Out of stock'}
+              </p>
+              <div className={styles.cardActions}>
+                <button type="button" disabled={!p.shopId} onClick={() => onEnquire({ businessId: p.shopId, businessName: p.shopName, about: p.name, sample: p.sample })}>
+                  <Send size={15} /> Enquire
+                </button>
+                {whatsapp && <a href={whatsapp} target="_blank" rel="noreferrer" aria-label={`Ask about ${p.name} on WhatsApp`}><MessageCircle size={16} /></a>}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

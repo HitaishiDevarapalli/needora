@@ -71,40 +71,44 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const { PrismaClient } = await import('@prisma/client');
-    const db = new PrismaClient();
-    try {
-      const duplicate = await db.$transaction(async (transaction) => {
-        const inserted = await transaction.$queryRaw<Array<{ id: string }>>`
-          INSERT INTO public.payment_webhook_events(razorpay_event_id,event_type,payload,signature_verified)
-          VALUES(${eventId},${eventType},${JSON.stringify(payload)}::jsonb,true)
-          ON CONFLICT(razorpay_event_id) DO NOTHING RETURNING id
-        `;
-        if (!inserted.length) return true;
+    const { getSql } = await import('@/lib/supabase/transactions');
+    const db = getSql();
+    const duplicate = await db.$transaction(async (transaction) => {
+      const inserted = await transaction.$queryRaw<Array<{ id: string }>>`
+        INSERT INTO public.payment_webhook_events(razorpay_event_id,event_type,payload,signature_verified)
+        VALUES(${eventId},${eventType},${JSON.stringify(payload)}::jsonb,true)
+        ON CONFLICT(razorpay_event_id) DO NOTHING RETURNING id
+      `;
+      if (!inserted.length) return true;
 
-        const entity = eventPayload?.subscription?.entity;
-        const mappedStatus = SUB_EVENT_STATUS_MAP[eventType];
-        if (entity?.id && mappedStatus) {
-          const periodStart = entity.current_start ? new Date(entity.current_start * 1000) : null;
-          const periodEnd = entity.current_end ? new Date(entity.current_end * 1000) : null;
-          const endedAt = entity.ended_at ? new Date(entity.ended_at * 1000) : null;
-          await transaction.$executeRaw`
-            UPDATE public.subscriptions
-            SET status=${mappedStatus},
-                current_period_start=COALESCE(${periodStart}::timestamptz, current_period_start),
-                current_period_end=COALESCE(${periodEnd}::timestamptz, current_period_end),
-                cancelled_at=CASE WHEN ${mappedStatus}='cancelled' THEN COALESCE(cancelled_at, now()) ELSE cancelled_at END,
-                ended_at=COALESCE(${endedAt}::timestamptz, ended_at),
-                updated_at=now()
-            WHERE razorpay_subscription_id=${entity.id}
-          `;
-        }
-        return false;
-      }, { maxWait: 15000, timeout: 30000 });
-      return NextResponse.json({ ok: true, duplicate, eventType, eventId });
-    } finally {
-      await db.$disconnect();
-    }
+      const entity = eventPayload?.subscription?.entity;
+      const mappedStatus = SUB_EVENT_STATUS_MAP[eventType];
+      if (entity?.id && mappedStatus) {
+        const periodStart = entity.current_start ? new Date(entity.current_start * 1000) : null;
+        const periodEnd = entity.current_end ? new Date(entity.current_end * 1000) : null;
+        const endedAt = entity.ended_at ? new Date(entity.ended_at * 1000) : null;
+        await transaction.$executeRaw`
+          UPDATE public.subscriptions
+          SET status=${mappedStatus},
+              current_period_start=CASE
+                WHEN ${periodStart}::timestamptz IS NOT NULL AND (current_period_start IS NULL OR ${periodStart}::timestamptz >= current_period_start)
+                  THEN ${periodStart}::timestamptz
+                ELSE current_period_start
+              END,
+              current_period_end=CASE
+                WHEN ${periodEnd}::timestamptz IS NOT NULL AND (current_period_end IS NULL OR ${periodEnd}::timestamptz >= current_period_end)
+                  THEN ${periodEnd}::timestamptz
+                ELSE current_period_end
+              END,
+              cancelled_at=CASE WHEN ${mappedStatus}='cancelled' THEN COALESCE(cancelled_at, now()) ELSE cancelled_at END,
+              ended_at=COALESCE(${endedAt}::timestamptz, ended_at),
+              updated_at=now()
+          WHERE razorpay_subscription_id=${entity.id}
+        `;
+      }
+      return false;
+    }, { maxWait: 15000, timeout: 30000 });
+    return NextResponse.json({ ok: true, duplicate, eventType, eventId });
   } catch {
     return NextResponse.json({ error: 'Unable to persist the verified webhook.' }, { status: 503 });
   }

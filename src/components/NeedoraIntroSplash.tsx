@@ -64,7 +64,7 @@ export default function NeedoraIntroSplash() {
     <div
       role="dialog"
       aria-label="Needora intro animation"
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#FAF3E3]"
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#062B2A]"
       style={{
         transform: lifting ? 'translateY(-100%)' : 'translateY(0)',
         transition: 'transform 850ms cubic-bezier(0.76, 0, 0.24, 1)',
@@ -85,7 +85,7 @@ export default function NeedoraIntroSplash() {
       <button
         type="button"
         onClick={dismiss}
-        className="fixed right-5 top-5 z-10 rounded-full border border-[#584632]/20 bg-[#FFFDF9]/85 px-4 py-2 text-xs font-semibold text-[#392316] shadow-sm backdrop-blur-md transition hover:bg-[#584632] hover:text-white cursor-pointer"
+        className="fixed right-5 top-5 z-10 rounded-full border border-white/20 bg-[#0A3B39]/85 px-4 py-2 text-xs font-semibold text-[#F5F8F6] shadow-lg backdrop-blur-md transition hover:border-[#0B7268] hover:bg-[#0B7268] hover:text-white cursor-pointer"
       >
         Skip
       </button>

@@ -5,6 +5,7 @@ import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { mapEnquiry, ownedMerchantIds, canManageEnquiries } from '@/lib/supabase/enquiries';
 import { createPreviewEnquiry, getPreviewEnquiries } from '@/lib/catalog/previewStore';
 import { isValidPersonName } from '@/lib/trValidation';
+import { directoryUnavailable, previewCatalogAllowed } from '@/lib/catalog/previewGate';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,6 +14,7 @@ export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
   const businessId = params.get('businessId');
   if (!database) {
+    if (!previewCatalogAllowed()) return directoryUnavailable();
     const list = getPreviewEnquiries();
     const filtered = businessId ? list.filter((e) => e.businessId === businessId) : list;
     return NextResponse.json({ data: filtered, previewMode: true });
@@ -50,6 +52,7 @@ export async function POST(request: Request) {
   const body = parsed.data;
   const database = getSupabaseServiceClient();
   if (!database) {
+    if (!previewCatalogAllowed()) return directoryUnavailable();
     const enquiry = createPreviewEnquiry({
       businessId: body.businessId,
       requirement: body.requirement,

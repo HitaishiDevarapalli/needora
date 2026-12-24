@@ -3,7 +3,7 @@ import { PrismaClient, type Prisma } from '@prisma/client';
 // Use PostgreSQL transactions over Supabase's pooler without Prisma model mappings.
 const state = globalThis as unknown as { needoraSql?: PrismaClient };
 
-function getSql(): PrismaClient {
+export function getSql(): PrismaClient {
   if (state.needoraSql) return state.needoraSql;
   const rawUrl = process.env.DATABASE_URL;
   if (!rawUrl) {

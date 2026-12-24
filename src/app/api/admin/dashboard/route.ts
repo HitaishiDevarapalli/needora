@@ -3,246 +3,29 @@ import { getServerAdminSession } from '@/lib/admin/session';
 import { canAccessModule, type AdminModuleId } from '@/lib/admin/rbac';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { mapProduct, mapReel } from '@/lib/supabase/catalog';
-import {
-  LOCAL_CATEGORIES,
-  LOCAL_EVENTS,
-  LOCAL_PRODUCTS,
-  LOCAL_PROMOTIONS,
-  LOCAL_PROVIDERS,
-  LOCAL_REELS,
-  LOCAL_RETAILERS,
-} from '@/lib/catalog/localCatalog';
-import { getPreviewEnquiries, getPreviewOrders } from '@/lib/catalog/previewStore';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request) {
-  const database = getSupabaseServiceClient();
-  if (!database) {
-    const nowIso = new Date().toISOString();
-    const retailers = LOCAL_RETAILERS.map((r, idx) => ({
-      id: r.id,
-      businessId: r.id,
-      businessName: r.business_name,
-      name: r.business_name,
-      ownerName: r.business_name,
-      ownerEmail: `partner${idx + 1}@needora.in`,
-      ownerPhone: r.contact_phone,
-      email: `partner${idx + 1}@needora.in`,
-      address: r.address_line,
-      category: r.primary_category,
-      city: r.city,
-      gstin: `37AABCN482${idx}D1Z5`,
-      verified: true,
-      status: 'active',
-      kycStatus: 'approved',
-      documentType: 'Retailer KYC',
-      kycDocumentPath: r.cover_image_url,
-      documentUrl: r.cover_image_url,
-      productsCount: LOCAL_PRODUCTS.filter((p) => p.retailer_id === r.id).length,
-      enquiriesCount: 2,
-      latitude: r.latitude,
-      longitude: r.longitude,
-      createdAt: nowIso,
-    }));
-    const providers = LOCAL_PROVIDERS.map((p, idx) => ({
-      id: p.id,
-      businessId: p.id,
-      providerName: p.provider_name,
-      businessName: p.provider_name,
-      serviceName: p.skills[0] || p.primary_category,
-      contactPerson: p.provider_name,
-      address: p.workshop_address,
-      locality: p.service_localities[0] || p.city,
-      category: p.primary_category,
-      city: p.city,
-      phone: p.contact_phone,
-      email: `service${idx + 1}@needora.in`,
-      verified: true,
-      status: 'active',
-      kycStatus: 'active',
-      kycDocumentPath: p.profile_image_url,
-      documentUrl: p.profile_image_url,
-      reviewsCount: 12,
-      enquiriesCount: 4,
-      latitude: p.latitude,
-      longitude: p.longitude,
-      createdAt: nowIso,
-    }));
-    const products = LOCAL_PRODUCTS.map((row) => ({
-      ...mapProduct(row),
-      price: Number(row.base_price),
-      listingStatus: 'published',
-      retailerName: LOCAL_RETAILERS.find((r) => r.id === row.retailer_id)?.business_name || 'Local Store',
-    }));
-    const reels = LOCAL_REELS.map((row, idx) => ({
-      ...mapReel(row),
-      playbackUrl: row.video_storage_path,
-      thumbnailUrl: row.thumbnail_storage_path,
-      likes: 42 + idx * 17,
-      businessName:
-        LOCAL_RETAILERS.find((r) => r.id === row.retailer_id)?.business_name ||
-        LOCAL_PROVIDERS.find((p) => p.id === row.provider_id)?.provider_name ||
-        'Needora Partner',
-    }));
-    const orders = getPreviewOrders().map((o) => ({
-      id: o.id,
-      orderNumber: o.orderNumber,
-      status: o.orderStatus,
-      customerName: o.customerName,
-      customerPhone: o.customerPhone,
-      shopName: o.retailerName,
-      totalAmount: o.totalAmount,
-      city: o.city,
-      createdAt: o.createdAt,
-    }));
-    const enquiries = getPreviewEnquiries();
-    const customers = [
-      {
-        id: 'cust-preview-1',
-        name: 'Ananya Reddy',
-        email: 'ananya@needora.in',
-        phone: '+91 98660 11223',
-        language: 'en',
-        role: 'Customer',
-        status: 'active',
-        enquiriesCount: enquiries.length,
-        createdAt: nowIso,
-      },
-      {
-        id: 'cust-preview-2',
-        name: 'Vijay Kumar',
-        email: 'vijay@vijaydigitals.in',
-        phone: '+91 98660 11410',
-        language: 'te',
-        role: 'Retailer Partner',
-        status: 'active',
-        enquiriesCount: 3,
-        createdAt: nowIso,
-      },
-      {
-        id: 'cust-preview-3',
-        name: 'Raju Cooling Tech',
-        email: 'coolair@needora.in',
-        phone: '+91 98660 44110',
-        language: 'en',
-        role: 'Service Partner',
-        status: 'active',
-        enquiriesCount: 5,
-        createdAt: nowIso,
-      },
-    ];
-    return NextResponse.json({
-      dbConnected: true,
-      previewMode: true,
-      kpis: {
-        totalCustomers: customers.length,
-        totalRetailers: retailers.length,
-        totalServiceProviders: providers.length,
-        totalShops: retailers.length,
-        totalProducts: products.length,
-        totalReels: reels.length,
-        totalEvents: LOCAL_EVENTS.length,
-        pendingApprovals: 0,
-      },
-      customers,
-      retailers,
-      providers,
-      shops: retailers,
-      retailerApplications: retailers,
-      serviceApplications: providers,
-      products,
-      categories: LOCAL_CATEGORIES.map((c) => ({
-        id: c.id,
-        name: c.name,
-        slug: c.slug,
-        categoryType: c.category_type,
-        status: 'active',
-      })),
-      reels,
-      kycQueue: retailers.slice(0, 2).map((r) => ({
-        id: r.id,
-        businessId: r.id,
-        businessName: r.businessName,
-        ownerName: r.ownerName,
-        gstin: r.gstin,
-        fileUrl: r.documentUrl,
-        documentType: r.documentType,
-        reviewStatus: 'verified',
-        reviewNotes: 'Approved for Nidamanuru launch',
-        createdAt: r.createdAt,
-      })),
-      pendingApprovalsList: [],
-      recentRegistrations: customers,
-      events: LOCAL_EVENTS.map((e) => ({
-        ...e,
-        startDate: e.starts_at,
-        endDate: e.ends_at,
-        bannerUrl: e.cover_image_url,
-        status: 'published',
-      })),
-      offers: LOCAL_PROMOTIONS.map((o) => ({
-        ...o,
-        publicationStatus: 'active',
-        endDate: '2026-12-31T23:59:59.000Z',
-      })),
-      reports: [],
-      matches: [],
-      agreements: [],
-      notifications: [
-        {
-          id: 'adm-notif-1',
-          title: 'Needora Hyperlocal Network Live',
-          message: `${retailers.length} verified shops and ${providers.length} service partners active across Nidamanuru & Vijayawada.`,
-          isRead: false,
-          createdAt: new Date().toISOString(),
-        },
-      ],
-      auditLogs: [
-        {
-          id: 'audit-1',
-          action: 'workspace_initialized',
-          entityType: 'platform',
-          entityId: 'needora-v1',
-          metadata: { region: 'Nidamanuru, Andhra Pradesh' },
-          createdAt: new Date().toISOString(),
-        },
-      ],
-      adminUsers: [
-        {
-          id: '00000000-0000-4000-8000-000000000001',
-          name: 'Needora Admin',
-          email: 'admin@needora.in',
-          role: 'super_admin',
-          status: 'active',
-          createdAt: new Date().toISOString(),
-        },
-      ],
-      aiStats: { totalConversations: 14, totalSearches: 62 },
-      aiConversations: [],
-      searchQueries: [],
-      settings: [
-        { id: 'set-1', key: 'operating_region', value: 'Nidamanuru, Vijayawada & Ramavarapadu' },
-        { id: 'set-2', key: 'platform_commission_inr', value: '0' },
-      ],
-      orders,
-      enquiries,
-      supportTickets: [],
-      offlineSales: [],
-      mapPins: [...retailers, ...providers].map((row) => ({ ...row, name: row.businessName })),
-      growthSeries: [],
-      popularServiceCategories: [],
-      recentActivities: [],
-      topViewedShops: [],
-      topViewedProducts: [],
-      locations: [],
-      truncated: false,
-    });
-  }
   const session = await getServerAdminSession();
   if (!session) return NextResponse.json({ error: 'Admin sign-in required.' }, { status: 401 });
   const moduleId = (new URL(request.url).searchParams.get('module') || 'overview') as AdminModuleId;
   if (!canAccessModule(session.role, moduleId)) return NextResponse.json({ error: 'Module access denied.' }, { status: 403 });
+  const database = getSupabaseServiceClient();
+  if (!database) {
+    return NextResponse.json({
+      dbConnected: false,
+      moduleId,
+      kpis: { totalCustomers: 0, totalRetailers: 0, totalServiceProviders: 0, totalShops: 0, totalProducts: 0, totalReels: 0, totalEvents: 0, pendingApprovals: 0 },
+      customers: [], retailers: [], providers: [], shops: [], retailerApplications: [], serviceApplications: [],
+      products: [], categories: [], reels: [], kycQueue: [], pendingApprovalsList: [], recentRegistrations: [],
+      events: [], offers: [], reports: [], matches: [], agreements: [], notifications: [], auditLogs: [],
+      adminUsers: [], aiStats: { totalConversations: 0, totalSearches: 0 }, aiConversations: [], searchQueries: [],
+      settings: [], orders: [], enquiries: [], supportTickets: [], offlineSales: [], mapPins: [],
+      growthSeries: [], popularServiceCategories: [], recentActivities: [], topViewedShops: [], topViewedProducts: [],
+      locations: [], truncated: false,
+    });
+  }
   const tables = [
     'customers', 'retailer_profiles', 'service_provider_profiles', 'products', 'services', 'categories',
     'product_reels', 'events', 'coupons_offers', 'platform_reports_complaints', 'provider_leads',
