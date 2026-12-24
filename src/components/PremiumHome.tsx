@@ -197,7 +197,7 @@ export default function PremiumHome(){
       <section className="home-shelf soft"><div className="premium-container"><ListingShelf market={market} kind="products" title="Product Discovery" city={city}/></div><PublishedPromotions/></section>
       <section className="home-shelf premium-container">
         <div className="nd-heading"><h2>Local Reels</h2><Link href="/reels">View all reels <ArrowRight size={16}/></Link></div>
-        <NeedoraReelCarousel/>
+        <NeedoraReelCarousel products={market.data.products}/>
       </section>
       <section className="home-info soft"><div className="premium-container">
         <div className="nd-heading"><h2>How Needora Works</h2><Link href="/how-it-works">Learn more <ArrowRight size={16}/></Link></div>

@@ -32,7 +32,11 @@ function formatViews(views: number): string {
   return String(views);
 }
 
-export default function NeedoraReelCarousel() {
+export default function NeedoraReelCarousel({
+  products = [],
+}: {
+  products?: Record<string, unknown>[];
+}) {
   const router = useRouter();
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const scrollerRef = useRef<HTMLDivElement | null>(null);
@@ -42,19 +46,19 @@ export default function NeedoraReelCarousel() {
   const [addingId, setAddingId] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
 
-  // Optional hydration with real products/views from Needora API (never invents fake prices/discounts)
+  // Hydrate with real products (passed from PremiumHome) and product reels from /api/videos
   useEffect(() => {
     let active = true;
     const load = async () => {
       try {
-        const [videosRes, productsRes] = await Promise.all([
-          fetch('/api/videos?preview=1', { cache: 'no-store' }).catch(() => null),
-          fetch('/api/products?limit=24', { cache: 'no-store' }).catch(() => null),
-        ]);
+        const videosRes = await fetch('/api/videos?preview=1', { cache: 'no-store' }).catch(() => null);
         const videosJson = videosRes?.ok ? await videosRes.json().catch(() => null) : null;
-        const productsJson = productsRes?.ok ? await productsRes.json().catch(() => null) : null;
-        const videos = Array.isArray(videosJson?.data) ? videosJson.data : [];
-        const products = Array.isArray(productsJson?.data) ? productsJson.data : [];
+        const rawVideos = Array.isArray(videosJson?.data) ? videosJson.data : [];
+        // Keep product videos only when the API provides reelType
+        const productVideos = rawVideos.filter(
+          (v: Record<string, unknown>) => !v?.reelType || v.reelType === 'product'
+        );
+
         const productById = new Map<string, Record<string, unknown>>();
         for (const p of products) {
           if (p && typeof p.id === 'string') productById.set(p.id, p);
@@ -62,14 +66,27 @@ export default function NeedoraReelCarousel() {
 
         const nextMap: Record<string, LiveMeta> = {};
         SPRITE_REELS.forEach((reel, idx) => {
-          const vid = videos[idx];
+          const vid = productVideos[idx] as Record<string, unknown> | undefined;
           const linkedProduct =
             vid && typeof vid.productId === 'string' ? productById.get(vid.productId) : undefined;
-          const fallbackProduct = !linkedProduct ? products[idx] : undefined;
+          const fallbackProduct = !linkedProduct && products.length > 0
+            ? products[idx % products.length]
+            : undefined;
           const prod = linkedProduct || fallbackProduct;
           const price = prod ? Number(prod.price) : NaN;
-          const mrp = prod ? Number(prod.mrp || prod.compareAtPrice || 0) : NaN;
-          const views = vid && typeof vid.views === 'number' && vid.views > 0 ? vid.views : undefined;
+          const mrp = prod
+            ? Number(prod.mrp || prod.compareAtPrice || prod.originalPrice || 0)
+            : NaN;
+          const views =
+            vid && typeof vid.views === 'number' && vid.views > 0 ? vid.views : undefined;
+          const img =
+            prod && typeof prod.imageUrl === 'string'
+              ? prod.imageUrl
+              : prod && typeof prod.thumbnailUrl === 'string'
+              ? prod.thumbnailUrl
+              : prod && Array.isArray(prod.images) && typeof prod.images[0] === 'string'
+              ? prod.images[0]
+              : null;
 
           nextMap[reel.id] = {
             productId: prod && typeof prod.id === 'string' ? prod.id : undefined,
@@ -79,27 +96,23 @@ export default function NeedoraReelCarousel() {
               (vid && typeof vid.title === 'string' ? vid.title : undefined),
             price: Number.isFinite(price) && price > 0 ? price : undefined,
             mrp: Number.isFinite(mrp) && mrp > 0 ? mrp : undefined,
-            imageUrl:
-              prod && typeof prod.imageUrl === 'string'
-                ? prod.imageUrl
-                : prod && typeof prod.thumbnail === 'string'
-                ? prod.thumbnail
-                : null,
+            imageUrl: img,
             views,
-            reelHref: vid && typeof vid.id === 'string' ? `/reels/${vid.id}` : `/reels?reel=${reel.id}`,
+            reelHref:
+              vid && typeof vid.id === 'string' ? `/reels/${vid.id}` : `/reels?reel=${reel.id}`,
           };
         });
 
         if (active) setLiveMap(nextMap);
       } catch {
-        // Keep clean curated reel cards without fake prices or discounts
+        // Keep clean curated product reel cards
       }
     };
     void load();
     return () => {
       active = false;
     };
-  }, []);
+  }, [products]);
 
   // Single-decode shared sprite video painted cleanly to each vertical card canvas
   useEffect(() => {
@@ -308,19 +321,19 @@ export default function NeedoraReelCarousel() {
                   />
                   <span className={styles.scrim} aria-hidden="true" />
 
-                  {(discountPct > 0 || meta.views) && (
-                    <div className={styles.badges}>
-                      {discountPct > 0 && (
-                        <span className={styles.discountBadge}>{discountPct}% OFF</span>
-                      )}
-                      {meta.views && (
-                        <span className={styles.viewsBadge}>
-                          <Eye size={11} />
-                          {formatViews(meta.views)}
-                        </span>
-                      )}
-                    </div>
-                  )}
+                  <div className={styles.badges}>
+                    {discountPct > 0 ? (
+                      <span className={styles.discountBadge}>{discountPct}% OFF</span>
+                    ) : meta.productId ? (
+                      <span className={styles.discountBadge}>PRODUCT</span>
+                    ) : null}
+                    {meta.views && (
+                      <span className={styles.viewsBadge}>
+                        <Eye size={11} />
+                        {formatViews(meta.views)}
+                      </span>
+                    )}
+                  </div>
 
                   <span className={styles.playIcon} aria-hidden="true">
                     <Play size={16} fill="currentColor" />
@@ -372,9 +385,9 @@ export default function NeedoraReelCarousel() {
                       <span>{addingId === meta.productId ? 'Adding…' : 'Add to cart'}</span>
                     </button>
                   ) : (
-                    <Link href={href} className={styles.actionMain}>
-                      <Play size={12} fill="currentColor" />
-                      <span>Watch reel</span>
+                    <Link href="/products" className={styles.actionMain}>
+                      <ShoppingBag size={13} />
+                      <span>Add to cart</span>
                     </Link>
                   )}
                   <Link
