@@ -58,6 +58,8 @@
 .rail a { flex: none; display: grid; place-items: center; padding-inline: 13px; border-radius: 10px; color: #c3dcd6; font-size: 15px; font-weight: 550; white-space: nowrap; }
 .rail a[data-active] { background: rgba(255, 182, 39, .16); color: var(--nd-marigold); }
 
+.notice { padding: 9px 24px; background: var(--nd-marigold); color: #2b1c00; font-size: 15px; font-weight: 600; text-align: center; }
+.notice a { text-decoration: underline; text-underline-offset: 4px; }
 .sampleNote { padding: 11px 24px; background: #fff0cf; color: #5c3d00; font-size: 15px; text-align: center; }
 
 /* ---------- Categories ---------- */

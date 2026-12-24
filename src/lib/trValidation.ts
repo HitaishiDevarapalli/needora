@@ -3,7 +3,8 @@
 export const TR_REGEX = {
   MOBILE: /^[6-9]\d{9}$/,
   OTP: /^\d{6}$/,
-  FULL_NAME: /^\p{L}[\p{L}\p{M}]*(?:[ '\u2019-]\p{L}[\p{L}\p{M}]*)*$/u,
+  // Initials are part of many names here: "K. Ravi", "S.K. Rao", "Ravi Kumar P."
+  FULL_NAME: /^\p{L}[\p{L}\p{M}]*(?:(?:\. ?|[ '\u2019-])\p{L}[\p{L}\p{M}]*)*\.?$/u,
   GSTIN: /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/,
   PINCODE: /^[1-9][0-9]{5}$/,
 } as const;
@@ -65,6 +66,12 @@ export function validateFullName(input: string): string | null {
 export function isValidPersonName(input: string, maxLength = 100): boolean {
   const clean = input.trim();
   return clean.length >= 2 && clean.length <= maxLength && TR_REGEX.FULL_NAME.test(clean);
+}
+
+/** Who to ask for on a booking or enquiry. It can be a shop, a family or an office, so "AC & Home Care" and "Flat 4B" are fine. */
+export function isValidContactName(input: string): boolean {
+  const clean = input.trim();
+  return clean.length >= 2 && clean.length <= 100 && /\p{L}/u.test(clean) && !/[<>\p{Cc}]/u.test(clean);
 }
 
 export function validateGstin(input: string, required = false): string | null {

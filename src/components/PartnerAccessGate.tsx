@@ -179,6 +179,12 @@ export default function PartnerAccessGate({
             </div>
           )}
 
+          {!isPending && onRefresh && (
+            <button type="button" onClick={onRefresh} className="mt-4 inline-flex min-h-11 items-center gap-2 px-3 text-sm font-semibold text-[#0B7268] hover:underline">
+              <RefreshCw className="h-4 w-4" /> Try again
+            </button>
+          )}
+
           {/* Subtle footer actions */}
           <div className="w-full mt-6 pt-5 border-t border-[#062B2A]/10 flex items-center justify-between gap-3">
             <Link

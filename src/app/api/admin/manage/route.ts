@@ -32,7 +32,7 @@ export async function GET(request:Request){
  const db=getSupabaseServiceClient();if(!db)return NextResponse.json({error:'Database unavailable.'},{status:503});
  const page=Math.max(0,Math.min(10000,Number(query.get('page'))||0));
  const table=resource==='comments'&&query.get('type')==='reel'?'reel_comments':resource==='reviews'&&query.get('type')==='retailer'?'retailer_reviews':definition.table;
- const columns=resource==='payments'?'id,customer_id,order_id,gateway,gateway_order_id,gateway_payment_id,amount_inr,status,created_at':resource==='bookings'?'id,customer_id,provider_id,service_id,appointment_date,time_slot,status,payment_status,final_amount_inr,created_at':resource==='subscriptions'?'id,retailer_id,plan_id,status,razorpay_subscription_id,current_period_start,current_period_end,created_at':'*';
+ const columns=resource==='payments'?'id,customer_id,order_id,gateway,gateway_order_id,gateway_payment_id,amount_inr,status,created_at':resource==='bookings'?'id,customer_id,customer_name,customer_phone,service_address,provider_id,service_id,appointment_date,time_slot,status,payment_status,final_amount_inr,created_at':resource==='subscriptions'?'id,retailer_id,plan_id,status,razorpay_subscription_id,current_period_start,current_period_end,created_at':'*';
  let statement=db.from(table).select(columns,{count:'exact'}).order('created_at',{ascending:false}).range(page*50,page*50+49);
  if(resource==='categories')statement=statement.eq('category_type',type);
  const result=await statement;

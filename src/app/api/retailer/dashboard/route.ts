@@ -91,7 +91,7 @@ export async function GET(request: NextRequest) {
       businessHours: (profile as Record<string, any>).business_hours || null,
       temporarilyClosed: Boolean((profile as Record<string, any>).temporarily_closed),
       verified: profile.kyc_status === 'approved', status: profile.is_active ? 'active' : 'suspended',
-      kycStatus: profile.kyc_status,
+      kycStatus: profile.kyc_status, reviewNote: profile.kyc_rejection_reason || null,
       branch: { address: profile.address_line, locality: profile.locality, city: profile.city, pincode: profile.pincode, latitude: profile.latitude, longitude: profile.longitude },
       documents: profile.kyc_document_path ? [{ fileUrl: profile.kyc_document_path, reviewStatus: profile.kyc_status }] : [],
     } : null,

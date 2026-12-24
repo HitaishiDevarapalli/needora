@@ -1,9 +1,56 @@
-"use client";
-import {useEffect,useState} from 'react';
-export default function CampaignReview(){
- const[rows,setRows]=useState<Array<Record<string,any>>>([]);const[error,setError]=useState('');
- const load=async()=>{try{const response=await fetch('/api/advertisements?review=true',{cache:'no-store'});const body=await response.json();if(!response.ok)throw new Error(body.error);setRows(body.data);setError('');}catch(error){setError(error instanceof Error?error.message:'Unable to load campaigns.');}};
- useEffect(()=>{void load();},[]);
- const review=async(reviewId:string,status:string)=>{try{const response=await fetch('/api/advertisements',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reviewId,status})});const body=await response.json();if(!response.ok)throw new Error(body.error);await load();}catch(error){setError(error instanceof Error?error.message:'Unable to review campaign.');}};
- return <section className="mb-8 rounded-2xl border bg-white p-6"><h2 className="mb-4 text-xl font-bold">Partner campaign reviews</h2>{error&&<p role="alert" className="text-blue-700">{error}</p>}{!rows.length&&<p>No campaigns submitted.</p>}{rows.map(row=><article key={row.id} className="my-4 rounded-xl border p-4"><h3 className="font-bold">{row.title}</h3><p>{row.businessName} · {row.targetCity} · {row.status}</p><p className="my-2 text-sm">{row.description}</p><p className="text-xs">Destination {row.destinationUrl}</p><div className="mt-3 flex gap-3"><button onClick={()=>void review(row.id,'Active')} className="rounded-lg bg-blue-700 px-4 py-2 text-sm text-white">Approve</button><button onClick={()=>void review(row.id,'Rejected')} className="rounded-lg border px-4 py-2 text-sm">Reject</button></div></article>)}</section>;
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import { Button, Cell, DataTable, Status, joined } from '@/components/admin/kit';
+import type { Ask, Say } from '@/components/admin/AdminRecords';
+
+/** Adverts that shops and service partners ask to run. */
+export default function CampaignReview({ ask, say }: { ask: Ask; say: Say }) {
+  const [rows, setRows] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState('');
+  const [error, setError] = useState('');
+  const load = useCallback(async () => {
+    const response = await fetch('/api/advertisements?review=true', { cache: 'no-store' }).catch(() => null);
+    const body = await response?.json().catch(() => null);
+    setError(response?.ok ? '' : body?.error || 'We couldn’t load the campaigns.');
+    if (response?.ok) setRows(body.data || []);
+    setLoading(false);
+  }, []);
+  useEffect(() => { void load(); }, [load]);
+  const review = async (row: any, status: 'Active' | 'Rejected') => {
+    if (status === 'Rejected' && !(await ask({ title: `Reject ${row.title}?`, description: `${row.businessName}’s campaign won’t show on Needora.`, confirmLabel: 'Reject', destructive: true }))) return;
+    setBusy(row.id);
+    const response = await fetch('/api/advertisements', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reviewId: row.id, status }) }).catch(() => null);
+    const body = await response?.json().catch(() => null);
+    say(response?.ok ? (status === 'Active' ? 'Campaign approved.' : 'Campaign rejected.') : body?.error || 'We couldn’t save that. Try again.', !response?.ok);
+    if (response?.ok) await load();
+    setBusy('');
+  };
+  return (
+    <section className="mt-8">
+      <h2 className="mb-3 text-lg font-bold text-[#0A3B39]">Campaigns from partners</h2>
+      {error ? (
+        <div role="alert" className="flex items-center justify-between gap-3 rounded-xl border border-[#F3B8B8] bg-[#FEF3F2] px-5 py-4 text-sm font-semibold text-[#912018]">{error}<Button onClick={() => void load()}>Try again</Button></div>
+      ) : (
+        <DataTable
+          rows={rows} loading={loading} noun="campaign" empty="No partner has asked to run a campaign yet."
+          search={(row) => [row.title, row.businessName, row.targetCity].join(' ')}
+          columns={[
+            { key: 'title', label: 'Campaign', render: (row) => <Cell title={row.title} detail={row.description} /> },
+            { key: 'by', label: 'From', render: (row) => <Cell title={row.businessName} detail={row.targetCity} /> },
+            { key: 'dates', label: 'Runs', render: (row) => joined(row.startDate, row.endDate && `to ${row.endDate}`).replace(', to', ' to') },
+            { key: 'link', label: 'Opens', render: (row) => <span className="[overflow-wrap:anywhere]">{row.destinationUrl}</span> },
+            { key: 'status', label: 'Status', render: (row) => <Status value={row.status} /> },
+            { key: 'actions', label: '', align: 'right', render: (row) => (
+              <span className="inline-flex gap-2">
+                {row.status !== 'Active' && <Button tone="primary" busy={busy === row.id} onClick={() => void review(row, 'Active')}>Approve</Button>}
+                {row.status !== 'Rejected' && <Button tone="danger" disabled={busy === row.id} onClick={() => void review(row, 'Rejected')}>{row.status === 'Active' ? 'Take down' : 'Reject'}</Button>}
+              </span>
+            ) },
+          ]}
+        />
+      )}
+    </section>
+  );
 }

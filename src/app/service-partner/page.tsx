@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import OwnerReels from '@/components/OwnerReels';
 import OwnerCatalog from '@/components/OwnerCatalog';
@@ -10,6 +10,8 @@ import OwnerEnquiries from '@/components/OwnerEnquiries';
 import OwnerProfile from '@/components/OwnerProfile';
 import NeedoraLogo from '@/components/NeedoraLogo';
 import PartnerAccessGate from '@/components/PartnerAccessGate';
+import { usePartnerNavigation } from '@/hooks/usePartnerNavigation';
+import type { ServiceTab } from '@/lib/partner-navigation';
 import Dashboard3DBanner from '@/components/ui/Dashboard3DBanner';
 import { KpiStatCard, StatusBadge } from '@/components/admin/AdminUiPrimitives';
 import {
@@ -26,15 +28,18 @@ import {
 } from 'lucide-react';
 import { performClientSignOut } from '@/lib/auth/clientSignOut';
 
-type ServiceTab =
-  | 'overview'
-  | 'profile'
-  | 'agreements'
-  | 'reels'
-  | 'reviews' | 'services' | 'appointments' | 'availability' | 'enquiries';
 
-export default function ServicePartnerDashboard() {
-  const [tab, setTab] = useState<ServiceTab>('overview');
+export default function Page() {
+  return (
+    <Suspense>
+      <ServicePartnerDashboard />
+    </Suspense>
+  );
+}
+
+function ServicePartnerDashboard() {
+  // Each section has its own address, so links, refresh and Back open the right one.
+  const { tab, setTab } = usePartnerNavigation('service-partner');
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -53,11 +58,22 @@ export default function ServicePartnerDashboard() {
     try {
       const res = await fetch('/api/service-partner/dashboard', { cache: 'no-store' });
       const json = await res.json();
+      if (res.status === 401) {
+        window.location.assign('/login?next=' + encodeURIComponent(window.location.pathname + window.location.search));
+        return;
+      }
       if (!res.ok) {
         setAuthError(json.error || 'Service Partner access restricted.');
       } else {
+        // Signed in, but no service profile yet: the application is the next step.
+        if (!json.profile) {
+          window.location.replace('/partner/service');
+          return;
+        }
         setData(json);
       }
+    } catch {
+      setAuthError('We couldn’t load your dashboard. Check your connection and try again.');
     } finally {
       setLoading(false);
     }
@@ -98,6 +114,7 @@ export default function ServicePartnerDashboard() {
         message={authError}
         signingOut={signingOut}
         onSignOut={() => void handleSignOut()}
+        onRefresh={() => void loadData()}
       />
     );
   }

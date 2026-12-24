@@ -1,5 +1,6 @@
 'use client';
 
+import { uploadMedia } from '@/lib/uploadMedia';
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -59,14 +60,8 @@ function getMonogram(name: string): string {
 /** Partners' files go to Supabase Storage. Visitors only get an on-page preview, which is never saved. */
 async function uploadMediaOrDataUrl(file: File, saved: boolean): Promise<string | null> {
   try {
-    const body = new FormData();
-    body.append('file', file);
-    body.append('purpose', 'image');
-    const res = await fetch('/api/media/upload', { method: 'POST', body });
-    if (res.ok) {
-      const data = await res.json();
-      if (data?.url) return String(data.url);
-    }
+    const { url } = await uploadMedia(file, 'image');
+    if (url) return url;
   } catch {
     // Handled below.
   }

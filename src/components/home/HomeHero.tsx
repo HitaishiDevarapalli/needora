@@ -13,7 +13,7 @@ import styles from './Home.module.css';
 const HeroScene = dynamic(() => import('./three/HeroScene'), { ssr: false });
 const TOUR: BuildingKind[] = ['food', 'health', 'home', 'electronics', 'education', 'shopping', 'auto', 'beauty'];
 
-export default function HomeHero({ counts }: { counts: Partial<Record<BuildingKind, number>> }) {
+export default function HomeHero({ counts, headline, description }: { counts: Partial<Record<BuildingKind, number>>; headline?: string; description?: string }) {
   const city = useCity();
   const reduced = useReducedMotion();
   const wide = useWide();
@@ -66,10 +66,10 @@ export default function HomeHero({ counts }: { counts: Partial<Record<BuildingKi
       </div>
       <div className={styles.heroCopy}>
         <h1 id="home-title">
-          <span>Everything You Need.</span> <span>Right Around You.</span>
+          {headline ? <span>{headline}</span> : <><span>Everything You Need.</span> <span>Right Around You.</span></>}
         </h1>
         <p>
-          Discover trusted local businesses, explore products, find services and connect with opportunities — all through one intelligent platform.
+          {description || 'Discover trusted local businesses, explore products, find services and connect with opportunities — all through one intelligent platform.'}
         </p>
         <SearchConsole city={city} query={query} onQuery={search} />
       </div>

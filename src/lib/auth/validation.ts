@@ -29,7 +29,3 @@ export function getPasswordStrength(password: string): PasswordStrength {
 export function isStrongPassword(password: string): boolean {
   return Object.values(getPasswordRequirements(password)).every(Boolean);
 }
-
-export function isRegistrationEmailAllowed(email: string): boolean {
-  return !/[0-9]/.test(email);
-}

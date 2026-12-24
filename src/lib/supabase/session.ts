@@ -117,7 +117,9 @@ export async function getSupabaseIdentity(): Promise<User | null> {
   const { data, error } = await client.auth.refreshSession({ refresh_token: refreshToken });
   if (error || !data.session) return null;
   await saveSupabaseSession(data.session);
-  return data.user;
+  // Ask for the full user: the admin check needs the authenticator details, which a renewal can leave out.
+  const fresh = await client.auth.getUser(data.session.access_token);
+  return fresh.data.user || data.user;
 }
 
 export async function resolveSupabaseUser(user: User): Promise<UnifiedUserSession | null> {

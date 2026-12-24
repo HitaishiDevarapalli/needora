@@ -1,177 +1,202 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { Bell, ChevronDown, ExternalLink, LogOut, Menu, RefreshCw, Search, X } from 'lucide-react';
 import NeedoraLogo from '@/components/NeedoraLogo';
-import {
-  LayoutDashboard,
-  Users,
-  Store,
-  Wrench,
-  Building2,
-  Package,
-  Layers,
-  Tag,
-  Clapperboard,
-  Film,
-  Calendar,
-  Percent,
-  Sparkles,
-  MessageSquareText,
-  GitMerge,
-  FileSignature,
-  MapPin,
-  Bell,
-  Flag,
-  ShieldCheck,
-  ShoppingBag,
-  MessageSquare,
-  UserCog,
-  History,
-  Settings,
-  User,
-  LogOut,
-  Menu,
-  X,
-  Search,
-  ChevronRight,
-  ChevronDown,
-  Lock,
-  Plus,
-  PanelLeftClose,
-  PanelLeftOpen,
-} from 'lucide-react';
-import {
-  ADMIN_ROLE_LABELS,
-  AdminModuleId,
-  AdminRoleKey,
-  canAccessModule,
-} from '@/lib/admin/rbac';
+import { ADMIN_NAV, canOpenPage, type AdminPage } from '@/lib/admin/nav';
+import { ADMIN_ROLE_LABELS, canAccessModule, type AdminRoleKey } from '@/lib/admin/rbac';
+import type { AdminModuleSlug } from '@/lib/adminModules';
 
-export interface SidebarGroup {
-  group: string;
-  items: {
-    id: AdminModuleId;
-    label: string;
-    icon: React.ComponentType<{ className?: string }>;
-    badgeCount?: number;
-  }[];
-}
+export type WaitingCounts = Record<NonNullable<AdminPage['waiting']>, number>;
 
-export function buildAdminSidebar(pendingApprovals: number, openReports: number): SidebarGroup[] {
-  return [
-    {
-      group: 'Overview',
-      items: [{ id: 'overview', label: 'Dashboard', icon: LayoutDashboard }],
-    },
-    {
-      group: 'User Management',
-      items: [
-        { id: 'customers', label: 'Customers', icon: Users },
-        { id: 'retailers', label: 'Retailer Partners', icon: Store },
-        { id: 'providers', label: 'Service Providers', icon: Wrench },
-      ],
-    },
-    {
-      group: 'Marketplace Management',
-      items: [
-        { id: 'products', label: 'Products', icon: Package },
-        { id: 'services', label: 'Service moderation', icon: Wrench },
-        { id: 'reviews', label: 'Purchase & booking reviews', icon: MessageSquare },
-        { id: 'product-categories', label: 'Product Categories', icon: Layers },
-        { id: 'shop-categories', label: 'Shop Categories', icon: Tag },
-        { id: 'service-categories', label: 'Service Categories', icon: Wrench },
-      ],
-    },
-    {
-      group: 'Content Management',
-      items: [
-        { id: 'reels-all', label: 'All Reels', icon: Clapperboard },
-        { id: 'events', label: 'Events Management', icon: Calendar },
-        { id: 'offers', label: 'Offers & Promotions', icon: Percent },
-        { id: 'banners', label: 'Homepage banners', icon: Flag },
-      ],
-    },
-    {
-      group: 'Partner Management',
-      items: [
-        { id: 'retailer-applications', label: 'Retailer Applications', icon: Store },
-        { id: 'service-applications', label: 'Service Partner Applications', icon: Wrench },
-        {
-          id: 'kyc',
-          label: 'KYC Verification',
-          icon: ShieldCheck,
-          badgeCount: pendingApprovals > 0 ? pendingApprovals : undefined,
-        },
-        { id: 'agreements', label: 'Partner Agreements', icon: FileSignature },
-      ],
-    },
-    {
-      group: 'Platform Operations',
-      items: [
-        { id: 'orders', label: 'All Orders', icon: ShoppingBag },
-        { id: 'offline-sales', label: 'Offline Walk-in Sales', icon: ShoppingBag },
-        { id: 'bookings', label: 'Service bookings', icon: Calendar },
-        { id: 'payments', label: 'Payments', icon: ShoppingBag },
-        { id: 'subscriptions', label: 'Subscriptions', icon: History },
-        { id: 'enquiries', label: 'Customer Enquiries', icon: MessageSquare },
-        { id: 'support-tickets', label: 'Support Tickets', icon: MessageSquare },
-        { id: 'matching', label: 'Provider Matching', icon: GitMerge },
-        { id: 'locations', label: 'Locations & OpenStreetMap', icon: MapPin },
-        { id: 'notifications', label: 'Notifications', icon: Bell },
-        {
-          id: 'reports',
-          label: 'Reports & Feedback',
-          icon: Flag,
-          badgeCount: openReports > 0 ? openReports : undefined,
-        },
-      ],
-    },
-    {
-      group: 'AI Monitoring',
-      items: [
-        { id: 'dora-ai', label: 'Dora AI Management', icon: Sparkles },
-        { id: 'ai-monitoring', label: 'AI Conversations / Search', icon: MessageSquareText },
-      ],
-    },
-    {
-      group: 'Security & Administration',
-      items: [
-        { id: 'roles', label: 'Admin Roles & Permissions', icon: UserCog },
-        { id: 'logs', label: 'Activity Logs', icon: History },
-        { id: 'settings', label: 'Platform Settings', icon: Settings },
-      ],
-    },
-    {
-      group: 'Account',
-      items: [{ id: 'profile', label: 'Admin Profile', icon: User }],
-    },
-  ];
-}
-
-interface AdminShellProps {
-  activeModule: AdminModuleId;
-  onSelectModule: (id: AdminModuleId) => void;
-  globalSearch: string;
-  onGlobalSearchChange: (q: string) => void;
-  adminSession: {
-    name: string;
-    email: string;
-    role: AdminRoleKey;
-  };
-  pendingApprovals: number;
-  openReports: number;
-  unreadNotifications: number;
-  dbConnected: boolean;
-  onLogout: () => void;
+interface Props {
+  page: AdminPage & { group: string };
+  admin: { name: string; email: string; role: AdminRoleKey };
+  waiting: WaitingCounts;
+  unread: number;
+  updatedAt: Date | null;
+  refreshing: boolean;
+  onRefresh: () => void;
+  onOpen: (slug: AdminModuleSlug) => void;
+  onSignOut: () => void;
   children: React.ReactNode;
 }
 
-export default function AdminShell({activeModule,onSelectModule,globalSearch,onGlobalSearchChange,adminSession,pendingApprovals,openReports,unreadNotifications,dbConnected,onLogout,children}:AdminShellProps){
- const[mobile,setMobile]=useState(false);const[expanded,setExpanded]=useState<string[]>(['Partner Management','User Management']);
- const groups=buildAdminSidebar(pendingApprovals,openReports).map(group=>({...group,items:group.items.filter(item=>canAccessModule(adminSession.role,item.id))})).filter(group=>group.items.length);
- const activeGroup=groups.find(group=>group.items.some(item=>item.id===activeModule));const activeLabel=activeGroup?.items.find(item=>item.id===activeModule)?.label||'Workspace';
- const choose=(id:AdminModuleId)=>{onSelectModule(id);setMobile(false);onGlobalSearchChange('');};
- const side=<><div className="admin-brand"><Link href="/"><NeedoraLogo variant="horizontal"/></Link><span>WORKSPACE</span><button aria-label="Close navigation" onClick={()=>setMobile(false)}><X size={18}/></button></div><div className="admin-workspace-label"><span className="live-dot"/> THE LOCAL COLLECTIVE</div><nav aria-label="Admin navigation">{groups.map(group=>{const open=group===activeGroup||expanded.includes(group.group)||!!globalSearch;const items=group.items.filter(item=>!globalSearch||item.label.toLowerCase().includes(globalSearch.toLowerCase())||group.group.toLowerCase().includes(globalSearch.toLowerCase()));if(!items.length)return null;return <div className="admin-nav-group" key={group.group}>{items.length===1&&group.group==='Overview'?null:<button className="admin-group-toggle" aria-expanded={open} onClick={()=>setExpanded(current=>current.includes(group.group)?current.filter(value=>value!==group.group):[...current,group.group])}>{group.group}<ChevronDown className={open?'rotated':''}/></button>}{(open||group.group==='Overview')&&items.map(item=><button key={item.id} className={'admin-nav-item '+(activeModule===item.id?'active':'')} onClick={()=>choose(item.id)} aria-current={activeModule===item.id?'page':undefined}><item.icon className="admin-nav-icon"/><span>{item.label.replace('Shop / Business Listings','Business listings').replace('Locations & OpenStreetMap','Locations')}</span>{!!item.badgeCount&&<b>{item.badgeCount}</b>}</button>)}</div>;})}{['admin','super_admin','content_manager'].includes(adminSession.role)&&<div className="admin-nav-group"><span className="admin-nav-caption">YOUR WEBSITE</span><Link className="admin-nav-item" href="/admin/cms"><Layers className="admin-nav-icon"/> Website studio</Link> <Link className="admin-nav-item" href="/admin/banners"><Flag className="admin-nav-icon"/> Campaign approvals</Link></div>}</nav><div className="admin-sidebar-bottom"><Link href="/" target="_blank">View your marketplace <ChevronRight size={14}/></Link><button onClick={onLogout}><LogOut size={15}/> Sign out</button></div></>;
- return <div className="premium-admin"><aside className="admin-sidebar">{side}</aside>{mobile&&<div className="admin-mobile-backdrop" onClick={()=>setMobile(false)}><aside className="admin-sidebar mobile" onClick={event=>event.stopPropagation()}>{side}</aside></div>}<div className="admin-frame"><header className="admin-topbar"><div><button className="admin-mobile-toggle" aria-label="Open admin navigation" onClick={()=>setMobile(true)}><Menu size={20}/></button><span className="admin-breadcrumb">Workspace <ChevronRight size={12}/> <strong>{activeLabel}</strong></span></div><div className="admin-topbar-actions"><label className="admin-workspace-search"><Search size={15}/><input aria-label="Find a workspace module" value={globalSearch} onChange={event=>onGlobalSearchChange(event.target.value)} placeholder="Find a workspace…"/></label><span className={'admin-connection '+(dbConnected?'online':'')}><span/>{dbConnected?'Live workspace':'Connecting'}</span>{canAccessModule(adminSession.role,'notifications')&&<button className="admin-notification-button" aria-label="Open notifications" onClick={()=>choose('notifications')}><Bell size={19}/>{unreadNotifications>0&&<b>{unreadNotifications}</b>}</button>}<button className="admin-profile-button" onClick={()=>choose('profile')}><span>{adminSession.name.charAt(0).toUpperCase()}</span><div><strong>{adminSession.name}</strong><small>{ADMIN_ROLE_LABELS[adminSession.role]}</small></div><ChevronDown size={13}/></button></div></header><main className="admin-main">{children}</main><footer className="admin-workspace-footer"><span>Needora workspace · A little more local.</span><span>Connected with Supabase</span></footer></div></div>;
+/** Groups that are long or rarely needed start closed; the one you are in is always open. */
+const START_CLOSED = ['Catalogue', 'Website', 'Dora and system'];
+
+function PageMenu({ page, admin, waiting, onOpen, autoFocus = false }: Pick<Props, 'page' | 'admin' | 'waiting' | 'onOpen'> & { autoFocus?: boolean }) {
+  const [query, setQuery] = useState('');
+  const [closed, setClosed] = useState(START_CLOSED);
+  const wanted = query.trim().toLowerCase();
+  const follow = (event: React.MouseEvent, slug: AdminModuleSlug) => {
+    // A normal click changes page in place; Ctrl or middle click still opens a new tab.
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+    event.preventDefault();
+    setQuery('');
+    onOpen(slug);
+  };
+
+  return (
+    <>
+      <label className="relative mx-4 mb-3 block">
+        <span className="sr-only">Find a page</span>
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9DBBB4]" />
+        <input
+          type="search"
+          autoFocus={autoFocus}
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Find a page"
+          className="min-h-10 w-full rounded-lg border border-white/15 bg-white/[0.07] pl-9 pr-3 text-base text-white placeholder:text-[#9DBBB4] focus:border-[#45A493] focus:outline-none focus:ring-2 focus:ring-[#45A493]/40 sm:text-sm"
+        />
+      </label>
+      <nav aria-label="Admin pages" className="min-h-0 flex-1 overflow-y-auto px-3 pb-6 [scrollbar-color:#2C5E59_transparent] [scrollbar-width:thin]">
+        {ADMIN_NAV.map(({ group, pages }) => {
+          const list = pages.filter(
+            (item) => canOpenPage(admin.role, item) && (!wanted || `${item.label} ${group}`.toLowerCase().includes(wanted))
+          );
+          if (!list.length) return null;
+          const open = !group || Boolean(wanted) || group === page.group || !closed.includes(group);
+          const inside = list.reduce((sum, item) => sum + (item.waiting ? waiting[item.waiting] : 0), 0);
+          return (
+            <div key={group || 'home'} className={group ? 'mt-4' : ''}>
+              {group && (
+                <button
+                  type="button"
+                  aria-expanded={open}
+                  onClick={() => setClosed((now) => (now.includes(group) ? now.filter((name) => name !== group) : [...now, group]))}
+                  className="flex min-h-9 w-full items-center gap-2 rounded-lg px-3 text-left text-sm font-medium text-[#9DBBB4] hover:text-white"
+                >
+                  <span className="flex-1">{group}</span>
+                  {!open && inside > 0 && <Count value={inside} />}
+                  <ChevronDown className={`h-4 w-4 transition-transform ${open ? '' : '-rotate-90'}`} />
+                </button>
+              )}
+              {open && (
+                <ul>
+                  {list.map((item) => {
+                    const current = item.slug === page.slug;
+                    const count = item.waiting ? waiting[item.waiting] : 0;
+                    return (
+                      <li key={item.slug}>
+                        <a
+                          href={`/admin/${item.slug}`}
+                          aria-current={current ? 'page' : undefined}
+                          onClick={(event) => follow(event, item.slug)}
+                          className={`flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-semibold transition-colors ${
+                            current ? 'bg-white text-[#062B2A]' : 'text-[#DCEAE6] hover:bg-white/10 hover:text-white'
+                          }`}
+                        >
+                          <item.icon className={`h-[18px] w-[18px] shrink-0 ${current ? 'text-[#0B7268]' : 'text-[#9DBBB4]'}`} />
+                          <span className="min-w-0 flex-1">{item.label}</span>
+                          {count > 0 && <Count value={count} />}
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          );
+        })}
+      </nav>
+    </>
+  );
+}
+
+function Count({ value }: { value: number }) {
+  return (
+    <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#FFB627] px-1.5 text-xs font-bold tabular-nums text-[#062B2A]">
+      {value > 99 ? '99+' : value}<span className="sr-only"> waiting</span>
+    </span>
+  );
+}
+
+export default function AdminShell({ page, admin, waiting, unread, updatedAt, refreshing, onRefresh, onOpen, onSignOut, children }: Props) {
+  const drawer = useRef<HTMLDialogElement>(null);
+  const account = useRef<HTMLDetailsElement>(null);
+  const open = (slug: AdminModuleSlug) => {
+    drawer.current?.close();
+    if (account.current) account.current.open = false;
+    onOpen(slug);
+  };
+
+  useEffect(() => {
+    const close = (event: MouseEvent | KeyboardEvent) => {
+      const menu = account.current;
+      if (!menu?.open) return;
+      if (event instanceof KeyboardEvent ? event.key === 'Escape' : !menu.contains(event.target as Node)) menu.open = false;
+    };
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', close);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('keydown', close);
+    };
+  }, []);
+
+  const brand = (
+    <Link href="/admin/dashboard" className="flex items-baseline gap-2" onClick={(event) => { event.preventDefault(); open('dashboard'); }}>
+      <NeedoraLogo dark /> <span className="text-sm font-semibold text-[#9DBBB4]">Admin</span>
+    </Link>
+  );
+  const iconButton = 'relative grid h-11 w-11 shrink-0 place-items-center rounded-lg text-[#2C4643] hover:bg-[#E3F1EC]';
+
+  return (
+    <div className="min-h-dvh bg-[#F5F8F6] text-[#0C2422] lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
+      <aside className="sticky top-0 hidden h-dvh flex-col bg-[#062B2A] lg:flex">
+        <div className="px-5 pb-5 pt-6">{brand}</div>
+        <PageMenu page={page} admin={admin} waiting={waiting} onOpen={open} />
+      </aside>
+
+      <dialog
+        ref={drawer}
+        aria-label="Admin menu"
+        onMouseDown={(event) => { if (event.target === drawer.current) drawer.current?.close(); }}
+        className="m-0 h-dvh max-h-none w-[min(320px,88vw)] max-w-none bg-[#062B2A] p-0 backdrop:bg-[#062B2A]/60 lg:hidden"
+      >
+        <div className="flex h-full flex-col">
+          <div className="flex items-center justify-between py-3 pl-5 pr-2">
+            {brand}
+            <button type="button" aria-label="Close menu" onClick={() => drawer.current?.close()} className="grid h-11 w-11 place-items-center rounded-lg text-white hover:bg-white/10"><X className="h-5 w-5" /></button>
+          </div>
+          <PageMenu page={page} admin={admin} waiting={waiting} onOpen={open} />
+        </div>
+      </dialog>
+
+      <div className="min-w-0">
+        <header className="sticky top-0 z-30 flex min-h-16 items-center gap-1 border-b border-[#DAE5E1] bg-white px-3 sm:px-6">
+          <button type="button" aria-label="Open menu" onClick={() => drawer.current?.showModal()} className={`${iconButton} lg:hidden`}><Menu className="h-5 w-5" /></button>
+          <h1 className="min-w-0 flex-1 truncate text-lg font-bold tracking-tight text-[#0A3B39] sm:text-xl">{page.label}</h1>
+          <button type="button" onClick={onRefresh} disabled={refreshing} aria-label="Refresh" className="flex h-11 items-center gap-2 rounded-lg px-3 text-sm text-[#546C68] hover:bg-[#E3F1EC] hover:text-[#0A3B39]">
+            <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
+            <span className="hidden tabular-nums md:inline">{updatedAt ? `Updated ${updatedAt.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}` : 'Refresh'}</span>
+          </button>
+          <Link href="/" target="_blank" className="hidden h-11 items-center gap-2 rounded-lg px-3 text-sm text-[#546C68] hover:bg-[#E3F1EC] hover:text-[#0A3B39] sm:flex">
+            <ExternalLink className="h-4 w-4" /> View site
+          </Link>
+          {canAccessModule(admin.role, 'notifications') && (
+            <button type="button" aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'} onClick={() => open('notifications')} className={iconButton}>
+              <Bell className="h-5 w-5" />
+              {unread > 0 && <span aria-hidden className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-[#FFB627] px-1 text-[11px] font-bold tabular-nums text-[#062B2A]">{unread > 9 ? '9+' : unread}</span>}
+            </button>
+          )}
+          <details ref={account} className="relative">
+            <summary aria-label="Your account" className="flex h-11 cursor-pointer list-none items-center gap-2 rounded-lg pl-1 pr-2 hover:bg-[#E3F1EC] [&::-webkit-details-marker]:hidden">
+              <span aria-hidden className="grid h-9 w-9 place-items-center rounded-full bg-[#0A3B39] text-sm font-bold text-white">{(admin.name || admin.email).charAt(0).toUpperCase()}</span>
+              <ChevronDown className="hidden h-4 w-4 text-[#546C68] sm:block" />
+            </summary>
+            <div className="absolute right-0 top-full z-40 mt-2 w-64 rounded-xl border border-[#DAE5E1] bg-white p-2 shadow-[0_18px_40px_-20px_rgba(6,43,42,0.35)]">
+              <p className="px-3 py-2 text-sm"><span className="block font-bold text-[#0C2422]">{admin.name}</span><span className="block text-[#546C68] [overflow-wrap:anywhere]">{admin.email}</span><span className="block text-[#546C68]">{ADMIN_ROLE_LABELS[admin.role]}</span></p>
+              <button type="button" onClick={() => open('profile')} className="flex min-h-10 w-full items-center rounded-lg px-3 text-sm font-semibold text-[#2C4643] hover:bg-[#F5F8F6]">My profile</button>
+              <button type="button" onClick={onSignOut} className="flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-sm font-semibold text-[#B42318] hover:bg-[#FEF3F2]"><LogOut className="h-4 w-4" /> Sign out</button>
+            </div>
+          </details>
+        </header>
+        <main className="mx-auto w-full max-w-[1400px] px-3 py-5 sm:px-6 sm:py-7">{children}</main>
+      </div>
+    </div>
+  );
 }

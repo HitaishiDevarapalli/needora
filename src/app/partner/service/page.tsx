@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import MediaUpload from '@/components/MediaUpload';
@@ -35,6 +35,7 @@ export default function BecomeServicePartnerPage() {
   const [existingStatus, setExistingStatus] = useState<string | null>(null);
   const [result, setResult] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [popupOpen, setPopupOpen] = useState(false);
+  const resultRef = useRef<HTMLDivElement>(null);
 
   const [form, setForm] = useState({
     providerName: '',
@@ -83,7 +84,7 @@ export default function BecomeServicePartnerPage() {
       .then(([sJson, pJson]) => {
         const uid = sJson?.authenticated && sJson?.session?.userId ? String(sJson.session.userId) : '';
         try {
-          const savedDraft = sessionStorage.getItem(DRAFT_KEY);
+          const savedDraft = sessionStorage.getItem(`${DRAFT_KEY}:${uid}`);
           if (savedDraft) {
             const parsed = JSON.parse(savedDraft);
             if (parsed.kycDocUrl && (!uid || !String(parsed.kycDocUrl).startsWith(uid + '/'))) {
@@ -143,13 +144,19 @@ export default function BecomeServicePartnerPage() {
   }, []);
 
   useEffect(() => {
+    // Wait for the saved draft to load, or an empty form would overwrite it.
+    if (loadingSession || !session) return;
     try {
       const { kycDocUrl: _omitKyc, ...safeDraft } = form;
-      sessionStorage.setItem(DRAFT_KEY, JSON.stringify(safeDraft));
+      sessionStorage.setItem(`${DRAFT_KEY}:${session.userId}`, JSON.stringify(safeDraft));
     } catch {
       // Ignore storage error
     }
-  }, [form]);
+  }, [form, loadingSession, session]);
+
+  useEffect(() => {
+    if (result?.type === 'error') resultRef.current?.scrollIntoView({ block: 'center' });
+  }, [result]);
 
   const handleAutoDetect = () => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
@@ -383,10 +390,12 @@ export default function BecomeServicePartnerPage() {
             <form onSubmit={handleSubmit} className="space-y-5 text-xs">
               {result && (
                 <div
+                  ref={resultRef}
+                  role={result.type === 'error' ? 'alert' : 'status'}
                   className={`p-3.5 rounded-xl border flex flex-wrap items-center justify-between gap-2 font-semibold ${
                     result.type === 'success'
                       ? 'bg-[#E3F1EC] border-[#E3F1EC] text-[#095A54]'
-                      : 'bg-[#E3F1EC] border-[#CCD8EF] text-[#2663DC]'
+                      : 'bg-[#FEF2F2] border-[#FCA5A5] text-[#991B1B]'
                   }`}
                 >
                   <div className="flex items-center gap-2">

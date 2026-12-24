@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { enforceApiGuard } from '@/lib/security/api-guard';
 
 const ACCESS_COOKIE = 'needora_supabase_access';
+const REFRESH_COOKIE = 'needora_supabase_refresh';
 
 interface EdgeAuthEntry {
   userId: string;
@@ -38,6 +39,31 @@ function decodeJwtPayload(token: string): { sub?: string; exp?: number; aal?: st
   }
 }
 
+interface RenewedSession {
+  access_token: string;
+  refresh_token: string;
+  expires_in: number;
+}
+
+/** Access lasts an hour. Renew it here so an open portal does not fall back to the sign-in page. */
+async function renewSession(req: NextRequest, supabaseUrl: string, publicKey: string): Promise<RenewedSession | null> {
+  const refreshToken = req.cookies.get(REFRESH_COOKIE)?.value;
+  if (!refreshToken) return null;
+  try {
+    const response = await fetch(`${supabaseUrl}/auth/v1/token?grant_type=refresh_token`, {
+      method: 'POST',
+      headers: { apikey: publicKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: refreshToken }),
+      cache: 'no-store',
+    });
+    if (!response.ok) return null;
+    const session = (await response.json()) as Partial<RenewedSession>;
+    return session.access_token && session.refresh_token ? (session as RenewedSession) : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
@@ -63,7 +89,8 @@ export async function proxy(req: NextRequest) {
     pathname === '/customer/home' ||
     pathname === '/profile/help' ||
     pathname === '/profile/policy' ||
-    pathname === '/profile/become-merchant'
+    pathname === '/profile/become-merchant' ||
+    pathname === '/partner'
   ) {
     return NextResponse.next();
   }
@@ -76,14 +103,45 @@ export async function proxy(req: NextRequest) {
     return NextResponse.next();
   }
 
-  const token = req.cookies.get(ACCESS_COOKIE)?.value;
+  let token = req.cookies.get(ACCESS_COOKIE)?.value;
+  const expiry = token ? decodeJwtPayload(token)?.exp : undefined;
+  let renewed: RenewedSession | null = null;
+  if (!token || (expiry && expiry * 1000 < Date.now())) {
+    renewed = await renewSession(req, supabaseUrl, publicKey);
+    if (renewed) {
+      token = renewed.access_token;
+      // The page being opened reads the new tokens straight away.
+      req.cookies.set(ACCESS_COOKIE, renewed.access_token);
+      req.cookies.set(REFRESH_COOKIE, renewed.refresh_token);
+    }
+  }
+  const response = await guardPage(req, token, { supabaseUrl, publicKey, serviceKey });
+  if (renewed) {
+    const persistent = req.cookies.get('needora_auth_persistence')?.value !== 'session';
+    const options = { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax' as const, path: '/' };
+    response.cookies.set(ACCESS_COOKIE, renewed.access_token, { ...options, ...(persistent ? { maxAge: renewed.expires_in } : {}) });
+    response.cookies.set(REFRESH_COOKIE, renewed.refresh_token, { ...options, ...(persistent ? { maxAge: 60 * 60 * 24 * 30 } : {}) });
+  }
+  return response;
+}
+
+async function guardPage(
+  req: NextRequest,
+  token: string | undefined,
+  { supabaseUrl, publicKey, serviceKey }: { supabaseUrl: string; publicKey: string; serviceKey: string }
+) {
+  const { pathname, search } = req.nextUrl;
+  // The whole address, so /retailer?tab=orders still opens the orders after signing in.
+  const next = pathname + search;
   if (!token) {
-    return redirectTo(req, '/login', { next: pathname });
+    // The partner forms are for people joining, so they start by creating an account (with a link to sign in).
+    const joining = pathname === '/partner/retailer' || pathname === '/partner/service';
+    return redirectTo(req, joining ? '/signup' : '/login', { next });
   }
 
   const claims = decodeJwtPayload(token);
   if (!claims?.sub || (claims.exp && claims.exp * 1000 < Date.now())) {
-    return redirectTo(req, '/login', { next: pathname });
+    return redirectTo(req, '/login', { next });
   }
 
   // Cryptographically verify user JWT & partner roles with a 20s Edge TTL cache per token
@@ -94,9 +152,10 @@ export async function proxy(req: NextRequest) {
       return redirectTo(req, '/login', { blocked: '1' });
     }
     if ((pathname === '/admin' || pathname.startsWith('/admin/')) && !cachedEntry.isAdmin) {
-      return redirectTo(req, '/customer', { denied: 'admin' });
+      // Say why, and offer the admin sign-in. Sending people to the shop front looked like a broken link.
+      return redirectTo(req, '/login', { next, denied: 'admin' });
     }
-    return NextResponse.next();
+    return NextResponse.next({ request: req });
   }
 
   let verifiedUser: { id: string; factors?: Array<{ status?: string }> } | null = null;
@@ -110,19 +169,19 @@ export async function proxy(req: NextRequest) {
     });
     if (!userRes.ok) {
       edgeAuthCache.delete(cacheKey);
-      return redirectTo(req, '/login', { next: pathname });
+      return redirectTo(req, '/login', { next });
     }
     verifiedUser = (await userRes.json()) as { id: string; factors?: Array<{ status?: string }> };
   } catch {
-    return redirectTo(req, '/login', { next: pathname });
+    return redirectTo(req, '/login', { next });
   }
 
   if (!verifiedUser?.id) {
-    return redirectTo(req, '/login', { next: pathname });
+    return redirectTo(req, '/login', { next });
   }
 
   if (!serviceKey) {
-    return NextResponse.next();
+    return NextResponse.next({ request: req });
   }
 
   const restHeaders = {
@@ -176,13 +235,14 @@ export async function proxy(req: NextRequest) {
       return redirectTo(req, '/login', { blocked: '1' });
     }
     if ((pathname === '/admin' || pathname.startsWith('/admin/')) && !entry.isAdmin) {
-      return redirectTo(req, '/customer', { denied: 'admin' });
+      // Say why, and offer the admin sign-in. Sending people to the shop front looked like a broken link.
+      return redirectTo(req, '/login', { next, denied: 'admin' });
     }
   } catch {
-    return redirectTo(req, '/login', { next: pathname });
+    return redirectTo(req, '/login', { next });
   }
 
-  return NextResponse.next();
+  return NextResponse.next({ request: req });
 }
 
 export const config = {

@@ -1,7 +1,9 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import ShopOrders from '@/components/orders/ShopOrders';
 import OwnerReels from '@/components/OwnerReels';
 import OwnerProfile from '@/components/OwnerProfile';
 import OwnerCatalog from '@/components/OwnerCatalog';
@@ -9,6 +11,8 @@ import OwnerEnquiries from '@/components/OwnerEnquiries';
 import OfflineCustomerRecords from '@/components/OfflineCustomerRecords';
 import NeedoraLogo from '@/components/NeedoraLogo';
 import PartnerAccessGate from '@/components/PartnerAccessGate';
+import { usePartnerNavigation } from '@/hooks/usePartnerNavigation';
+import type { RetailerTab } from '@/lib/partner-navigation';
 import GoogleMapsView from '@/components/maps/GoogleMapsView';
 import MediaUpload from '@/components/MediaUpload';
 import Dashboard3DBanner from '@/components/ui/Dashboard3DBanner';
@@ -44,17 +48,6 @@ import {
 import { performClientSignOut } from '@/lib/auth/clientSignOut';
 import { PRODUCT_CATEGORIES } from '@/lib/catalog/taxonomy';
 
-type RetailerTab =
-  | 'overview'
-  | 'storefront-builder'
-  | 'orders'
-  | 'offline-customers'
-  | 'shop-profile'
-  | 'shop-location'
-  | 'products'
-  | 'reels'
-  | 'enquiries'
-  | 'kyc';
 
 const BUSINESS_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -63,8 +56,18 @@ const DEFAULT_BUSINESS_HOURS: BusinessHours = Object.fromEntries(
   BUSINESS_DAYS.map((day, index) => [String(index), { open: '09:00', close: '21:00', isClosed: index === 0 }])
 );
 
-export default function RetailerPartnerDashboard() {
-  const [tab, setTab] = useState<RetailerTab>('overview');
+export default function Page() {
+  return (
+    <Suspense>
+      <RetailerPartnerDashboard />
+    </Suspense>
+  );
+}
+
+function RetailerPartnerDashboard() {
+  const router = useRouter();
+  // Each section has its own address, so links, refresh and Back open the right one.
+  const { tab, setTab } = usePartnerNavigation('retailer');
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -72,7 +75,6 @@ export default function RetailerPartnerDashboard() {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
   const [savingStorefront, setSavingStorefront] = useState(false);
-  const [showPendingKyc, setShowPendingKyc] = useState(false);
 
   const handleSignOut = async () => {
     setSigningOut(true);
@@ -102,15 +104,25 @@ export default function RetailerPartnerDashboard() {
   const [businessHours, setBusinessHours] = useState<BusinessHours>(DEFAULT_BUSINESS_HOURS);
   const [temporarilyClosed, setTemporarilyClosed] = useState(false);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
+  // A quiet reload keeps the page, and what is open on it, in place.
+  const loadData = useCallback(async (quiet = false) => {
+    if (!quiet) setLoading(true);
     setAuthError(null);
     try {
       const res = await fetch('/api/retailer/dashboard', { cache: 'no-store' });
       const json = await res.json();
+      if (res.status === 401) {
+        window.location.assign('/login?next=' + encodeURIComponent(window.location.pathname + window.location.search));
+        return;
+      }
       if (!res.ok) {
         setAuthError(json.error || 'Retailer access restricted.');
       } else {
+        // Signed in, but no shop yet: the application is the next step.
+        if (!json.shop) {
+          router.replace('/partner/retailer');
+          return;
+        }
         setData(json);
         if (json.shop) {
           const published = await fetch('/api/storefronts/published', { cache: 'no-store' })
@@ -141,6 +153,8 @@ export default function RetailerPartnerDashboard() {
           setTemporarilyClosed(Boolean(json.shop.temporarilyClosed));
         }
       }
+    } catch {
+      setAuthError('We couldn’t load your dashboard. Check your connection and try again.');
     } finally {
       setLoading(false);
     }
@@ -266,18 +280,7 @@ export default function RetailerPartnerDashboard() {
     }
   };
 
-  const updateOrderStatus = async (orderId: string, status: string) => {
-    const res = await fetch('/api/orders', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ orderId, status }),
-    });
-    const json = await res.json();
-    showToast(json.message || json.error || 'Order updated');
-    if (res.ok) loadData();
-  };
-
-  if (loading) {
+  if (loading || (!authError && !data?.shop)) {
     return (
       <div className="premium-site min-h-screen bg-white flex items-center justify-center text-xs text-[#062B2A] font-semibold gap-2">
         <Loader2 className="w-4 h-4 animate-spin text-[#062B2A]" /> Loading Retailer Partner Dashboard...
@@ -285,55 +288,20 @@ export default function RetailerPartnerDashboard() {
     );
   }
 
-  if (authError || !data?.shop) {
+  if (authError) {
     return (
       <PartnerAccessGate
         kind="retailer"
         message={authError}
         signingOut={signingOut}
         onSignOut={() => void handleSignOut()}
+        onRefresh={() => void loadData()}
       />
     );
   }
 
+  if (!data?.shop) return null;
   if (!data.shop.verified) {
-    if (showPendingKyc) {
-      return (
-        <div className="min-h-[100dvh] bg-[#F5F8F6] text-[#062B2A]">
-          <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#062B2A]/12">
-            <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <NeedoraLogo variant="horizontal" size="sm" />
-                <span className="hidden sm:inline-block px-2 py-0.5 rounded-md bg-[#F5F8F6] text-[#095A54] text-[10px] font-bold uppercase tracking-wider">
-                  Retailer Partner KYC
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowPendingKyc(false)}
-                  className="px-3 py-1.5 rounded-xl border border-[#062B2A]/20 bg-white text-xs font-semibold text-[#062B2A] hover:bg-[#F5F8F6] cursor-pointer transition"
-                >
-                  Back to Status
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void handleSignOut()}
-                  disabled={signingOut}
-                  className="px-3 py-1.5 rounded-xl border border-blue-200 bg-blue-50 text-xs font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-60 cursor-pointer transition"
-                >
-                  Sign out
-                </button>
-              </div>
-            </div>
-          </header>
-          <main className="max-w-5xl mx-auto px-4 py-6">
-            <OwnerProfile kind="retailer" />
-          </main>
-        </div>
-      );
-    }
-
     return (
       <PartnerAccessGate
         kind="retailer"
@@ -342,7 +310,8 @@ export default function RetailerPartnerDashboard() {
         partnerName={data.shop.name}
         signingOut={signingOut}
         onSignOut={() => void handleSignOut()}
-        onOpenKyc={() => setShowPendingKyc(true)}
+        message={data.shop.reviewNote ? `Our reviewer said: ${data.shop.reviewNote}` : null}
+        onOpenKyc={() => router.push('/partner/retailer')}
         onRefresh={() => void loadData()}
       />
     );
@@ -512,47 +481,7 @@ export default function RetailerPartnerDashboard() {
           />
         )}
 
-        {tab === 'orders' && (
-          <div className="nd-3d-surface rounded-2xl p-6 space-y-4">
-            <h2 className="font-serif text-lg font-semibold text-[#062B2A]">
-              Incoming Shop Orders
-            </h2>
-            {(data?.orders || []).length === 0 ? (
-              <div className="py-8 text-center text-xs text-[#546C68]">No orders placed for your shop yet.</div>
-            ) : (
-              <div className="space-y-3">
-                {data.orders.map((o: any) => (
-                  <div key={o.id} className="rounded-xl border border-[#062B2A]/15 bg-[#FFFFFF] p-4 space-y-3 text-xs">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <span className="font-bold text-[#062B2A]">Order #{o.orderNumber}</span>
-                        <span className="text-[#546C68] ml-2">
-                          {o.customerName} ({o.customerPhone}) &bull; {o.deliveryAddress}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <StatusBadge status={o.status} />
-                        <span className="font-bold text-[#062B2A] tabular-nums">
-                          ₹{Number(o.totalAmount).toLocaleString('en-IN')}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="text-[#2C4643]">
-                      {(o.items || []).map((it: any) => `${it.productName} × ${it.quantity}`).join(', ')}
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      <button type="button" onClick={() => updateOrderStatus(o.id, 'accepted')} className="px-3 py-1.5 rounded-lg bg-[#062B2A] text-[#FFFFFF] font-semibold cursor-pointer">Accept</button>
-                      <button type="button" onClick={() => updateOrderStatus(o.id, 'packed')} className="px-3 py-1.5 rounded-lg bg-[#F5F8F6] border border-[#062B2A]/20 text-[#062B2A] font-semibold cursor-pointer">Packed</button>
-                      <button type="button" onClick={() => updateOrderStatus(o.id, 'out_for_delivery')} className="px-3 py-1.5 rounded-lg bg-[#F5F8F6] text-[#095A54] border border-[#0B7268]/45 font-semibold cursor-pointer">Out for Delivery</button>
-                      <button type="button" onClick={() => updateOrderStatus(o.id, 'delivered')} className="px-3 py-1.5 rounded-lg bg-blue-700 text-white font-bold cursor-pointer">Delivered</button>
-                      <button type="button" onClick={() => updateOrderStatus(o.id, 'rejected')} className="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 font-semibold cursor-pointer">Reject</button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
+        {tab === 'orders' && <ShopOrders orders={data?.orders || []} onChanged={() => loadData(true)} />}
 
         {tab === 'shop-profile' && (
           <div className="nd-3d-surface rounded-2xl p-6 space-y-4 text-xs">

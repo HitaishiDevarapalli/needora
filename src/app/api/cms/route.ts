@@ -8,7 +8,7 @@ const color = z.string().regex(/^#[0-9a-fA-F]{3,8}$/);
 const stateSchema = z.object({
   status: z.enum(['draft','published']), heroHeadline: z.string().max(500), heroDescription: z.string().max(3000), heroCtaLabel: z.string().max(100), promoBannerText: z.string().max(1000), promoBannerHref: safeHref,
   theme: z.object({ primaryNavy: color, secondaryNavy: color, brandOrange: color, orangeHover: color, headingFont: z.string().max(100), bodyFont: z.string().max(100), buttonRadius: z.string().regex(/^\d+(px|rem)$/) }),
-  sections: z.array(z.object({ key: z.string().max(100), title: z.string().max(300), subtitle: z.string().max(1000), order: z.number().int().min(0).max(100), enabled: z.boolean(), bgColor: color })).max(50), footerTagline: z.string().max(1000), updatedAt: z.string(),
+  sections: z.array(z.object({ key: z.string().max(100), title: z.string().max(300), subtitle: z.string().max(1000), order: z.number().int().min(0).max(100), enabled: z.boolean(), bgColor: color })).max(50), footerTagline: z.string().max(1000), home: z.object({ headline: z.string().trim().max(90).optional(), description: z.string().trim().max(240).optional(), notice: z.string().trim().max(140).optional(), noticeHref: z.union([z.literal(''), safeHref]).optional() }).optional(), updatedAt: z.string(),
 });
 export async function GET(request: NextRequest) {
   const draft = request.nextUrl.searchParams.get('mode') === 'draft';

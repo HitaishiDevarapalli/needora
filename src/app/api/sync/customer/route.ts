@@ -5,10 +5,21 @@ import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import {accountTransaction} from '@/lib/supabase/transactions';
 import { createPreviewAppointment, mutatePreviewSaved } from '@/lib/catalog/previewStore';
-import { isValidPersonName } from '@/lib/trValidation';
+import { isValidContactName } from '@/lib/trValidation';
 import { directoryUnavailable, previewCatalogAllowed } from '@/lib/catalog/previewGate';
 
 export const dynamic = 'force-dynamic';
+
+/** Names the box to fix, in the words the form uses. */
+function bookingProblem(issue?: z.core.$ZodIssue) {
+  const field = String(issue?.path[0] || '');
+  if (field === 'service_address') return 'Enter the full address for the visit.';
+  if (field === 'appointment_date') return 'Choose a date for the visit.';
+  if (field === 'time_slot') return 'Choose an arrival window.';
+  if (field === 'customer_name') return 'Enter a contact name using letters.';
+  if (field === 'customer_phone') return 'Enter a valid 10 to 15 digit mobile number.';
+  return 'Check your booking details and try again.';
+}
 
 export async function POST(req: NextRequest) {
   let body: { action?: string; payload?: Record<string, unknown> } = {};
@@ -27,7 +38,7 @@ export async function POST(req: NextRequest) {
       const parsed = z.object({
         provider_id: z.string().uuid(),
         service_id: z.string().uuid(),
-        customer_name: z.string().trim().min(2).max(100).refine(isValidPersonName, 'Use letters, spaces, apostrophes, or hyphens only for your name.'),
+        customer_name: z.string().trim().min(2).max(100).refine(isValidContactName, 'Enter a contact name using letters.'),
         customer_phone: z.string().regex(/^\+?[0-9\s-]{8,20}$/),
         service_address: z.string().trim().min(4).max(2000),
         appointment_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -66,16 +77,22 @@ export async function POST(req: NextRequest) {
       case 'book_appointment': {
         const parsed = z.object({
           provider_id: z.string().uuid(), service_id: z.string().uuid(),
-          customer_name: z.string().trim().min(2).max(100).refine(isValidPersonName, 'Use letters, spaces, apostrophes, or hyphens only for your name.'),
+          customer_name: z.string().trim().min(2).max(100).refine(isValidContactName, 'Enter a contact name using letters.'),
           customer_phone: z.string().trim().transform(v => v.replace(/[\s\-()]/g, '')).refine(v => /^\+?[0-9]{10,15}$/.test(v), 'Enter a valid 10 to 15 digit mobile number.'),
           service_address: z.string().trim().min(5).max(2000), appointment_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
           time_slot: z.string(), service_latitude: z.number().min(-90).max(90).nullable().optional(), service_longitude: z.number().min(-180).max(180).nullable().optional(),
           customer_notes: z.string().max(5000).optional(),
         }).safeParse(payload);
-        if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message || 'Complete the appointment contact, address and date. Coordinates are optional.' }, { status: 400 });
+        if (!parsed.success) return NextResponse.json({ error: bookingProblem(parsed.error.issues[0]) }, { status: 400 });
         const slot = SERVICE_TIME_SLOTS.find(slot => slot.label === parsed.data.time_slot);
         const startsAt = slot ? Date.parse(parsed.data.appointment_date + 'T' + String(slot.startHour).padStart(2, '0') + ':00:00+05:30') : NaN;
         if (!Number.isFinite(startsAt) || startsAt <= Date.now() + 60 * 60 * 1000) return NextResponse.json({ error: 'Choose an arrival window at least one hour from now.' }, { status: 400 });
+        // The map position is optional. One outside the area the database accepts must not block the booking: the address still goes through.
+        const { service_latitude: latitude, service_longitude: longitude } = parsed.data;
+        if (latitude == null || longitude == null || latitude < 12.6 || latitude > 19.95 || longitude < 76.7 || longitude > 84.85) {
+          parsed.data.service_latitude = null;
+          parsed.data.service_longitude = null;
+        }
         try{
           const appointment=await accountTransaction(session.userId,async tx=>{
             const created=await tx.$queryRaw<Array<{appointment:Record<string,unknown>}>>`SELECT to_jsonb(public.needora_book_appointment(${session.userId}::uuid,${JSON.stringify(parsed.data)}::jsonb)) AS appointment`;
@@ -84,7 +101,20 @@ export async function POST(req: NextRequest) {
             return created[0].appointment;
           });
           return NextResponse.json({ok:true,appointment},{status:201});
-        }catch{return NextResponse.json({error:'The selected arrival window is unavailable, or this booking could not be saved. Refresh availability and try again.'},{status:400});}
+        } catch (error) {
+          const reason = error instanceof Error ? error.message : '';
+          if (/service_appointments_active_slot_unique|23505|arrival window is unavailable/.test(reason)) {
+            return NextResponse.json({ error: 'That arrival window has just been taken. Choose another one.' }, { status: 409 });
+          }
+          if (/[Pp]rovider is unavailable|provider is unavailable/.test(reason)) {
+            return NextResponse.json({ error: 'This provider isn’t taking bookings right now.' }, { status: 409 });
+          }
+          if (/active customer account/.test(reason)) {
+            return NextResponse.json({ error: 'Your account can’t make bookings right now. Contact support from your profile.' }, { status: 403 });
+          }
+          console.error('Booking failed:', error);
+          return NextResponse.json({ error: 'We couldn’t save your booking. Nothing was booked. Please try again in a minute.' }, { status: 503 });
+        }
       }
 
       case 'submit_review': {

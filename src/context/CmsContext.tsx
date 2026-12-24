@@ -24,8 +24,6 @@ const PREVIOUS_DEFAULT_THEMES = [
   ['#0b1120', '#111827', '#635bff', '#4f46e5'],
 ];
 
-const CMS_LOCAL_KEY = 'needora_published_cms_v4';
-
 export function CmsProvider({ children }: { children: React.ReactNode }) {
   const [cms, setCms] = useState<CmsPlatformState>(DEFAULT_CMS_STATE);
   const [isPreviewMode, setIsPreviewMode] = useState(false);
@@ -58,25 +56,10 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
         if (json.cms) {
           setCms(json.cms);
           applyCmsThemeCss(json.cms);
-          if (!preview) {
-            localStorage.setItem(CMS_LOCAL_KEY, JSON.stringify(json.cms));
-          }
-          return;
         }
       }
     } catch {
-      // Fallback cleanly to local cached CMS
-    }
-
-    try {
-      const cached = localStorage.getItem(CMS_LOCAL_KEY);
-      if (cached) {
-        const parsed = JSON.parse(cached) as CmsPlatformState;
-        setCms(parsed);
-        applyCmsThemeCss(parsed);
-      }
-    } catch {
-      // ignore
+      // Keep showing what is already on the page.
     }
   };
 
@@ -87,11 +70,9 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
     };
     window.addEventListener('needora_cms_updated', onCmsChanged);
     const visibleRefresh=()=>{if(document.visibilityState==='visible')void refreshCms();};
-    const storageRefresh=(event:StorageEvent)=>{if(event.key===CMS_LOCAL_KEY||event.key==='needora_catalog_changed')visibleRefresh();};
     const timer=setInterval(visibleRefresh,30000);
     window.addEventListener('focus',visibleRefresh);
-    window.addEventListener('storage',storageRefresh);
-    return () => {clearInterval(timer);window.removeEventListener('needora_cms_updated', onCmsChanged);window.removeEventListener('focus',visibleRefresh);window.removeEventListener('storage',storageRefresh);};
+    return () => {clearInterval(timer);window.removeEventListener('needora_cms_updated', onCmsChanged);window.removeEventListener('focus',visibleRefresh);};
   }, []);
 
   return (

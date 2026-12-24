@@ -6,6 +6,9 @@ import { getServerAdminSession } from '@/lib/admin/session';
 import { canPerformAdminAction } from '@/lib/admin/rbac';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import {requireOwnedVerification} from '@/lib/supabase/verification';
+import { tellPartner } from '@/lib/supabase/partnerReview';
+
+const NO_DOCUMENT = 'There’s no KYC document on file. Ask the partner to upload one before approving.';
 
 export async function POST(request: Request) {
   const session = await getServerAdminSession();
@@ -30,6 +33,7 @@ export async function POST(request: Request) {
     if (!targetId && !createActions.includes(action)) return NextResponse.json({ error: 'Select a target record.' }, { status: 400 });
     switch (action) {
       case 'admin_update_order_status':
+        // The order's own history records who changed it.
         return updateOrder(new Request(request.url, {
           method: 'PATCH', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ orderId: targetId, status: payload.status, note: 'Updated by admin' }),
@@ -44,11 +48,12 @@ export async function POST(request: Request) {
         break;
       case 'toggle_business_verify':
       case 'reject_partner_application': {
-        const retailer = await database.from('retailer_profiles').select('id,customer_id,kyc_document_path').eq('id', targetId!).maybeSingle();
+        const retailer = await database.from('retailer_profiles').select('id,customer_id,business_name,kyc_document_path').eq('id', targetId!).maybeSingle();
         const approved = action === 'toggle_business_verify' && Boolean(payload.verified);
         if (retailer.error) throw retailer.error;
         if (retailer.data) {
-          if (approved && retailer.data.kyc_document_path) {
+          if (approved) {
+            if (!retailer.data.kyc_document_path) return NextResponse.json({ error: NO_DOCUMENT }, { status: 400 });
             await requireOwnedVerification(retailer.data.customer_id, retailer.data.kyc_document_path);
           }
           itemType = 'shop';
@@ -59,31 +64,25 @@ export async function POST(request: Request) {
           if (!result.error && approved) {
             await database.from('user_roles').upsert({ user_id: retailer.data.customer_id, role: 'retailer_partner' }, { onConflict: 'user_id,role' });
           }
+          if (!result.error && (approved || action === 'reject_partner_application')) {
+            await tellPartner(database, { userId: retailer.data.customer_id, kind: 'retailer', name: retailer.data.business_name, approved, reason: payload.reason as string });
+          }
         } else {
-          const provider = await database.from('service_provider_profiles').select('id,customer_id,provider_name,primary_category,description,profile_image_url,kyc_document_path').eq('id', targetId!).single();
+          const provider = await database.from('service_provider_profiles').select('id,customer_id,provider_name,kyc_document_path').eq('id', targetId!).single();
           if (!provider.data) throw new Error('Provider unavailable.');
-          if (approved && provider.data.kyc_document_path) {
+          if (approved) {
+            if (!provider.data.kyc_document_path) return NextResponse.json({ error: NO_DOCUMENT }, { status: 400 });
             await requireOwnedVerification(provider.data.customer_id, provider.data.kyc_document_path);
           }
           itemType = 'technician';
           result = await update('service_provider_profiles', {
             approval_status: approved ? 'active' : 'under_review', is_active: true, is_online: approved, review_notes: payload.reason || null,
           });
+          if (!result.error && (approved || action === 'reject_partner_application')) {
+            await tellPartner(database, { userId: provider.data.customer_id, kind: 'service', name: provider.data.provider_name, approved, reason: payload.reason as string });
+          }
           if (!result.error && approved) {
             await database.from('user_roles').upsert({ user_id: provider.data.customer_id, role: 'service_provider' }, { onConflict: 'user_id,role' });
-            const existingSvc = await database.from('services').select('id').eq('provider_id', provider.data.id).eq('is_active', true).limit(1);
-            if (!existingSvc.data?.length) {
-              await database.from('services').insert({
-                provider_id: provider.data.id,
-                service_name: `${provider.data.provider_name} — ${provider.data.primary_category || 'Local Service'}`,
-                category: provider.data.primary_category || 'Home Repairs',
-                description: provider.data.description || `Verified local ${provider.data.primary_category || 'service'} specialist.`,
-                price_inr: 299,
-                image_paths: [provider.data.profile_image_url || '/images/catalog/service-ac-technician.jpg'],
-                is_active: true,
-                moderation_status: 'published',
-              });
-            }
           }
         }
         break;
@@ -103,7 +102,7 @@ export async function POST(request: Request) {
       }
       case 'update_provider_status': {
         itemType = 'technician';
-        const row = await database.from('service_provider_profiles').select('id,customer_id,provider_name,primary_category,description,profile_image_url,kyc_document_path').eq('id', targetId!).single();
+        const row = await database.from('service_provider_profiles').select('id,customer_id,provider_name,kyc_document_path').eq('id', targetId!).single();
         if (!row.data) throw new Error('Provider unavailable.');
         if (payload.serviceStatus === 'active' && row.data.kyc_document_path) {
           await requireOwnedVerification(row.data.customer_id, row.data.kyc_document_path);
@@ -116,19 +115,6 @@ export async function POST(request: Request) {
         });
         if (!result.error && activating) {
           await database.from('user_roles').upsert({ user_id: row.data.customer_id, role: 'service_provider' }, { onConflict: 'user_id,role' });
-          const existingSvc = await database.from('services').select('id').eq('provider_id', row.data.id).eq('is_active', true).limit(1);
-          if (!existingSvc.data?.length) {
-            await database.from('services').insert({
-              provider_id: row.data.id,
-              service_name: `${row.data.provider_name} — ${row.data.primary_category || 'Local Service'}`,
-              category: row.data.primary_category || 'Home Repairs',
-              description: row.data.description || `Verified local ${row.data.primary_category || 'service'} specialist.`,
-              price_inr: 299,
-              image_paths: [row.data.profile_image_url || '/images/catalog/service-ac-technician.jpg'],
-              is_active: true,
-              moderation_status: 'published',
-            });
-          }
         }
         break;
       }
@@ -152,7 +138,8 @@ export async function POST(request: Request) {
       case 'moderate_reel':
         itemType = 'video_reel';
         result = await update('product_reels', {
-          moderation_status: payload.publicationStatus || 'published',
+          // The database has no 'removed': a reel taken down is archived.
+          moderation_status: payload.publicationStatus === 'removed' ? 'archived' : payload.publicationStatus || 'published',
           is_active: ['approved', 'published'].includes(String(payload.publicationStatus || 'published')),
         });
         break;
@@ -171,20 +158,33 @@ export async function POST(request: Request) {
         result = await database.from('events').delete().eq('id', targetId!).select().single();
         break;
       case 'moderate_kyc': {
-        const retailer=await database.from('retailer_profiles').select('id,customer_id,kyc_document_path').eq('id',targetId!).maybeSingle();
-        if(retailer.error)throw retailer.error;
-        const approved=payload.reviewStatus==='verified'||payload.reviewStatus==='approved';
-        if(retailer.data){
-          itemType='shop';if(approved&&retailer.data.kyc_document_path)await requireOwnedVerification(retailer.data.customer_id,retailer.data.kyc_document_path);
-          result=await update('retailer_profiles',{kyc_status:approved?'approved':payload.reviewStatus==='rejected'?'rejected':'pending',is_active:true,kyc_rejection_reason:payload.reviewNotes||null});
-          if(!result.error&&approved)await database.from('user_roles').upsert({user_id:retailer.data.customer_id,role:'retailer_partner'},{onConflict:'user_id,role'});
-        }else{
-          itemType='technician';const provider=await database.from('service_provider_profiles').select('id,customer_id,provider_name,primary_category,description,profile_image_url,kyc_document_path').eq('id',targetId!).single();if(!provider.data)throw new Error('Provider unavailable.');
-          if(approved&&provider.data.kyc_document_path)await requireOwnedVerification(provider.data.customer_id,provider.data.kyc_document_path);
-          result=await update('service_provider_profiles',{approval_status:approved?'active':'under_review',is_active:true,is_online:approved,review_notes:payload.reviewNotes||null});
-          if(!result.error&&approved){
-            await database.from('user_roles').upsert({user_id:provider.data.customer_id,role:'service_provider'},{onConflict:'user_id,role'});
-          }
+        const approved = payload.reviewStatus === 'verified' || payload.reviewStatus === 'approved';
+        const rejected = payload.reviewStatus === 'rejected';
+        const reason = String(payload.reviewNotes || '').trim().slice(0, 1000);
+        if (rejected && !reason) return NextResponse.json({ error: 'Tell the partner what to fix before rejecting.' }, { status: 400 });
+        const retailer = await database.from('retailer_profiles').select('id,customer_id,business_name,kyc_document_path').eq('id', targetId!).maybeSingle();
+        if (retailer.error) throw retailer.error;
+        const provider = retailer.data ? null
+          : await database.from('service_provider_profiles').select('id,customer_id,provider_name,kyc_document_path').eq('id', targetId!).single();
+        const partner = retailer.data || provider?.data;
+        if (!partner) throw new Error('Partner unavailable.');
+        if (approved) {
+          if (!partner.kyc_document_path) return NextResponse.json({ error: NO_DOCUMENT }, { status: 400 });
+          await requireOwnedVerification(partner.customer_id, partner.kyc_document_path);
+        }
+        itemType = retailer.data ? 'shop' : 'technician';
+        // The partner sees this reason, so an approval clears it.
+        result = retailer.data
+          ? await update('retailer_profiles', { kyc_status: approved ? 'approved' : rejected ? 'rejected' : 'pending', is_active: true, kyc_rejection_reason: approved ? null : reason || null })
+          : await update('service_provider_profiles', { approval_status: approved ? 'active' : 'under_review', is_active: true, is_online: approved, review_notes: approved ? null : reason || null });
+        if (!result.error && approved) {
+          await database.from('user_roles').upsert({ user_id: partner.customer_id, role: retailer.data ? 'retailer_partner' : 'service_provider' }, { onConflict: 'user_id,role' });
+        }
+        if (!result.error && (approved || rejected)) {
+          await tellPartner(database, {
+            userId: partner.customer_id, kind: retailer.data ? 'retailer' : 'service',
+            name: retailer.data?.business_name || provider?.data?.provider_name || 'Your business', approved, reason,
+          });
         }
         break;
       }
@@ -194,7 +194,7 @@ export async function POST(request: Request) {
         const complaint=await database.from('platform_reports_complaints').select('id').eq('id',targetId!).maybeSingle();
         if(complaint.error)throw complaint.error;
         if(complaint.data){result = await update('platform_reports_complaints', {
-          status: payload.status === 'actioned' ? 'solved' : 'dismissed',
+          status: payload.status === 'actioned' ? 'solved' : 'closed',
           solution_note: String(payload.solutionNote||'Reviewed from the admin console.').slice(0,2000), solved_at: new Date().toISOString(),
         });}else{
           const reviewer=await database.from('admin_users').select('id').eq('user_id',session.userId).single();if(!reviewer.data)throw new Error('Reviewer unavailable.');
@@ -203,7 +203,7 @@ export async function POST(request: Request) {
         break;
       }
       case 'resolve_support_ticket': {
-        itemType = 'support_ticket';
+        itemType = 'complaint';
         const nextStatus = String(payload.status || '');
         if (!['open', 'in_review', 'resolved', 'closed'].includes(nextStatus)) {
           return NextResponse.json({ error: 'Choose a valid ticket status.' }, { status: 400 });
@@ -219,6 +219,7 @@ export async function POST(request: Request) {
         break;
       }
       case 'update_match':
+        if (!['accepted', 'declined', 'expired'].includes(String(payload.matchStatus))) return NextResponse.json({ error: 'Choose a valid request status.' }, { status: 400 });
         result = await update('provider_leads', { status: payload.matchStatus });
         break;
       case 'update_agreement':

@@ -1,10 +1,11 @@
 'use client';
 
 import { useId, useState } from 'react';
+import { uploadMedia, type UploadPurpose } from '@/lib/uploadMedia';
 import { CheckCircle2, FileText, ImageIcon, Loader2, ShieldCheck, UploadCloud, XCircle } from 'lucide-react';
 
 interface MediaUploadProps {
-  purpose?: 'image' | 'avatar' | 'kyc';
+  purpose?: UploadPurpose;
   onUploaded: (value: { url: string; storageKey: string }) => void;
   onCleared?: () => void;
   label?: string;
@@ -28,18 +29,7 @@ export default function MediaUpload({
     setSuccess(false);
     setFileName(file.name);
     try {
-      if (file.size > 10 * 1024 * 1024) {
-        throw new Error('Choose a file under 10 MB.');
-      }
-      const body = new FormData();
-      body.append('file', file);
-      body.append('purpose', purpose);
-      const response = await fetch('/api/media/upload', { method: 'POST', body });
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error || 'Unable to upload the file.');
-      }
-      onUploaded({ url: data.url || '', storageKey: data.storageKey });
+      onUploaded(await uploadMedia(file, purpose));
       setSuccess(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to upload file.');
@@ -67,13 +57,13 @@ export default function MediaUpload({
 
       <label
         htmlFor={inputId}
-        className={`flex items-center justify-between gap-3 rounded-xl border border-dashed px-3.5 py-2.5 text-xs transition cursor-pointer ${
+        className={`flex items-center justify-between gap-3 rounded-xl border border-dashed px-3.5 py-2.5 text-xs transition cursor-pointer focus-within:ring-2 focus-within:ring-[#0B7268]/40 ${
           busy
             ? 'border-[#062B2A]/40 bg-[#F5F8F6] opacity-80'
             : error
-              ? 'border-[#96ABD6] bg-[#F1F5FD] hover:bg-[#ECF1FA]'
+              ? 'border-[#DC2626] bg-[#FEF2F2]'
               : success
-                ? 'border-[#96A1B8] bg-[#EAEEF5] hover:bg-[#E0E5EF]'
+                ? 'border-[#0B7268] bg-[#E3F1EC]'
                 : 'border-[#C1C7D3] bg-white hover:border-[#062B2A] hover:bg-[#F5F8F6]'
         }`}
       >
@@ -96,7 +86,7 @@ export default function MediaUpload({
           ) : success ? (
             <CheckCircle2 className="w-4 h-4 text-[#062B2A] shrink-0" />
           ) : error ? (
-            <XCircle className="w-4 h-4 text-[#2663DC] shrink-0" />
+            <XCircle className="w-4 h-4 text-[#DC2626] shrink-0" />
           ) : purpose === 'kyc' ? (
             <FileText className="w-4 h-4 text-[#546C68] shrink-0" />
           ) : (
@@ -146,7 +136,7 @@ export default function MediaUpload({
       )}
 
       {error && (
-        <p role="alert" className="text-[11px] font-semibold text-[#2663DC]">
+        <p role="alert" className="text-xs font-semibold text-[#B91C1C]">
           {error}
         </p>
       )}

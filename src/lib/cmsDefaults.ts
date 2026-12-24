@@ -25,6 +25,8 @@ export interface CmsPlatformState {
   };
   sections: CmsSectionConfig[];
   footerTagline: string;
+  /** Home page wording set by the admin. Anything left out uses the built-in copy. */
+  home?: { headline?: string; description?: string; notice?: string; noticeHref?: string };
   updatedAt: string;
 }
 

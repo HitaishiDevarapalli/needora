@@ -4,7 +4,7 @@ import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { requireOwnedVerification } from '@/lib/supabase/verification';
 import { isValidPersonName } from '@/lib/trValidation';
-import { isRegistrationEmailAllowed } from '@/lib/auth/validation';
+import { tellReviewers } from '@/lib/supabase/partnerReview';
 
 export const dynamic = 'force-dynamic';
 
@@ -43,7 +43,7 @@ const retailerApplySchema = z.object({
   businessName: z.string().trim().min(2, 'Enter a valid business / shop name.'),
   ownerName: z.string().trim().min(2, 'Enter the owner full name.').max(100).refine(isValidPersonName, 'Use letters, spaces, apostrophes, or hyphens only for the owner name.'),
   phone: partnerPhoneSchema,
-  email: z.string().trim().email('Enter a valid email address.').refine(isRegistrationEmailAllowed, 'Use an email address without numbers.'),
+  email: z.string().trim().email('Enter a valid email address.'),
   categoryName: z.string().trim().min(2, 'Select a business category.'),
   description: z.string().trim().min(5, 'Enter at least 5 characters for business description.'),
   address: z.string().trim().min(4, 'Enter the shop street address.'),
@@ -71,7 +71,7 @@ const serviceApplySchema = z.object({
   providerName: z.string().trim().min(2, 'Enter a valid practice / technician name.'),
   contactPerson: z.string().trim().min(2, 'Enter the contact person name.').max(100).refine(isValidPersonName, 'Use letters, spaces, apostrophes, or hyphens only for the contact person name.'),
   phone: partnerPhoneSchema,
-  email: z.string().trim().email('Enter a valid email address.').refine(isRegistrationEmailAllowed, 'Use an email address without numbers.'),
+  email: z.string().trim().email('Enter a valid email address.'),
   serviceCategories: z.array(z.string()).min(1, 'Select at least one service category.'),
   skills: z.array(z.string()).min(1, 'Enter at least one skill.'),
   description: z.string().trim().min(5, 'Enter at least 5 characters describing your services.'),
@@ -225,6 +225,7 @@ export async function POST(request: Request) {
         error: `This mobile number (${body.phone}) is already registered with another ${
           body.type === 'retailer' ? 'Retailer Partner' : 'Service Partner'
         } account. Please use a different mobile number.`,
+        issues: [{ path: ['phone'], message: 'Already used by another partner account.' }],
       },
       { status: 409 }
     );
@@ -246,7 +247,8 @@ export async function POST(request: Request) {
         ? (existing.data as { kyc_status?: string }).kyc_status
         : (existing.data as { approval_status?: string }).approval_status;
 
-    if (existingStatus === 'rejected' || existingStatus === 'requires_reupload' || existingStatus === 'pending') {
+    // Service partners who were turned down are stored as 'under_review'.
+    if (['pending', 'rejected', 'requires_reupload', 'under_review'].includes(existingStatus || '')) {
       const { customer_id: _omitCustomer, ...updatePatch } = record;
       const upd = await database
         .from(table)
@@ -257,8 +259,13 @@ export async function POST(request: Request) {
       savedId = upd.data?.id || null;
       dbError = upd.error;
     } else {
+      const approved = existingStatus === 'approved' || existingStatus === 'active';
       return NextResponse.json(
-        { error: 'Your partner application is already active for this account.' },
+        {
+          error: approved
+            ? 'You’re already approved. Open your dashboard to change your details.'
+            : 'This partner account is suspended. Contact Needora support to reopen it.',
+        },
         { status: 409 }
       );
     }
@@ -271,15 +278,18 @@ export async function POST(request: Request) {
   if (dbError || !savedId) {
     console.error('Partner application save error:', dbError);
     if (dbError?.code === '23505') {
+      const emailTaken = /contact_email/.test(`${dbError.message} ${dbError.details}`);
       return NextResponse.json(
-        { error: 'A partner application already exists for this account or contact email.' },
+        {
+          error: emailTaken
+            ? 'Another partner application already uses this email address. Enter a different one.'
+            : 'A partner application already exists for this account.',
+          ...(emailTaken ? { issues: [{ path: ['email'], message: 'Already used by another application.' }] } : {}),
+        },
         { status: 409 }
       );
     }
-    return NextResponse.json(
-      { error: dbError?.message || 'Unable to save the application.' },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: 'Unable to save the application. Please try again.' }, { status: 503 });
   }
 
   await database
@@ -288,6 +298,13 @@ export async function POST(request: Request) {
       { user_id: session.userId, role: body.type === 'retailer' ? 'retailer_partner' : 'service_provider' },
       { onConflict: 'user_id,role' }
     );
+
+  await tellReviewers(
+    database,
+    body.type,
+    body.type === 'retailer' ? body.businessName : body.providerName,
+    Boolean(existing.data)
+  );
 
   return NextResponse.json(
     {

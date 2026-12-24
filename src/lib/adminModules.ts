@@ -36,6 +36,13 @@ export const ADMIN_MODULE_SLUGS = [
   'support-tickets',
   'offline-sales',
   'audit-logs',
+  'service-applications',
+  'matching',
+  'agreements',
+  'locations',
+  'ai-monitoring',
+  'shop-categories',
+  'service-categories',
   'profile',
 ] as const;
 

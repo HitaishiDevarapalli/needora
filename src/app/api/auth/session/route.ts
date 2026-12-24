@@ -6,7 +6,7 @@ import { createSupabaseAuthClient, getSupabaseServiceClient } from '@/lib/supaba
 import { clearSupabaseSession, isAdminMfaVerified, resolveSupabaseUser, saveSupabaseSession } from '@/lib/supabase/session';
 import { checkDatabaseConnection } from '@/lib/db';
 import { isValidPersonName } from '@/lib/trValidation';
-import { isRegistrationEmailAllowed, isStrongPassword } from '@/lib/auth/validation';
+import { isStrongPassword } from '@/lib/auth/validation';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,9 +23,6 @@ const credentialsSchema = z.object({
     context.addIssue({ code: 'custom', message: 'Enter a valid email address.', path: ['email'] });
   }
   if (value.mode === 'signup') {
-    if (!value.email || !isRegistrationEmailAllowed(value.email)) {
-      context.addIssue({ code: 'custom', message: 'Use an email address without numbers.', path: ['email'] });
-    }
     if (!value.name || !isValidPersonName(value.name)) {
       context.addIssue({ code: 'custom', message: 'Use a name with letters, spaces, apostrophes, or hyphens only.', path: ['name'] });
     }

@@ -4,7 +4,7 @@ import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { mapEnquiry, ownedMerchantIds, canManageEnquiries } from '@/lib/supabase/enquiries';
 import { createPreviewEnquiry, getPreviewEnquiries } from '@/lib/catalog/previewStore';
-import { isValidPersonName } from '@/lib/trValidation';
+import { isValidContactName } from '@/lib/trValidation';
 import { directoryUnavailable, previewCatalogAllowed } from '@/lib/catalog/previewGate';
 
 export const dynamic = 'force-dynamic';
@@ -45,7 +45,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const parsed = z.object({
     businessId: z.string().uuid(), requirement: z.string().trim().min(3).max(5000),
-    customerName: z.string().trim().min(2).max(100).refine(isValidPersonName, 'Use letters, spaces, apostrophes, or hyphens only for your name.'), customerPhone: z.string().min(8),
+    customerName: z.string().trim().min(2).max(100).refine(isValidContactName, 'Enter a contact name using letters.'), customerPhone: z.string().min(8),
     location: z.string().max(500).default(''), preferredTime: z.string().max(200).optional(),
   }).safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message || 'Select a listed merchant and complete the enquiry details.' }, { status: 400 });

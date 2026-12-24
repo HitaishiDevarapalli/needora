@@ -298,7 +298,7 @@ export default function GoogleMapsView({
     if (mode === 'picker') {
       const icon = L.divIcon({
         className: '',
-        html: createMochaPinHtml('mocha', 'Drag or Click'),
+        html: createMochaPinHtml('mocha', 'Drag me'),
         iconSize: [0, 0],
         iconAnchor: [0, 0],
       });
@@ -469,7 +469,7 @@ export default function GoogleMapsView({
             value={searchText}
             onChange={setSearchText}
             onSelect={handlePlaceSelect}
-            placeholder="Search street, landmark, or locality (Photon / OSM)…"
+            placeholder="Search for a street, landmark or area"
             className="flex-1"
           />
           <button
@@ -504,7 +504,7 @@ export default function GoogleMapsView({
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#062B2A]/15 bg-[#F5F8F6]/55 px-3.5 py-2.5 text-xs">
           <div className="min-w-0 flex-1 space-y-0.5">
             <p className="font-bold text-[#2C4643] truncate">
-              {locInfo.address || 'Drag the Mocha pin or click on the map to set exact coordinates'}
+              {locInfo.address || 'Drag the pin, or click the map, to set the exact spot'}
             </p>
             <p className="text-[11px] text-[#546C68]">
               Lat: {pinPos[0].toFixed(5)}, Lng: {pinPos[1].toFixed(5)} · Geohash: {locInfo.geohash || encodeGeohash(pinPos[0], pinPos[1], 7)}

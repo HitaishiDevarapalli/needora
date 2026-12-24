@@ -125,6 +125,9 @@ export default function PendingKycPage() {
                 </div>
               </div>
               <ApplicationStatusTimeline status={row.status} reason={row.reason} />
+              {!isApproved && !isRejected && row.reason && (
+                <p className="text-sm font-semibold text-[#0A3B39]">Reviewer’s note: {row.reason}</p>
+              )}
             </div>
           );
         })}

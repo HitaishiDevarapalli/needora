@@ -1,12 +1,15 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 
 const CONSENT_KEY = 'needora_analytics_consent_v1';
 const SESSION_KEY = 'needora_analytics_session_v1';
 
 export default function PrivacyAnalytics() {
   const [visible, setVisible] = useState(false);
+  // The admin portal is staff at work, not a visit to count.
+  const staff = /^\/admin(\/|$)/.test(usePathname() || '');
 
   useEffect(() => {
     try {
@@ -24,7 +27,7 @@ export default function PrivacyAnalytics() {
 
   useEffect(() => {
     try {
-      if (localStorage.getItem(CONSENT_KEY) !== 'accepted') return;
+      if (staff || localStorage.getItem(CONSENT_KEY) !== 'accepted') return;
       let sessionId = sessionStorage.getItem(SESSION_KEY);
       if (!sessionId) {
         sessionId = `n_${crypto.randomUUID().replaceAll('-', '')}`;
@@ -44,7 +47,7 @@ export default function PrivacyAnalytics() {
     } catch {
       // Privacy storage can be unavailable in strict browser modes.
     }
-  }, []);
+  }, [staff]);
 
   const choose = (accepted: boolean) => {
     try {
@@ -71,7 +74,7 @@ export default function PrivacyAnalytics() {
     setVisible(false);
   };
 
-  if (!visible) return null;
+  if (!visible || staff) return null;
 
   return (
     <aside

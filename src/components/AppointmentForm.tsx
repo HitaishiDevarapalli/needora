@@ -20,6 +20,7 @@ export default function AppointmentForm({
   const [service, setService] = useState<Record<string, any> | null>(initialService || null);
   const [provider, setProvider] = useState<Record<string, any> | null>(initialProvider || null);
   const [error, setError] = useState('');
+  const [signedOut, setSignedOut] = useState(false);
   const [busy, setBusy] = useState(false);
   const [detectingLoc, setDetectingLoc] = useState(false);
   const [loading, setLoading] = useState(!initialService);
@@ -187,8 +188,10 @@ export default function AppointmentForm({
           },
         }),
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Unable to book this appointment.');
+      const data = await response.json().catch(() => null);
+      setSignedOut(response.status === 401);
+      if (response.status === 401) throw new Error('Sign in to send this booking.');
+      if (!response.ok) throw new Error(data?.error || 'We couldn’t save your booking. Please try again.');
       saveAutofillDetails({
         name: form.customer_name,
         phone: form.customer_phone,
@@ -250,8 +253,8 @@ export default function AppointmentForm({
         {MANDATORY_INSPECTION_DISCLOSURE}
       </p>
 
-      {error && (
-        <p role="alert" className="mb-4 rounded-xl border border-blue-200 bg-blue-50 p-3 text-xs font-semibold text-blue-800">
+      {error && !service && (
+        <p role="alert" className="mb-4 rounded-xl border border-[#FCA5A5] bg-[#FEF2F2] p-3.5 text-sm font-semibold text-[#991B1B]">
           {error}
         </p>
       )}
@@ -334,7 +337,10 @@ export default function AppointmentForm({
               )}
               <PlacesAutocompleteInput
                 value={form.service_address}
-                onChange={(val) => setForm((previous) => ({ ...previous, service_address: val }))}
+                onChange={(val) =>
+                  // A retyped address must not keep the map position of the old one.
+                  setForm((previous) => ({ ...previous, service_address: val, service_latitude: '', service_longitude: '' }))
+                }
                 onSelect={(place) =>
                   setForm((previous) => ({
                     ...previous,
@@ -389,6 +395,20 @@ export default function AppointmentForm({
                 className="mt-1 block w-full rounded-xl border border-[#062B2A]/20 bg-white/80 px-3 py-2 text-sm text-[#062B2A] outline-none focus:border-[#0B7268]"
               />
             </label>
+
+            {!slotLoading && form.appointment_date && slots.length > 0 && !slots.some((slot) => slot.available) && (
+              <p className="sm:col-span-2 text-sm font-medium text-[#2C4643]">No arrival windows are left on this day. Choose another date.</p>
+            )}
+
+            {/* Beside the button, where the person is looking when it happens. */}
+            {error && (
+              <p role="alert" className="sm:col-span-2 rounded-xl border border-[#FCA5A5] bg-[#FEF2F2] p-3.5 text-sm font-semibold text-[#991B1B]">
+                {error}{' '}
+                {signedOut && (
+                  <Link className="underline" href={`/login?next=${encodeURIComponent(window.location.pathname)}`}>Sign in</Link>
+                )}
+              </p>
+            )}
 
             <button
               disabled={busy || slotLoading || !form.time_slot || !form.service_address.trim()}

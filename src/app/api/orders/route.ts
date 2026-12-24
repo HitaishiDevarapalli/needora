@@ -109,6 +109,18 @@ export async function PATCH(request: Request) {
   const { data, error } = await database.rpc('needora_update_order', {
     p_actor_id: session.userId, p_order_id: body.orderId, p_status: status, p_note: body.note,
   });
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) {
+    const reason = /Invalid order status transition/.test(error.message)
+      ? 'This order has already moved on. Refresh to see its current step.'
+      : /access denied/i.test(error.message)
+        ? 'Only the shop that received this order can update it.'
+        : /not found/i.test(error.message)
+          ? 'This order no longer exists.'
+          : /Customers can cancel/.test(error.message)
+            ? error.message
+            : 'The order could not be updated. Please try again.';
+    if (reason.startsWith('The order could not')) console.error('Order update failed:', error);
+    return NextResponse.json({ error: reason }, { status: /access denied/i.test(error.message) ? 403 : 409 });
+  }
   return NextResponse.json({ success: true, order: mapOrder(data), message: 'Order status updated.' });
 }

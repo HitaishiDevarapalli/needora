@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import Header from './Header';
 import Footer from './Footer';
 import PublishedAiStorefronts from './PublishedAiStorefronts';
@@ -104,9 +105,14 @@ export default function PremiumHome() {
 
   return (
     <div className={`premium-site ${styles.page}`}>
+      {cms.home?.notice && (
+        <p className={styles.notice}>
+          {cms.home.noticeHref ? <Link href={cms.home.noticeHref}>{cms.home.notice}</Link> : cms.home.notice}
+        </p>
+      )}
       <Header />
       <main>
-        <HomeHero counts={counts} />
+        <HomeHero counts={counts} headline={cms.home?.headline} description={cms.home?.description} />
         {sample && (
           <p className={styles.sampleNote} role="note">
             Preview build: no database is connected, so the listings below are samples, not real businesses.
