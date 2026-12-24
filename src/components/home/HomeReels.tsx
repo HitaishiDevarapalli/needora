@@ -22,6 +22,8 @@ interface Reel {
 
 function ReelCard({ reel, playing, onPlay, onEnquire }: { reel: Reel; playing: boolean; onPlay: () => void; onEnquire: (t: EnquiryTarget) => void }) {
   const video = useRef<HTMLVideoElement>(null);
+  // Some listings posted a photo as their reel.
+  const clip = reel.videoUrl && !/\.(jpe?g|png|webp|avif)$/i.test(reel.videoUrl) ? reel.videoUrl : undefined;
   const router = useRouter();
   const [cart, setCart] = useState<'idle' | 'busy' | 'added' | 'failed'>('idle');
   const addToCart = async () => {
@@ -37,14 +39,15 @@ function ReelCard({ reel, playing, onPlay, onEnquire }: { reel: Reel; playing: b
   };
   useEffect(() => {
     if (playing) void video.current?.play().catch(() => undefined);
+    else video.current?.pause();
   }, [playing]);
   return (
     <article className={styles.reel} onPointerEnter={onPlay}>
-      <Link href={`/reels?reel=${reel.id}`} aria-label={`Watch ${reel.title}`}>
+      <Link href={`/reels?reel=${reel.id}`} aria-label={`${clip ? 'Watch' : 'View'} ${reel.title}`}>
         {reel.thumbnailUrl && <img src={reel.thumbnailUrl} alt="" loading="lazy" />}
-        {/* Only the reel being looked at is downloaded. */}
-        {playing && reel.videoUrl && <video ref={video} src={reel.videoUrl} muted loop playsInline preload="metadata" />}
-        <Play size={20} aria-hidden="true" />
+        {/* Only the reel being looked at is downloaded; one without a cover shows its first frame. */}
+        {clip && (playing || !reel.thumbnailUrl) && <video ref={video} src={clip} muted loop playsInline preload="metadata" />}
+        {clip && <Play size={20} aria-hidden="true" />}
         <strong>{reel.title}</strong>
         <span>{reel.merchantName}</span>
       </Link>

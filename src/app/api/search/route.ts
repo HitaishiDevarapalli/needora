@@ -83,6 +83,12 @@ const STOP_WORDS = new Set([
   'me',
 ]);
 
+/** Short words must begin a word, so "ac" finds "AC repair" but not "Pack". */
+function mentions(text: string, term: string) {
+  if (term.length > 3 || !/^[a-z0-9]+$/.test(term)) return text.includes(term);
+  return new RegExp(`\\b${term}`).test(text);
+}
+
 function extractNaturalIntent(rawQuery: string) {
   const normalized = rawQuery.trim().toLowerCase();
   const maxPriceMatch = normalized.match(/(?:under|below|less than|max|<=)\s*(?:rs\.?|inr|₹)?\s*(\d{2,6})/i);
@@ -362,16 +368,16 @@ export async function GET(request: NextRequest) {
         const reasons: string[] = [];
         let score = 0;
 
-        if (intent.normalized && haystack.includes(intent.normalized)) {
+        if (intent.normalized && mentions(haystack, intent.normalized)) {
           score += 6;
           reasons.push('Exact query match');
         }
         let tokenMatches = 0;
         for (const token of intent.tokens) {
-          if (item.title.toLowerCase().includes(token)) {
+          if (mentions(item.title.toLowerCase(), token)) {
             score += 4;
             tokenMatches += 1;
-          } else if (haystack.includes(token)) {
+          } else if (mentions(haystack, token)) {
             score += 2;
             tokenMatches += 1;
           }

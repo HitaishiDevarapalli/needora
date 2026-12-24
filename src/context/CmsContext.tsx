@@ -17,15 +17,12 @@ const CmsContext = createContext<CmsContextValue>({
   applyCmsThemeCss: () => {},
 });
 
-/** Colours saved by the previous default theme. They were never a merchant's choice, so they follow the new brand. */
-const PREVIOUS_DEFAULTS: Record<string, string> = {
-  '#0b1120': '#062B2A',
-  '#111827': '#0A3B39',
-  '#635bff': '#0B7268',
-  '#4f46e5': '#095A54',
-};
-const themeColor = (saved: string | undefined, fallback: string) =>
-  saved ? PREVIOUS_DEFAULTS[saved.toLowerCase()] || saved : fallback;
+/** Whole themes that earlier releases saved as their default. Nobody picked them, so they follow the current brand. */
+const PREVIOUS_DEFAULT_THEMES = [
+  ['#101a43', '#18275b', '#ff681e', '#f15a16'],
+  ['#0b1830', '#18275b', '#2563eb', '#1d4ed8'],
+  ['#0b1120', '#111827', '#635bff', '#4f46e5'],
+];
 
 const CMS_LOCAL_KEY = 'needora_published_cms_v4';
 
@@ -36,11 +33,14 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
   const applyCmsThemeCss = (state: CmsPlatformState) => {
     if (typeof document === 'undefined') return;
     const root = document.documentElement;
-    const t = state?.theme;
-    root.style.setProperty('--nd-midnight', themeColor(t?.primaryNavy, '#062B2A'));
-    root.style.setProperty('--nd-navy-surface', themeColor(t?.secondaryNavy, '#0A3B39'));
-    root.style.setProperty('--nd-electric', themeColor(t?.brandOrange, '#0B7268'));
-    root.style.setProperty('--nd-deep-indigo', themeColor(t?.orangeHover, '#095A54'));
+    const saved = state?.theme;
+    const colors = [saved?.primaryNavy, saved?.secondaryNavy, saved?.brandOrange, saved?.orangeHover];
+    const outdated = PREVIOUS_DEFAULT_THEMES.some((set) => set.every((color, i) => color === colors[i]?.toLowerCase()));
+    const t = outdated ? undefined : saved;
+    root.style.setProperty('--nd-midnight', t?.primaryNavy || '#062B2A');
+    root.style.setProperty('--nd-navy-surface', t?.secondaryNavy || '#0A3B39');
+    root.style.setProperty('--nd-electric', t?.brandOrange || '#0B7268');
+    root.style.setProperty('--nd-deep-indigo', t?.orangeHover || '#095A54');
   };
 
   const refreshCms = async () => {

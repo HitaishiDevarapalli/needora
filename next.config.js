@@ -33,6 +33,10 @@ const nextConfig = {
       'cevnblhplgkthxmcqhcd.supabase.co',
     ].map((hostname) => ({ protocol: 'https', hostname, pathname: '/**' })),
   },
+  // Catalogue photos were converted to WebP, but saved listings still point at the .jpg names.
+  async rewrites() {
+    return [{ source: '/images/catalog/:name.jpg', destination: '/images/catalog/:name.webp' }];
+  },
   async headers() {
     return [
       {
