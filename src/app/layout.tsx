@@ -10,6 +10,7 @@ import './home.css';
 import { CmsProvider } from '@/context/CmsContext';
 import { LanguageProvider } from '@/context/LanguageContext';
 import PrivacyAnalytics from '@/components/PrivacyAnalytics';
+import AutoLocationPrompt from '@/components/AutoLocationPrompt';
 
 const jakarta = localFont({
   src: './jakarta-latin.woff2',
@@ -46,6 +47,7 @@ export default function RootLayout({
         <LanguageProvider>
           <CmsProvider>
             <AuthLinkHandler />
+            <AutoLocationPrompt />
             {children}
             <DoraAIWidget />
             <PrivacyAnalytics />
