@@ -1,0 +1,1229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Needora — Product Showcase</title>
+  <meta name="description" content="Explore curated local fashion, smart electronics, skincare and beauty essentials on Needora.">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      color-scheme: light;
+      --dur: 970ms;
+      --ease: cubic-bezier(0.76, 0, 0.24, 1);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ink: #221d18;
+      --muted: #655b52;
+      --line: rgba(34, 29, 24, 0.14);
+      --nav-height: 82px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #f3ede2;
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      border: 0;
+      background: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 4px;
+    }
+
+    /* Top transparent navigation */
+    .topbar {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: var(--nav-height);
+      z-index: 40;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 0 clamp(20px, 4vw, 56px);
+      background: transparent;
+      color: var(--ink);
+      transition: color 600ms var(--ease-out);
+      pointer-events: none;
+    }
+
+    .topbar > * {
+      pointer-events: auto;
+    }
+
+    .brand {
+      justify-self: start;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+
+    .brand svg {
+      width: 22px;
+      height: 26px;
+      flex: none;
+    }
+
+    .cat-nav {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: clamp(18px, 2.6vw, 38px);
+    }
+
+    .cat-btn {
+      position: relative;
+      padding: 10px 2px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      opacity: 0.6;
+      transition: opacity 320ms var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .cat-btn:hover,
+    .cat-btn[aria-current="true"] {
+      opacity: 1;
+    }
+
+    .cat-underline {
+      position: absolute;
+      left: 0;
+      bottom: 2px;
+      height: 1.5px;
+      width: 48px;
+      background: currentColor;
+      transform-origin: left center;
+      transform: translateX(0) scaleX(1);
+      transition: transform 560ms var(--ease-out), width 560ms var(--ease-out);
+      pointer-events: none;
+    }
+
+    .utility-nav {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: clamp(14px, 1.8vw, 26px);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .utility-nav a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      opacity: 0.78;
+      transition: opacity 250ms ease;
+    }
+
+    .utility-nav a:hover {
+      opacity: 1;
+    }
+
+    /* Full-viewport slider */
+    .showcase {
+      position: relative;
+      width: 100%;
+      height: 100svh;
+      min-height: 580px;
+      overflow: hidden;
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    .slides {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+      clip-path: inset(0 0 0 100%);
+      will-change: clip-path, opacity;
+    }
+
+    .slide.is-current {
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 2;
+      clip-path: inset(0 0 0 0);
+    }
+
+    .slide.is-leaving {
+      opacity: 1;
+      z-index: 2;
+      clip-path: inset(0 0 0 0);
+    }
+
+    .slide.is-entering {
+      opacity: 1;
+      z-index: 3;
+      pointer-events: auto;
+    }
+
+    /* Theme tokens per slide */
+    .slide[data-theme="fashion"] {
+      --bg: #f3ede2;
+      --ink: #241f19;
+      --muted: #655b50;
+      --ghost: rgba(36, 31, 25, 0.085);
+      --chip-bg: rgba(255, 252, 246, 0.76);
+      --chip-border: rgba(36, 31, 25, 0.14);
+      --cta-bg: #241f19;
+      --cta-ink: #faf6ef;
+      --accent: #8c6d4f;
+    }
+
+    .slide[data-theme="electronics"] {
+      --bg: #eaf3f9;
+      --ink: #132533;
+      --muted: #4c6475;
+      --ghost: rgba(19, 37, 51, 0.085);
+      --chip-bg: rgba(255, 255, 255, 0.74);
+      --chip-border: rgba(19, 37, 51, 0.14);
+      --cta-bg: #132533;
+      --cta-ink: #f4f9fc;
+      --accent: #2f6c91;
+    }
+
+    .slide[data-theme="skincare"] {
+      --bg: #f7f0e3;
+      --ink: #2d2318;
+      --muted: #6e5e4b;
+      --ghost: rgba(45, 35, 24, 0.085);
+      --chip-bg: rgba(255, 253, 248, 0.78);
+      --chip-border: rgba(45, 35, 24, 0.14);
+      --cta-bg: #2d2318;
+      --cta-ink: #fbf7ef;
+      --accent: #9b7444;
+    }
+
+    .slide[data-theme="beauty"] {
+      --bg: #f8e9eb;
+      --ink: #341d22;
+      --muted: #76535b;
+      --ghost: rgba(52, 29, 34, 0.085);
+      --chip-bg: rgba(255, 250, 251, 0.78);
+      --chip-border: rgba(52, 29, 34, 0.14);
+      --cta-bg: #341d22;
+      --cta-ink: #fdf5f6;
+      --accent: #a65466;
+    }
+
+    /* Giant background typography */
+    .bg-word {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      transform: translate(-50%, -50%);
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-weight: 800;
+      font-size: clamp(92px, 19.5vw, 290px);
+      line-height: 0.9;
+      letter-spacing: -0.055em;
+      text-transform: uppercase;
+      color: var(--ghost);
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 1;
+      will-change: transform, opacity;
+    }
+
+    /* Subtle supporting ambient graphics per slide (behind product) */
+    .ambient-art {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .airflow-svg {
+      position: absolute;
+      left: 50%;
+      top: 56%;
+      width: min(86vw, 960px);
+      height: auto;
+      transform: translate(-50%, -22%);
+      color: var(--accent);
+      opacity: 0.22;
+    }
+
+    .droplet {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.18) 62%, rgba(155, 116, 68, 0.12) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+    }
+
+    .gloss-orb {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 32%, rgba(255, 255, 255, 0.85), rgba(212, 132, 150, 0.18) 65%, transparent 100%);
+    }
+
+    /* Center hero product stage */
+    .product-stage {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 84px clamp(24px, 6vw, 96px) 168px;
+      z-index: 2;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .product-frame {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: min(82vw, 720px);
+      height: min(60vh, 560px);
+    }
+
+    .product-frame--ac {
+      width: min(88vw, 780px);
+      height: min(50vh, 460px);
+    }
+
+    .product-img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      /* Softly blend the uniform studio background edge into the slide */
+      -webkit-mask-image: radial-gradient(ellipse 68% 68% at 50% 50%, #000 58%, transparent 100%);
+      mask-image: radial-gradient(ellipse 68% 68% at 50% 50%, #000 58%, transparent 100%);
+    }
+
+    .product-frame--ac .product-img {
+      -webkit-mask-image: radial-gradient(ellipse 76% 64% at 50% 50%, #000 62%, transparent 100%);
+      mask-image: radial-gradient(ellipse 76% 64% at 50% 50%, #000 62%, transparent 100%);
+    }
+
+    .product-frame--tall .product-img {
+      -webkit-mask-image: radial-gradient(ellipse 58% 72% at 50% 50%, #000 56%, transparent 100%);
+      mask-image: radial-gradient(ellipse 58% 72% at 50% 50%, #000 56%, transparent 100%);
+    }
+
+    /* Subtle parallax detail pills around hero product */
+    .details-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .detail-chip {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: var(--chip-bg);
+      border: 1px solid var(--chip-border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .detail-chip::before {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex: none;
+    }
+
+    .detail-chip--a { left: clamp(24px, 12vw, 190px); top: 34%; }
+    .detail-chip--b { right: clamp(24px, 11vw, 180px); top: 44%; }
+    .detail-chip--c { left: clamp(28px, 15vw, 240px); top: 61%; }
+
+    /* Bottom product info bar */
+    .slide-footer {
+      position: absolute;
+      inset: auto 0 0 0;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 28px;
+      padding: 0 clamp(22px, 4.4vw, 60px) clamp(26px, 4.2vw, 48px);
+      will-change: transform, opacity;
+    }
+
+    .product-meta {
+      max-width: 520px;
+    }
+
+    .meta-eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .product-title {
+      margin: 0;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(32px, 3.8vw, 54px);
+      font-weight: 600;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .product-desc {
+      margin: 10px 0 0;
+      font-size: clamp(14px, 1.1vw, 16px);
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .product-cta-group {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .price-stack {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .price-stack[hidden] {
+      display: none;
+    }
+
+    .price-now {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .discount-badge {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .shop-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      height: 50px;
+      padding: 0 28px;
+      border-radius: 999px;
+      background: var(--cta-bg);
+      color: var(--cta-ink);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: transform 260ms var(--ease-out), opacity 260ms ease;
+    }
+
+    .shop-btn:hover {
+      transform: translateY(-2px);
+      opacity: 0.92;
+    }
+
+    .shop-btn svg {
+      width: 15px;
+      height: 15px;
+      transition: transform 260ms var(--ease-out);
+    }
+
+    .shop-btn:hover svg {
+      transform: translateX(3px);
+    }
+
+    /* Slider arrows + progress dots */
+    .arrow {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 30;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.56);
+      border: 1px solid rgba(34, 29, 24, 0.14);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--ink);
+      transition: background 240ms ease, transform 240ms var(--ease-out);
+    }
+
+    .arrow:hover {
+      background: rgba(255, 255, 255, 0.9);
+      transform: translateY(-50%) scale(1.05);
+    }
+
+    .arrow--prev { left: clamp(14px, 2.2vw, 32px); }
+    .arrow--next { right: clamp(14px, 2.2vw, 32px); }
+
+    .dots {
+      position: fixed;
+      left: 50%;
+      bottom: clamp(18px, 3vw, 34px);
+      transform: translateX(-50%);
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(34, 29, 24, 0.24);
+      padding: 0;
+      transition: width 420ms var(--ease-out), background 320ms ease;
+    }
+
+    .dot[aria-current="true"] {
+      width: 28px;
+      background: var(--ink);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 960px) {
+      .detail-chip--a { left: 6%; top: 24%; }
+      .detail-chip--b { right: 6%; top: 32%; }
+      .detail-chip--c { display: none; }
+    }
+
+    @media (max-width: 780px) {
+      :root {
+        --nav-height: 68px;
+      }
+
+      .topbar {
+        grid-template-columns: auto 1fr auto;
+        gap: 12px;
+        padding: 0 18px;
+      }
+
+      .brand {
+        font-size: 18px;
+      }
+
+      .brand svg {
+        width: 18px;
+        height: 22px;
+      }
+
+      .cat-nav {
+        position: fixed;
+        top: 60px;
+        left: 0;
+        right: 0;
+        justify-content: center;
+        gap: 16px;
+        padding: 0 14px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      .cat-nav::-webkit-scrollbar {
+        display: none;
+      }
+
+      .cat-btn {
+        font-size: 11px;
+        padding: 8px 0;
+      }
+
+      .utility-nav {
+        gap: 12px;
+        font-size: 12px;
+      }
+
+      .bg-word {
+        top: 40%;
+        font-size: clamp(64px, 22vw, 132px);
+      }
+
+      .product-stage {
+        padding: 118px 20px 210px;
+      }
+
+      .product-frame,
+      .product-frame--ac {
+        width: min(86vw, 420px);
+        height: min(44vh, 360px);
+      }
+
+      .detail-chip {
+        display: none;
+      }
+
+      .slide-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+        padding: 0 22px 62px;
+      }
+
+      .product-title {
+        font-size: clamp(28px, 8vw, 38px);
+      }
+
+      .product-desc {
+        font-size: 13.5px;
+      }
+
+      .product-cta-group {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .shop-btn {
+        height: 46px;
+        padding: 0 22px;
+        font-size: 12px;
+      }
+
+      .arrow {
+        top: 44%;
+        width: 36px;
+        height: 36px;
+      }
+
+      .dots {
+        bottom: 20px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar" id="topbar">
+    <a href="/" class="brand" aria-label="Needora home">
+      <svg viewBox="0 0 30 36" fill="none" aria-hidden="true">
+        <path d="M15 34S3 22 3 14a12 12 0 1 1 24 0c0 8-12 20-12 20Z" stroke="currentColor" stroke-width="2.6"/>
+        <circle cx="15" cy="14" r="3.8" fill="currentColor"/>
+      </svg>
+      <span>Needora</span>
+    </a>
+
+    <nav class="cat-nav" id="catNav" aria-label="Product categories">
+      <button type="button" class="cat-btn" data-slide="0" aria-current="true">Fashion</button>
+      <button type="button" class="cat-btn" data-slide="1" aria-current="false">Electronics</button>
+      <button type="button" class="cat-btn" data-slide="2" aria-current="false">Beauty</button>
+      <button type="button" class="cat-btn" data-slide="3" aria-current="false">Lifestyle</button>
+      <span class="cat-underline" id="catUnderline" aria-hidden="true"></span>
+    </nav>
+
+    <div class="utility-nav">
+      <a href="/cart">Cart</a>
+      <a href="/profile">Account</a>
+    </div>
+  </header>
+
+  <main class="showcase" id="showcase" aria-roledescription="carousel" aria-label="Featured Needora products">
+    <div class="slides" id="slides">
+      <!-- Slide 1: Fashion (Shirt) -->
+      <article class="slide is-current" data-theme="fashion" data-category="fashion" data-index="0" aria-hidden="false">
+        <h2 class="bg-word" data-parallax="word">FASHION</h2>
+        <div class="product-stage" data-parallax="product">
+          <div class="product-frame">
+            <img class="product-img" src="./images/showcase/shirt.jpg" alt="Premium Cotton Shirt in warm off-white">
+          </div>
+        </div>
+        <div class="details-layer" data-parallax="details" aria-hidden="true">
+          <span class="detail-chip detail-chip--a">Combed Cotton Weave</span>
+          <span class="detail-chip detail-chip--b">Mother-of-Pearl Buttons</span>
+          <span class="detail-chip detail-chip--c">Structured Collar</span>
+        </div>
+        <footer class="slide-footer" data-parallax="footer">
+          <div class="product-meta">
+            <span class="meta-eyebrow">Fashion</span>
+            <h3 class="product-title" data-field="title">Premium Cotton Shirt</h3>
+            <p class="product-desc" data-field="desc">Everyday comfort meets timeless style.</p>
+          </div>
+          <div class="product-cta-group">
+            <div class="price-stack" data-field="priceWrap" hidden>
+              <span class="price-now" data-field="price"></span>
+              <span class="discount-badge" data-field="discount" hidden></span>
+            </div>
+            <a href="/products?category=fashion" class="shop-btn" data-field="cta">
+              <span>Shop Now</span>
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+          </div>
+        </footer>
+      </article>
+
+      <!-- Slide 2: Electronics (Air Conditioner) -->
+      <article class="slide" data-theme="electronics" data-category="electronics" data-index="1" aria-hidden="true">
+        <h2 class="bg-word" data-parallax="word">COMFORT</h2>
+        <div class="ambient-art" aria-hidden="true">
+          <svg class="airflow-svg" viewBox="0 0 960 280" fill="none">
+            <path d="M120 40 C 300 180, 620 180, 840 40" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 8"/>
+            <path d="M170 86 C 340 218, 610 218, 790 86" stroke="currentColor" stroke-width="1.2"/>
+            <path d="M230 132 C 370 248, 580 248, 730 132" stroke="currentColor" stroke-width="1" opacity="0.65"/>
+          </svg>
+        </div>
+        <div class="product-stage" data-parallax="product">
+          <div class="product-frame product-frame--ac">
+            <img class="product-img" src="./images/showcase/ac.jpg" alt="Smart Inverter Split Air Conditioner">
+          </div>
+        </div>
+        <div class="details-layer" data-parallax="details" aria-hidden="true">
+          <span class="detail-chip detail-chip--a">Inverter Cooling</span>
+          <span class="detail-chip detail-chip--b">Quiet Airflow</span>
+          <span class="detail-chip detail-chip--c">Minimal Louvers</span>
+        </div>
+        <footer class="slide-footer" data-parallax="footer">
+          <div class="product-meta">
+            <span class="meta-eyebrow">Electronics</span>
+            <h3 class="product-title" data-field="title">Smart Inverter AC</h3>
+            <p class="product-desc" data-field="desc">Smart cooling for modern living.</p>
+          </div>
+          <div class="product-cta-group">
+            <div class="price-stack" data-field="priceWrap" hidden>
+              <span class="price-now" data-field="price"></span>
+              <span class="discount-badge" data-field="discount" hidden></span>
+            </div>
+            <a href="/products?category=electronics" class="shop-btn" data-field="cta">
+              <span>Shop Now</span>
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+          </div>
+        </footer>
+      </article>
+
+      <!-- Slide 3: Skincare (Moisturizer) -->
+      <article class="slide" data-theme="skincare" data-category="beauty" data-index="2" aria-hidden="true">
+        <h2 class="bg-word" data-parallax="word">GLOW</h2>
+        <div class="ambient-art" aria-hidden="true">
+          <span class="droplet" style="width:26px;height:26px;left:22%;top:29%"></span>
+          <span class="droplet" style="width:16px;height:16px;left:25%;top:35%"></span>
+          <span class="droplet" style="width:32px;height:32px;right:21%;top:62%"></span>
+          <span class="droplet" style="width:14px;height:14px;right:25%;top:56%"></span>
+        </div>
+        <div class="product-stage" data-parallax="product">
+          <div class="product-frame">
+            <img class="product-img" src="./images/showcase/moisturizer.jpg" alt="Hydrating Moisturizer frosted glass jar">
+          </div>
+        </div>
+        <div class="details-layer" data-parallax="details" aria-hidden="true">
+          <span class="detail-chip detail-chip--a">Daily Hydration</span>
+          <span class="detail-chip detail-chip--b">Silky Texture</span>
+          <span class="detail-chip detail-chip--c">Frosted Glass Jar</span>
+        </div>
+        <footer class="slide-footer" data-parallax="footer">
+          <div class="product-meta">
+            <span class="meta-eyebrow">Beauty</span>
+            <h3 class="product-title" data-field="title">Hydrating Moisturizer</h3>
+            <p class="product-desc" data-field="desc">Everyday hydration for healthy-looking skin.</p>
+          </div>
+          <div class="product-cta-group">
+            <div class="price-stack" data-field="priceWrap" hidden>
+              <span class="price-now" data-field="price"></span>
+              <span class="discount-badge" data-field="discount" hidden></span>
+            </div>
+            <a href="/products?category=beauty" class="shop-btn" data-field="cta">
+              <span>Shop Now</span>
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+          </div>
+        </footer>
+      </article>
+
+      <!-- Slide 4: Beauty Essentials (Lip Balm) -->
+      <article class="slide" data-theme="beauty" data-category="lifestyle" data-index="3" aria-hidden="true">
+        <h2 class="bg-word" data-parallax="word">BEAUTY</h2>
+        <div class="ambient-art" aria-hidden="true">
+          <span class="gloss-orb" style="width:120px;height:120px;left:18%;top:54%"></span>
+          <span class="gloss-orb" style="width:82px;height:82px;right:19%;top:27%"></span>
+        </div>
+        <div class="product-stage" data-parallax="product">
+          <div class="product-frame product-frame--tall">
+            <img class="product-img" src="./images/showcase/lipbalm.jpg" alt="Nourishing Lip Balm in blush ceramic tube">
+          </div>
+        </div>
+        <div class="details-layer" data-parallax="details" aria-hidden="true">
+          <span class="detail-chip detail-chip--a">Soft Tinted Sheen</span>
+          <span class="detail-chip detail-chip--b">Matte Ceramic Case</span>
+          <span class="detail-chip detail-chip--c">Pocket Essential</span>
+        </div>
+        <footer class="slide-footer" data-parallax="footer">
+          <div class="product-meta">
+            <span class="meta-eyebrow">Lifestyle</span>
+            <h3 class="product-title" data-field="title">Nourishing Lip Balm</h3>
+            <p class="product-desc" data-field="desc">A little care, wherever you go.</p>
+          </div>
+          <div class="product-cta-group">
+            <div class="price-stack" data-field="priceWrap" hidden>
+              <span class="price-now" data-field="price"></span>
+              <span class="discount-badge" data-field="discount" hidden></span>
+            </div>
+            <a href="/products?category=beauty" class="shop-btn" data-field="cta">
+              <span>Shop Now</span>
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+          </div>
+        </footer>
+      </article>
+    </div>
+
+    <button type="button" class="arrow arrow--prev" id="prevBtn" aria-label="Previous product">
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path d="M12.5 4.5 7 10l5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+
+    <button type="button" class="arrow arrow--next" id="nextBtn" aria-label="Next product">
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path d="M7.5 4.5 13 10l-5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+
+    <div class="dots" id="dots" role="tablist" aria-label="Slide selector">
+      <button type="button" class="dot" role="tab" data-slide="0" aria-label="Fashion: Premium Cotton Shirt" aria-current="true"></button>
+      <button type="button" class="dot" role="tab" data-slide="1" aria-label="Electronics: Smart Inverter AC" aria-current="false"></button>
+      <button type="button" class="dot" role="tab" data-slide="2" aria-label="Beauty: Hydrating Moisturizer" aria-current="false"></button>
+      <button type="button" class="dot" role="tab" data-slide="3" aria-label="Lifestyle: Nourishing Lip Balm" aria-current="false"></button>
+    </div>
+
+    <span class="sr-only" id="liveStatus" aria-live="polite"></span>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const DURATION = 970;
+      const AUTO_INTERVAL = 4000;
+      const INTERACTION_PAUSE = 6000;
+      const EASE = 'cubic-bezier(0.76, 0, 0.24, 1)';
+      const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+      const showcase = document.getElementById('showcase');
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const catNav = document.getElementById('catNav');
+      const catButtons = Array.from(document.querySelectorAll('.cat-btn'));
+      const catUnderline = document.getElementById('catUnderline');
+      const dots = Array.from(document.querySelectorAll('.dot'));
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const topbar = document.getElementById('topbar');
+      const liveStatus = document.getElementById('liveStatus');
+
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const count = slides.length;
+      let current = 0;
+      let transitioning = false;
+      let autoTimer = null;
+      let resumeTimer = null;
+
+      function syncUnderline(index) {
+        const activeBtn = catButtons[index];
+        if (!activeBtn || !catNav || !catUnderline) return;
+        const navRect = catNav.getBoundingClientRect();
+        const btnRect = activeBtn.getBoundingClientRect();
+        const left = btnRect.left - navRect.left + catNav.scrollLeft;
+        catUnderline.style.width = `${btnRect.width}px`;
+        catUnderline.style.transform = `translateX(${left}px)`;
+      }
+
+      function syncControls(index) {
+        catButtons.forEach((btn, i) => btn.setAttribute('aria-current', String(i === index)));
+        dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === index)));
+        const themeInk = getComputedStyle(slides[index]).getPropertyValue('--ink').trim();
+        if (themeInk) topbar.style.color = themeInk;
+        syncUnderline(index);
+      }
+
+      function announce(index) {
+        const title = slides[index].querySelector('[data-field="title"]')?.textContent || '';
+        liveStatus.textContent = `Slide ${index + 1} of ${count}: ${title}`;
+      }
+
+      function goTo(targetIndex, dirOverride) {
+        const next = ((targetIndex % count) + count) % count;
+        if (next === current || transitioning) return;
+
+        const dir = dirOverride ?? (next > current || (current === count - 1 && next === 0) ? 1 : -1);
+        const fromSlide = slides[current];
+        const toSlide = slides[next];
+        const prevIndex = current;
+        current = next;
+
+        syncControls(current);
+        announce(current);
+
+        if (reducedMotion.matches) {
+          fromSlide.classList.remove('is-current', 'is-leaving');
+          fromSlide.setAttribute('aria-hidden', 'true');
+          toSlide.classList.add('is-current');
+          toSlide.setAttribute('aria-hidden', 'false');
+          return;
+        }
+
+        transitioning = true;
+        fromSlide.classList.remove('is-current');
+        fromSlide.classList.add('is-leaving');
+        toSlide.classList.add('is-entering');
+        toSlide.setAttribute('aria-hidden', 'false');
+
+        const fromWord = fromSlide.querySelector('[data-parallax="word"]');
+        const toWord = toSlide.querySelector('[data-parallax="word"]');
+        const fromProduct = fromSlide.querySelector('[data-parallax="product"]');
+        const toProduct = toSlide.querySelector('[data-parallax="product"]');
+        const fromDetails = fromSlide.querySelector('[data-parallax="details"]');
+        const toDetails = toSlide.querySelector('[data-parallax="details"]');
+        const fromFooter = fromSlide.querySelector('[data-parallax="footer"]');
+        const toFooter = toSlide.querySelector('[data-parallax="footer"]');
+
+        const startClip = dir > 0 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)';
+        const anims = [];
+
+        anims.push(
+          toSlide.animate(
+            [{ clipPath: startClip }, { clipPath: 'inset(0 0 0 0)' }],
+            { duration: DURATION, easing: EASE, fill: 'both' }
+          )
+        );
+
+        if (fromWord) {
+          anims.push(
+            fromWord.animate(
+              [
+                { transform: 'translate(-50%, -50%)', opacity: 1 },
+                { transform: `translate(calc(-50% - ${dir * 7}vw), -50%)`, opacity: 0.2 }
+              ],
+              { duration: DURATION, easing: EASE, fill: 'both' }
+            )
+          );
+        }
+
+        if (toWord) {
+          anims.push(
+            toWord.animate(
+              [
+                { transform: `translate(calc(-50% + ${dir * 8}vw), -50%)`, opacity: 0.25 },
+                { transform: 'translate(-50%, -50%)', opacity: 1 }
+              ],
+              { duration: DURATION, easing: EASE_OUT, fill: 'both' }
+            )
+          );
+        }
+
+        if (fromProduct) {
+          anims.push(
+            fromProduct.animate(
+              [
+                { transform: 'translateX(0) scale(1)', opacity: 1 },
+                { transform: `translateX(${-dir * 12}vw) scale(0.95)`, opacity: 0.35 }
+              ],
+              { duration: DURATION, easing: EASE, fill: 'both' }
+            )
+          );
+        }
+
+        if (toProduct) {
+          anims.push(
+            toProduct.animate(
+              [
+                { transform: `translateX(${dir * 15}vw) scale(0.96)`, opacity: 0 },
+                { transform: 'translateX(0) scale(1)', opacity: 1 }
+              ],
+              { duration: DURATION, easing: EASE_OUT, fill: 'both' }
+            )
+          );
+        }
+
+        if (fromDetails) {
+          anims.push(
+            fromDetails.animate(
+              [
+                { transform: 'translateX(0)', opacity: 1 },
+                { transform: `translateX(${-dir * 20}vw)`, opacity: 0 }
+              ],
+              { duration: Math.round(DURATION * 0.8), easing: EASE, fill: 'both' }
+            )
+          );
+        }
+
+        if (toDetails) {
+          anims.push(
+            toDetails.animate(
+              [
+                { transform: `translateX(${dir * 22}vw)`, opacity: 0 },
+                { transform: 'translateX(0)', opacity: 1 }
+              ],
+              { duration: DURATION, delay: 90, easing: EASE_OUT, fill: 'both' }
+            )
+          );
+        }
+
+        if (fromFooter) {
+          anims.push(
+            fromFooter.animate(
+              [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(14px)' }],
+              { duration: 380, easing: EASE, fill: 'both' }
+            )
+          );
+        }
+
+        if (toFooter) {
+          anims.push(
+            toFooter.animate(
+              [{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'translateY(0)' }],
+              { duration: 640, delay: 220, easing: EASE_OUT, fill: 'both' }
+            )
+          );
+        }
+
+        Promise.all(anims.map((a) => a.finished.catch(() => {}))).finally(() => {
+          anims.forEach((a) => a.cancel());
+          slides[prevIndex].classList.remove('is-leaving');
+          slides[prevIndex].setAttribute('aria-hidden', 'true');
+          toSlide.classList.remove('is-entering');
+          toSlide.classList.add('is-current');
+          transitioning = false;
+        });
+      }
+
+      function stopAuto() {
+        if (autoTimer) {
+          clearInterval(autoTimer);
+          autoTimer = null;
+        }
+        if (resumeTimer) {
+          clearTimeout(resumeTimer);
+          resumeTimer = null;
+        }
+      }
+
+      function startAuto() {
+        stopAuto();
+        if (reducedMotion.matches || document.hidden) return;
+        autoTimer = setInterval(() => goTo(current + 1, 1), AUTO_INTERVAL);
+      }
+
+      function pauseAfterInteraction() {
+        stopAuto();
+        if (reducedMotion.matches) return;
+        resumeTimer = setTimeout(startAuto, INTERACTION_PAUSE);
+      }
+
+      // Wire controls
+      prevBtn.addEventListener('click', () => {
+        goTo(current - 1, -1);
+        pauseAfterInteraction();
+      });
+
+      nextBtn.addEventListener('click', () => {
+        goTo(current + 1, 1);
+        pauseAfterInteraction();
+      });
+
+      catButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.slide);
+          goTo(idx, idx > current ? 1 : -1);
+          pauseAfterInteraction();
+        });
+      });
+
+      dots.forEach((dot) => {
+        dot.addEventListener('click', () => {
+          const idx = Number(dot.dataset.slide);
+          goTo(idx, idx > current ? 1 : -1);
+          pauseAfterInteraction();
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') {
+          goTo(current + 1, 1);
+          pauseAfterInteraction();
+        } else if (e.key === 'ArrowLeft') {
+          goTo(current - 1, -1);
+          pauseAfterInteraction();
+        }
+      });
+
+      // Swipe gestures (touch & mouse drag)
+      let startX = null;
+      let startY = null;
+
+      showcase.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('a, button')) return;
+        startX = e.clientX;
+        startY = e.clientY;
+      });
+
+      showcase.addEventListener('pointerup', (e) => {
+        if (startX === null || startY === null) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        startX = null;
+        startY = null;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
+          goTo(dx < 0 ? current + 1 : current - 1, dx < 0 ? 1 : -1);
+          pauseAfterInteraction();
+        }
+      });
+
+      showcase.addEventListener('pointercancel', () => {
+        startX = null;
+        startY = null;
+      });
+
+      window.addEventListener('resize', () => syncUnderline(current));
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stopAuto();
+        else startAuto();
+      });
+
+      reducedMotion.addEventListener('change', () => {
+        if (reducedMotion.matches) stopAuto();
+        else startAuto();
+      });
+
+      // Optional live catalog hydration when served inside Needora (never invents prices or discounts)
+      async function hydrateLiveCatalog() {
+        if (!/^https?:/.test(window.location.protocol)) return;
+        try {
+          const res = await fetch('/api/products?limit=24', { cache: 'no-store' });
+          if (!res.ok) return;
+          const body = await res.json();
+          const items = Array.isArray(body?.data) ? body.data : [];
+          if (!items.length) return;
+
+          const keywords = [
+            ['shirt', 'cotton', 'kurta', 'fashion'],
+            ['ac', 'inverter', 'split', 'air conditioner'],
+            ['moisturizer', 'cream', 'hydration', 'skincare', 'serum'],
+            ['lip balm', 'balm', 'lip', 'beauty'],
+          ];
+
+          slides.forEach((slide, i) => {
+            const terms = keywords[i] || [];
+            const match = items.find((item) => {
+              const hay = `${item.name || ''} ${item.category || ''} ${item.description || ''}`.toLowerCase();
+              return terms.some((term) => hay.includes(term));
+            });
+            if (!match) return;
+
+            const price = Number(match.price);
+            const mrp = Number(match.mrp || match.compareAtPrice || 0);
+            const priceWrap = slide.querySelector('[data-field="priceWrap"]');
+            const priceEl = slide.querySelector('[data-field="price"]');
+            const discountEl = slide.querySelector('[data-field="discount"]');
+            const ctaEl = slide.querySelector('[data-field="cta"]');
+
+            if (Number.isFinite(price) && price > 0 && priceWrap && priceEl) {
+              priceEl.textContent = `₹${price.toLocaleString('en-IN')}`;
+              priceWrap.hidden = false;
+              if (discountEl && Number.isFinite(mrp) && mrp > price) {
+                const pct = Math.round(((mrp - price) / mrp) * 100);
+                if (pct > 0) {
+                  discountEl.textContent = `${pct}% OFF`;
+                  discountEl.hidden = false;
+                }
+              }
+            }
+            if (ctaEl && (match.slug || match.id)) {
+              ctaEl.setAttribute('href', `/products/${match.slug || match.id}`);
+            }
+          });
+        } catch {
+          // Standalone mode: silently keep curated copy without fake prices
+        }
+      }
+
+      // Initialize
+      syncControls(0);
+      hydrateLiveCatalog();
+      startAuto();
+    })();
+  </script>
+</body>
+</html>
