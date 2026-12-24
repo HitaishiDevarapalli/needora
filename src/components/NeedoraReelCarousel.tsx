@@ -1,6 +1,9 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { ChevronDown, ChevronLeft, ChevronRight, Eye, Play, ShoppingBag } from 'lucide-react';
 import NEEDORA_REELS, { type NeedoraReelItem, type NeedoraReelSprite } from '@/data/needoraReels';
 import styles from './NeedoraReelCarousel.module.css';
 
@@ -13,41 +16,111 @@ const SPRITE_REELS: SpriteReel[] = NEEDORA_REELS.filter(
 const VIDEO_URL = SPRITE_REELS[0]?.videoUrl ?? '';
 const POSTER_URL = SPRITE_REELS[0]?.thumbnailUrl ?? '';
 
-const wrap = (v: number, n: number) => ((v % n) + n) % n;
+type LiveMeta = {
+  productId?: string;
+  productSlug?: string;
+  title?: string;
+  price?: number;
+  mrp?: number;
+  imageUrl?: string | null;
+  views?: number;
+  reelHref?: string;
+};
 
-function roundedQuad(points: [number, number][], r: number): string {
-  const near = (a: [number, number], b: [number, number]): [number, number] => {
-    const d = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    const t = d > 0 ? Math.min(r / d, 0.45) : 0;
-    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-  };
-  const start = near(points[0], points[3]);
-  let path = `M${start[0].toFixed(2)},${start[1].toFixed(2)}`;
-  for (let i = 0; i < 4; i++) {
-    const p = points[i];
-    const a = near(p, points[(i + 3) % 4]);
-    const b = near(p, points[(i + 1) % 4]);
-    path += `L${a[0].toFixed(2)},${a[1].toFixed(2)}Q${p[0].toFixed(2)},${p[1].toFixed(2)} ${b[0].toFixed(2)},${b[1].toFixed(2)}`;
-  }
-  return path + 'Z';
+function formatViews(views: number): string {
+  if (views >= 1000) return `${(views / 1000).toFixed(1).replace(/\.0$/, '')}K`;
+  return String(views);
 }
 
-export default function NeedoraReelCarousel() {
-  const stageRef = useRef<HTMLDivElement | null>(null);
-  const trackRef = useRef<HTMLDivElement | null>(null);
-  const spaceRef = useRef<HTMLDivElement | null>(null);
-  const messageRef = useRef<HTMLSpanElement | null>(null);
-  const cardRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+export default function NeedoraReelCarousel({
+  products = [],
+}: {
+  products?: Record<string, unknown>[];
+}) {
+  const router = useRouter();
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const scrollerRef = useRef<HTMLDivElement | null>(null);
   const canvasRefs = useRef<(HTMLCanvasElement | null)[]>([]);
+  const cardRefs = useRef<(HTMLElement | null)[]>([]);
+  const [liveMap, setLiveMap] = useState<Record<string, LiveMeta>>({});
+  const [addingId, setAddingId] = useState<string | null>(null);
+  const [notice, setNotice] = useState('');
 
+  // Hydrate with real products (passed from PremiumHome) and product reels from /api/videos
   useEffect(() => {
-    const stage = stageRef.current;
-    const track = trackRef.current;
-    const space = spaceRef.current;
-    const message = messageRef.current;
-    if (!stage || !track || !space) return;
+    let active = true;
+    const load = async () => {
+      try {
+        const videosRes = await fetch('/api/videos?preview=1', { cache: 'no-store' }).catch(() => null);
+        const videosJson = videosRes?.ok ? await videosRes.json().catch(() => null) : null;
+        const rawVideos = Array.isArray(videosJson?.data) ? videosJson.data : [];
+        // Keep product videos only when the API provides reelType
+        const productVideos = rawVideos.filter(
+          (v: Record<string, unknown>) => !v?.reelType || v.reelType === 'product'
+        );
 
+        const productById = new Map<string, Record<string, unknown>>();
+        for (const p of products) {
+          if (p && typeof p.id === 'string') productById.set(p.id, p);
+        }
+
+        const nextMap: Record<string, LiveMeta> = {};
+        SPRITE_REELS.forEach((reel, idx) => {
+          const vid = productVideos[idx] as Record<string, unknown> | undefined;
+          const linkedProduct =
+            vid && typeof vid.productId === 'string' ? productById.get(vid.productId) : undefined;
+          const fallbackProduct = !linkedProduct && products.length > 0
+            ? products[idx % products.length]
+            : undefined;
+          const prod = linkedProduct || fallbackProduct;
+          const price = prod ? Number(prod.price) : NaN;
+          const mrp = prod
+            ? Number(prod.mrp || prod.compareAtPrice || prod.originalPrice || 0)
+            : NaN;
+          const views =
+            vid && typeof vid.views === 'number' && vid.views > 0 ? vid.views : undefined;
+          const img =
+            prod && typeof prod.imageUrl === 'string'
+              ? prod.imageUrl
+              : prod && typeof prod.thumbnailUrl === 'string'
+              ? prod.thumbnailUrl
+              : prod && Array.isArray(prod.images) && typeof prod.images[0] === 'string'
+              ? prod.images[0]
+              : null;
+
+          nextMap[reel.id] = {
+            productId: prod && typeof prod.id === 'string' ? prod.id : undefined,
+            productSlug: prod && typeof prod.slug === 'string' ? prod.slug : undefined,
+            title:
+              (prod && typeof prod.name === 'string' ? prod.name : undefined) ||
+              (vid && typeof vid.title === 'string' ? vid.title : undefined),
+            price: Number.isFinite(price) && price > 0 ? price : undefined,
+            mrp: Number.isFinite(mrp) && mrp > 0 ? mrp : undefined,
+            imageUrl: img,
+            views,
+            reelHref:
+              vid && typeof vid.id === 'string' ? `/reels/${vid.id}` : `/reels?reel=${reel.id}`,
+          };
+        });
+
+        if (active) setLiveMap(nextMap);
+      } catch {
+        // Keep clean curated product reel cards
+      }
+    };
+    void load();
+    return () => {
+      active = false;
+    };
+  }, [products]);
+
+  // Single-decode shared sprite video painted cleanly to each vertical card canvas
+  useEffect(() => {
+    const wrapper = wrapperRef.current;
+    if (!wrapper) return;
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (preference.matches || !VIDEO_URL) return;
+
     const video = document.createElement('video');
     video.muted = true;
     video.defaultMuted = true;
@@ -55,365 +128,290 @@ export default function NeedoraReelCarousel() {
     video.playsInline = true;
     video.preload = 'none';
 
-    let mobile = window.innerWidth <= 820;
-    let unit = 1;
-    let offset = 0;
-    let velocity = 0;
-    let dragging = false;
-    let pointerId: number | null = null;
-    let lastX = 0;
-    let lastMove = 0;
-    let lastTime: number | null = null;
-    let raf = 0;
+    const contexts = canvasRefs.current.map((c) => (c ? c.getContext('2d', { alpha: false }) : null));
     let visible = false;
-    let paused = false;
-    let pointerStartX = 0;
-    let moved = false;
-    let suppressClickUntil = 0;
-    let clock: Animation | null = null;
-    let videoFrame: number | null = null;
-    let lastVideoTime = -1;
+    let frameId: number | null = null;
+    let rafId = 0;
+    let lastTime = -1;
 
-    const pitch = () => (mobile ? 142 : 196);
-    const cardEls = cardRefs.current;
-    const canvasEls = canvasRefs.current;
-    const contexts = canvasEls.map((canvas) =>
-      canvas ? canvas.getContext('2d', { alpha: false }) : null
-    );
-
-    const render = () => {
-      const center = mobile ? 320 : 720;
-      const radius = mobile ? 340 : 706;
-      const step = pitch();
-      const total = step * SPRITE_REELS.length;
-      const baseCy = mobile ? 190 : 210;
-
-      for (let i = 0; i < SPRITE_REELS.length; i++) {
-        const el = cardEls[i];
-        if (!el) continue;
-        const t = wrap(i * step + offset + total / 2, total) - total / 2;
-        const x = center + t * (1 + 0.083 * Math.pow(t / radius, 2));
-        const d = Math.abs(x - center) / radius;
-        const w = (mobile ? 118 : 170) + (mobile ? 20 : 48) * d * d;
-        const left = x - w / 2;
-        const right = x + w / 2;
-        const edgeHeight = (e: number) =>
-          (mobile ? 270 : 280) + (mobile ? 45 : 92) * Math.pow(Math.abs(e - center) / radius, 2.6);
-        const lh = edgeHeight(left);
-        const rh = edgeHeight(right);
-        const h = Math.max(lh, rh);
-        const cy = baseCy - 12 * d * d;
-
-        el.style.width = `${w}px`;
-        el.style.height = `${h}px`;
-        el.style.transform = `translate3d(${left}px,${cy - h / 2}px,0)`;
-        el.style.clipPath = `path('${roundedQuad(
-          [
-            [0, (h - lh) / 2],
-            [w, (h - rh) / 2],
-            [w, (h + rh) / 2],
-            [0, (h + lh) / 2],
-          ],
-          15
-        )}')`;
-      }
+    const rVFC = video as HTMLVideoElement & {
+      requestVideoFrameCallback?: (cb: () => void) => number;
+      cancelVideoFrameCallback?: (id: number) => void;
     };
 
-    const resize = () => {
-      mobile = window.innerWidth <= 820;
-      const width = stage.clientWidth || window.innerWidth;
-      unit = mobile ? width / 640 : width / 1440;
-      const stageHeight = mobile ? 250 : Math.max(280, Math.round(420 * unit));
-      track.style.setProperty('--scale', String(unit));
-      track.style.setProperty('--stage-height', `${stageHeight}px`);
-      render();
-    };
-
-    const isActive = () => visible && !document.hidden && !paused && !preference.matches;
-
-    const paintVideo = () => {
+    const paint = () => {
       if (video.readyState < 2 || !video.videoWidth || preference.matches) return;
       const sw = video.videoWidth / 5;
       const sh = video.videoHeight / 2;
-      for (let i = 0; i < SPRITE_REELS.length; i++) {
+      SPRITE_REELS.forEach((_, i) => {
         const ctx = contexts[i];
-        const el = cardEls[i];
-        if (!ctx || !el) continue;
+        const card = cardRefs.current[i];
+        if (!ctx || !card) return;
         try {
           ctx.drawImage(video, (i % 5) * sw, Math.floor(i / 5) * sh, sw, sh, 0, 0, 256, 360);
-          el.classList.add(styles.ready);
+          card.classList.add(styles.ready);
         } catch {
-          // Keep poster visible if drawing fails
-        }
-      }
-      lastVideoTime = video.currentTime;
-    };
-
-    const rVFC = (
-      video as HTMLVideoElement & {
-        requestVideoFrameCallback?: (cb: () => void) => number;
-        cancelVideoFrameCallback?: (id: number) => void;
-      }
-    );
-
-    const queueVideoFrame = () => {
-      if (videoFrame !== null || !isActive() || !rVFC.requestVideoFrameCallback) return;
-      videoFrame = rVFC.requestVideoFrameCallback(() => {
-        videoFrame = null;
-        if (isActive()) {
-          paintVideo();
-          queueVideoFrame();
+          // Keep poster visible if canvas draw fails
         }
       });
+      lastTime = video.currentTime;
     };
 
-    const tick = (timestamp: number) => {
-      raf = 0;
-      if (!isActive()) return;
-      const now = clock ? Number(clock.currentTime || 0) : timestamp;
-      const dt = lastTime === null ? 0 : Math.max(0, Math.min(0.1, (now - lastTime) / 1000));
-      lastTime = now;
-
-      if (!dragging) {
-        offset += (-50 + velocity) * dt;
-        velocity *= Math.pow(0.05, dt);
-      }
-      render();
-      if (!rVFC.requestVideoFrameCallback && video.currentTime !== lastVideoTime) {
-        paintVideo();
-      }
-      raf = requestAnimationFrame(tick);
-    };
-
-    const setPlayback = () => {
-      const run = isActive();
-      if (run && !clock && document.documentElement.animate) {
-        clock = document.documentElement.animate([{ opacity: 1 }, { opacity: 1 }], {
-          duration: 1e9,
-          fill: 'both',
+    const queue = () => {
+      if (!visible || document.hidden || preference.matches) return;
+      if (rVFC.requestVideoFrameCallback) {
+        if (frameId !== null) return;
+        frameId = rVFC.requestVideoFrameCallback(() => {
+          frameId = null;
+          paint();
+          queue();
         });
+      } else if (!rafId) {
+        const tick = () => {
+          rafId = 0;
+          if (!visible || document.hidden) return;
+          if (video.currentTime !== lastTime) paint();
+          rafId = requestAnimationFrame(tick);
+        };
+        rafId = requestAnimationFrame(tick);
       }
-      if (clock) {
-        if (run) clock.play();
-        else clock.pause();
-      }
-      if (run) {
-        if (!video.src && VIDEO_URL) video.src = VIDEO_URL;
+    };
+
+    const sync = () => {
+      const shouldRun = visible && !document.hidden && !preference.matches;
+      if (shouldRun) {
+        if (!video.src) video.src = VIDEO_URL;
         video
           .play()
-          .then(() => {
-            if (isActive()) queueVideoFrame();
-            else video.pause();
-          })
+          .then(() => queue())
           .catch(() => {});
-        queueVideoFrame();
-        if (!raf) raf = requestAnimationFrame(tick);
+        queue();
       } else {
         video.pause();
-        if (videoFrame !== null && rVFC.cancelVideoFrameCallback) {
-          rVFC.cancelVideoFrameCallback(videoFrame);
-          videoFrame = null;
+        if (frameId !== null && rVFC.cancelVideoFrameCallback) {
+          rVFC.cancelVideoFrameCallback(frameId);
+          frameId = null;
         }
-        if (raf) {
-          cancelAnimationFrame(raf);
-          raf = 0;
-          lastTime = null;
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
         }
       }
     };
 
-    const onLoadedData = () => {
-      paintVideo();
-      queueVideoFrame();
-    };
-    const onError = () => {
-      cardEls.forEach((el) => el?.classList.remove(styles.ready));
-    };
+    video.addEventListener('loadeddata', () => {
+      paint();
+      queue();
+    });
+    document.addEventListener('visibilitychange', sync);
+    preference.addEventListener('change', sync);
 
-    video.addEventListener('loadeddata', onLoadedData);
-    video.addEventListener('error', onError);
+    const observer =
+      'IntersectionObserver' in window
+        ? new IntersectionObserver(
+            (entries) => {
+              visible = Boolean(entries[0]?.isIntersecting);
+              sync();
+            },
+            { threshold: 0.1 }
+          )
+        : null;
 
-    const onPointerDown = (e: PointerEvent) => {
-      if (e.button !== 0) return;
-      dragging = true;
-      pointerId = e.pointerId;
-      velocity = 0;
-      lastX = e.clientX;
-      pointerStartX = e.clientX;
-      moved = false;
-      suppressClickUntil = 0;
-      lastMove = performance.now();
-      track.classList.add(styles.dragging);
-    };
-
-    const onPointerMove = (e: PointerEvent) => {
-      if (!dragging || e.pointerId !== pointerId) return;
-      if (!moved && Math.abs(e.clientX - pointerStartX) > 6) {
-        moved = true;
-        track.setPointerCapture(e.pointerId);
-      }
-      const now = performance.now();
-      const dx = (e.clientX - lastX) / Math.max(unit, 0.001);
-      offset += dx;
-      velocity = 0.55 * velocity + (0.45 * dx) / Math.max(0.008, (now - lastMove) / 1000);
-      lastX = e.clientX;
-      lastMove = now;
-      render();
-    };
-
-    const release = (e: PointerEvent) => {
-      if (e.pointerId !== pointerId) return;
-      if (moved) {
-        suppressClickUntil = performance.now() + 350;
-      }
-      if (performance.now() - lastMove > 100) velocity = 0;
-      velocity = Math.max(-1800, Math.min(1800, velocity));
-      dragging = false;
-      pointerId = null;
-      track.classList.remove(styles.dragging);
-    };
-
-    const onPointerLeave = (e: PointerEvent) => {
-      if (!moved) release(e);
-    };
-    const onPointerCancel = (e: PointerEvent) => {
-      velocity = 0;
-      release(e);
-    };
-
-    const onClick = (e: MouseEvent) => {
-      if (e.detail !== 0 && performance.now() < suppressClickUntil) {
-        e.preventDefault();
-      }
-    };
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-        e.preventDefault();
-        offset += (e.key === 'ArrowRight' ? -1 : 1) * pitch();
-        velocity = 0;
-        render();
-      } else if (e.code === 'Space') {
-        e.preventDefault();
-        paused = !paused;
-        if (message) {
-          message.textContent = paused ? 'Carousel motion paused.' : 'Carousel motion playing.';
-        }
-        setPlayback();
-      }
-    };
-
-    const onPreferenceChange = () => {
-      if (preference.matches) {
-        cardEls.forEach((el) => el?.classList.remove(styles.ready));
-        velocity = 0;
-      }
-      setPlayback();
-      render();
-    };
-
-    track.addEventListener('pointerdown', onPointerDown);
-    track.addEventListener('pointermove', onPointerMove);
-    track.addEventListener('pointerup', release);
-    track.addEventListener('pointerleave', onPointerLeave);
-    track.addEventListener('pointercancel', onPointerCancel);
-    track.addEventListener('lostpointercapture', release);
-    track.addEventListener('click', onClick);
-    track.addEventListener('keydown', onKeyDown);
-    preference.addEventListener('change', onPreferenceChange);
-    document.addEventListener('visibilitychange', setPlayback);
-
-    const resizeObserver = new ResizeObserver(resize);
-    resizeObserver.observe(stage);
-    resize();
-
-    let intersectionObserver: IntersectionObserver | null = null;
-    if ('IntersectionObserver' in window) {
-      intersectionObserver = new IntersectionObserver(
-        (entries) => {
-          visible = Boolean(entries[0]?.isIntersecting);
-          setPlayback();
-        },
-        { threshold: 0.1 }
-      );
-      intersectionObserver.observe(stage);
-    } else {
+    if (observer) observer.observe(wrapper);
+    else {
       visible = true;
-      setPlayback();
+      sync();
     }
 
     return () => {
-      resizeObserver.disconnect();
-      intersectionObserver?.disconnect();
-      track.removeEventListener('pointerdown', onPointerDown);
-      track.removeEventListener('pointermove', onPointerMove);
-      track.removeEventListener('pointerup', release);
-      track.removeEventListener('pointerleave', onPointerLeave);
-      track.removeEventListener('pointercancel', onPointerCancel);
-      track.removeEventListener('lostpointercapture', release);
-      track.removeEventListener('click', onClick);
-      track.removeEventListener('keydown', onKeyDown);
-      preference.removeEventListener('change', onPreferenceChange);
-      document.removeEventListener('visibilitychange', setPlayback);
-      video.removeEventListener('loadeddata', onLoadedData);
-      video.removeEventListener('error', onError);
-      if (raf) cancelAnimationFrame(raf);
-      if (clock) clock.cancel();
-      if (videoFrame !== null && rVFC.cancelVideoFrameCallback) {
-        rVFC.cancelVideoFrameCallback(videoFrame);
-      }
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+      preference.removeEventListener('change', sync);
+      if (frameId !== null && rVFC.cancelVideoFrameCallback) rVFC.cancelVideoFrameCallback(frameId);
+      if (rafId) cancelAnimationFrame(rafId);
       video.pause();
       video.removeAttribute('src');
       video.load();
     };
   }, []);
 
+  const scrollByCards = (direction: -1 | 1) => {
+    scrollerRef.current?.scrollBy({ left: direction * 464, behavior: 'smooth' });
+  };
+
+  const handleAddToCart = async (meta: LiveMeta) => {
+    if (!meta.productId || addingId) return;
+    setAddingId(meta.productId);
+    setNotice('');
+    try {
+      const response = await fetch('/api/cart', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'add', productId: meta.productId, quantity: 1 }),
+      });
+      if (response.status === 401) {
+        router.push(`/login?next=${encodeURIComponent(`/products/${meta.productSlug || meta.productId}`)}`);
+        return;
+      }
+      const body = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(body?.error || 'Could not add this item to your cart.');
+      setNotice(`${meta.title || 'Item'} added to your cart.`);
+      window.dispatchEvent(new Event('needora_cart_update'));
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'Could not add this item to your cart.');
+    } finally {
+      setAddingId(null);
+    }
+  };
+
   return (
-    <div ref={stageRef} className={styles.stage}>
-      <div
-        ref={trackRef}
-        className={styles.track}
-        role="region"
-        aria-label="Local reels video carousel. Drag or use left and right arrow keys to browse. Press Space to pause or resume motion."
-        tabIndex={0}
-      >
-        <div ref={spaceRef} className={styles.cardSpace}>
-          {SPRITE_REELS.map((reel, index) => (
-            <a
-              key={reel.id}
-              ref={(el) => {
-                cardRefs.current[index] = el;
-              }}
-              href={`/reels?reel=${reel.id}`}
-              draggable={false}
-              className={styles.card}
-              aria-label={`Watch ${reel.title}`}
-            >
-              <div
-                className={styles.poster}
-                style={{
-                  backgroundImage: `url("${POSTER_URL}")`,
-                  backgroundPosition: `${(index % 5) * 25}% ${Math.floor(index / 5) * 100}%`,
-                }}
-              />
-              <canvas
+    <div ref={wrapperRef} className={styles.wrapper}>
+      {notice && (
+        <p role="status" className={styles.notice}>
+          {notice}
+        </p>
+      )}
+
+      <div className={styles.viewport}>
+        <button
+          type="button"
+          onClick={() => scrollByCards(-1)}
+          aria-label="Scroll reels left"
+          className={`${styles.navArrow} ${styles.navPrev}`}
+        >
+          <ChevronLeft size={18} />
+        </button>
+
+        <div ref={scrollerRef} className={styles.scroller} aria-label="Local video reels">
+          {SPRITE_REELS.map((reel, index) => {
+            const meta = liveMap[reel.id] || {};
+            const href = meta.reelHref || `/reels?reel=${reel.id}`;
+            const displayTitle = meta.title || reel.title;
+            const hasPrice = typeof meta.price === 'number' && meta.price > 0;
+            const hasDiscount =
+              hasPrice && typeof meta.mrp === 'number' && meta.mrp > (meta.price as number);
+            const discountPct = hasDiscount
+              ? Math.round((((meta.mrp as number) - (meta.price as number)) / (meta.mrp as number)) * 100)
+              : 0;
+            const posterPos = `${(index % 5) * 25}% ${Math.floor(index / 5) * 100}%`;
+
+            return (
+              <article
+                key={reel.id}
                 ref={(el) => {
-                  canvasRefs.current[index] = el;
+                  cardRefs.current[index] = el;
                 }}
-                width={256}
-                height={360}
-                className={styles.tile}
-              />
-              <span className={styles.playDot} aria-hidden="true">
-                <svg viewBox="0 0 12 14">
-                  <path fill="currentColor" d="M1 1v12l10-6Z" />
-                </svg>
-              </span>
-            </a>
-          ))}
+                className={styles.card}
+              >
+                <Link href={href} className={styles.mediaLink} aria-label={`Watch ${displayTitle}`}>
+                  <div
+                    className={styles.poster}
+                    style={{
+                      backgroundImage: `url("${POSTER_URL}")`,
+                      backgroundPosition: posterPos,
+                    }}
+                  />
+                  <canvas
+                    ref={(el) => {
+                      canvasRefs.current[index] = el;
+                    }}
+                    width={256}
+                    height={360}
+                    className={styles.tile}
+                  />
+                  <span className={styles.scrim} aria-hidden="true" />
+
+                  <div className={styles.badges}>
+                    {discountPct > 0 ? (
+                      <span className={styles.discountBadge}>{discountPct}% OFF</span>
+                    ) : meta.productId ? (
+                      <span className={styles.discountBadge}>PRODUCT</span>
+                    ) : null}
+                    {meta.views && (
+                      <span className={styles.viewsBadge}>
+                        <Eye size={11} />
+                        {formatViews(meta.views)}
+                      </span>
+                    )}
+                  </div>
+
+                  <span className={styles.playIcon} aria-hidden="true">
+                    <Play size={16} fill="currentColor" />
+                  </span>
+
+                  <div className={styles.productOverlay}>
+                    <div className={styles.thumb}>
+                      {meta.imageUrl ? (
+                        <img src={meta.imageUrl} alt="" />
+                      ) : (
+                        <div
+                          className={styles.thumbBg}
+                          style={{
+                            backgroundImage: `url("${POSTER_URL}")`,
+                            backgroundPosition: posterPos,
+                          }}
+                        />
+                      )}
+                    </div>
+                    <div className={styles.meta}>
+                      <h3 className={styles.title}>{displayTitle}</h3>
+                      <p className={styles.sub}>
+                        {hasPrice ? (
+                          <>
+                            <span>₹{(meta.price as number).toLocaleString('en-IN')}</span>
+                            {hasDiscount && (
+                              <span className={styles.mrp}>
+                                ₹{(meta.mrp as number).toLocaleString('en-IN')}
+                              </span>
+                            )}
+                          </>
+                        ) : (
+                          <span className={styles.categoryText}>{reel.category}</span>
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                </Link>
+
+                <div className={styles.actionBar}>
+                  {meta.productId ? (
+                    <button
+                      type="button"
+                      className={styles.actionMain}
+                      disabled={addingId === meta.productId}
+                      onClick={() => void handleAddToCart(meta)}
+                    >
+                      <ShoppingBag size={13} />
+                      <span>{addingId === meta.productId ? 'Adding…' : 'Add to cart'}</span>
+                    </button>
+                  ) : (
+                    <Link href="/products" className={styles.actionMain}>
+                      <ShoppingBag size={13} />
+                      <span>See products</span>
+                    </Link>
+                  )}
+                  <Link
+                    href={href}
+                    className={styles.actionSide}
+                    aria-label={`Open ${displayTitle}`}
+                  >
+                    <ChevronDown size={15} />
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
         </div>
+
+        <button
+          type="button"
+          onClick={() => scrollByCards(1)}
+          aria-label="Scroll reels right"
+          className={`${styles.navArrow} ${styles.navNext}`}
+        >
+          <ChevronRight size={18} />
+        </button>
       </div>
-      <span ref={messageRef} className={styles.srOnly} aria-live="polite" />
     </div>
   );
 }

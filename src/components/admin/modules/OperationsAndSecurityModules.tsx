@@ -922,7 +922,7 @@ export default function OperationsAndSecurityModules({
             <button
               type="button"
               onClick={() => {
-                onRunAction('send_notification', undefined, notifForm);
+                onRunAction('send_notification', undefined, notifForm, { title: 'Send to every active customer?', description: notifForm.title });
                 setNotifForm({ title: '', message: '', notificationType: 'admin_broadcast' });
               }}
               className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-navy-900 hover:bg-brand-600 text-white font-semibold cursor-pointer"

@@ -16,25 +16,16 @@ export interface TrCustomerSession {
   mfaSecret?: string;
 }
 
-const KEY = 'needora_tr_customer_session_v35';
+// Page-lifetime copy only. Supabase holds the profile.
+let current: TrCustomerSession | null = null;
 
 export function getTrSession(): TrCustomerSession | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    const raw = localStorage.getItem(KEY);
-    return raw ? (JSON.parse(raw) as TrCustomerSession) : null;
-  } catch {
-    return null;
-  }
+  return current;
 }
 
 export function setTrSession(session: TrCustomerSession | null) {
   if (typeof window === 'undefined') return;
-  if (!session) {
-    localStorage.removeItem(KEY);
-  } else {
-    localStorage.setItem(KEY, JSON.stringify(session));
-  }
+  current = session;
   window.dispatchEvent(new Event('needora_storage_update'));
 }
 

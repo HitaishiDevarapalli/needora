@@ -23,7 +23,7 @@ import Footer from '@/components/Footer';
 import BookingModal from '@/components/BookingModal';
 import GoogleMapsView from '@/components/maps/GoogleMapsView';
 import {
-  toggleSaveBusiness,
+  noteSaved,
   getCurrentUser,
   StoredBusiness,
   StoredVideo,
@@ -190,6 +190,7 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
       if (res.ok) {
         const next = !isFollowing;
         setIsFollowing(next);
+        noteSaved('following', business.id, next);
         setBusiness((prev) =>
           prev ? { ...prev, followersCount: Math.max(0, (prev.followersCount || 0) + (next ? 1 : -1)) } : null
         );
@@ -211,8 +212,11 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
       });
       if (res.ok) {
         setIsSaved(!isSaved);
+        noteSaved('savedBusinesses', business.id, !isSaved);
+      } else if (res.status === 401) {
+        router.push('/login?next=' + encodeURIComponent(window.location.pathname));
       } else {
-        setIsSaved(await toggleSaveBusiness(business.id));
+        throw new Error((await res.json().catch(() => null))?.error || 'Unable to save retailer.');
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to save retailer.');

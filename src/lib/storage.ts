@@ -1,5 +1,7 @@
 'use client';
 
+import type { UnifiedUserSession } from '@/lib/rbac';
+
 // NEEDORA REAL UNIFIED STORAGE & DATA ENGINE (ZERO FAKE DATA POLICY)
 // Persists all real user sessions, business listings, enquiries, posts, videos, and notifications.
 
@@ -14,6 +16,7 @@ export interface UserProfile {
   following: string[]; // merchant IDs
   savedBusinesses: string[]; // business IDs
   savedPosts: string[]; // post IDs
+  savedReels?: string[]; // reel IDs
   createdAt: string;
 }
 
@@ -106,38 +109,6 @@ export interface StoredNotification {
   createdAt: string;
 }
 
-export interface StoredAdvertisement {
-  id: string;
-  title: string;
-  description: string;
-  imageUrl: string;
-  destinationUrl: string;
-  businessId: string;
-  businessName: string;
-  category: string;
-  targetCity: string;
-  startDate: string;
-  endDate: string;
-  budgetTier: 'Starter' | 'Growth' | 'Enterprise';
-  status: 'Draft' | 'Pending Approval' | 'Active' | 'Paused' | 'Rejected' | 'Completed';
-  impressions: number;
-  clicks: number;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface StoredSubscription {
-  id: string;
-  businessId: string;
-  businessName: string;
-  planName: 'Free' | 'Silver' | 'Gold' | 'Platinum Enterprise';
-  isPremium: boolean;
-  pricePerMonth: string;
-  validUntil: string;
-  status: 'active' | 'expired' | 'cancelled';
-  createdAt: string;
-}
-
 // STORAGE KEYS
 const STORAGE_KEYS = {
   USER: 'needora_supabase_user_cache',
@@ -152,26 +123,29 @@ const STORAGE_KEYS = {
   CATEGORIES_CUSTOM: 'needora_categories_custom',
 };
 
-// Safe localStorage access
+// Supabase is the only place this data is kept. This is a per-page copy so components can share it;
+// nothing is written to the browser's own storage.
+const memory = new Map<string, unknown>();
+
 function getStorage<T>(key: string, defaultValue: T): T {
-  if (typeof window === 'undefined') return defaultValue;
-  try {
-    const item = localStorage.getItem(key);
-    return item ? JSON.parse(item) : defaultValue;
-  } catch (e) {
-    console.error('Error reading storage for', key, e);
-    return defaultValue;
-  }
+  return memory.has(key) ? (memory.get(key) as T) : defaultValue;
 }
 
 function setStorage<T>(key: string, value: T): void {
   if (typeof window === 'undefined') return;
+  memory.set(key, value);
+  window.dispatchEvent(new Event('needora_storage_update'));
+}
+
+// Earlier versions left names, phones, addresses and lists behind in the browser.
+if (typeof window !== 'undefined') {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
-    // Dispatch custom event for cross-component reactivity
-    window.dispatchEvent(new Event('needora_storage_update'));
-  } catch (e) {
-    console.error('Error setting storage for', key, e);
+    [
+      ...Object.values(STORAGE_KEYS), 'needora_tr_customer_session_v35', 'needora_user_autofill_v1', 'needora_auth_token',
+      'needora_published_ai_storefronts_v1', 'needora_movie_bookings_v1',
+    ].forEach((key) => localStorage.removeItem(key));
+  } catch {
+    // Storage can be blocked by the browser.
   }
 }
 
@@ -184,6 +158,14 @@ export function setCurrentUser(user: UserProfile | null): void {
   setStorage(STORAGE_KEYS.USER, user);
 }
 
+/** Keeps the shared copy in step after a save or follow that a component sent itself. */
+export function noteSaved(list: 'following' | 'savedBusinesses' | 'savedPosts' | 'savedReels', id: string, on: boolean): void {
+  const user = getCurrentUser();
+  if (!user) return;
+  const rest = (user[list] || []).filter((entry) => entry !== id);
+  memory.set(STORAGE_KEYS.USER, { ...user, [list]: on ? [...rest, id] : rest });
+}
+
 export function logoutUser(): void {
   setCurrentUser(null);
 }
@@ -191,46 +173,6 @@ export function logoutUser(): void {
 // BUSINESS LISTINGS API
 export function getStoredBusinesses(): StoredBusiness[] {
   return getStorage<StoredBusiness[]>(STORAGE_KEYS.BUSINESSES, []);
-}
-
-export function saveBusiness(biz: Omit<StoredBusiness, 'id' | 'createdAt' | 'followersCount' | 'verified' | 'status'>): StoredBusiness {
-  const current = getStoredBusinesses();
-  const newBusiness: StoredBusiness = {
-    ...biz,
-    id: 'BIZ-' + Date.now().toString().slice(-6),
-    followersCount: 0,
-    verified: false,
-    status: 'active',
-    createdAt: new Date().toISOString(),
-  };
-  setStorage(STORAGE_KEYS.BUSINESSES, [newBusiness, ...current]);
-
-  // Asynchronously dispatch to Backend PostgreSQL API
-  if (typeof window !== 'undefined') {
-    fetch('/api/businesses', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: biz.name,
-        description: biz.description,
-        categoryName: biz.category,
-        address: biz.address,
-        city: biz.city,
-        pincode: biz.pincode,
-        phone: biz.phone,
-        ownerName: biz.ownerName,
-        gstin: biz.gstin,
-      }),
-    }).catch(err => console.warn('Background business sync:', err));
-  }
-
-  return newBusiness;
-}
-
-export function updateBusiness(id: string, updates: Partial<StoredBusiness>): void {
-  const current = getStoredBusinesses();
-  const updated = current.map(b => b.id === id ? { ...b, ...updates } : b);
-  setStorage(STORAGE_KEYS.BUSINESSES, updated);
 }
 
 // ENQUIRIES API
@@ -351,223 +293,11 @@ export function getStoredNotifications(): StoredNotification[] {
   return getStorage<StoredNotification[]>(STORAGE_KEYS.NOTIFICATIONS, []);
 }
 
-export function addNotification(notif: Omit<StoredNotification, 'id' | 'read' | 'createdAt'>): void {
-  const current = getStoredNotifications();
-  const newNotif: StoredNotification = {
-    ...notif,
-    id: 'NTF-' + Date.now().toString().slice(-6),
-    read: false,
-    createdAt: new Date().toISOString(),
-  };
-  setStorage(STORAGE_KEYS.NOTIFICATIONS, [newNotif, ...current]);
-}
-
 export async function markAllNotificationsRead(): Promise<void> {
   await requestServer('/api/notifications', 'PATCH', {});
   setStorage(STORAGE_KEYS.NOTIFICATIONS, getStoredNotifications().map(row => ({ ...row, read: true })));
 }
 
-
-export function getStoredAdvertisements(): StoredAdvertisement[] {
-  return getStorage<StoredAdvertisement[]>(STORAGE_KEYS.ADVERTISEMENTS, []);
-}
-
-
-export function saveAdvertisement(ad: Omit<StoredAdvertisement, 'id' | 'impressions' | 'clicks' | 'createdAt' | 'updatedAt'>): StoredAdvertisement {
-  const current = getStoredAdvertisements();
-  const newAd: StoredAdvertisement = {
-    ...ad,
-    id: 'AD-' + Date.now().toString().slice(-6),
-    impressions: 0,
-    clicks: 0,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  };
-  setStorage(STORAGE_KEYS.ADVERTISEMENTS, [newAd, ...current]);
-  return newAd;
-}
-
-export function updateAdvertisement(id: string, updates: Partial<StoredAdvertisement>): StoredAdvertisement | null {
-  const current = getStoredAdvertisements();
-  let updatedAd: StoredAdvertisement | null = null;
-  const list = current.map(ad => {
-    if (ad.id === id) {
-      updatedAd = { ...ad, ...updates, updatedAt: new Date().toISOString() };
-      return updatedAd;
-    }
-    return ad;
-  });
-  setStorage(STORAGE_KEYS.ADVERTISEMENTS, list);
-  return updatedAd;
-}
-
-export function deleteAdvertisement(id: string): void {
-  const current = getStoredAdvertisements();
-  setStorage(STORAGE_KEYS.ADVERTISEMENTS, current.filter(ad => ad.id !== id));
-}
-
-// SUBSCRIPTION & PREMIUM PLAN ENGINE (Section 4E of requirements)
-const INITIAL_SUBSCRIPTIONS: StoredSubscription[] = [
-  {
-    id: 'SUB-101',
-    businessId: 'BIZ-DECOR-01',
-    businessName: 'Royal Heritage Home Decor',
-    planName: 'Platinum Enterprise',
-    isPremium: true,
-    pricePerMonth: '₹2,499/mo (Platform Promoted)',
-    validUntil: '2027-04-10',
-    status: 'active',
-    createdAt: '2026-04-10T10:00:00Z',
-  },
-  {
-    id: 'SUB-102',
-    businessId: 'BIZ-FOOD-02',
-    businessName: 'Spice Villa Family Restaurant',
-    planName: 'Gold',
-    isPremium: true,
-    pricePerMonth: '₹1,499/mo (Verified Premium)',
-    validUntil: '2027-04-12',
-    status: 'active',
-    createdAt: '2026-04-12T12:00:00Z',
-  },
-  {
-    id: 'SUB-103',
-    businessId: 'BIZ-BEAUTY-04',
-    businessName: 'Glamour Lounge Salon & Spa',
-    planName: 'Gold',
-    isPremium: true,
-    pricePerMonth: '₹1,499/mo (Verified Premium)',
-    validUntil: '2026-10-15',
-    status: 'active',
-    createdAt: '2026-04-15T11:30:00Z',
-  },
-];
-
-export function getStoredSubscriptions(): StoredSubscription[] {
-  const stored = getStorage<StoredSubscription[]>(STORAGE_KEYS.SUBSCRIPTIONS, []);
-  if (stored.length === 0) {
-    setStorage(STORAGE_KEYS.SUBSCRIPTIONS, INITIAL_SUBSCRIPTIONS);
-    return INITIAL_SUBSCRIPTIONS;
-  }
-  return stored;
-}
-
-export function saveSubscription(sub: Omit<StoredSubscription, 'id' | 'createdAt'>): StoredSubscription {
-  const current = getStoredSubscriptions();
-  const newSub: StoredSubscription = {
-    ...sub,
-    id: 'SUB-' + Date.now().toString().slice(-6),
-    createdAt: new Date().toISOString(),
-  };
-  setStorage(STORAGE_KEYS.SUBSCRIPTIONS, [newSub, ...current]);
-
-  // Sync premium flag with Business and Reels
-  updateBusinessPremiumStatus(sub.businessId, sub.isPremium);
-  return newSub;
-}
-
-export function updateBusinessPremiumStatus(businessId: string, isPremium: boolean): void {
-  // Update in videos
-  const videos = getStoredVideos();
-  const updatedVideos = videos.map(v => {
-    if (v.merchantId === businessId) {
-      return { ...v, isPremium };
-    }
-    return v;
-  });
-  setStorage(STORAGE_KEYS.VIDEOS, updatedVideos);
-}
-
-// ADMIN BUSINESS MANAGEMENT (Section 4A of requirements)
-export function updateBusinessStatus(businessId: string, status: StoredBusiness['status']): void {
-  const current = getStoredBusinesses();
-  setStorage(STORAGE_KEYS.BUSINESSES, current.map(b => b.id === businessId ? { ...b, status } : b));
-}
-
-export function updateBusinessVerification(businessId: string, verified: boolean): void {
-  const current = getStoredBusinesses();
-  setStorage(STORAGE_KEYS.BUSINESSES, current.map(b => b.id === businessId ? { ...b, verified } : b));
-}
-
-export function deleteBusiness(businessId: string): void {
-  const current = getStoredBusinesses();
-  setStorage(STORAGE_KEYS.BUSINESSES, current.filter(b => b.id !== businessId));
-}
-
-// ADMIN REELS MANAGEMENT (Section 4C of requirements)
-export function deleteVideo(videoId: string): void {
-  const current = getStoredVideos();
-  setStorage(STORAGE_KEYS.VIDEOS, current.filter(v => v.id !== videoId));
-}
-
-// ADMIN USERS & ACCOUNTS MANAGEMENT (Section 4B of requirements)
-const INITIAL_USERS: UserProfile[] = [
-  {
-    id: 'USR-ADMIN-01',
-    name: 'Needora Super Admin',
-    email: 'admin@needora.com',
-    phone: '+91 99999 00001',
-    role: 'admin',
-    following: [],
-    savedBusinesses: [],
-    savedPosts: [],
-    createdAt: '2026-01-01T00:00:00Z',
-  },
-  {
-    id: 'USR-MERCHANT-01',
-    name: 'Suresh Singhania',
-    email: 'suresh@royaldecor.in',
-    phone: '+91 98201 12345',
-    role: 'merchant',
-    businessId: 'BIZ-DECOR-01',
-    following: [],
-    savedBusinesses: [],
-    savedPosts: [],
-    createdAt: '2026-02-15T10:00:00Z',
-  },
-  {
-    id: 'USR-MERCHANT-02',
-    name: 'Chef Farhan Qureshi',
-    email: 'farhan@spicevilla.com',
-    phone: '+91 98480 23456',
-    role: 'merchant',
-    businessId: 'BIZ-FOOD-02',
-    following: [],
-    savedBusinesses: [],
-    savedPosts: [],
-    createdAt: '2026-03-01T12:00:00Z',
-  },
-  {
-    id: 'USR-CUST-01',
-    name: 'Priya Sharma',
-    email: 'priya.sharma@gmail.com',
-    phone: '+91 98765 43210',
-    role: 'customer',
-    following: ['BIZ-DECOR-01'],
-    savedBusinesses: ['BIZ-DECOR-01'],
-    savedPosts: [],
-    createdAt: '2026-03-10T14:00:00Z',
-  },
-];
-
-export function getStoredUsers(): UserProfile[] {
-  const stored = getStorage<UserProfile[]>(STORAGE_KEYS.USERS_LIST, []);
-  if (stored.length === 0) {
-    setStorage(STORAGE_KEYS.USERS_LIST, INITIAL_USERS);
-    return INITIAL_USERS;
-  }
-  return stored;
-}
-
-export function updateUserRole(userId: string, role: UserProfile['role']): void {
-  const current = getStoredUsers();
-  setStorage(STORAGE_KEYS.USERS_LIST, current.map(u => u.id === userId ? { ...u, role } : u));
-}
-
-export function deleteUser(userId: string): void {
-  const current = getStoredUsers();
-  setStorage(STORAGE_KEYS.USERS_LIST, current.filter(u => u.id !== userId));
-}
 
 async function requestServer(url: string, method = 'GET', body?: unknown) {
   const response = await fetch(url, {
@@ -581,51 +311,35 @@ async function requestServer(url: string, method = 'GET', body?: unknown) {
 }
 
 export function clearCachedAccount() {
-  if (typeof window === 'undefined') return;
-  localStorage.removeItem(STORAGE_KEYS.USER);
-  localStorage.removeItem(STORAGE_KEYS.ENQUIRIES);
-  localStorage.removeItem(STORAGE_KEYS.NOTIFICATIONS);
-  localStorage.removeItem('needora_tr_customer_session_v35');
+  if (typeof window === 'undefined' || !memory.size) return;
+  memory.clear();
+  window.dispatchEvent(new Event('needora_storage_update'));
 }
 
-export async function syncServerStorage() {
-  if (typeof window === 'undefined') return;
-  const [identity, discovery, posts, videos] = await Promise.all([
-    requestServer('/api/auth/session'), requestServer('/api/discovery'),
-    requestServer('/api/posts?limit=50'), requestServer('/api/videos'),
-  ]);
-  const cache = (key: string, data: unknown) => localStorage.setItem(key, JSON.stringify(data));
-  cache(STORAGE_KEYS.BUSINESSES, (discovery.shops || []).map((row: any) => ({
-    ...row, ownerName: '', pincode: row.pincode || '', status: 'active', hours: '',
-    followersCount: row.followersCount || 0, description: row.description || '',
-  })));
-  cache(STORAGE_KEYS.POSTS, posts.data || []);
-  cache(STORAGE_KEYS.VIDEOS, videos.data || []);
-  if (identity.authenticated && identity.session) {
-    const session = identity.session;
-    const [saved, enquiries, notifications] = await Promise.all([
-      requestServer('/api/account/saved'), requestServer('/api/enquiries'), requestServer('/api/notifications'),
-    ]);
-    const admin = session.roles.some((role: string) => ['admin', 'super_admin', 'moderator', 'content_manager', 'verification_manager'].includes(role));
-    const retailer = session.retailerStatus === 'approved';
-    const provider = session.serviceStatus === 'approved';
-    cache(STORAGE_KEYS.USER, {
-      id: session.userId, name: session.name, email: session.email, phone: session.phone,
-      role: admin ? 'admin' : retailer || provider ? 'merchant' : 'customer',
-      businessId: session.retailerId || session.providerId, following: saved.following,
-      savedBusinesses: saved.savedBusinesses, savedPosts: saved.savedPosts,
+let accountRequest: Promise<void> | null = null;
+
+/** Loads what the signed-in person saved and follows, so buttons show their real state. */
+export function loadAccount(session: UnifiedUserSession | null): Promise<void> {
+  if (!session) {
+    if (getCurrentUser()) clearCachedAccount();
+    return Promise.resolve();
+  }
+  if (getCurrentUser()?.id === session.userId) return Promise.resolve();
+  accountRequest ??= requestServer('/api/account/saved')
+    .then((saved) => {
+      const admin = session.roles.some((role) => ['admin', 'super_admin', 'moderator', 'content_manager', 'verification_manager'].includes(role));
+      const merchant = session.retailerStatus === 'approved' || session.serviceStatus === 'approved';
+      setCurrentUser({
+        id: session.userId, name: session.name, email: session.email, phone: session.phone,
+        role: admin ? 'admin' : merchant ? 'merchant' : 'customer',
+        businessId: session.retailerId || session.providerId,
+        following: saved.following || [], savedBusinesses: saved.savedBusinesses || [],
+        savedPosts: saved.savedPosts || [], savedReels: saved.savedReels || [], createdAt: '',
+      });
+    })
+    .catch(() => undefined)
+    .finally(() => {
+      accountRequest = null;
     });
-    cache(STORAGE_KEYS.ENQUIRIES, enquiries.data || []);
-    cache(STORAGE_KEYS.NOTIFICATIONS, (notifications.notifications || []).map((row: any) => ({ ...row, userId: session.userId })));
-    cache('needora_tr_customer_session_v35', {
-      id: session.userId, mobile: (session.phone || '').replace(/\D/g, '').slice(-10),
-      fullName: session.name, state: session.state || 'Andhra Pradesh',
-      preferredLanguage: session.preferredLanguage || 'en',
-      isProfileCompleted: Boolean(session.isProfileCompleted), isActive: true, isDeleted: false,
-      merchantRole: retailer ? 'retailer' : provider ? 'service_provider' : 'none',
-      merchantStatus: retailer || provider ? 'approved' : 'none',
-      mfaEnabled: Boolean(session.mfaEnabled), mfaVerified: true,
-    });
-  } else clearCachedAccount();
-  window.dispatchEvent(new Event('needora_storage_update'));
+  return accountRequest;
 }

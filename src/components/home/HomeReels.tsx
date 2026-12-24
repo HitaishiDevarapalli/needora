@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Play, Send, Store } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Play, Send, ShoppingBag, Store } from 'lucide-react';
 import NeedoraReelCarousel from '../NeedoraReelCarousel';
 import { useOnScreen, useReducedMotion } from './hooks';
 import type { EnquiryTarget } from './EnquiryDialog';
@@ -11,6 +12,7 @@ import styles from './Home.module.css';
 interface Reel {
   id: string;
   title: string;
+  productId?: string | null;
   merchantId?: string;
   merchantName?: string;
   reelType?: string;
@@ -20,6 +22,19 @@ interface Reel {
 
 function ReelCard({ reel, playing, onPlay, onEnquire }: { reel: Reel; playing: boolean; onPlay: () => void; onEnquire: (t: EnquiryTarget) => void }) {
   const video = useRef<HTMLVideoElement>(null);
+  const router = useRouter();
+  const [cart, setCart] = useState<'idle' | 'busy' | 'added' | 'failed'>('idle');
+  const addToCart = async () => {
+    setCart('busy');
+    const response = await fetch('/api/cart', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'add', productId: reel.productId, quantity: 1 }),
+    }).catch(() => null);
+    if (response?.status === 401) return router.push(`/login?next=${encodeURIComponent(`/products/${reel.productId}`)}`);
+    setCart(response?.ok ? 'added' : 'failed');
+    if (response?.ok) window.dispatchEvent(new Event('needora_cart_update'));
+  };
   useEffect(() => {
     if (playing) void video.current?.play().catch(() => undefined);
   }, [playing]);
@@ -35,7 +50,11 @@ function ReelCard({ reel, playing, onPlay, onEnquire }: { reel: Reel; playing: b
       </Link>
       {reel.merchantId && (
         <div>
-          {reel.reelType !== 'service' && <Link href={`/businesses/${reel.merchantId}`}><Store size={15} /> Visit</Link>}
+          {reel.productId ? (
+            <button type="button" disabled={cart === 'busy'} onClick={() => void addToCart()} aria-live="polite">
+              <ShoppingBag size={15} /> {cart === 'added' ? 'Added' : cart === 'failed' ? 'Try again' : cart === 'busy' ? 'Adding…' : 'Add to cart'}
+            </button>
+          ) : reel.reelType !== 'service' && <Link href={`/businesses/${reel.merchantId}`}><Store size={15} /> Visit</Link>}
           <button type="button" onClick={() => onEnquire({ businessId: reel.merchantId!, businessName: reel.merchantName || 'this business', about: `your reel “${reel.title}”` })}>
             <Send size={15} /> Enquire
           </button>

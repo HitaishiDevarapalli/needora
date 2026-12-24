@@ -23,6 +23,7 @@ export async function GET() {
     savedServices:saved.data.filter(row=>row.entity_type==='service').map(row=>row.entity_id),
     savedBusinesses: saved.data.filter(row => row.entity_type === 'retailer').map(row => row.entity_id),
     savedPosts: saved.data.filter(row => row.entity_type === 'post').map(row => row.entity_id),
+    savedReels: saved.data.filter(row => row.entity_type === 'reel').map(row => row.entity_id),
     following: followed.data.map(row => row.retailer_id),
   });
 }

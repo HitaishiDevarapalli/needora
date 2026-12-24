@@ -10,18 +10,17 @@ export interface NeedoraAutofillProfile {
   longitude?: number | null;
 }
 
-const AUTOFILL_STORAGE_KEY = 'needora_user_autofill_v1';
+// Page-lifetime copy only: names, phones and addresses are saved in Supabase, never in the browser.
+let remembered: NeedoraAutofillProfile = {};
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('needora_auth_update', () => {
+    remembered = {};
+  });
+}
 
 export function getStoredAutofill(): NeedoraAutofillProfile {
-  if (typeof window === 'undefined') return {};
-  try {
-    const raw = window.localStorage.getItem(AUTOFILL_STORAGE_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === 'object' ? (parsed as NeedoraAutofillProfile) : {};
-  } catch {
-    return {};
-  }
+  return remembered;
 }
 
 export function saveAutofillDetails(patch: NeedoraAutofillProfile): NeedoraAutofillProfile {
@@ -47,12 +46,6 @@ export function saveAutofillDetails(patch: NeedoraAutofillProfile): NeedoraAutof
   assignIfNonEmpty('latitude', patch.latitude);
   assignIfNonEmpty('longitude', patch.longitude);
 
-  if (typeof window !== 'undefined') {
-    try {
-      window.localStorage.setItem(AUTOFILL_STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      // Ignore storage quota errors
-    }
-  }
+  if (typeof window !== 'undefined') remembered = next;
   return next;
 }

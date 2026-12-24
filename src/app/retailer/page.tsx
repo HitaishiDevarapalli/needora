@@ -13,7 +13,7 @@ import GoogleMapsView from '@/components/maps/GoogleMapsView';
 import MediaUpload from '@/components/MediaUpload';
 import Dashboard3DBanner from '@/components/ui/Dashboard3DBanner';
 import AiStorefrontThreeSteps from '@/components/AiStorefrontThreeSteps';
-import { saveLocalPublishedStorefront, STOREFRONT_TEMPLATES } from '@/lib/storefrontTemplates';
+import { STOREFRONT_TEMPLATES, type PublishedAiStorefront } from '@/lib/storefrontTemplates';
 import {
   KpiStatCard,
   StatusBadge,
@@ -113,21 +113,17 @@ export default function RetailerPartnerDashboard() {
       } else {
         setData(json);
         if (json.shop) {
-          let storedSite = '';
-          let storedTpl = STOREFRONT_TEMPLATES[0].id;
-          try {
-            storedSite = localStorage.getItem(`needora_retailer_website_${json.shop.id}`) || '';
-            storedTpl = localStorage.getItem(`needora_retailer_template_${json.shop.id}`) || STOREFRONT_TEMPLATES[0].id;
-          } catch {
-            // Ignore storage errors
-          }
+          const published = await fetch('/api/storefronts/published', { cache: 'no-store' })
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null);
+          const mine = (published?.storefronts as PublishedAiStorefront[] | undefined)?.find((row) => row.retailerId === json.shop.id);
           setShopForm({
             name: json.shop.name || '',
             description: json.shop.description || '',
             logo: json.shop.logo || '',
             coverImage: json.shop.coverImage || '',
-            websiteUrl: json.shop.websiteUrl || storedSite,
-            templateId: storedTpl,
+            websiteUrl: json.shop.websiteUrl || mine?.websiteUrl || '',
+            templateId: mine?.templateId || STOREFRONT_TEMPLATES[0].id,
           });
           if (json.shop.branch) {
             setLocForm({
@@ -177,7 +173,10 @@ export default function RetailerPartnerDashboard() {
     websiteUrl: string;
     templateId: string;
     addedProducts: { name: string; price: string; image?: string }[];
-  }) => {
+  }): Promise<string | null> => {
+    const priced = payload.addedProducts.map((prod) => ({ ...prod, amount: Number(String(prod.price).replace(/[^0-9.]/g, '')) }));
+    const unpriced = priced.find((prod) => !(prod.amount > 0));
+    if (unpriced) return `Add a price for “${unpriced.name}” first.`;
     setSavingStorefront(true);
     try {
       const updatedProfile = {
@@ -188,14 +187,6 @@ export default function RetailerPartnerDashboard() {
         websiteUrl: payload.websiteUrl ?? shopForm.websiteUrl,
         templateId: payload.templateId || shopForm.templateId || STOREFRONT_TEMPLATES[0].id,
       };
-      try {
-        if (data?.shop?.id) {
-          localStorage.setItem(`needora_retailer_website_${data.shop.id}`, updatedProfile.websiteUrl || '');
-          localStorage.setItem(`needora_retailer_template_${data.shop.id}`, updatedProfile.templateId);
-        }
-      } catch {
-        // Ignore storage errors
-      }
       const res = await fetch('/api/retailer/dashboard', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -207,13 +198,13 @@ export default function RetailerPartnerDashboard() {
       });
       const json = await res.json();
       if (!res.ok) {
-        showToast(json.error || 'Unable to save storefront.');
-        return;
+        return json.error || 'Unable to save storefront.';
       }
-      for (const prod of payload.addedProducts) {
-        const numericPrice = Number(String(prod.price).replace(/[^0-9.]/g, '')) || 999;
+      const failed: string[] = [];
+      for (const prod of priced) {
+        const numericPrice = prod.amount;
         const safeImagePath = prod.image && !prod.image.startsWith('data:') ? [prod.image] : [];
-        await fetch('/api/retailer/dashboard', {
+        const created = await fetch('/api/retailer/dashboard', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -230,6 +221,7 @@ export default function RetailerPartnerDashboard() {
             },
           }),
         }).catch(() => null);
+        if (!created?.ok) failed.push(prod.name);
       }
 
       const publishedPayload = {
@@ -258,16 +250,17 @@ export default function RetailerPartnerDashboard() {
         body: JSON.stringify(publishedPayload),
       }).catch(() => null);
 
-      if (pubRes && pubRes.ok) {
-        const pubJson = await pubRes.json().catch(() => null);
-        saveLocalPublishedStorefront(pubJson?.storefront || publishedPayload);
-      } else {
-        saveLocalPublishedStorefront(publishedPayload);
-      }
-
       setShopForm(updatedProfile);
-      showToast('AI Storefront saved & published to the main landing page!');
       await loadData();
+      if (!pubRes?.ok) {
+        const problem = await pubRes?.json().catch(() => null);
+        return `Your shop details were saved, but the storefront wasn’t published. ${problem?.error || 'Please try again.'}`;
+      }
+      if (failed.length) return `Published, but these products weren’t saved: ${failed.join(', ')}.`;
+      showToast('Storefront saved and published.');
+      return null;
+    } catch {
+      return 'Unable to reach Needora. Check your connection and try again.';
     } finally {
       setSavingStorefront(false);
     }

@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 export default async function CategoriesPage() {
   const result = await getSupabaseServiceClient()
     ?.from('categories')
-    .select('id,name,slug,icon_name,category_type,description')
+    .select('id,name,slug,icon_name,category_type')
     .eq('is_active', true)
     .order('display_order');
 

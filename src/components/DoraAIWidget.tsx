@@ -47,7 +47,6 @@ interface DoraConversation {
   messages: DoraMessage[];
 }
 
-const HISTORY_STORAGE_KEY = 'needora_dora_conversations_v35';
 
 function isNonCustomerRoute(path: string | null): boolean {
   if (!path) return false;
@@ -126,13 +125,7 @@ export default function DoraAIWidget() {
             setActiveId(body.conversations[0].id);
           } else fresh();
         } else {
-          const cached = JSON.parse(
-            localStorage.getItem(HISTORY_STORAGE_KEY) || '[]'
-          ) as DoraConversation[];
-          if (cached.length) {
-            setConversations(cached);
-            setActiveId(cached.find((row) => !row.is_deleted)?.id || '');
-          } else fresh();
+          fresh();
         }
       } catch {
         if (active) {
@@ -148,16 +141,6 @@ export default function DoraAIWidget() {
       window.removeEventListener('needora_auth_update', load);
     };
   }, [hiddenWidget]);
-
-  useEffect(() => {
-    if (accountId === null && conversations.length) {
-      try {
-        localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(conversations.slice(0, 20)));
-      } catch {
-        // ignore quota errors
-      }
-    }
-  }, [conversations, accountId]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });

@@ -26,6 +26,7 @@ import BookingModal from '@/components/BookingModal';
 import { useSupabaseRealtimeSync } from '@/hooks/useSupabaseRealtimeSync';
 import {
   getStoredVideos,
+  noteSaved,
   toggleVideoLike,
   addVideoComment,
   getCurrentUser,
@@ -73,7 +74,9 @@ export default function VideosPage() {
   const [actionError, setActionError] = useState('');
   const [needsSignIn, setNeedsSignIn] = useState(false);
   const loadVideos = useCallback(() => {
-    setCurrentUser(getCurrentUser());
+    const account = getCurrentUser();
+    setCurrentUser(account);
+    if (account) setSavedReels(Object.fromEntries((account.savedReels || []).map((id) => [id, true])));
     fetch('/api/auth/session', { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
       .then((json) => {
@@ -493,6 +496,7 @@ export default function VideosPage() {
                       return;
                     }
                     setSavedReels((prev) => ({ ...prev, [currentVideo.id]: nextVal }));
+                    noteSaved('savedReels', currentVideo.id, nextVal);
                     setShareToast(nextVal ? 'Saved to your profile' : 'Removed from saved');
                     setTimeout(() => setShareToast(''), 2200);
                   } catch {

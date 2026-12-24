@@ -22,7 +22,6 @@ import {
 } from 'lucide-react';
 import {
   getStorefrontTemplate,
-  saveLocalPublishedStorefront,
   STOREFRONT_TEMPLATES,
   type BuilderProductItem,
   type PublishedAiStorefront,
@@ -43,7 +42,7 @@ export interface PartnerStoreBuilderProps {
     websiteUrl: string;
     templateId: string;
     addedProducts: BuilderProductItem[];
-  }) => Promise<void> | void;
+  }) => Promise<string | null>;
 }
 
 interface AiStorefrontThreeStepsProps {
@@ -57,7 +56,8 @@ function getMonogram(name: string): string {
   return (name.trim().slice(0, 2) || 'ND').toUpperCase();
 }
 
-async function uploadMediaOrDataUrl(file: File): Promise<string | null> {
+/** Partners' files go to Supabase Storage. Visitors only get an on-page preview, which is never saved. */
+async function uploadMediaOrDataUrl(file: File, saved: boolean): Promise<string | null> {
   try {
     const body = new FormData();
     body.append('file', file);
@@ -68,8 +68,9 @@ async function uploadMediaOrDataUrl(file: File): Promise<string | null> {
       if (data?.url) return String(data.url);
     }
   } catch {
-    // Fallback to local data URL preview when offline or unauthenticated
+    // Handled below.
   }
+  if (saved) return null;
   return new Promise((resolve) => {
     const reader = new FileReader();
     reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : null);
@@ -134,8 +135,9 @@ export default function AiStorefrontThreeSteps({
     const file = e.target.files?.[0];
     if (!file) return;
     setUploadingLogo(true);
-    const url = await uploadMediaOrDataUrl(file);
+    const url = await uploadMediaOrDataUrl(file, Boolean(partnerStore));
     if (url) setCustomLogoUrl(url);
+    else setPublishNotice({ type: 'error', text: 'That image couldn’t be uploaded. Use a JPG, PNG or WebP under 10 MB.' });
     setUploadingLogo(false);
     e.target.value = '';
   };
@@ -143,23 +145,24 @@ export default function AiStorefrontThreeSteps({
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (!(Number(itemPrice.replace(/[^0-9.]/g, '')) > 0)) {
+      setPublishNotice({ type: 'error', text: 'Enter the item’s price before adding its photo.' });
+      e.target.value = '';
+      return;
+    }
     setUploadingPhoto(true);
-    const url = await uploadMediaOrDataUrl(file);
+    const url = await uploadMediaOrDataUrl(file, Boolean(partnerStore));
     if (url) {
       const cleanName =
         itemTitle.trim() || file.name.replace(/\.[^/.]+$/, '').slice(0, 24) || 'Store Item';
-      const formattedPrice = itemPrice.trim()
-        ? itemPrice.trim().startsWith('₹')
-          ? itemPrice.trim()
-          : `₹${itemPrice.trim()}`
-        : '₹999';
+      const formattedPrice = itemPrice.trim().startsWith('₹') ? itemPrice.trim() : `₹${itemPrice.trim()}`;
       setCustomProducts((prev) => [
         { name: cleanName, price: formattedPrice, image: url },
         ...prev,
       ]);
       setItemTitle('');
       setItemPrice('');
-    }
+    } else setPublishNotice({ type: 'error', text: 'That photo couldn’t be uploaded. Use a JPG, PNG or WebP under 10 MB.' });
     setUploadingPhoto(false);
     e.target.value = '';
   };
@@ -173,7 +176,7 @@ export default function AiStorefrontThreeSteps({
   const handleLandingPublish = async () => {
     setPublishNotice(null);
     if (partnerStore?.onPublishStorefront) {
-      await partnerStore.onPublishStorefront({
+      const problem = await partnerStore.onPublishStorefront({
         shopName: activeStoreName,
         logoUrl: customLogoUrl,
         description: customDesc.trim() || activeHeadline,
@@ -181,6 +184,11 @@ export default function AiStorefrontThreeSteps({
         templateId: selectedTemplate.id,
         addedProducts: customProducts,
       });
+      if (problem) {
+        setPublishNotice({ type: 'error', text: problem });
+        return;
+      }
+      setCustomProducts([]);
       setPublishNotice({
         type: 'success',
         text: `Published "${activeStoreName}" with ${selectedTemplate.name} to your storefront and main landing page.`,
@@ -230,18 +238,20 @@ export default function AiStorefrontThreeSteps({
       });
 
       if (res.ok) {
-        const json = await res.json();
-        saveLocalPublishedStorefront(json.storefront || payload);
+        window.dispatchEvent(new Event('needora_storefront_published'));
         setPublishNotice({
           type: 'success',
           text: `"${nameToSave}" (${selectedTemplate.name}) is now published live on the Needora main landing page!`,
         });
       } else {
-        saveLocalPublishedStorefront({ ...payload, localOnly: true });
+        const problem = await res.json().catch(() => null);
         setPublishNotice({
-          type: 'success',
-          text: `"${nameToSave}" (${selectedTemplate.name}) is published on your Needora main landing page below. Sign in to sync it globally.`,
+          type: 'error',
+          text: res.status === 401
+            ? 'This is a preview. Sign in with your approved retailer account to publish it.'
+            : problem?.error || 'Unable to publish storefront right now. Please try again.',
         });
+        return;
       }
 
       if (typeof document !== 'undefined') {

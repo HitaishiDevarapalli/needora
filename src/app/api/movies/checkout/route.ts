@@ -45,6 +45,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
   }
 
+  // No theatre honours these tickets yet, so no new payment may be taken. Set this only once a booking partner is connected.
+  if (raw.action === 'create' && process.env.NEEDORA_MOVIE_BOOKING !== '1') {
+    return NextResponse.json({ error: 'Movie booking isn’t open yet.' }, { status: 503 });
+  }
+
   if (raw.action === 'create') {
     const parsed = createSchema.safeParse(raw);
     if (!parsed.success) {

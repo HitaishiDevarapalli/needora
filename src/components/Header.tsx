@@ -7,7 +7,7 @@ import NeedoraLogo from '@/components/NeedoraLogo';
 import PlacesAutocompleteInput, { type PlaceSelection } from '@/components/maps/PlacesAutocompleteInput';
 import { checkResponseForMapsQuota } from '@/components/maps/MapsQuotaBanner';
 import { DEFAULT_CITY, getStoredCity, setStoredCity } from '@/lib/preferences';
-import { clearCachedAccount } from '@/lib/storage';
+import { clearCachedAccount, loadAccount } from '@/lib/storage';
 import { getClientAuthSession, getSnapshotSession, invalidateClientSessionCache } from '@/lib/auth/clientSessionCache';
 import { getSupabaseBrowserClient } from '@/lib/supabase/browser';
 import type { UnifiedUserSession } from '@/lib/rbac';
@@ -83,9 +83,11 @@ export default function Header({
       const data = await getClientAuthSession(force);
       if (data.authenticated && data.session) {
         setSession(data.session);
+        void loadAccount(data.session);
         void refreshCartCount();
       } else {
         setSession(null);
+        void loadAccount(null);
         setCount(0);
       }
     } catch {

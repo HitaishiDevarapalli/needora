@@ -90,7 +90,7 @@ export async function POST(request: NextRequest) {
   const [{ data: retailerProfile }, { data: existingRow }] = await Promise.all([
     database
       .from('retailer_profiles')
-      .select('id, slug, business_name, city, primary_category')
+      .select('id, slug, business_name, city, primary_category, kyc_status, is_active')
       .eq('customer_id', session.userId)
       .maybeSingle(),
     database
@@ -106,6 +106,10 @@ export async function POST(request: NextRequest) {
       { error: 'Retailer partner profile required to publish a live storefront.' },
       { status: 403 }
     );
+  }
+
+  if (retailerProfile && !isAdmin && (retailerProfile.kyc_status !== 'approved' || !retailerProfile.is_active)) {
+    return NextResponse.json({ error: 'Your shop needs to be approved before its storefront goes live.' }, { status: 403 });
   }
 
   const input = parsed.data;

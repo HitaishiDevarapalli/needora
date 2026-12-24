@@ -151,6 +151,11 @@ export async function POST(request: NextRequest) {
         temporarily_closed: Boolean(payload.temporarilyClosed),
       };
     }
+    // The website column arrives with a later migration. Never fail the whole save because of it.
+    if (!('website_url' in profile)) {
+      if (combinedUpdate.website_url) return NextResponse.json({ error: 'Website links are not available yet. Clear the website field and save again.' }, { status: 409 });
+      delete combinedUpdate.website_url;
+    }
     result = await database.from('retailer_profiles').update(combinedUpdate).eq('id', profile.id);
   } else if (body.action === 'update_shop_location') {
     const latitude = Number(payload.latitude ?? profile.latitude);

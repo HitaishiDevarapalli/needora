@@ -227,11 +227,24 @@ export async function POST(request: Request) {
         });
         break;
       case 'send_notification': {
-        const recipients = await database.from('customers').select('id').eq('is_active', true).eq('is_deleted', false).limit(25);
-        if (recipients.error) throw recipients.error;
-        result = await database.from('notifications').insert(recipients.data.map(row => ({
-          user_id: row.id, title: payload.title, message: payload.message,
-        }))).select();
+        const title = String(payload.title || '').trim();
+        const message = String(payload.message || '').trim();
+        if (!title || !message) return NextResponse.json({ error: 'Add a title and a message.' }, { status: 400 });
+        // Everyone active receives it, read and written in pages.
+        const pageSize = 500;
+        let delivered = 0;
+        for (let from = 0; ; from += pageSize) {
+          const recipients = await database.from('customers').select('id').eq('is_active', true).eq('is_deleted', false)
+            .order('id').range(from, from + pageSize - 1);
+          if (recipients.error) throw recipients.error;
+          if (recipients.data.length) {
+            const sent = await database.from('notifications').insert(recipients.data.map(row => ({ user_id: row.id, title, message })));
+            if (sent.error) throw sent.error;
+            delivered += recipients.data.length;
+          }
+          if (recipients.data.length < pageSize) break;
+        }
+        result = { data: { delivered }, error: null };
         break;
       }
       case 'update_admin_role':

@@ -13,7 +13,7 @@ export default async function SubcategoryPage({
   const { slug, subslug } = await params;
   const database = getSupabaseServiceClient();
   const dbCategories = database
-    ? await database.from('categories').select('id,name,slug,icon_name,category_type,description').eq('is_active', true)
+    ? await database.from('categories').select('id,name,slug,icon_name,category_type').eq('is_active', true)
     : null;
   const dbRows = dbCategories && !dbCategories.error && Array.isArray(dbCategories.data) ? dbCategories.data : [];
   const all = buildAllNeedoraCategories(dbRows);

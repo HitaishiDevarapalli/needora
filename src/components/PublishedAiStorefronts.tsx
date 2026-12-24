@@ -37,10 +37,8 @@ export default function PublishedAiStorefronts() {
       void loadStorefronts();
     };
     window.addEventListener('needora_storefront_published', onPublished);
-    window.addEventListener('storage', onPublished);
     return () => {
       window.removeEventListener('needora_storefront_published', onPublished);
-      window.removeEventListener('storage', onPublished);
     };
   }, [loadStorefronts]);
 
