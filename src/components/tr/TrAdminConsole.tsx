@@ -129,7 +129,8 @@ export default function TrAdminConsole({ activeSlug = 'dashboard' }: { activeSlu
 
   const records = RECORDS[page.module];
   const loading = !data && !error;
-  const missing: string[] = data?.unavailable || [];
+  // Visit counts only feed one panel on the dashboard, which says so itself.
+  const missing: string[] = (data?.unavailable || []).filter((name: string) => name !== 'website_visit_events');
   return (
     <AdminShell
       page={page} admin={admin} waiting={waiting} unread={(data?.notifications || []).filter((row: any) => row.mine && !row.isRead).length}

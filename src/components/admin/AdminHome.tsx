@@ -139,7 +139,13 @@ export default function AdminHome({ data, loading, role, waiting, onOpen }: {
       )}
 
       <div className="grid gap-5 xl:grid-cols-2">
-        {data?.visitorAnalytics && <Panel title="Website visitors"><Visits daily={data.visitorAnalytics.daily || []} /></Panel>}
+        {data?.visitorAnalytics && (
+          <Panel title="Website visitors">
+            {data.unavailable?.includes('website_visit_events')
+              ? <p className="px-5 pb-10 pt-6 text-center text-sm text-[#546C68]">Visit counts aren’t available right now.</p>
+              : <Visits daily={data.visitorAnalytics.daily || []} />}
+          </Panel>
+        )}
         {allowed('orders') && (
           <Panel title="Latest orders" action={<button type="button" onClick={() => onOpen('orders')} className="text-sm font-semibold text-[#0B7268] hover:underline">All orders</button>}>
             {data?.orders?.length ? (
