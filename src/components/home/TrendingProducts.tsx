@@ -1,5 +1,6 @@
 'use client';
 
+import { cleanSlug } from '@/lib/urls';
 import Link from 'next/link';
 import { MessageCircle, Package, Send } from 'lucide-react';
 import SaveHeart from '@/components/SaveHeart';
@@ -22,7 +23,7 @@ export default function TrendingProducts({ products, onEnquire }: { products: Re
       </div>
       <div className={styles.shelf}>
         {products.slice(0, 10).map((p) => {
-          const href = `/products/${p.slug || p.id}`;
+          const href = `/products/${cleanSlug(p.slug || p.id)}`;
           const price = Number(p.price);
           const mrp = Number(p.originalPrice);
           const off = mrp > price && price > 0 ? Math.round((1 - price / mrp) * 100) : 0;

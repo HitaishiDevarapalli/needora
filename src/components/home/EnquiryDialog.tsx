@@ -75,7 +75,7 @@ export default function EnquiryDialog({ target, city, onClose }: { target: Enqui
               ? `${target.businessName} can now see your message and reply to you.`
               : 'This site is showing sample listings, so no real business was contacted.'}
           </p>
-          {state === 'sent' && <Link className="nd-button" href="/my-enquiries">See my enquiries</Link>}
+          {state === 'sent' && <Link className="nd-button" href="/enquiries">See my enquiries</Link>}
         </div>
       ) : state === 'signin' ? (
         <div className={styles.dialogDone}>

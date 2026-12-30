@@ -10,7 +10,7 @@ const SESSION_KEY = 'needora_geo_prompted_v1';
 const ASK_AGAIN_MS = 3 * 24 * 60 * 60 * 1000;
 // Customers are asked while they browse, not while they sign in, register or work in a dashboard.
 // The location page asks by itself.
-const QUIET = /^\/(admin|auth|login|signup|partner|retailer|service-partner|provider|merchant|security-check|locations|profile\/become-merchant)(\/|$)/;
+const QUIET = /^\/(admin|auth|login|signup|partner|retailer|service-partner|provider|merchant|security-check|locations|sell)(\/|$)/;
 
 export default function LocationPermissionPrompt() {
   const quiet = QUIET.test(usePathname() || '');

@@ -657,7 +657,7 @@ export default function MarketplaceDirectory({
               <div className="directory-local-note">
                 <h3>Own a business?</h3>
                 <p>Listing it on Needora is free.</p>
-                <Link href="/profile/become-merchant">
+                <Link href="/sell">
                   List your business <ArrowUpRight size={13} />
                 </Link>
               </div>
@@ -692,7 +692,7 @@ export default function MarketplaceDirectory({
                       </p>
                     </div>
                     <Link
-                      href="/profile/become-merchant"
+                      href="/sell"
                       className="inline-flex items-center gap-1.5 rounded-full bg-[#0B7268] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#095A54] transition-colors shrink-0"
                     >
                       List your business <ArrowUpRight size={14} />
@@ -785,7 +785,7 @@ export default function MarketplaceDirectory({
                   >
                     Explore all {kind === 'all' ? 'listings' : kind} <ArrowRight size={16} />
                   </button>
-                  <Link className="auth-text-link" href="/profile/become-merchant">
+                  <Link className="auth-text-link" href="/sell">
                     Bring your business to Needora <ArrowUpRight size={14} />
                   </Link>
                 </div>

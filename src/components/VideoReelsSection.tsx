@@ -102,7 +102,7 @@ export default function VideoReelsSection() {
   const handleShare = (e: React.MouseEvent, reel: LocalReelItem) => {
     e.stopPropagation();
     if (navigator.clipboard) {
-      navigator.clipboard.writeText(`${window.location.origin}/videos#${reel.id}`).catch(() => {});
+      navigator.clipboard.writeText(`${window.location.origin}/reels#${reel.id}`).catch(() => {});
     }
     setSharedId(reel.id);
     setTimeout(() => setSharedId(null), 1800);
@@ -147,7 +147,7 @@ export default function VideoReelsSection() {
             })}
 
             <Link
-              href="/videos"
+              href="/reels"
               className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-navy-900 hover:text-brand-600 transition-colors ml-1 group"
             >
               <span>View All</span>
@@ -180,7 +180,7 @@ export default function VideoReelsSection() {
               return (
                 <div
                   key={reel.id}
-                  onClick={() => { window.location.href = '/videos?reel=' + reel.id; }}
+                  onClick={() => { window.location.href = '/reels?reel=' + reel.id; }}
                   className="snap-start shrink-0 w-[200px] sm:w-[215px] h-[136px] relative rounded-xl overflow-hidden bg-navy-900 shadow-xs hover:shadow-card transition-all cursor-pointer group"
                 >
                   <img
@@ -311,7 +311,7 @@ export default function VideoReelsSection() {
                 </div>
 
                 <Link
-                  href="/videos"
+                  href="/reels"
                   className="px-4 py-2 rounded-full bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition-colors"
                 >
                   Open Full Feed

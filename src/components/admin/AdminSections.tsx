@@ -1,5 +1,6 @@
 'use client';
 
+import { cleanSlug } from '@/lib/urls';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Play, Plus, Send } from 'lucide-react';
@@ -179,7 +180,7 @@ function Places({ data, loading }: SectionProps) {
           <GoogleMapsView
             mode="directory"
             heightClass="h-[420px]"
-            markers={pins.map((pin: any) => ({ id: pin.id, name: pin.name, category: pin.category, address: pin.address, city: pin.city, latitude: pin.latitude, longitude: pin.longitude, href: pin.providerName ? '/services' : `/businesses/${pin.id}` }))}
+            markers={pins.map((pin: any) => ({ id: pin.id, name: pin.name, category: pin.category, address: pin.address, city: pin.city, latitude: pin.latitude, longitude: pin.longitude, href: pin.providerName ? '/services' : `/shops/${pin.id}` }))}
           />
         </div>
       </Panel>
@@ -223,7 +224,7 @@ function Products({ data, loading, admin, run }: SectionProps) {
       search={(row) => [row.name, row.brand, row.retailerName, row.category].join(' ')}
       exportAs={{ name: 'needora-products', fields: { Product: (row) => row.name, Brand: (row) => row.brand, Shop: (row) => row.retailerName, Category: (row) => row.category, Price: (row) => row.price, Stock: (row) => row.stockQuantity, Status: (row) => row.listingStatus } }}
       columns={[
-        { key: 'name', label: 'Product', sort: (row) => row.name, render: (row) => <Cell image={row.images?.[0]?.media?.url} title={group(row.listingStatus) === 'live' ? <Link href={`/products/${row.slug || row.id}`} target="_blank" className="hover:underline">{row.name}</Link> : row.name} detail={joined(row.brand, row.category)} /> },
+        { key: 'name', label: 'Product', sort: (row) => row.name, render: (row) => <Cell image={row.images?.[0]?.media?.url} title={group(row.listingStatus) === 'live' ? <Link href={`/products/${cleanSlug(row.slug || row.id)}`} target="_blank" className="hover:underline">{row.name}</Link> : row.name} detail={joined(row.brand, row.category)} /> },
         { key: 'shop', label: 'Shop', sort: (row) => row.retailerName || '', render: (row) => row.retailerName || 'Shop removed' },
         { key: 'price', label: 'Price', align: 'right', sort: (row) => row.price, render: (row) => <span className="font-semibold tabular-nums">{money(row.price)}</span> },
         { key: 'stock', label: 'Stock', align: 'right', sort: (row) => row.stockQuantity || 0, render: (row) => row.availabilityStatus === 'available' ? `${row.stockQuantity ?? 'In stock'}` : 'Out of stock' },

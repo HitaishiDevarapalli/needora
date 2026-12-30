@@ -1,3 +1,4 @@
+import { cleanSlug } from '@/lib/urls';
 import type { MetadataRoute } from 'next';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { DISCOVERY_CATEGORIES } from '@/lib/catalog/taxonomy';
@@ -17,7 +18,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/products',
     '/services',
     '/reels',
-    '/videos',
     '/dora',
     '/locations',
     '/compare',
@@ -59,7 +59,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ]);
       for (const b of (bizRes.data as any[]) || []) {
         entries.push({
-          url: `${baseUrl}/businesses/${b.slug || b.id}`,
+          url: `${baseUrl}/shops/${cleanSlug(b.slug || b.id)}`,
           lastModified: b.updated_at ? new Date(b.updated_at) : now,
           changeFrequency: 'daily',
           priority: 0.85,
@@ -67,7 +67,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }
       for (const p of (prodRes.data as any[]) || []) {
         entries.push({
-          url: `${baseUrl}/products/${p.slug || p.id}`,
+          url: `${baseUrl}/products/${cleanSlug(p.slug || p.id)}`,
           lastModified: p.updated_at ? new Date(p.updated_at) : now,
           changeFrequency: 'daily',
           priority: 0.8,
@@ -75,7 +75,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }
       for (const s of (svcRes.data as any[]) || []) {
         entries.push({
-          url: `${baseUrl}/services/${s.slug || s.id}`,
+          url: `${baseUrl}/services/${cleanSlug(s.slug || s.id)}`,
           lastModified: s.updated_at ? new Date(s.updated_at) : now,
           changeFrequency: 'weekly',
           priority: 0.8,

@@ -1,5 +1,6 @@
 'use client';
 
+import { reelPath, signInPath } from '@/lib/urls';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Bookmark, ChevronDown, ChevronUp, Heart, MessageCircle, Play, Send, Volume2, VolumeX, X } from 'lucide-react';
@@ -103,7 +104,7 @@ export default function ReelViewer({ reels: given, startId, onClose }: { reels: 
     setMessage({ text: next ? 'Saved to your account' : 'Removed from saved' });
   };
   const share = async (row: Reel) => {
-    const url = `${window.location.origin}/reels?reel=${encodeURIComponent(row.id)}`;
+    const url = `${window.location.origin}${reelPath(row)}`;
     if (navigator.share) return void navigator.share({ title: row.title, url }).catch(() => {});
     await navigator.clipboard.writeText(url).then(() => setMessage({ text: 'Link copied' })).catch(() => setMessage({ text: url }));
   };
@@ -168,12 +169,12 @@ export default function ReelViewer({ reels: given, startId, onClose }: { reels: 
                 <button type="button" className={styles.tap} onClick={(event) => tap(row, event.timeStamp)} aria-label={paused ? 'Play' : 'Pause'}>{active && paused && isClip(row.videoUrl) && <Play fill="currentColor" />}</button>
                 {active && burst > 0 && <Heart key={burst} className={styles.heart} aria-hidden="true" />}
                 <div className={styles.about}>
-                  <Link href={`/businesses/${row.merchantId}`} className={styles.shop}><span className={styles.avatar} aria-hidden="true">{row.merchantName?.slice(0, 1).toUpperCase()}</span>{row.merchantName}</Link>
+                  <Link href={`/shops/${row.merchantId}`} className={styles.shop}><span className={styles.avatar} aria-hidden="true">{row.merchantName?.slice(0, 1).toUpperCase()}</span>{row.merchantName}</Link>
                   <button type="button" className={styles.caption} aria-expanded={opened === row.id} onClick={() => setOpened(opened === row.id ? '' : row.id)}>
                     <span className={opened === row.id ? undefined : styles.short}>{row.caption || row.title}</span>
                   </button>
                   <div className={styles.links}>
-                    <Link href={`/businesses/${row.merchantId}`}>{row.reelType === 'service' ? 'View services' : 'View shop'}</Link>
+                    <Link href={`/shops/${row.merchantId}`}>{row.reelType === 'service' ? 'View services' : 'View shop'}</Link>
                     <button type="button" onClick={() => setEnquiry(row)}>Send enquiry</button>
                   </div>
                 </div>
@@ -213,7 +214,7 @@ export default function ReelViewer({ reels: given, startId, onClose }: { reels: 
       )}
       {message && (
         <p role="status" className={styles.toast}>
-          {message.text} {message.signIn && <Link href={'/login?next=' + encodeURIComponent('/reels?reel=' + reel.id)}>Sign in</Link>}
+          {message.text} {message.signIn && <Link href={signInPath(reelPath(reel))}>Sign in</Link>}
         </p>
       )}
       {enquiry && (

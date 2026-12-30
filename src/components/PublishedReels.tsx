@@ -1,4 +1,5 @@
 'use client';
+import { cleanSlug } from '@/lib/urls';
 import {useEffect,useMemo,useState} from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -39,7 +40,7 @@ export default function PublishedReels({products=[]}:{products?:Record<string,un
   setAddingId(product.id);setNotice('');
   try{
    const response=await fetch('/api/cart',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'add',productId:product.id,quantity:1})});
-   if(response.status===401){router.push(`/login?next=${encodeURIComponent('/products/'+(product.slug||product.id))}`);return;}
+   if(response.status===401){router.push(`/login?next=${encodeURIComponent('/products/'+cleanSlug(product.slug||product.id))}`);return;}
    const body=await response.json().catch(()=>null);
    if(!response.ok)throw new Error(body?.error||'Could not add this product to your bag.');
    setNotice(`${product.name} added to your bag.`);

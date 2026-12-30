@@ -1,4 +1,5 @@
 "use client";
+import { signInPath } from '@/lib/urls';
 import { turnPushOff } from '@/components/app/push';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -303,7 +304,7 @@ export default function Header({
               )}
             </Link>
 
-            <Link href="/profile/become-merchant" className="header-list-business">
+            <Link href="/sell" className="header-list-business">
               List your business
             </Link>
             {session ? (
@@ -343,7 +344,7 @@ export default function Header({
                       </Link>
                     )}
                     {(session.retailerStatus === 'none' || session.serviceStatus === 'none') && (
-                      <Link href="/profile/become-merchant">
+                      <Link href="/sell">
                         <Store size={16} /> {t('nav.forBusinesses', 'Become a Partner')}
                       </Link>
                     )}
@@ -361,11 +362,11 @@ export default function Header({
                 )}
               </div>
             ) : !authLoaded ? (
-              <Link className="header-sign-in opacity-80" href={`/login?next=${encodeURIComponent(pathname || '/')}`}>
+              <Link className="header-sign-in opacity-80" href={signInPath(pathname || '/')}>
                 <User size={16} /> {t('nav.signIn', 'Sign in')}
               </Link>
             ) : (
-              <Link className="header-sign-in" href={`/login?next=${encodeURIComponent(pathname || '/')}`}>
+              <Link className="header-sign-in" href={signInPath(pathname || '/')}>
                 <User size={16} /> {t('nav.signIn', 'Sign in')}
               </Link>
             )}
@@ -385,7 +386,7 @@ export default function Header({
       {menu && (
         <div className="mobile-navigation">
           <nav aria-label="Mobile navigation">
-            <Link href="/profile/become-merchant" onClick={() => setMenu(false)}>
+            <Link href="/sell" onClick={() => setMenu(false)}>
               List your business <ArrowUpRight size={18} />
             </Link>
             {!session && authLoaded && (

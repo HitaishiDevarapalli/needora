@@ -1,5 +1,6 @@
 'use client';
 
+import { cleanSlug } from '@/lib/urls';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -173,9 +174,9 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
   };
   const service = record.kind === 'service';
   const items = service
-    ? (record.services || []).map((row) => ({ id: row.id, href: '/services/' + (row.slug || row.id), name: row.name, price: Number(row.price), was: 0, image: row.image, available: true }))
+    ? (record.services || []).map((row) => ({ id: row.id, href: '/services/' + cleanSlug(row.slug || row.id), name: row.name, price: Number(row.price), was: 0, image: row.image, available: true }))
     : (record.products || []).map((row) => ({
-        id: row.id, href: '/products/' + (row.slug || row.id), name: row.name, price: Number(row.indicativePrice), was: Number(row.originalPrice),
+        id: row.id, href: '/products/' + cleanSlug(row.slug || row.id), name: row.name, price: Number(row.indicativePrice), was: Number(row.originalPrice),
         image: row.images?.[0]?.media?.url, available: !row.availabilityStatus || row.availabilityStatus === 'available',
       }));
   // Some addresses already end with the city.
@@ -211,7 +212,7 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
         {error && <p role="alert" className={styles.error}>{error}</p>}
         {notice && (
           <p role="status" className={styles.notice}>
-            {notice.text} {notice.enquiry && <Link href="/my-enquiries">See my enquiries</Link>}
+            {notice.text} {notice.enquiry && <Link href="/enquiries">See my enquiries</Link>}
           </p>
         )}
 

@@ -1,3 +1,4 @@
+import { cleanSlug } from '@/lib/urls';
 import type { Metadata } from 'next';
 import { cache } from 'react';
 import { notFound, permanentRedirect } from 'next/navigation';
@@ -17,10 +18,10 @@ const loadBusiness = cache(async (id: string) => {
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  const { id } = await params;
-  const business = await loadBusiness(id);
+  const { slug } = await params;
+  const business = await loadBusiness(slug);
   if (!business) return { title: 'Business not found | Needora' };
 
   const title = `${business.name || 'Local Store'} in ${business.city || 'Vijayawada'} | Needora`;
@@ -39,12 +40,12 @@ export async function generateMetadata({
   };
 }
 
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const business = await loadBusiness(id);
+export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const business = await loadBusiness(slug);
   if (!business) notFound();
-  if (business.slug && id !== business.slug) {
-    permanentRedirect('/businesses/' + business.slug);
+  if (business.slug && slug !== cleanSlug(business.slug)) {
+    permanentRedirect('/shops/' + cleanSlug(business.slug));
   }
 
   const jsonLd = {

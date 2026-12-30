@@ -1,2 +1,1 @@
-import { redirect } from 'next/navigation';
-export default async function Page({ params }: { params: Promise<{ id: string }> }) { const { id } = await params; redirect('/videos?reel=' + encodeURIComponent(id)); }
+export { default } from '@/app/reels/page';

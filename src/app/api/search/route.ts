@@ -1,3 +1,4 @@
+import { cleanSlug } from '@/lib/urls';
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { publicAssetUrl } from '@/lib/supabase/catalog';
@@ -243,7 +244,7 @@ export async function GET(request: NextRequest) {
         city,
         address: [r.address_line, r.city, r.state].filter(Boolean).join(', '),
         image: r.cover_image_url || r.logo_url || '',
-        href: `/businesses/${r.slug || r.id}`,
+        href: `/shops/${cleanSlug(r.slug || r.id)}`,
         verified: r.kyc_status === 'approved',
         rating: ratingStats?.rating ?? null,
         reviewCount: ratingStats ? ratingStats.count : 0,
@@ -278,7 +279,7 @@ export async function GET(request: NextRequest) {
         city,
         address: [shop.business_name, shop.address_line, city].filter(Boolean).join(', '),
         image: publicAssetUrl('product-images', p.image_paths?.[0]) || '',
-        href: `/products/${p.slug || p.id}`,
+        href: `/products/${cleanSlug(p.slug || p.id)}`,
         verified: shop.kyc_status === 'approved',
         rating: ratingStats?.rating ?? null,
         reviewCount: ratingStats ? ratingStats.count : 0,
@@ -313,7 +314,7 @@ export async function GET(request: NextRequest) {
         city,
         address: [prov.workshop_address, city, prov.state].filter(Boolean).join(', '),
         image: publicAssetUrl('product-images', s.image_paths?.[0]) || prov.profile_image_url || '',
-        href: `/services/${s.slug || s.id}`,
+        href: `/services/${cleanSlug(s.slug || s.id)}`,
         verified: prov.approval_status === 'active',
         rating: ratingStats?.rating ?? null,
         reviewCount: ratingStats ? ratingStats.count : 0,

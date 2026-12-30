@@ -1,5 +1,6 @@
 'use client';
 
+import { cleanSlug } from '@/lib/urls';
 import React from 'react';
 import Link from 'next/link';
 import {
@@ -67,7 +68,7 @@ export default function PopularServicesSection({
           {POPULAR_SERVICES.map((service) => (
             <Link
               key={service.id}
-              href={`/services/${service.slug}`}
+              href={`/services/${cleanSlug(service.slug)}`}
               onClick={() => onSelectService && onSelectService(service)}
               className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md hover:border-brand-300 transition-all duration-200 flex flex-col group cursor-pointer"
             >

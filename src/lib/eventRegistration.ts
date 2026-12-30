@@ -110,7 +110,7 @@ export async function settleEventPayment(paymentId: string, expectedUserId?: str
       WHERE id = ${row.id}::uuid`;
     await tx.$executeRaw`
       INSERT INTO public.notifications (user_id, title, message, action_url)
-      SELECT ${owner.user_id}::uuid, 'You are registered', 'Your payment for ' || title || ' was received.', '/events/' || id FROM public.events WHERE id = ${row.event_id}::uuid`;
+      SELECT ${owner.user_id}::uuid, 'You are registered', 'Your payment for ' || title || ' was received.', '/events/' || COALESCE(slug, id::text) FROM public.events WHERE id = ${row.event_id}::uuid`;
     return { paid: true, status: 'paid' };
   });
 }

@@ -118,7 +118,7 @@ export default function PublishedPromotions() {
                   Eligibility checked at checkout.
                 </p>
                 <Link
-                  href={row.retailer_id ? `/businesses/${row.retailer_id}` : '/products'}
+                  href={row.retailer_id ? `/shops/${row.retailer_id}` : '/products'}
                   className="text-arrow mt-4"
                 >
                   Browse eligible products <ArrowUpRight size={15} />

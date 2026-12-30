@@ -1,3 +1,4 @@
+import { cleanSlug } from '@/lib/urls';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
@@ -83,7 +84,7 @@ function buildNeedoraSystemFacts(language: 'en' | 'te' | 'hi', city: string): st
     '- ₹0 customer platform fee / 0% commission: customers connect directly or check out with Razorpay at zero platform markup.\n' +
     '- Discovery: Local Shops (/shops), Everyday Products (/products), Home Service Experts (/services), Local Reels (/reels for Product & Service reels), Nearby Explorer & OpenStreetMap+Geohash (/explore, /locations), Movies (/movies — browse only, no ticket booking yet), Local News (/news).\n' +
     '- 4 Portals: Customer (/profile — saved items, favourites, addresses, orders, support tickets), Retailer (/retailer — shop profile, products, reels, offline customer CSV/Excel records, orders, storefront map), Service Partner (/service-partner — service catalog, rate card, arrival windows, bookings, leads, agreements, reels), and Admin (/admin — KYC verification, moderation, Google Authenticator MFA).\n' +
-    '- Businesses can register anytime via "List your business" (/profile/become-merchant).\n' +
+    '- Businesses can register anytime via "List your business" (/sell).\n' +
     'Strict Accuracy Rule: NEVER invent store names, products, prices, ratings, addresses, or phone numbers. Only cite listings actually present in the provided data or earlier conversation.'
   );
 }
@@ -521,7 +522,7 @@ export async function POST(request: NextRequest) {
             priceLabel: `Inspection ₹${Number(row.price_inr).toLocaleString('en-IN')}`,
             whatsappPhone: (owner.contact_phone || '').replace(/\D/g, ''),
             distanceKm: calcDistanceKm(Number(owner.latitude), Number(owner.longitude)),
-            href: `/services/${row.slug}`,
+            href: `/services/${cleanSlug(row.slug)}`,
             _score: sc,
           });
         }
@@ -550,7 +551,7 @@ export async function POST(request: NextRequest) {
             priceLabel: `₹${Number(row.base_price).toLocaleString('en-IN')}`,
             whatsappPhone: (owner.contact_phone || '').replace(/\D/g, ''),
             distanceKm: calcDistanceKm(Number(owner.latitude), Number(owner.longitude)),
-            href: `/products/${row.slug}`,
+            href: `/products/${cleanSlug(row.slug)}`,
             _score: sc,
           });
         }
@@ -575,7 +576,7 @@ export async function POST(request: NextRequest) {
             priceLabel: 'Local store',
             whatsappPhone: (row.contact_phone || '').replace(/\D/g, ''),
             distanceKm: calcDistanceKm(Number(row.latitude), Number(row.longitude)),
-            href: `/businesses/${row.slug}`,
+            href: `/shops/${cleanSlug(row.slug)}`,
             _score: sc,
           });
         }

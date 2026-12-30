@@ -1,4 +1,5 @@
 "use client";
+import { cleanSlug } from '@/lib/urls';
 import { useState } from 'react';
 import Link from 'next/link';
 import Header from '@/components/Header';
@@ -70,7 +71,7 @@ export default function ProductDetails({initialProduct}:{initialProduct:Record<s
               </button>
             </div>
             <ul className={styles.facts}>
-              {shop && <li><Store aria-hidden="true" /><Link href={'/businesses/' + shop} className="font-semibold text-[#0B7268] hover:underline">{product.shopName || 'See the shop'}</Link></li>}
+              {shop && <li><Store aria-hidden="true" /><Link href={'/shops/' + cleanSlug(shop)} className="font-semibold text-[#0B7268] hover:underline">{product.shopName || 'See the shop'}</Link></li>}
               {(product.shopAddress || product.shopCity) && <li><MapPin aria-hidden="true" />{product.shopAddress?.includes(product.shopCity) ? product.shopAddress : [product.shopAddress, product.shopCity].filter(Boolean).join(', ')}</li>}
             </ul>
           </div>

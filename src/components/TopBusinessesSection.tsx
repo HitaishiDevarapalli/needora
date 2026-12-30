@@ -126,7 +126,7 @@ export default function TopBusinessesSection({ onEnquire }: TopBusinessesSection
               >
                 {/* Image */}
                 <Link
-                  href={`/businesses/${merchant.id}`}
+                  href={`/shops/${merchant.id}`}
                   className="relative h-44 w-full bg-slate-100 overflow-hidden block group"
                 >
                   <img loading="lazy" decoding="async"
@@ -144,7 +144,7 @@ export default function TopBusinessesSection({ onEnquire }: TopBusinessesSection
 
                 {/* Content */}
                 <div className="p-4 flex flex-col flex-1">
-                  <Link href={`/businesses/${merchant.id}`} className="group">
+                  <Link href={`/shops/${merchant.id}`} className="group">
                     <h3 className="text-base font-bold text-slate-900 group-hover:text-brand-700 transition-colors line-clamp-1">
                       {merchant.name}
                     </h3>

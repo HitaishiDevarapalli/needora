@@ -1,5 +1,6 @@
 'use client';
 
+import { cleanSlug } from '@/lib/urls';
 import React, { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -166,7 +167,7 @@ export default function HotDealsShowcase({
         }),
       });
       if (response.status === 401) {
-        router.push(`/login?next=${encodeURIComponent('/products/' + item.slug)}`);
+        router.push(`/login?next=${encodeURIComponent('/products/' + cleanSlug(item.slug))}`);
         return;
       }
       const data = await response.json().catch(() => null);
@@ -293,7 +294,7 @@ export default function HotDealsShowcase({
                         )}
 
                         <Link
-                          href={`/products/${item.slug}`}
+                          href={`/products/${cleanSlug(item.slug)}`}
                           className="block h-full w-full"
                           aria-label={item.name}
                         >
@@ -330,7 +331,7 @@ export default function HotDealsShowcase({
 
                       <div className="mt-3 flex flex-1 flex-col justify-between">
                         <Link
-                          href={`/products/${item.slug}`}
+                          href={`/products/${cleanSlug(item.slug)}`}
                           className="line-clamp-2 text-[13px] font-semibold leading-snug text-[#2C4643] hover:text-[#0B7268] transition-colors min-h-[2.45rem]"
                         >
                           {item.name}

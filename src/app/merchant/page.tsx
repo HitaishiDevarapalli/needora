@@ -8,5 +8,5 @@ export default async function PartnerDashboardRedirect() {
   if (!session) redirect('/login?next=/merchant');
   if (session.retailerStatus !== 'none') redirect('/retailer');
   if (session.serviceStatus !== 'none') redirect('/service-partner');
-  redirect('/profile/become-merchant');
+  redirect('/sell');
 }

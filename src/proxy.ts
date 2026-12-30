@@ -101,7 +101,7 @@ export async function proxy(req: NextRequest) {
     pathname === '/customer/home' ||
     pathname === '/profile/help' ||
     pathname === '/profile/policy' ||
-    pathname === '/profile/become-merchant' ||
+    pathname === '/sell' ||
     pathname === '/partner'
   ) {
     return NextResponse.next();
@@ -280,7 +280,7 @@ export const config = {
     '/merchant/:path*',
     '/orders/:path*',
     '/appointments/:path*',
-    '/my-enquiries',
+    '/enquiries',
     '/notifications',
   ],
 };

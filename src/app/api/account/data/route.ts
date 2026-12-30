@@ -1,3 +1,4 @@
+import { cleanSlug } from '@/lib/urls';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
@@ -61,7 +62,7 @@ export async function GET(request: Request) {
           : kind === 'retailer' ? target?.logo_url || target?.cover_image_url
           : publicAssetUrl('product-images', kind === 'reel' ? target?.thumbnail_storage_path : target?.image_paths?.[0]),
         city: target?.city || '', phone: target?.contact_phone || '',
-        href: kind === 'retailer' || kind === 'provider' ? '/businesses/' + (target?.slug || id) : kind === 'post' ? '/explore' : kind === 'reel' ? '/reels/' + id : (kind === 'product' ? '/products/' : '/services/') + (target?.slug || id),
+        href: kind === 'retailer' || kind === 'provider' ? '/shops/' + cleanSlug(target?.slug || id) : kind === 'post' ? '/explore' : kind === 'reel' ? '/reels/' + id.slice(0, 8) : (kind === 'product' ? '/products/' : '/services/') + cleanSlug(target?.slug || id),
       };
     }) });
   }

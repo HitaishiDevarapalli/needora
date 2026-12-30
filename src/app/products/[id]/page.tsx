@@ -1,3 +1,4 @@
+import { cleanSlug } from '@/lib/urls';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { loadPublicListing } from '@/lib/supabase/publicCatalog';
@@ -34,8 +35,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const { id } = await params;
   const product = await loadPublicListing('product', id);
   if (!product) notFound();
-  if (product.slug && id !== product.slug) {
-    permanentRedirect('/products/' + product.slug);
+  if (product.slug && id !== cleanSlug(product.slug)) {
+    permanentRedirect('/products/' + cleanSlug(product.slug));
   }
 
   const priceVal = Number(product.price);

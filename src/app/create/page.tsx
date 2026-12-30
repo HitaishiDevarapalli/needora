@@ -153,7 +153,7 @@ export default function CreateHubPage() {
         category: videoCategory, videoDurationSeconds: duration,
       });
       setVideoSuccess(true);
-      router.push('/videos');
+      router.push('/reels');
     } catch (error) {
       if (uploaded) await fetch('/api/media/upload', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(uploaded) }).catch(() => undefined);
       setVideoError(error instanceof Error ? error.message : 'Unable to publish the video.');
@@ -220,10 +220,10 @@ export default function CreateHubPage() {
               Only verified Retailer Partners and Service Partners can upload reels to Needora. Customer accounts can browse, save, and share reels directly on the Reels page.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <Link href="/videos" className="px-5 py-2.5 rounded-xl bg-[#062B2A] text-white text-sm font-semibold">
+              <Link href="/reels" className="px-5 py-2.5 rounded-xl bg-[#062B2A] text-white text-sm font-semibold">
                 Watch Local Reels
               </Link>
-              <Link href="/profile/become-merchant" className="px-5 py-2.5 rounded-xl border border-[#BFD0CB] text-sm font-semibold text-[#0A3B39]">
+              <Link href="/sell" className="px-5 py-2.5 rounded-xl border border-[#BFD0CB] text-sm font-semibold text-[#0A3B39]">
                 Register as Partner
               </Link>
             </div>
@@ -258,7 +258,7 @@ export default function CreateHubPage() {
           </button>
 
           <Link
-            href="/profile/become-merchant"
+            href="/sell"
             className="ml-auto hidden sm:flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-[#062B2A] hover:bg-[#F5F8F6] rounded-xl transition-colors"
           >
             <Store className="w-4 h-4" />

@@ -39,7 +39,7 @@ async function loadActivity(): Promise<Activity> {
   const recent: Happening[] = [
     ...orderRows.map((row) => ({ id: `o${row.id}`, href: `/orders/${row.orderNumber}`, icon: ShoppingBag, title: (row.items || []).map((item: any) => item.title).join(', ') || row.orderNumber, detail: `Order · ₹${Number(row.totalInr).toLocaleString('en-IN')} · ${when(row.createdAt)}`, status: row.orderStatus, at: order(row.createdAt) })),
     ...bookingRows.map((row) => ({ id: `b${row.id}`, href: '/appointments', icon: CalendarCheck, title: row.serviceName, detail: `Booking · ${row.providerName} · ${when(row.date)}`, status: row.status, at: order(row.date) })),
-    ...enquiryRows.map((row) => ({ id: `e${row.id}`, href: '/my-enquiries', icon: MessageSquare, title: row.businessName, detail: `Enquiry · ${when(row.date)}`, status: row.status, at: order(row.date) })),
+    ...enquiryRows.map((row) => ({ id: `e${row.id}`, href: '/enquiries', icon: MessageSquare, title: row.businessName, detail: `Enquiry · ${when(row.date)}`, status: row.status, at: order(row.date) })),
   ];
   return {
     orders: orderRows.length, bookings: bookingRows.length, enquiries: enquiryRows.length,
@@ -62,7 +62,7 @@ export default function CustomerDashboard() {
   const totals = [
     { href: '/orders', label: 'Orders', value: activity?.orders },
     { href: '/appointments', label: 'Bookings', value: activity?.bookings },
-    { href: '/my-enquiries', label: 'Enquiries', value: activity?.enquiries },
+    { href: '/enquiries', label: 'Enquiries', value: activity?.enquiries },
   ];
 
   return (

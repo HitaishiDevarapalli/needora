@@ -27,7 +27,7 @@ export default function MerchantInvite() {
           <h2 id="merchant-title">List your shop or service</h2>
           <p>People nearby are already looking for what you sell. Listing is free.</p>
           <div className={styles.merchantActions}>
-            <Link href="/profile/become-merchant">Register your business</Link>
+            <Link href="/sell">Register your business</Link>
             <button type="button" onClick={() => setBuilder(true)}>Build a storefront page</button>
           </div>
           <ul>

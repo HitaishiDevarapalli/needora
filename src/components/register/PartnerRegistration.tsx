@@ -278,7 +278,7 @@ export default function PartnerRegistration({ kind }: { kind: Kind }) {
     }
   };
 
-  const back = () => (step === 2 ? go(1) : navigateBackSafely(router, '/profile/become-merchant'));
+  const back = () => (step === 2 ? go(1) : navigateBackSafely(router, '/sell'));
   const approved = status === 'approved' || status === 'active';
   const waiting = status === 'pending' || status === 'under_review';
   const documents = TYPES.find((item) => item.id === form.businessType)?.documents || [];

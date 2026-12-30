@@ -1,5 +1,6 @@
 'use client';
 
+import { cleanSlug } from '@/lib/urls';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -250,7 +251,7 @@ export default function NeedoraReelCarousel({
         body: JSON.stringify({ action: 'add', productId: meta.productId, quantity: 1 }),
       });
       if (response.status === 401) {
-        router.push(`/login?next=${encodeURIComponent(`/products/${meta.productSlug || meta.productId}`)}`);
+        router.push(`/login?next=${encodeURIComponent(`/products/${cleanSlug(meta.productSlug || meta.productId)}`)}`);
         return;
       }
       const body = await response.json().catch(() => null);

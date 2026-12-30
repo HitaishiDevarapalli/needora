@@ -1,5 +1,6 @@
 'use client';
 
+import { cleanSlug } from '@/lib/urls';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -102,7 +103,7 @@ export default function ServicesDirectoryClient() {
 
   const handleBookVisit = (expert: any) => {
     if (!expert.firstServiceId) { setBookingNotice('This provider has no published service rate card yet.'); return; }
-    window.location.assign('/service/book/' + expert.firstServiceId);
+    window.location.assign('/services/' + expert.firstServiceId);
   };
 
   return (
@@ -284,7 +285,7 @@ export default function ServicesDirectoryClient() {
         ).map((serv) => (
           <Link
             key={serv.id}
-            href={`/services/${serv.slug}`}
+            href={`/services/${cleanSlug(serv.slug)}`}
             className="group bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-xs hover:shadow-xl hover:border-brand-300 transition-all flex flex-col"
           >
             <div className="relative h-48 w-full overflow-hidden bg-slate-100">

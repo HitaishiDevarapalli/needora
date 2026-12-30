@@ -1,5 +1,6 @@
 'use client';
 
+import { cleanSlug } from '@/lib/urls';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, CheckCircle2, Globe, Sparkles, Store } from 'lucide-react';
@@ -74,9 +75,9 @@ export default function PublishedAiStorefronts() {
           {storefronts.map((item) => {
             const tpl = getStorefrontTemplate(item.templateId);
             const businessHref = item.slug
-              ? `/businesses/${item.slug}`
+              ? `/shops/${cleanSlug(item.slug)}`
               : item.retailerId
-                ? `/businesses/${item.retailerId}`
+                ? `/shops/${item.retailerId}`
                 : null;
 
             return (

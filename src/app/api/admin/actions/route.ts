@@ -148,8 +148,11 @@ export async function POST(request: Request) {
       case 'create_event': {
         const price = Number(payload.price || 0);
         if (!Number.isFinite(price) || price < 0 || price > 100000) return NextResponse.json({ error: 'Enter an entry fee between ₹0 and ₹1,00,000.' }, { status: 400 });
+        const slug = String(payload.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80) || 'event';
+        // A second event with the same title gets a short ending.
+        const taken = await database.from('events').select('id').eq('slug', slug).maybeSingle();
         result = await database.from('events').insert({
-          title: payload.title, slug: String(payload.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + randomUUID().slice(0, 8),
+          title: payload.title, slug: taken.data || taken.error ? `${slug}-${randomUUID().slice(0, 4)}` : slug,
           description: payload.description || '', city: payload.city, venue: payload.venue,
           starts_at: payload.startDate, ends_at: payload.endDate || null, banner_url: payload.bannerUrl || null,
           category: payload.category || 'Community', is_published: payload.status === 'published',

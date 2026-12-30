@@ -33,7 +33,7 @@ export default function AboutPage() {
           ))}
         </ul>
         <div className="mt-12 flex flex-wrap gap-3">
-          <Link href="/profile/become-merchant" className="inline-flex min-h-12 items-center rounded-xl bg-[#0B7268] px-6 font-semibold text-white hover:bg-[#095A54]">List your business</Link>
+          <Link href="/sell" className="inline-flex min-h-12 items-center rounded-xl bg-[#0B7268] px-6 font-semibold text-white hover:bg-[#095A54]">List your business</Link>
           <Link href="/contact" className="inline-flex min-h-12 items-center rounded-xl border border-[#CFDDD8] px-6 font-semibold hover:border-[#0B7268]">Contact us</Link>
         </div>
       </main>

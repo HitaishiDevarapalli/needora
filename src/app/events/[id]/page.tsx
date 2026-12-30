@@ -1,25 +1,30 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { cache } from 'react';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { Calendar, MapPin, Ticket } from 'lucide-react';
-import { z } from 'zod';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import EventRegister from '@/components/EventRegister';
 import styles from '@/components/Storefront.module.css';
 import { registrationClosed } from '@/lib/eventRegistration';
 import { EVENT_PICTURE, eventPrice, eventWhen } from '@/lib/eventText';
+import { identifierColumn } from '@/lib/supabase/publicCatalog';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ id: string }> };
 
 const loadEvent = cache(async (id: string) => {
-  if (!z.string().uuid().safeParse(id).success) return null;
-  const result = await getSupabaseServiceClient()?.from('events').select('*').eq('id', id).eq('is_published', true).maybeSingle();
-  if (result?.error) throw new Error('Unable to load event.');
-  return result?.data || null;
+  const column = identifierColumn(id);
+  if (!column) return null;
+  const find = async (value: string) => {
+    const result = await getSupabaseServiceClient()?.from('events').select('*').eq(column, value).eq('is_published', true).maybeSingle();
+    if (result?.error) throw new Error('Unable to load event.');
+    return result?.data || null;
+  };
+  // Older event slugs ended in eight random letters.
+  return (await find(id)) || (/-[0-9a-f]{8}$/.test(id) && column === 'slug' ? find(id.slice(0, -9)) : null);
 });
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -28,8 +33,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function EventPage({ params }: Props) {
-  const event = await loadEvent((await params).id);
+  const { id } = await params;
+  const event = await loadEvent(id);
   if (!event) notFound();
+  if (event.slug && id !== event.slug) permanentRedirect('/events/' + event.slug);
   const place = [event.venue, event.city].filter(Boolean).join(', ');
   return (
     <div className="premium-site flex min-h-screen flex-col bg-white">
@@ -51,7 +58,7 @@ export default async function EventPage({ params }: Props) {
             </ul>
             <p className={`${styles.text} mt-6`}>{event.description}</p>
           </div>
-          <EventRegister eventId={event.id} title={event.title} price={Number(event.price_inr) || 0} closed={registrationClosed(event)} />
+          <EventRegister eventId={event.id} path={'/events/' + (event.slug || event.id)} title={event.title} price={Number(event.price_inr) || 0} closed={registrationClosed(event)} />
         </div>
       </main>
       <Footer />

@@ -33,18 +33,18 @@ export default function EventsPage() {
         <ul className="divide-y divide-[#DAE5E1] border-t border-[#DAE5E1]">
           {events?.map((event) => (
             <li key={event.id} className="grid gap-5 py-7 sm:grid-cols-[260px_1fr_auto] sm:items-center sm:gap-8">
-              <Link href={'/events/' + event.id} tabIndex={-1} aria-hidden="true">
+              <Link href={'/events/' + (event.slug || event.id)} tabIndex={-1} aria-hidden="true">
                 <img src={event.banner_url || EVENT_PICTURE} alt="" className="aspect-[16/10] w-full rounded-[10px] object-cover" />
               </Link>
               <div className="min-w-0">
-                <h2 className="text-[22px] font-bold leading-snug"><Link href={'/events/' + event.id} className="hover:text-[#0B7268]">{event.title}</Link></h2>
+                <h2 className="text-[22px] font-bold leading-snug"><Link href={'/events/' + (event.slug || event.id)} className="hover:text-[#0B7268]">{event.title}</Link></h2>
                 <p className="mt-1 line-clamp-2 text-[#546C68]">{event.description}</p>
                 <p className="mt-3 flex items-start gap-2"><Calendar className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[#0B7268]" aria-hidden="true" /> {eventWhen(event.starts_at, event.ends_at)}</p>
                 <p className="mt-1.5 flex items-start gap-2"><MapPin className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[#0B7268]" aria-hidden="true" /> {[event.venue, event.city].filter(Boolean).join(', ')}</p>
               </div>
               <div className="flex items-center justify-between gap-5 sm:flex-col sm:items-end">
                 <strong className="text-lg">{eventPrice(event.price_inr)}</strong>
-                <Link href={'/events/' + event.id} className="inline-flex min-h-[46px] items-center rounded-[10px] bg-[#0B7268] px-6 font-semibold text-white hover:bg-[#095A54]">Register</Link>
+                <Link href={'/events/' + (event.slug || event.id)} className="inline-flex min-h-[46px] items-center rounded-[10px] bg-[#0B7268] px-6 font-semibold text-white hover:bg-[#095A54]">Register</Link>
               </div>
             </li>
           ))}

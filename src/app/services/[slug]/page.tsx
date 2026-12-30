@@ -1,3 +1,4 @@
+import { cleanSlug } from '@/lib/urls';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import Header from '@/components/Header';
@@ -37,8 +38,8 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const { slug } = await params;
   const service = await loadPublicListing('service', slug);
   if (!service) notFound();
-  if (service.slug && slug !== service.slug) {
-    permanentRedirect('/services/' + service.slug);
+  if (service.slug && slug !== cleanSlug(service.slug)) {
+    permanentRedirect('/services/' + cleanSlug(service.slug));
   }
 
   const jsonLd = {

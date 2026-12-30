@@ -1,5 +1,6 @@
 'use client';
 
+import { cleanSlug, reelPath } from '@/lib/urls';
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import {
@@ -258,7 +259,7 @@ export default function ExplorePage() {
                       Shops
                     </h2>
                   </div>
-                  <Link href="/profile/become-merchant" className="text-arrow">
+                  <Link href="/sell" className="text-arrow">
                     List your business <ArrowRight size={13} />
                   </Link>
                 </div>
@@ -277,7 +278,7 @@ export default function ExplorePage() {
                       Try another category, or list your own business.
                     </p>
                     <div>
-                      <Link href="/profile/become-merchant" className="premium-button">
+                      <Link href="/sell" className="premium-button">
                         List your business <ArrowRight size={15} />
                       </Link>
                     </div>
@@ -299,7 +300,7 @@ export default function ExplorePage() {
                                     </span>
                                   )}
                                 </div>
-                                <Link href={`/businesses/${biz.slug}`}>
+                                <Link href={`/shops/${cleanSlug(biz.slug)}`}>
                                   <h3 className="hover:text-[#095A54] transition-colors">{biz.name}</h3>
                                 </Link>
                               </div>
@@ -370,7 +371,7 @@ export default function ExplorePage() {
                       Reels
                     </h2>
                   </div>
-                  <Link href="/videos" className="text-arrow">
+                  <Link href="/reels" className="text-arrow">
                     All reels <ArrowRight size={13} />
                   </Link>
                 </div>
@@ -383,7 +384,7 @@ export default function ExplorePage() {
                       Videos from local shops will show up here.
                     </p>
                     <div>
-                      <Link href="/videos" className="premium-button">
+                      <Link href="/reels" className="premium-button">
                         Explore Reels <ArrowRight size={15} />
                       </Link>
                     </div>
@@ -393,7 +394,7 @@ export default function ExplorePage() {
                     {filteredVideos.map((vid) => (
                       <Link
                         key={vid.id}
-                        href={`/videos?reel=${encodeURIComponent(vid.id)}`}
+                        href={reelPath(vid)}
                         className="bg-[#062B2A] rounded-2xl overflow-hidden relative aspect-[9/16] max-h-[420px] shadow-xl flex flex-col justify-end border border-[#0B7268]/35 group"
                       >
                         {vid.videoUrl && !/\.(jpg|jpeg|png|webp)$/i.test(vid.videoUrl) ? (

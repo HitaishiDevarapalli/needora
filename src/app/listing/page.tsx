@@ -1,2 +1,2 @@
 import { redirect } from 'next/navigation';
-export default function Page() { redirect('/profile/become-merchant'); }
+export default function Page() { redirect('/sell'); }

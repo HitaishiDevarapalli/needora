@@ -1,5 +1,6 @@
 'use client';
 
+import { signInPath } from '@/lib/urls';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Minus, Plus } from 'lucide-react';
@@ -11,7 +12,7 @@ import type { EventRegistration } from '@/lib/eventRegistration';
 const rupees = (value: number) => '₹' + value.toLocaleString('en-IN');
 const INPUT = 'mt-1.5 block w-full min-h-[48px] rounded-[10px] border border-[#CFDDD8] bg-white px-3.5 text-base text-[#0C2422] outline-none focus:border-[#0B7268]';
 
-export default function EventRegister({ eventId, title, price, closed }: { eventId: string; title: string; price: number; closed: boolean }) {
+export default function EventRegister({ eventId, path, title, price, closed }: { eventId: string; path: string; title: string; price: number; closed: boolean }) {
   const [stage, setStage] = useState<'loading' | 'signin' | 'form' | 'soon'>('loading');
   const [saved, setSaved] = useState<EventRegistration | null>(null);
   const [changing, setChanging] = useState(false);
@@ -113,7 +114,7 @@ export default function EventRegister({ eventId, title, price, closed }: { event
       <div>
         <h2 className={heading}>Register</h2>
         <p className="mt-2 text-[#546C68]">Sign in first. We will fill in your name and mobile number for you.</p>
-        <div className={styles.actions}><Link href={'/login?next=' + encodeURIComponent('/events/' + eventId)} className={`${styles.btn} ${styles.primary}`}>Sign in to register</Link></div>
+        <div className={styles.actions}><Link href={signInPath(path)} className={`${styles.btn} ${styles.primary}`}>Sign in to register</Link></div>
       </div>
     );
   }

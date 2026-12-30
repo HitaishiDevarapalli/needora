@@ -1,3 +1,4 @@
+import { idRange } from '@/lib/urls';
 import 'server-only';
 import {z} from 'zod';
 import {getSupabaseServiceClient} from './server';
@@ -10,7 +11,16 @@ export function identifierColumn(value:string){
  if(z.string().uuid().safeParse(value).success)return 'id';
  return value.length<=180&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)?'slug':null;
 }
+/** Finds a listing by id, by slug, or by the id letters at the end of an older slug. */
 export async function loadPublicListing(kind:PublicListingKind,identifier:string){
+ const found=await findListing(kind,identifier);if(found)return found;
+ const range=idRange(identifier);if(!range||!getSupabaseServiceClient())return null;
+ const table=({product:'products',service:'services',business:'retailer_profiles',provider:'service_provider_profiles'} as const)[kind];
+ const rows=await getSupabaseServiceClient()!.from(table).select('id').gte('id',range[0]).lte('id',range[1]).limit(2);
+ if(rows.error)throw new Error('Unable to load this listing.');
+ return rows.data?.length===1?findListing(kind,rows.data[0].id):null;
+}
+async function findListing(kind:PublicListingKind,identifier:string){
  const column=identifierColumn(identifier);if(!column)return null;
  const database=getSupabaseServiceClient();
  if(!database){

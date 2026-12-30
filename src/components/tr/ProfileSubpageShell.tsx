@@ -14,7 +14,7 @@ export default function ProfileSubpageShell({ title, subtitle, children, error, 
 }) {
   const pathname = usePathname() || '';
   // Someone joining as a business is not looking for their customer account.
-  const joining = pathname === '/profile/become-merchant';
+  const joining = pathname === '/sell';
   const account = pathname.startsWith('/profile/') && !joining;
   return (
     <AccountShell title={title} subtitle={subtitle} menu={account} back={backHref || (account ? '/profile' : '/')}>

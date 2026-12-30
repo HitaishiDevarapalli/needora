@@ -1,4 +1,5 @@
 "use client";
+import { cleanSlug } from '@/lib/urls';
 import { useState } from 'react';
 import Link from 'next/link';
 import SaveHeart from '@/components/SaveHeart';
@@ -34,10 +35,10 @@ export default function ListingCard({
 
   const href =
     kind === 'products'
-      ? '/products/' + (item.slug || item.id)
+      ? '/products/' + cleanSlug(item.slug || item.id)
       : kind === 'services'
-        ? '/services/' + (item.slug || item.id)
-        : '/businesses/' + (item.slug || item.id);
+        ? '/services/' + cleanSlug(item.slug || item.id)
+        : '/shops/' + cleanSlug(item.slug || item.id);
 
   const image = item.image || item.coverImage;
   const Icon = kind === 'shops' ? Store : kind === 'products' ? Package : Wrench;

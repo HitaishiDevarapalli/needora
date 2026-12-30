@@ -1,5 +1,6 @@
 'use client';
 
+import { cleanSlug } from '@/lib/urls';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import Header from './Header';
@@ -67,7 +68,7 @@ export default function PremiumHome() {
         category: String(row.category || (kind === 'shop' ? 'Local shop' : 'Local service')),
         place: String(row.city || row.address || 'Location not shared'),
         city: row.city,
-        href: `${kind === 'shop' ? '/businesses' : '/services'}/${row.slug || row.id}`,
+        href: `${kind === 'shop' ? '/shops' : '/services'}/${cleanSlug(row.slug || row.id)}`,
         image: row.image || row.coverImage || undefined,
         phone: row.phone,
         verified: Boolean(row.verified),

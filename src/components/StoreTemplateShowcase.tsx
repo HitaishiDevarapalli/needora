@@ -280,7 +280,7 @@ export default function StoreTemplateShowcase() {
 
             <div className="flex flex-wrap items-center gap-5 pt-2">
               <Link
-                href="/profile/become-merchant"
+                href="/sell"
                 className="inline-flex items-center justify-center rounded-full bg-[#062B2A] px-7 py-3.5 text-sm font-semibold text-white shadow-[0_12px_26px_-10px_rgba(6,43,42,0.45)] transition-all hover:bg-[#0B7268] hover:-translate-y-0.5"
               >
                 Create Your Store

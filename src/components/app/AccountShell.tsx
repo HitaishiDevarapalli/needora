@@ -16,7 +16,7 @@ const ACCOUNT_MENU = [
   { group: 'Activity', items: [
     { href: '/orders', label: 'Orders', icon: ShoppingBag },
     { href: '/appointments', label: 'Service bookings', icon: CalendarCheck },
-    { href: '/my-enquiries', label: 'Enquiries', icon: MessageSquare },
+    { href: '/enquiries', label: 'Enquiries', icon: MessageSquare },
     { href: '/profile/transactions', label: 'Payment history', icon: ReceiptIndianRupee },
   ] },
   { group: 'Saved', items: [
@@ -29,7 +29,7 @@ const ACCOUNT_MENU = [
     { href: '/profile/notifications', label: 'Notifications', icon: Bell },
     { href: '/profile/language', label: 'Language', icon: Languages },
     { href: '/profile/help', label: 'Help and support', icon: HelpCircle },
-    { href: '/profile/become-merchant', label: 'List your business', icon: Store },
+    { href: '/sell', label: 'List your business', icon: Store },
     { href: '/get-app', label: 'Get the app', icon: Smartphone },
   ] },
 ];

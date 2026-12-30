@@ -37,6 +37,17 @@ const nextConfig = {
   async rewrites() {
     return [{ source: '/images/catalog/:name.jpg', destination: '/images/catalog/:name.webp' }];
   },
+  // Addresses used before the short ones; old links and saved notifications keep working.
+  async redirects() {
+    return [
+      ['/businesses/:slug', '/shops/:slug'],
+      ['/businesses', '/shops'],
+      ['/videos', '/reels'],
+      ['/service/book/:slug', '/services/:slug'],
+      ['/profile/become-merchant', '/sell'],
+      ['/my-enquiries', '/enquiries'],
+    ].map(([source, destination]) => ({ source, destination, permanent: true }));
+  },
   async headers() {
     return [
       {

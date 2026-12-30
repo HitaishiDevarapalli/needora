@@ -1,5 +1,6 @@
 'use client';
 
+import { reelPath } from '@/lib/urls';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -43,7 +44,7 @@ function ReelCard({ reel, playing, onPlay, onEnquire }: { reel: Reel; playing: b
   }, [playing]);
   return (
     <article className={styles.reel} onPointerEnter={onPlay}>
-      <Link href={`/reels?reel=${reel.id}`} aria-label={`${clip ? 'Watch' : 'View'} ${reel.title}`}>
+      <Link href={reelPath(reel)} aria-label={`${clip ? 'Watch' : 'View'} ${reel.title}`}>
         {reel.thumbnailUrl && <img src={reel.thumbnailUrl} alt="" loading="lazy" />}
         {/* Only the reel being looked at is downloaded; one without a cover shows its first frame. */}
         {clip && (playing || !reel.thumbnailUrl) && <video ref={video} src={clip} muted loop playsInline preload="metadata" />}
@@ -57,7 +58,7 @@ function ReelCard({ reel, playing, onPlay, onEnquire }: { reel: Reel; playing: b
             <button type="button" disabled={cart === 'busy'} onClick={() => void addToCart()} aria-live="polite">
               <ShoppingBag size={15} /> {cart === 'added' ? 'Added' : cart === 'failed' ? 'Try again' : cart === 'busy' ? 'Adding…' : 'Add to cart'}
             </button>
-          ) : reel.reelType !== 'service' && <Link href={`/businesses/${reel.merchantId}`}><Store size={15} /> Visit</Link>}
+          ) : reel.reelType !== 'service' && <Link href={`/shops/${reel.merchantId}`}><Store size={15} /> Visit</Link>}
           <button type="button" onClick={() => onEnquire({ businessId: reel.merchantId!, businessName: reel.merchantName || 'this business', about: `your reel “${reel.title}”` })}>
             <Send size={15} /> Enquire
           </button>

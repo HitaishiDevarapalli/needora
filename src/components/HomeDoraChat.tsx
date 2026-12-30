@@ -199,7 +199,7 @@ export default function HomeDoraChat() {
                   <div className={styles.reelResults}>
                     <div className={styles.reelHeading}>
                       <strong>{message.reels.length ? 'Watch local videos' : 'No matching videos yet'}</strong>
-                      {message.reels.length > 0 && <Link href="/videos">View all <ArrowRight size={13} /></Link>}
+                      {message.reels.length > 0 && <Link href="/reels">View all <ArrowRight size={13} /></Link>}
                     </div>
                     {message.reels.length > 0 && (
                       <div className={styles.reelCarousel}>
