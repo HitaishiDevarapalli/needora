@@ -22,14 +22,14 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import GoogleMapsView, { type MapMarkerItem } from '@/components/maps/GoogleMapsView';
 import { DISCOVERY_CATEGORIES } from '@/lib/catalog/taxonomy';
-import { sameCategory, subcategoriesOf } from '@/lib/catalog/subcategories';
+import { groupCategories, groupKey, inCategory } from '@/lib/catalog/categoryGroups';
+import { subcategoriesOf } from '@/lib/catalog/subcategories';
+import CategoryBar from './CategoryBar';
 import SubcategoryRow from './SubcategoryRow';
 import ListingCard, { ListingKind } from './ListingCard';
 import { useMarketplace } from './useMarketplace';
 
 type Kind = ListingKind | 'all';
-/* Category buttons shown before "All categories" is pressed: about two rows. */
-const CHIP_LIMIT = 12;
 
 const titles = {
   all: 'Shops, products and services near you',
@@ -70,7 +70,6 @@ export default function MarketplaceDirectory({
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [remoteSuggestions, setRemoteSuggestions] = useState<string[]>([]);
   const [searchFocused, setSearchFocused] = useState(false);
-  const [allChips, setAllChips] = useState(false);
   const searchBoxRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -207,14 +206,7 @@ export default function MarketplaceDirectory({
         .join(' ')
         .toLowerCase();
       const location = String(item.city || item.shopCity || '').toLowerCase();
-      const selectedCategory = chosenName.trim().toLowerCase();
-      const itemCategory = String(item.category || '').trim().toLowerCase();
-      const catOk =
-        !selectedCategory ||
-        itemCategory === selectedCategory ||
-        itemCategory.includes(selectedCategory) ||
-        (itemCategory !== '' && selectedCategory.includes(itemCategory)) ||
-        sameCategory(selectedCategory, itemCategory);
+      const catOk = inCategory(chosenName, item.category);
       const chose = (row: any) => String(row.subcategory || '').toLowerCase() === chosenType?.name.toLowerCase();
       const typeOk = !chosenType || chosenType.words.test(text) || chose(item) || data.products.some((row) => row.shopId === item.id && chose(row));
       const cityOk = !city || location.includes(city.trim().toLowerCase());
@@ -268,34 +260,27 @@ export default function MarketplaceDirectory({
     [data]
   );
 
-  const visibleCategories = useMemo(() => {
-    const liveList =
-      active === 'services'
-        ? data.services
-        : active === 'products'
-          ? data.products
-          : active === 'shops'
-            ? data.shops
-            : [...data.shops, ...data.products, ...data.services];
-    const liveNames = new Set(
-      liveList.map((r) => String(r.category || '').trim().toLowerCase()).filter(Boolean)
+  // The same category can be in the database under several names; customers see it once.
+  const groups = useMemo(() => {
+    const listings = active === 'all' ? [...data.shops, ...data.products, ...data.services] : data[active];
+    const all = groupCategories(data.categories, listings);
+    if (active === 'all') return all;
+    const wanted = new Set(
+      data.categories
+        .filter((row) => (row.categoryType === 'service') === (active === 'services'))
+        .map((row) => groupKey(row.name)),
     );
-    const scoped = data.categories.filter((c) => {
-      if (active === 'all') return true;
-      if (active === 'services') {
-        return c.categoryType === 'service' || liveNames.has(String(c.name || '').toLowerCase());
-      }
-      return (
-        c.categoryType === 'shop' ||
-        c.categoryType === 'product' ||
-        liveNames.has(String(c.name || '').toLowerCase())
-      );
-    });
-    return scoped.length ? scoped : data.categories;
+    return all.filter((group) => group.count > 0 || wanted.has(group.key));
   }, [data, active]);
-  const shownCategories = visibleCategories.filter(
-    (item, index) => allChips || index < CHIP_LIMIT || item.name.toLowerCase() === category.toLowerCase(),
-  );
+  const chosenGroup = chosenName ? groupKey(chosenName) : '';
+  const chooseGroup = (key: string) => {
+    chooseCategory(groups.find((group) => group.key === key)?.value || '');
+    const url = new URL(window.location.href);
+    if (key) url.searchParams.set('category', key);
+    else url.searchParams.delete('category');
+    url.searchParams.delete('type');
+    window.history.replaceState(null, '', url);
+  };
 
   const persistSearch = (term: string) => {
     const trimmed = term.trim();
@@ -451,20 +436,7 @@ export default function MarketplaceDirectory({
             )}
           </div>
 
-          {kind !== 'all' && visibleCategories.length > 0 && (
-            <div className="directory-chips" role="group" aria-label="Choose a category">
-              {[{ id: 'every', name: '' }, ...shownCategories].map((item) => (
-                <button key={item.id} type="button" aria-pressed={category.toLowerCase() === item.name.toLowerCase()} onClick={() => chooseCategory(item.name)}>
-                  {item.name || 'All'}
-                </button>
-              ))}
-              {visibleCategories.length > CHIP_LIMIT && (
-                <button type="button" className="directory-chips-more" aria-expanded={allChips} onClick={() => setAllChips(!allChips)}>
-                  {allChips ? 'Show fewer' : `All ${visibleCategories.length} categories`}
-                </button>
-              )}
-            </div>
-          )}
+          {kind !== 'all' && groups.length > 0 && <CategoryBar groups={groups} value={chosenGroup} onChange={chooseGroup} />}
 
           {types.length > 0 && categoryName === 'all' && <SubcategoryRow items={types} value={chosenType?.slug || ''} onChange={chooseType} />}
 
@@ -593,17 +565,10 @@ export default function MarketplaceDirectory({
               </label>
               <label>
                 Category
-                <select value={category} onChange={(event) => chooseCategory(event.target.value)}>
+                <select value={chosenGroup} onChange={(event) => chooseGroup(event.target.value)}>
                   <option value="">All categories</option>
-                  {visibleCategories.map((value) => (
-                    <option key={value.id} value={value.name}>
-                      {value.name}
-                    </option>
-                  ))}
-                  {category &&
-                    !visibleCategories.some(
-                      (v) => v.name.toLowerCase() === category.toLowerCase() || v.slug === category
-                    ) && <option value={category}>{category}</option>}
+                  {groups.map((group) => <option key={group.key} value={group.key}>{group.name}</option>)}
+                  {chosenGroup && !groups.some((group) => group.key === chosenGroup) && <option value={chosenGroup}>{chosenName}</option>}
                 </select>
               </label>
               <label>

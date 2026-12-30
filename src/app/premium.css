@@ -434,15 +434,8 @@
 .directory-search {min-height:64px;border-color:#CFDDD8;border-radius:16px;box-shadow:0 18px 40px -24px rgba(6,43,42,.35)}
 .directory-search input {font-size:16px}
 .directory-search button {font-size:15px;font-weight:700}
-.directory-chips {display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:22px}
-.directory-chips button {min-height:42px;padding-inline:16px;border:1px solid var(--nd-border);border-radius:999px;background:#fff;font-size:14px;font-weight:600}
-.directory-chips button:hover {border-color:var(--nd-electric)}
-.directory-chips button[aria-pressed=true] {border-color:var(--nd-electric);background:var(--nd-lavender);color:var(--nd-deep-indigo)}
-.directory-chips .directory-chips-more {border-color:transparent;color:var(--nd-electric);text-decoration:underline;text-underline-offset:4px}
 .directory-filters.open {background:#fff}
 @media(max-width:760px) {
- .directory-chips {flex-wrap:nowrap;justify-content:flex-start;margin-inline:-4vw;padding-inline:4vw;overflow-x:auto;scrollbar-width:none}
- .directory-chips button {flex:none}
  .directory-search {min-height:56px}
  .directory-search button[type=submit] {font-size:0}
 }

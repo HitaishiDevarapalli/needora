@@ -162,5 +162,5 @@ export function subcategoriesOf(category: string, saved: SavedSubcategories = {}
 export function sameCategory(chosen: string, listed: string) {
   const family = familyOf(chosen);
   if (!family || !listed) return false;
-  return family === familyOf(listed) || (family.slugs.includes('home-services') && family.subs.some((row) => row.words.test(listed)));
+  return family === familyOf(listed) || (family.slugs.includes('home-services') && !familyOf(listed)?.slugs.includes('electronics') && family.subs.some((row) => row.words.test(listed)));
 }
