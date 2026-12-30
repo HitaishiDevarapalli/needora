@@ -38,8 +38,8 @@
 .place { flex: none; display: flex; align-items: center; gap: 6px; max-width: 160px; height: 44px; padding-inline: 12px; border-radius: 12px; font-weight: 600; font-size: 15px; }
 .place svg { flex: none; color: var(--nd-electric); }
 .place span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.go { flex: none; height: 50px; padding-inline: 22px; border-radius: 13px; background: var(--nd-marigold); color: #2b1c00; font-weight: 700; font-size: 16px; }
-.go:hover { background: #ffc657; }
+.go { flex: none; height: 50px; padding-inline: 22px; border-radius: 13px; background: #0b7268; color: #fff; font-weight: 700; font-size: 16px; }
+.go:hover { background: #095a54; }
 .options { position: absolute; z-index: 5; left: 0; right: 0; top: 118px; padding: 8px; border-radius: 18px; background: #fff; color: var(--nd-ink); box-shadow: 0 30px 60px -20px rgba(3, 26, 26, .6); }
 .options li { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 11px; cursor: pointer; }
 .options li[aria-selected='true'] { background: var(--nd-lavender); }
@@ -51,7 +51,7 @@
 .askDora b { color: var(--nd-electric); font-weight: 700; }
 
 
-.notice { padding: 9px 24px; background: var(--nd-marigold); color: #2b1c00; font-size: 15px; font-weight: 600; text-align: center; }
+.notice { padding: 9px 24px; background: #e3f1ec; color: #095a54; font-size: 15px; font-weight: 600; text-align: center; }
 .notice a { text-decoration: underline; text-underline-offset: 4px; }
 .sampleNote { padding: 11px 24px; background: #fff0cf; color: #5c3d00; font-size: 15px; text-align: center; }
 
@@ -101,7 +101,7 @@
 .noPhoto { position: absolute; inset: 0; width: 44px; height: 44px; margin: auto; color: var(--nd-muted); }
 .sponsored, .sample, .off { position: absolute; top: 12px; left: 12px; padding: 5px 10px; border-radius: 8px; background: #fff; color: var(--nd-ink); font-size: 13px; font-weight: 650; }
 .sample { left: auto; right: 12px; background: #fff0cf; color: #5c3d00; }
-.off { background: var(--nd-marigold); color: #2b1c00; }
+.off { background: #0b7268; color: #fff; }
 .businessBody { flex: 1; display: flex; flex-direction: column; padding-top: 14px; }
 .business h3 { display: flex; align-items: center; gap: 6px; font-stretch: 100%; font-size: 1.125rem; font-weight: 650; line-height: 1.2; }
 .business h3 svg { flex: none; color: #0e8a6b; }

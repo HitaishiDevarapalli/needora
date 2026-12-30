@@ -26,7 +26,7 @@ interface NeedoraLogoProps {
   mapClickEnabled?: boolean;
 }
 
-/** Custom Needora Royal Blue Location Pin integrated seamlessly into the letter O */
+/** Needora’s green location pin integrated seamlessly into the letter O */
 function NeedoraPinMark({
   pinColor = 'var(--nd-royal)',
   holeColor = 'var(--nd-ink)',
@@ -84,7 +84,7 @@ export default function NeedoraLogo({
       ? '#FFFFFF'
       : 'var(--nd-ink)';
 
-  const pinColor = isMonochrome ? 'var(--nd-ink)' : 'var(--nd-gold)';
+  const pinColor = isMonochrome ? 'var(--nd-ink)' : isDarkSurface ? '#45A493' : '#0B7268';
   const holeColor = isDarkSurface ? 'var(--nd-midnight)' : '#FFFFFF';
 
   const sizeScale =

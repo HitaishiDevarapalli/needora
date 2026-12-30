@@ -479,7 +479,7 @@ export default function GoogleMapsView({
             className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#062B2A]/25 bg-[#F5F8F6] px-3.5 py-2.5 text-xs font-bold text-[#062B2A] hover:bg-[#062B2A] hover:text-white transition cursor-pointer shrink-0 disabled:opacity-60"
           >
             {detecting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LocateFixed className="h-3.5 w-3.5" />}
-            <span>{detecting ? 'Detecting…' : 'Use My Location'}</span>
+            <span>{detecting ? 'Finding you…' : 'Use my location'}</span>
           </button>
         </div>
       )}
@@ -489,13 +489,13 @@ export default function GoogleMapsView({
 
         {!mapReady && (
           <div className="absolute inset-0 flex items-center justify-center bg-[#F5F8F6]/80 text-xs font-semibold text-[#062B2A] gap-2">
-            <Loader2 className="h-4 w-4 animate-spin text-[#0B7268]" /> Loading OpenStreetMap…
+            <Loader2 className="h-4 w-4 animate-spin text-[#0B7268]" /> Loading the map…
           </div>
         )}
 
         {geocoding && (
           <div className="absolute left-3 top-3 z-[400] inline-flex items-center gap-1.5 rounded-full bg-white/95 border border-[#062B2A]/20 px-3 py-1 text-[11px] font-semibold text-[#062B2A] shadow-sm">
-            <Loader2 className="h-3 w-3 animate-spin text-[#0B7268]" /> Resolving address…
+            <Loader2 className="h-3 w-3 animate-spin text-[#0B7268]" /> Finding the address…
           </div>
         )}
       </div>
@@ -505,10 +505,6 @@ export default function GoogleMapsView({
           <div className="min-w-0 flex-1 space-y-0.5">
             <p className="font-bold text-[#2C4643] truncate">
               {locInfo.address || 'Drag the pin, or click the map, to set the exact spot'}
-            </p>
-            <p className="text-[11px] text-[#546C68]">
-              Lat: {pinPos[0].toFixed(5)}, Lng: {pinPos[1].toFixed(5)} · Geohash: {locInfo.geohash || encodeGeohash(pinPos[0], pinPos[1], 7)}
-              {locInfo.city ? ` · ${locInfo.city}` : ''}
             </p>
           </div>
           {onConfirmSave && (

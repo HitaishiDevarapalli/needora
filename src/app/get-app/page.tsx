@@ -28,12 +28,9 @@ export default function GetAppPage() {
     <div className="flex min-h-screen flex-col bg-white text-[#0C2422]">
       <Header />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-12 md:py-16">
-        <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center">
-          <img src="/app/icon-192.png" alt="" width={96} height={96} />
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight md:text-4xl">Get the Needora app</h1>
-            <p className="mt-2 max-w-xl text-base text-[#546C68] md:text-lg">Opens from your home screen, full screen, like any other app. It’s free.</p>
-          </div>
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight md:text-4xl">Get the Needora app</h1>
+          <p className="mt-2 max-w-xl text-base text-[#546C68] md:text-lg">Opens from your home screen, full screen, like any other app. It’s free.</p>
         </div>
         <div className="mt-7"><InstallButton stepsHref="#steps" /></div>
 

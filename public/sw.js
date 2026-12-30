@@ -1,6 +1,6 @@
 // Only the offline page is kept on the phone. Listings, orders and accounts always come from the network.
 const OFFLINE = 'needora-offline-v1';
-const OFFLINE_FILES = ['/offline.html', '/app/icon-192.png'];
+const OFFLINE_FILES = ['/offline.html', '/app/logo.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(OFFLINE).then((cache) => cache.addAll(OFFLINE_FILES)).then(() => self.skipWaiting()));

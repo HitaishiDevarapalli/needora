@@ -136,7 +136,6 @@ export default function PremiumHome() {
         <PublishedAiStorefronts />
         <HowItWorks />
         <section className={`${styles.inner} ${styles.app}`} aria-labelledby="app-title">
-          <img src="/app/icon-192.png" alt="" width={72} height={72} loading="lazy" />
           <div>
             <h2 id="app-title">Get the Needora app</h2>
             <p>Free, on Android, iPhone and computers.</p>
