@@ -33,14 +33,16 @@ void main() {
 }`;
 const TILE_FRAGMENT = `#version 300 es
 precision highp float; in vec2 tile; in vec2 photo; in float aspect; in float facing; in float show;
-uniform sampler2D photos; out vec4 colour;
+uniform sampler2D photos; uniform sampler2D real; uniform vec4 look; out vec4 colour;
 void main() {
-  vec4 c = texture(photos, photo);
+  // Near the cursor a photo shows its real colours. look: place, strength, canvas size.
+  float lit = look.z * (1. - smoothstep(.26, .6, distance(gl_FragCoord.xy / look.w * 2. - 1., look.xy)));
+  vec4 c = mix(texture(photos, photo), texture(real, photo), lit);
   vec2 q = abs(tile - .5) * vec2(aspect, 1.) - vec2(aspect, 1.) * .5 + .085;
   float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - .085, w = fwidth(d) * 1.2;
   float a = (1. - smoothstep(-w, w, d)) * show;
   if (facing <= 0. || a < .003) discard;
-  colour = vec4(mix(c.rgb, vec3(.043, .400, .369), pow(1. - facing, 2.2) * .8) * a, a);
+  colour = vec4(mix(c.rgb, vec3(.043, .400, .369), pow(1. - facing, 2.2) * (.8 - .55 * lit)) * a, a);
 }`;
 const LINE_VERTEX = `#version 300 es
 in vec3 at; in vec3 next; in vec4 kind; ${PLACE}
@@ -208,11 +210,16 @@ export function startGlobe(canvas: HTMLCanvasElement, photos: HTMLImageElement, 
   const nodes = layer(NODE_VERTEX, NODE_FRAGMENT, shapes.nodes, [['at', 3], ['delay', 1]]);
   if (!tiles || !lines || !nodes) return null;
 
-  const texture = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, texture);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, photos);
-  gl.generateMipmap(gl.TEXTURE_2D);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  const textures = [gl.createTexture(), gl.createTexture()];
+  const paint = (slot: number, image: HTMLImageElement) => {
+    gl.activeTexture(gl.TEXTURE0 + slot);
+    gl.bindTexture(gl.TEXTURE_2D, textures[slot]);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  };
+  paint(0, photos);
+  paint(1, photos);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
@@ -220,6 +227,8 @@ export function startGlobe(canvas: HTMLCanvasElement, photos: HTMLImageElement, 
   let frame = 0, last = 0, clock = still ? 99 : 0, pulse = 0, spin = -0.6, tilt = REST_TILT, speed = 0, onScreen = false, ratio = 1;
   let drag: { x: number; y: number; at: number; speed: number } | null = null;
   let scrolled = window.scrollY;
+  // Where the cursor is on the canvas, from -1 to 1, and how much colour shows there.
+  const look = { x: 0, y: 0, toX: 0, toY: 0, on: false, shown: 0 };
   const limit = (value: number) => Math.min(6, Math.max(-6, value));
 
   const draw = () => {
@@ -235,8 +244,11 @@ export function startGlobe(canvas: HTMLCanvasElement, photos: HTMLImageElement, 
       gl.uniform4f(part.set('grow'), size, size * (0.22 + 0.78 * p), -(1 - p) * 0.62, 0);
       gl.uniform1f(part.set('focal'), focal);
       gl.uniform1f(part.set('clock'), clock);
-      if (part === tiles) gl.drawElements(gl.TRIANGLES, shapes.triangles.length, gl.UNSIGNED_SHORT, 0);
-      else if (part === lines) {
+      if (part === tiles) {
+        gl.uniform1i(part.set('real'), 1);
+        gl.uniform4f(part.set('look'), look.x, look.y, look.shown, canvas.width);
+        gl.drawElements(gl.TRIANGLES, shapes.triangles.length, gl.UNSIGNED_SHORT, 0);
+      } else if (part === lines) {
         gl.uniform1f(part.set('pixel'), ratio / canvas.width);
         gl.uniform1f(part.set('pulse'), pulse);
         gl.drawArrays(gl.TRIANGLES, 0, part.amount);
@@ -262,6 +274,11 @@ export function startGlobe(canvas: HTMLCanvasElement, photos: HTMLImageElement, 
       speed *= Math.exp(-2.6 * step);
       tilt += (REST_TILT - tilt) * (1 - Math.exp(-2.2 * step));
     }
+    const goal = look.on && coloured ? 1 : 0;
+    look.shown = still ? goal : look.shown + (goal - look.shown) * (1 - Math.exp(-(goal ? 7 : 3) * step));
+    const follow = still ? 1 : 1 - Math.exp(-14 * step);
+    look.x += (look.toX - look.x) * follow;
+    look.y += (look.toY - look.y) * follow;
     draw();
     const settled = still && !drag && Math.abs(speed) < 0.005 && Math.abs(tilt - REST_TILT) < 0.002;
     if (onScreen && !settled) wake();
@@ -277,8 +294,32 @@ export function startGlobe(canvas: HTMLCanvasElement, photos: HTMLImageElement, 
     canvas.height = side;
     draw();
   };
+  let coloured = false, asked = false, over = false;
+  /** The coloured photos are a second file: fetched at once for a mouse, on the first touch otherwise. */
+  const fetchColour = async () => {
+    if (asked) return;
+    asked = true;
+    const image = new Image();
+    image.src = '/images/hero/globe-colour.webp';
+    try { await image.decode(); } catch { asked = false; return; }
+    if (over) return;
+    paint(1, image);
+    coloured = true;
+    start();
+  };
+  const pointAt = (event: PointerEvent) => {
+    const box = canvas.getBoundingClientRect();
+    look.toX = ((event.clientX - box.left) / box.width) * 2 - 1;
+    look.toY = 1 - ((event.clientY - box.top) / box.height) * 2;
+    if (!look.on && look.shown < 0.05) { look.x = look.toX; look.y = look.toY; }
+    look.on = true;
+    start();
+  };
+  const leave = () => { look.on = false; start(); };
   const down = (event: PointerEvent) => {
     if (!event.isPrimary || event.button) return;
+    void fetchColour();
+    pointAt(event);
     canvas.setPointerCapture(event.pointerId);
     drag = { x: event.clientX, y: event.clientY, at: event.timeStamp, speed: 0 };
     speed = 0;
@@ -286,7 +327,9 @@ export function startGlobe(canvas: HTMLCanvasElement, photos: HTMLImageElement, 
     start();
   };
   const move = (event: PointerEvent) => {
-    if (!drag || !event.isPrimary) return;
+    if (!event.isPrimary) return;
+    if (event.pointerType === 'mouse' || drag) pointAt(event);
+    if (!drag) return;
     const reach = 2.6 / canvas.clientWidth;
     const turned = (event.clientX - drag.x) * reach;
     const time = Math.max(0.004, (event.timeStamp - drag.at) / 1000);
@@ -295,6 +338,7 @@ export function startGlobe(canvas: HTMLCanvasElement, photos: HTMLImageElement, 
     drag = { x: event.clientX, y: event.clientY, at: event.timeStamp, speed: 0.6 * drag.speed + 0.4 * (turned / time) };
   };
   const up = (event: PointerEvent) => {
+    if (event.pointerType !== 'mouse') leave();
     if (!drag || !event.isPrimary) return;
     // Holding still before letting go means stop.
     speed = still || event.timeStamp - drag.at > 120 ? 0 : limit(drag.speed);
@@ -310,15 +354,17 @@ export function startGlobe(canvas: HTMLCanvasElement, photos: HTMLImageElement, 
   const lost = () => { stop(); onLost(); };
   const watcher = new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; if (onScreen) start(); }, { rootMargin: '0px 0px -12% 0px' });
   const resized = new ResizeObserver(measure);
-  const listen = { pointerdown: down, pointermove: move, pointerup: up, pointercancel: up } as const;
+  const listen = { pointerdown: down, pointermove: move, pointerup: up, pointercancel: up, pointerleave: leave } as const;
   (Object.keys(listen) as (keyof typeof listen)[]).forEach((name) => canvas.addEventListener(name, listen[name]));
   canvas.addEventListener('webglcontextlost', lost);
   window.addEventListener('scroll', scroll, { passive: true });
   resized.observe(canvas);
   watcher.observe(canvas);
   measure();
+  if (window.matchMedia('(hover: hover)').matches) void fetchColour();
 
   function stop() {
+    over = true;
     onScreen = false;
     cancelAnimationFrame(frame);
     watcher.disconnect();
@@ -331,6 +377,6 @@ export function startGlobe(canvas: HTMLCanvasElement, photos: HTMLImageElement, 
     stop();
     buffers.forEach((buffer) => gl.deleteBuffer(buffer));
     [tiles, lines, nodes].forEach((part) => { gl.deleteVertexArray(part.shape); gl.deleteProgram(part.made); });
-    gl.deleteTexture(texture);
+    textures.forEach((texture) => gl.deleteTexture(texture));
   };
 }
