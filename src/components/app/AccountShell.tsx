@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  Bell, Bookmark, CalendarCheck, ChevronLeft, ChevronRight, HelpCircle, Heart, LayoutDashboard, Languages, LogOut, MapPin,
+  Bell, Briefcase, Bookmark, CalendarCheck, ChevronLeft, ChevronRight, HelpCircle, Heart, LayoutDashboard, Languages, LogOut, MapPin,
   MessageSquare, ReceiptIndianRupee, ShoppingBag, Smartphone, Store, UserCog,
 } from 'lucide-react';
 import Header from '@/components/Header';
@@ -17,6 +17,7 @@ const ACCOUNT_MENU = [
     { href: '/orders', label: 'Orders', icon: ShoppingBag },
     { href: '/appointments', label: 'Service bookings', icon: CalendarCheck },
     { href: '/enquiries', label: 'Enquiries', icon: MessageSquare },
+    { href: '/profile/jobs', label: 'Job applications', icon: Briefcase },
     { href: '/profile/transactions', label: 'Payment history', icon: ReceiptIndianRupee },
   ] },
   { group: 'Saved', items: [

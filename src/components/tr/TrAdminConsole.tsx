@@ -1,5 +1,6 @@
 'use client';
 
+import AdminJobs from '@/components/admin/AdminJobs';
 import AdminSubcategories from '@/components/admin/AdminSubcategories';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
@@ -150,6 +151,7 @@ export default function TrAdminConsole({ activeSlug = 'dashboard' }: { activeSlu
       ) : page.slug === 'dashboard' ? <AdminHome data={data} loading={loading} role={admin.role} waiting={waiting} onOpen={open} />
         : page.slug === 'cms' ? <HomePageEditor ask={ask} say={say} />
           : page.slug === 'banners' ? <><AdminRecords resource="banners" data={data} ask={ask} say={say} /><CampaignReview ask={ask} say={say} /></>
+            : page.slug === 'jobs' ? <AdminJobs ask={ask} say={say} />
             : page.slug === 'subcategories' ? <AdminSubcategories data={data} ask={ask} say={say} />
             : records ? <AdminRecords key={page.slug} resource={records[0]} type={records[1]} data={data} ask={ask} say={say} />
               : <AdminSection key={page.slug} module={page.module} data={data} loading={loading} admin={admin} run={run} refresh={load} />}

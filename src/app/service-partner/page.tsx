@@ -1,5 +1,6 @@
 'use client';
 
+import OwnerJobs from '@/components/jobs/OwnerJobs';
 import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import OwnerReels from '@/components/OwnerReels';
 import OwnerCatalog from '@/components/OwnerCatalog';
@@ -15,7 +16,7 @@ import { usePartnerNavigation } from '@/hooks/usePartnerNavigation';
 import type { ServiceTab } from '@/lib/partner-navigation';
 import DashboardBanner from '@/components/ui/DashboardBanner';
 import { StatusBadge } from '@/components/admin/AdminUiPrimitives';
-import { LayoutDashboard, Wrench, MessageSquare, FileSignature, Clapperboard, Star, CalendarCheck, Clock, UserCog, Loader2 } from 'lucide-react';
+import { LayoutDashboard, Briefcase, Wrench, MessageSquare, FileSignature, Clapperboard, Star, CalendarCheck, Clock, UserCog, Loader2 } from 'lucide-react';
 import { performClientSignOut } from '@/lib/auth/clientSignOut';
 
 
@@ -167,6 +168,7 @@ function ServicePartnerDashboard() {
     { id: 'appointments', label: 'Bookings', short: 'Bookings', icon: CalendarCheck, count: stats.appointmentsCount || 0 },
     { id: 'services', label: 'My services', short: 'Services', icon: Wrench },
     { id: 'enquiries', label: 'Enquiries', short: 'Enquiries', icon: MessageSquare, count: stats.serviceEnquiries || 0 },
+    { id: 'jobs', label: 'Jobs', icon: Briefcase },
     { id: 'availability', label: 'Working hours', icon: Clock },
     { id: 'profile', label: 'Profile and documents', icon: UserCog },
     { id: 'agreements', label: 'Agreements', icon: FileSignature },
@@ -271,6 +273,7 @@ function ServicePartnerDashboard() {
         )}
         {tab === 'services' && <OwnerCatalog kind="service"/>}
         {tab === 'appointments' && <OwnerAppointments/>}
+        {tab === 'jobs' && <OwnerJobs portal="service"/>}
         {tab === 'availability' && <ProviderAvailability/>}
         {tab === 'enquiries' && data?.profile?.id && <OwnerEnquiries merchantId={data.profile.id}/>}
     </PartnerShell>

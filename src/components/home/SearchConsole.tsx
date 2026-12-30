@@ -102,6 +102,12 @@ export default function SearchConsole({ city, query, onQuery }: { city: string; 
       }
     }
     setOpen(false);
+    // "Driver jobs" and "hiring" are about work, not a shop.
+    if (/\b(jobs?|vacanc(y|ies)|hiring)\b/i.test(term)) {
+      const work = term.replace(/\b(jobs?|vacanc(y|ies)|hiring|near me|in|for)\b/gi, ' ').replace(/\s+/g, ' ').trim();
+      router.push(work ? `/jobs?q=${encodeURIComponent(work)}` : '/jobs');
+      return;
+    }
     router.push(term ? `${kind.path}?q=${encodeURIComponent(term)}` : kind.path);
   };
   const choose = (option: Option) => {

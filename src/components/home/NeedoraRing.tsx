@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, BadgePercent, CalendarDays, MessageCircle, MessagesSquare, Clapperboard, Pause, Play, ShoppingBag, Store, Wrench } from 'lucide-react';
+import { ArrowRight, BadgePercent, Briefcase, CalendarDays, MessageCircle, MessagesSquare, Clapperboard, Pause, Play, ShoppingBag, Store, Wrench } from 'lucide-react';
 import NeedoraLogo from '@/components/NeedoraLogo';
 import { openDora } from '../ui/Controls';
 import styles from './NeedoraRing.module.css';
@@ -11,6 +11,7 @@ const BENEFITS = [
   { icon: Store, short: 'Shops', title: 'Find shops around you', text: 'See what is close by, with address, phone number and directions.', href: '/shops', action: 'See shops' },
   { icon: Wrench, short: 'Services', title: 'Book a home service', text: 'Electricians, plumbers, AC repair and more. Pick a date and time that suits you.', href: '/services', action: 'See services' },
   { icon: ShoppingBag, short: 'Products', title: 'Order from local shops', text: 'Look through their products, see prices and add what you like to your cart.', href: '/products', action: 'See products' },
+  { icon: Briefcase, short: 'Jobs', title: 'Find a job near you', text: 'See who is hiring in local shops and services, and apply to them directly.', href: '/jobs', action: 'Find jobs' },
   { icon: MessagesSquare, short: 'Contact', title: 'Talk to the business directly', text: 'Call, use WhatsApp or send an enquiry. Nobody stands in between.', href: '/shops', action: 'Choose a shop' },
   { icon: MessageCircle, short: 'Dora', title: 'Ask Dora in your language', text: 'Type or speak in English, Telugu or Hindi, and Dora looks it up for you.', href: '', action: 'Ask Dora' },
   { icon: Clapperboard, short: 'Reels', title: 'Watch before you visit', text: 'Short videos made by the shops and service providers themselves.', href: '/reels', action: 'Watch reels' },

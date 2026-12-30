@@ -1,5 +1,5 @@
-export const RETAILER_TABS = ['overview', 'storefront-builder', 'orders', 'offline-customers', 'shop-profile', 'shop-location', 'products', 'reels', 'enquiries', 'kyc'] as const;
-export const SERVICE_TABS = ['overview', 'profile', 'agreements', 'reels', 'reviews', 'services', 'appointments', 'availability', 'enquiries'] as const;
+export const RETAILER_TABS = ['overview', 'storefront-builder', 'orders', 'offline-customers', 'shop-profile', 'shop-location', 'products', 'reels', 'enquiries', 'jobs', 'kyc'] as const;
+export const SERVICE_TABS = ['overview', 'profile', 'agreements', 'reels', 'reviews', 'services', 'appointments', 'availability', 'enquiries', 'jobs'] as const;
 
 /** Other words people use in a dashboard address, such as /retailer/settings. */
 const OTHER_NAMES: Record<'retailer' | 'service-partner', Record<string, string>> = {

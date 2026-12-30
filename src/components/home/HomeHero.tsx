@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Store, Wrench, Package } from 'lucide-react';
+import { ArrowRight, Briefcase, Store, Wrench, Package } from 'lucide-react';
 import { useCity } from './hooks';
 import TypedHeadline from './TypedHeadline';
 import SearchConsole from './SearchConsole';
@@ -12,6 +12,7 @@ const POPULAR = ['Electrician', 'Plumber', 'AC repair', 'Mobile shop', 'Salon', 
 const WAYS = [
   { href: '/shops', label: 'Find shops', icon: Store },
   { href: '/services', label: 'Find services', icon: Wrench },
+  { href: '/jobs', label: 'Find jobs', icon: Briefcase },
   { href: '/products', label: 'Browse products', icon: Package },
 ];
 

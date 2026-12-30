@@ -1,5 +1,6 @@
 'use client';
 
+import OwnerJobs from '@/components/jobs/OwnerJobs';
 import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import ShopOrders from '@/components/orders/ShopOrders';
@@ -22,7 +23,7 @@ import {
   StatusBadge,
   ConfirmActionDialog,
 } from '@/components/admin/AdminUiPrimitives';
-import { LayoutDashboard, ShoppingBag, Store, MapPin, Package, Clapperboard, MessageSquare, ShieldCheck, Loader2, Users, Sparkles } from 'lucide-react';
+import { LayoutDashboard, Briefcase, ShoppingBag, Store, MapPin, Package, Clapperboard, MessageSquare, ShieldCheck, Loader2, Users, Sparkles } from 'lucide-react';
 import { performClientSignOut } from '@/lib/auth/clientSignOut';
 import { PRODUCT_CATEGORIES } from '@/lib/catalog/taxonomy';
 
@@ -301,6 +302,7 @@ function RetailerPartnerDashboard() {
     { id: 'orders', label: 'Orders', short: 'Orders', icon: ShoppingBag, count: stats.ordersCount || 0 },
     { id: 'products', label: 'Products', short: 'Products', icon: Package },
     { id: 'enquiries', label: 'Enquiries', short: 'Enquiries', icon: MessageSquare, count: stats.customerEnquiries || 0 },
+    { id: 'jobs', label: 'Jobs', icon: Briefcase },
     { id: 'offline-customers', label: 'Walk-in customers', icon: Users },
     { id: 'shop-profile', label: 'Shop details and hours', icon: Store },
     { id: 'shop-location', label: 'Shop location', icon: MapPin },
@@ -519,6 +521,8 @@ function RetailerPartnerDashboard() {
         {tab === 'reels' && <OwnerReels kind="retailer"/>}
 
         {tab === 'enquiries' && data?.shop?.id && <OwnerEnquiries merchantId={data.shop.id}/>}
+
+        {tab === 'jobs' && <OwnerJobs portal="retailer"/>}
 
         {tab === 'kyc' && <OwnerProfile kind="retailer"/>}
 

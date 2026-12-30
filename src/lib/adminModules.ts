@@ -7,6 +7,7 @@ export const ADMIN_MODULE_SLUGS = [
   'merchant-verification',
   'categories',
   'subcategories',
+  'jobs',
   'product-moderation',
   'inventory',
   'orders',

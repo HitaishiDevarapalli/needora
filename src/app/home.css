@@ -348,3 +348,7 @@
 @media(max-width:760px){.home-header .premium-container {width:calc(100% - 32px)}}
 @media(max-width:760px){.dora-pill {width:54px;height:54px;justify-content:center;padding:0}.dora-pill strong {display:none}.dora-stage {--size:86px}}
 .location-dialog .detect-location {padding-inline:16px}
+/* Seven links share the bar with search, bag and account. */
+.header-sign-in {white-space:nowrap;flex:none}
+@media(min-width:1001px) and (max-width:1380px){.header-main{gap:16px}.header-main .desktop-navigation{gap:18px}.header-actions{gap:10px}}
+@media(min-width:1001px) and (max-width:1200px){.header-list-business{display:none}}

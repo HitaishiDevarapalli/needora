@@ -2,7 +2,7 @@ import {
   BadgePercent, Bell, Boxes, Building2, CalendarCheck, CalendarDays, ClipboardList, Clapperboard, CreditCard,
   FileSignature, Flag, GitMerge, Handshake, History, ImageIcon, LayoutDashboard, LayoutTemplate,
   LifeBuoy, MapPin, MessageSquareText, MessagesSquare, Package, Receipt, Repeat, ShieldCheck,
-  Shapes, ShoppingBag, Star, Store, Tags, ListTree, User, UserCog, Users, Wrench,
+  Shapes, ShoppingBag, Star, Store, Tags, Briefcase, ListTree, User, UserCog, Users, Wrench,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 import type { AdminModuleSlug } from '@/lib/adminModules';
@@ -60,6 +60,7 @@ export const ADMIN_NAV: { group: string; pages: AdminPage[] }[] = [
     pages: [
       { slug: 'product-moderation', module: 'products', label: 'Products', icon: Package },
       { slug: 'service-moderation', module: 'services', label: 'Services', icon: ClipboardList },
+      { slug: 'jobs', module: 'services', label: 'Jobs', icon: Briefcase },
       { slug: 'reviews', module: 'reviews', label: 'Reviews', icon: Star },
       { slug: 'offers-management', module: 'offers', label: 'Offers', icon: BadgePercent },
       { slug: 'events-management', module: 'events', label: 'Events', icon: CalendarDays },

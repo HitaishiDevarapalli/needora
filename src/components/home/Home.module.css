@@ -31,7 +31,7 @@
 .popular span { margin-right: 4px; color: var(--nd-muted); }
 .popular a { display: inline-flex; align-items: center; min-height: 38px; padding-inline: 14px; border: 1px solid var(--nd-border); border-radius: 999px; font-weight: 600; }
 .popular a:hover { border-color: var(--nd-electric); color: var(--nd-electric); }
-.ways { display: grid; grid-template-columns: repeat(3, 1fr); width: min(100% - 48px, 1000px); margin: 8px auto 0; border-block: 1px solid var(--nd-border); }
+.ways { display: grid; grid-template-columns: repeat(4, 1fr); width: min(100% - 48px, 1000px); margin: 8px auto 0; border-block: 1px solid var(--nd-border); }
 .ways a { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 60px; font-size: 16px; font-weight: 650; }
 .ways a + a { border-left: 1px solid var(--nd-border); }
 .ways a:hover { color: var(--nd-electric); }
@@ -212,7 +212,10 @@
   .inner, .section, .hero, .ways { width: calc(100% - 32px); }
   .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .tiles span { font-size: 14px; }
-  .ways a { flex-direction: column; gap: 5px; min-height: 76px; font-size: 14px; }
+  .ways { grid-template-columns: 1fr 1fr; }
+  .ways a { justify-content: flex-start; min-height: 56px; padding-inline: 14px; font-size: 15px; }
+  .ways a:nth-child(3) { border-left: 0; }
+  .ways a:nth-child(n + 3) { border-top: 1px solid var(--nd-border); }
   .ways svg:last-child { display: none; }
   .heading { flex-wrap: wrap; }
   .kinds { gap: 0; margin-inline: -8px; }

@@ -244,6 +244,7 @@ export default function Header({
     ['Products', '/products'],
     ['Services', '/services'],
     ['Reels', '/reels'],
+    ['Jobs', '/jobs'],
     ['Offers', '/offers'],
     ['Events', '/events'],
   ].map(([label, href]) => (
@@ -406,6 +407,9 @@ export default function Header({
                 Saved <ArrowUpRight size={18} />
               </Link>
             )}
+            <Link href="/jobs" onClick={() => setMenu(false)}>
+              Find jobs <ArrowUpRight size={18} />
+            </Link>
             <Link href="/events" onClick={() => setMenu(false)}>
               Local events <ArrowUpRight size={18} />
             </Link>
