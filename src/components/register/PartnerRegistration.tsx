@@ -85,6 +85,7 @@ export default function PartnerRegistration({ kind }: { kind: Kind }) {
   const [problem, setProblem] = useState<React.ReactNode>('');
   const [sending, setSending] = useState(false);
   const [service, setService] = useState('');
+  const [firstService, setFirstService] = useState({ name: '', price: '' });
 
   const change = (values: Partial<Form>) => {
     setEdited(true);
@@ -273,7 +274,7 @@ export default function PartnerRegistration({ kind }: { kind: Kind }) {
       }
       // The shop is saved by now. If this part fails it can be turned on later, in the dashboard.
       if (both && service) {
-        await fetch('/api/business/offer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'services', on: true, category: service }) }).catch(() => null);
+        await fetch('/api/business/offer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'services', on: true, category: service, items: [{ name: firstService.name, price: Number(firstService.price) }] }) }).catch(() => null);
       }
       saveAutofillDetails({
         name: form.ownerName, phone: form.phone, email: form.email, address: form.address, locality: form.locality,
@@ -357,6 +358,12 @@ export default function PartnerRegistration({ kind }: { kind: Kind }) {
               <option value="" disabled>Select service</option>
               {SERVICE_CATEGORIES.map((item) => <option key={item.id}>{item.name}</option>)}
             </SelectField>
+          )}
+          {both && (
+            <div className="grid gap-6 sm:grid-cols-2 sm:gap-4">
+              <TextField label="Your first service" icon={Wrench} name="firstService" required minLength={2} maxLength={150} placeholder="For example, Haircut" value={firstService.name} onChange={(event) => setFirstService({ ...firstService, name: event.target.value })} />
+              <TextField label="Starting price (₹)" icon={Hash} name="firstPrice" type="number" inputMode="decimal" min={1} max={100000} step="any" required value={firstService.price} onChange={(event) => setFirstService({ ...firstService, price: event.target.value })} />
+            </div>
           )}
           <AreaField label={shop ? 'About the shop' : 'About your work'} required minLength={5} maxLength={5000} placeholder={shop ? 'What you sell and what customers come to you for' : 'Your experience and the jobs you take on'} {...bind('description')} />
           {!shop && (

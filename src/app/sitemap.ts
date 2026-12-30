@@ -55,8 +55,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     try {
       const [bizRes, prodRes, svcRes] = await Promise.all([
         db.from('retailer_profiles').select('id,slug,updated_at').eq('kyc_status', 'approved').eq('is_active', true).limit(200),
-        db.from('products').select('id,slug,updated_at').eq('moderation_status', 'approved').eq('is_available', true).limit(200),
-        db.from('services').select('id,slug,updated_at').eq('is_active', true).limit(200),
+        db.from('products').select('id,slug,updated_at,shop:retailer_profiles!inner(id)').eq('shop.kyc_status', 'approved').eq('shop.is_active', true).eq('is_active', true).in('moderation_status', ['approved', 'published']).eq('is_available', true).limit(200),
+        db.from('services').select('id,slug,updated_at,provider:service_provider_profiles!inner(id)').eq('provider.approval_status', 'active').eq('provider.is_active', true).eq('is_active', true).limit(200),
       ]);
       for (const b of (bizRes.data as any[]) || []) {
         entries.push({

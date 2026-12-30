@@ -188,7 +188,7 @@ export default function BusinessDashboard() {
         <div key={kind} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#F5F8F6] p-4">
           <p className="min-w-0 flex-1 text-[15px]">
             <strong>{offers[kind].state === 'waiting' ? `We’re checking your ${kind}.` : `Your ${kind} need a change.`}</strong>{' '}
-            <span className="text-[#546C68]">{offers[kind].note || 'You can add them as soon as our team approves.'}</span>
+            <span className="text-[#546C68]">{offers[kind].note || 'Customers will see them as soon as our team approves.'}</span>
           </p>
           <button type="button" onClick={() => setTab('kyc')} className="min-h-11 rounded-xl border border-[#CFDDD8] bg-white px-4 font-semibold hover:border-[#0B7268]">See details</button>
         </div>
