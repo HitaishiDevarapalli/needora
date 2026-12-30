@@ -35,7 +35,7 @@ export async function loadPublicListing(kind:PublicListingKind,identifier:string
  }
  if(kind==='service'){
   const result=await database.from('services').select('*, provider:service_provider_profiles!inner(id,slug,provider_name,city,state,contact_phone,description,skills,working_hours,service_localities,profile_image_url,is_active,approval_status)').eq(column,identifier).eq('is_active',true).in('moderation_status',['approved','published']).eq('provider.is_active',true).eq('provider.approval_status','active').maybeSingle();
-  if(result.error)throw new Error('Unable to load service.');return result.data;
+  if(result.error)throw new Error('Unable to load service.');return result.data&&{...result.data,image_url:publicAssetUrl('product-images',result.data.image_paths?.[0])};
  }
  const provider=kind==='provider';
  const result=await database.from(provider?'service_provider_profiles':'retailer_profiles').select(provider?'id,slug,provider_name,description,primary_category,skills,city,state,contact_phone,profile_image_url,working_hours,service_localities,operating_radius_km':'id,slug,business_name,description,primary_category,city,state,contact_phone,address_line,logo_url,cover_image_url').eq(column,identifier).eq('is_active',true).eq(provider?'approval_status':'kyc_status',provider?'active':'approved').maybeSingle();

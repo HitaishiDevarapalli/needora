@@ -1,6 +1,8 @@
 import crypto from 'crypto';
 import { reconcilePayment } from '@/lib/payments';
-import { NextRequest, NextResponse } from 'next/server';
+import { settleEventPayment } from '@/lib/eventRegistration';
+import { after, NextRequest, NextResponse } from 'next/server';
+import { deliverPushes } from '@/lib/push';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 
 const SUB_EVENT_STATUS_MAP: Record<string, string> = {
@@ -16,7 +18,14 @@ const SUB_EVENT_STATUS_MAP: Record<string, string> = {
   'subscription.expired': 'expired',
 };
 
+/** Shop orders first; a payment that is not for one may be an event entry fee. */
+async function settle(paymentId: string) {
+  const result = await reconcilePayment(paymentId);
+  if (result.status === 'ignored') await settleEventPayment(paymentId);
+}
+
 export async function POST(req: NextRequest) {
+  after(deliverPushes);
   const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
   const signature = req.headers.get('x-razorpay-signature') || '';
   const rawBody = await req.text();
@@ -61,10 +70,10 @@ export async function POST(req: NextRequest) {
 
   try {
     if (['payment.captured', 'payment.failed'].includes(eventType) && eventPayload?.payment?.entity?.id) {
-      await reconcilePayment(eventPayload.payment.entity.id);
+      await settle(eventPayload.payment.entity.id);
     }
     if (eventType === 'refund.processed' && eventPayload?.refund?.entity?.payment_id) {
-      await reconcilePayment(eventPayload.refund.entity.payment_id);
+      await settle(eventPayload.refund.entity.payment_id);
     }
   } catch {
     return NextResponse.json({ error: 'Unable to verify or reconcile this payment. Retry delivery.' }, { status: 503 });

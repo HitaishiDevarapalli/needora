@@ -1,6 +1,8 @@
-import {NextResponse} from 'next/server';import {z} from 'zod';
+import { after, NextResponse } from 'next/server';
+import { deliverPushes } from '@/lib/push';import {z} from 'zod';
 import {getServerUnifiedSession} from '@/lib/auth/unifiedSession';import {getSupabaseServiceClient} from '@/lib/supabase/server';import {matchesSignature,reconcilePayment} from '@/lib/payments';
 export async function POST(request:Request){
+  after(deliverPushes);
  const session=await getServerUnifiedSession();if(!session)return NextResponse.json({error:'Sign in to verify payment.'},{status:401});
  const body=z.object({paymentRecordId:z.string().uuid(),razorpay_payment_id:z.string().regex(/^pay_[A-Za-z0-9]+$/),razorpay_signature:z.string()}).safeParse(await request.json().catch(()=>null));
  if(!body.success)return NextResponse.json({error:'Invalid payment verification.'},{status:400});

@@ -158,7 +158,7 @@ export function PhoneField({ label = 'Mobile number', value, onChange, hint, err
 /** Six boxes drawn over one real input, so pasting and the phone's own code suggestion both work. */
 export function CodeInput({ value, onChange }: { value: string; onChange: (code: string) => void }) {
   return (
-    <div className="group relative mx-auto grid max-w-[320px] grid-cols-6 gap-2">
+    <div className="group relative mx-auto grid w-full max-w-[320px] grid-cols-6 gap-2">
       {Array.from({ length: 6 }, (_, index) => (
         <span key={index} aria-hidden="true" className={`grid h-[52px] place-items-center rounded-xl border bg-white text-xl font-bold ${index === Math.min(value.length, 5) ? 'border-[#CFDDD8] group-focus-within:border-[#0B7268] group-focus-within:ring-4 group-focus-within:ring-[#0B7268]/10' : 'border-[#CFDDD8]'}`}>{value[index] || ''}</span>
       ))}

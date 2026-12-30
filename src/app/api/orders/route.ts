@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
-import { NextResponse } from 'next/server';
+import { after, NextResponse } from 'next/server';
+import { deliverPushes } from '@/lib/push';
 import { z } from 'zod';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
@@ -57,6 +58,7 @@ const orderSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  after(deliverPushes);
   const parsed = orderSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: 'Complete the delivery details and select valid items and payment method.', issues: parsed.error.issues }, { status: 400 });
   const body = parsed.data;
@@ -89,6 +91,7 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  after(deliverPushes);
   const parsed = z.object({
     orderId: z.string().uuid(),
     status: z.enum(['accepted', 'rejected', 'confirmed', 'packed', 'shipped', 'out_for_delivery', 'delivered', 'cancelled']),

@@ -1,0 +1,59 @@
+/* Full-screen reels: one video at a time, swipe or scroll for the next. */
+.viewer { position: fixed; inset: 0; z-index: 70; background: #06201F; color: #fff; }
+.feed { height: 100%; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: contain; outline: none; }
+.feed::-webkit-scrollbar { display: none; }
+.withComments .feed { padding-right: 400px; }
+.slide { position: relative; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; display: flex; justify-content: center; align-items: center; gap: 18px; }
+.frame { position: relative; height: calc(100% - 48px); aspect-ratio: 9 / 16; max-width: 100%; border-radius: 14px; overflow: hidden; background: #0A2E2C; }
+.media { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tap { position: absolute; inset: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; color: #fff; }
+.tap svg { width: 64px; height: 64px; opacity: .85; filter: drop-shadow(0 2px 8px #0006); }
+.heart { position: absolute; left: 50%; top: 45%; width: 96px; height: 96px; margin: -48px; fill: #fff; pointer-events: none; animation: pop .8s ease-out forwards; }
+@keyframes pop { 0% { transform: scale(.4); opacity: 0; } 25% { transform: scale(1.1); opacity: 1; } 70% { transform: scale(1); opacity: 1; } 100% { opacity: 0; } }
+.about { position: absolute; left: 0; right: 0; bottom: 0; padding: 90px 16px 18px; background: linear-gradient(transparent, #0009); pointer-events: none; font-size: 15px; line-height: 1.45; }
+.about > * { pointer-events: auto; }
+.shop { display: flex; align-items: center; gap: 10px; font-weight: 600; color: #fff; }
+.avatar { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 50%; background: #0B7268; border: 2px solid #fff; font-weight: 700; }
+.caption { display: block; width: 100%; margin: 10px 0 12px; padding: 0; border: 0; background: none; color: #fff; text-align: left; cursor: pointer; white-space: pre-line; }
+.short { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.links { display: flex; gap: 8px; }
+.links :is(a, button) { flex: 1; display: inline-flex; align-items: center; justify-content: center; min-height: 42px; border: 0; border-radius: 9px; background: #fff; color: #0C2422; font-size: 15px; font-weight: 600; cursor: pointer; }
+.links button { background: #0B7268; color: #fff; }
+.progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #fff3; }
+.progress i { display: block; height: 100%; background: #fff; transform-origin: left; }
+.rail { display: flex; flex-direction: column; gap: 16px; align-self: flex-end; margin-bottom: 40px; }
+.rail button { display: grid; justify-items: center; gap: 4px; width: 56px; padding: 0; border: 0; background: none; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+.rail svg { width: 29px; height: 29px; }
+.rail [aria-pressed='true'] svg { fill: currentColor; }
+.rail [aria-pressed='true'] { color: #5FE0C0; }
+.corner { position: absolute; z-index: 3; top: 16px; display: grid; place-items: center; width: 46px; height: 46px; border: 0; border-radius: 50%; background: #0006; color: #fff; cursor: pointer; }
+.corner:hover { background: #000a; }
+.steps { position: absolute; z-index: 3; right: 24px; top: 50%; transform: translateY(-50%); display: grid; gap: 12px; }
+.steps button { display: grid; place-items: center; width: 50px; height: 50px; border: 0; border-radius: 50%; background: #fff2; color: #fff; cursor: pointer; }
+.steps button:hover { background: #fff4; }
+.steps button:disabled { opacity: .3; cursor: default; }
+.toast { position: absolute; z-index: 5; left: 50%; bottom: 90px; transform: translateX(-50%); padding: 11px 18px; border-radius: 9px; background: #fff; color: #0C2422; font-size: 15px; font-weight: 500; text-align: center; box-shadow: 0 8px 30px #0005; }
+.toast a { color: #0B7268; font-weight: 600; text-decoration: underline; }
+.comments { position: absolute; z-index: 4; right: 24px; top: 24px; bottom: 24px; width: 380px; display: flex; flex-direction: column; border-radius: 14px; background: #fff; color: #0C2422; overflow: hidden; }
+.comments header { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 20px; border-bottom: 1px solid #DAE5E1; }
+.comments h2 { margin: 0; font-size: 17px; font-weight: 700; }
+.comments header button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; cursor: pointer; }
+.comments ul { flex: 1; overflow-y: auto; list-style: none; margin: 0; padding: 8px 20px; }
+.comments li { padding: 10px 0; font-size: 15px; line-height: 1.45; }
+.comments li strong { display: block; font-size: 14px; }
+.comments li strong small { margin-left: 8px; font-weight: 400; color: #546C68; }
+.comments form { display: flex; gap: 6px; padding: 10px 14px max(10px, env(safe-area-inset-bottom)); border-top: 1px solid #DAE5E1; }
+.comments input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; border: 1px solid #CFDDD8; border-radius: 22px; font-size: 16px; outline: none; }
+.comments input:focus { border-color: #0B7268; }
+.comments form button { border: 0; background: none; padding: 0 10px; color: #0B7268; font-size: 15px; font-weight: 700; cursor: pointer; }
+.comments form button:disabled { opacity: .4; }
+@media (max-width: 700px) {
+  .frame { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
+  .rail { position: absolute; right: 6px; bottom: 150px; margin: 0; filter: drop-shadow(0 1px 4px #0007); }
+  .about { padding-right: 16px; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+  .shop, .caption { max-width: calc(100% - 62px); }
+  .steps { display: none; }
+  .withComments .feed { padding-right: 0; }
+  .corner { top: max(10px, env(safe-area-inset-top)); }
+  .comments { left: 0; right: 0; top: 35%; bottom: 0; width: auto; border-radius: 16px 16px 0 0; }
+}

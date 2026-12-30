@@ -1,7 +1,8 @@
 import {changeAppointment} from '@/lib/supabase/appointments';
 import { accountTransaction } from '@/lib/supabase/transactions';
 import { z } from 'zod';
-import { NextRequest, NextResponse } from 'next/server';
+import { after, NextRequest, NextResponse } from 'next/server';
+import { deliverPushes } from '@/lib/push';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { isAdminRole } from '@/lib/rbac';
@@ -59,6 +60,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  after(deliverPushes);
   const session = await getServerUnifiedSession();
   if (!session) {
     return NextResponse.json({ error: 'Authentication required to update provider state.' }, { status: 401 });

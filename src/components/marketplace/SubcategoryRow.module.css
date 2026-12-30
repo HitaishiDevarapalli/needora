@@ -1,0 +1,17 @@
+.row { display: flex; justify-content: safe center; gap: 10px; overflow-x: auto; scrollbar-width: none; margin-top: 4px; padding-top: 4px; border-bottom: 1px solid #DAE5E1; }
+.row::-webkit-scrollbar { display: none; }
+.row button { flex: 0 0 104px; display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 0 4px 14px; margin-bottom: -1px; border: 0; border-bottom: 3px solid transparent; background: none; color: #2C4643; font-size: 14px; font-weight: 600; line-height: 1.25; text-align: center; cursor: pointer; }
+.row span { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: #E3F1EC; color: #0B7268; transition: background-color .2s, color .2s, transform .2s; }
+.row svg { width: 27px; height: 27px; stroke-width: 1.7; }
+.row button:hover { color: #0B7268; }
+.row button:hover span { transform: translateY(-2px); }
+.row button[aria-pressed='true'] { color: #0B7268; border-color: #0B7268; }
+.row button[aria-pressed='true'] span { background: #0B7268; color: #fff; }
+@media (max-width: 700px) {
+  .row { gap: 2px; margin-inline: -4vw; padding-inline: 4vw; }
+  .row button { flex-basis: 84px; font-size: 13px; }
+  .row span { width: 54px; height: 54px; }
+}
+@media (prefers-reduced-motion: reduce) { .row span { transition: none; } .row button:hover span { transform: none; } }
+/* The search box below needs its own room. */
+.row + * { margin-top: 28px; }

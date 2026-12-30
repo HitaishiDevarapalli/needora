@@ -3,20 +3,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import {
-  Send,
-  Mic,
-  Plus,
-  Clock,
-  Trash2,
-  MessageCircle,
-  MapPin,
-  ArrowUpRight,
-  Globe,
-} from 'lucide-react';
+import { ArrowUp, ChevronRight, History, MessageCircle, Mic, SquarePen, Trash2 } from 'lucide-react';
 import { Modal } from './ui/Controls';
 import { getStoredCity } from '@/lib/preferences';
 import DoraAvatar from './DoraAvatar';
+
+const LANGUAGES = [['en', 'English'], ['te', 'తెలుగు'], ['hi', 'हिंदी']] as const;
+const PROMPTS = {
+  en: ['Shops near me', 'Find an electrician', 'AC repair', 'Today’s offers'],
+  te: ['నా దగ్గర దుకాణాలు', 'ఎలక్ట్రీషియన్ కావాలి', 'AC రిపేర్', 'ఈరోజు ఆఫర్లు'],
+  hi: ['मेरे पास की दुकानें', 'इलेक्ट्रीशियन चाहिए', 'AC रिपेयर', 'आज के ऑफ़र'],
+};
+const ASK = { en: 'Ask for a shop, product or service', te: 'దుకాణం, వస్తువు లేదా సేవ అడగండి', hi: 'दुकान, सामान या सेवा पूछें' };
 
 type DoraRecommendation = {
   id: string;
@@ -80,7 +78,6 @@ export default function DoraAIWidget() {
   const [showHistory, setShowHistory] = useState(false);
   const [input, setInput] = useState('');
   const [language, setLanguage] = useState<'en' | 'te' | 'hi'>('en');
-  const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [conversations, setConversations] = useState<DoraConversation[]>([]);
@@ -191,6 +188,12 @@ export default function DoraAIWidget() {
     setConversations((prev) => [newConv, ...prev]);
     setActiveId(newConv.id);
     setShowHistory(false);
+  };
+
+  const chooseLanguage = (code: 'en' | 'te' | 'hi') => {
+    setLanguage(code);
+    // A chat that has not started greets the person again in their language.
+    setConversations((prev) => prev.map((c) => (c.id === activeConv?.id && c.messages.length === 1 && c.messages[0].id.startsWith('welcome-') ? { ...c, messages: [makeWelcomeMessage(code)] } : c)));
   };
 
   const handleSoftDelete = async (convId: string) => {
@@ -452,283 +455,88 @@ export default function DoraAIWidget() {
       {isOpen && (
         <Modal label="Dora AI" className="dora-chat" modal={false} onClose={()=>setIsOpen(false)}>
           <aside>
-            <div className="dora-head">
-              <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
-                <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/20 bg-white/10">
-                  <DoraAvatar />
-                </div>
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-bold leading-tight text-white">Dora AI</p>
-                  <p className="truncate text-[10px] sm:text-[11px] text-[#BDCBE6]">
-                    Local discovery assistant
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                <div className="relative">
-                  <button
-                    type="button"
-                    onClick={() => setLangMenuOpen((v) => !v)}
-                    title="Voice & Chat Language"
-                    aria-label="Choose Dora Language"
-                    className={`inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[11px] font-bold transition cursor-pointer border ${
-                      langMenuOpen
-                        ? 'bg-[#0B7268] text-white border-[#93C5FD]'
-                        : 'bg-white/10 hover:bg-white/20 text-white border-white/20'
-                    }`}
-                  >
-                    <Globe className="h-3.5 w-3.5" />
-                    <span className="uppercase">{language}</span>
-                  </button>
-                  {langMenuOpen && (
-                    <div className="absolute right-0 mt-2 w-40 rounded-xl border border-[#BFD0CB] bg-white p-1.5 shadow-2xl z-50 text-[#2C4643]">
-                      {(['en', 'te', 'hi'] as const).map((code) => (
-                        <button
-                          key={code}
-                          type="button"
-                          onClick={() => {
-                            setLanguage(code);
-                            setLangMenuOpen(false);
-                          }}
-                          className={`w-full flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-semibold transition cursor-pointer ${
-                            language === code
-                              ? 'bg-[#0B7268] text-white'
-                              : 'hover:bg-[#F5F8F6] text-[#2C4643]'
-                          }`}
-                        >
-                          <span>
-                            {code === 'en' ? 'English' : code === 'te' ? 'తెలుగు' : 'हिंदी'}
-                          </span>
-                          <span className="text-[10px] opacity-75 uppercase">{code}</span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleNewChat}
-                  title="New Chat"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
-                >
-                  <Plus className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowHistory((v) => !v)}
-                  title="Chat History"
-                  className={`inline-flex h-8 w-8 items-center justify-center rounded-lg transition cursor-pointer ${
-                    showHistory
-                      ? 'bg-[#0B7268] text-white'
-                      : 'bg-white/10 hover:bg-white/20 text-white'
-                  }`}
-                >
-                  <Clock className="h-4 w-4" />
-                </button>
-              </div>
+            <header className="dora-head">
+              <h2>Dora</h2>
+              <button type="button" onClick={handleNewChat} aria-label="New chat" title="New chat"><SquarePen size={19} /></button>
+              <button type="button" onClick={() => setShowHistory((open) => !open)} aria-label="Past chats" title="Past chats" aria-pressed={showHistory}><History size={19} /></button>
+            </header>
+            <div className="dora-languages" role="group" aria-label="Language">
+              {LANGUAGES.map(([code, name]) => (
+                <button key={code} type="button" lang={code} aria-pressed={language === code} onClick={() => chooseLanguage(code)}>{name}</button>
+              ))}
             </div>
-            {historyError && (
-              <p
-                role="alert"
-                className="border-b border-[#0B7268]/35 bg-[#F5F8F6] px-4 py-2.5 text-xs text-[#12316F]"
-              >
-                {historyError}
-              </p>
-            )}
+            {historyError && <p role="alert" className="dora-problem">{historyError}</p>}
 
-            {/* History Panel OR Active Chat Messages */}
             {showHistory ? (
-              <div className="flex-1 overflow-y-auto p-4 space-y-2.5 bg-[#FFFFFF]">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#095A54]">
-                  Saved Conversations ({visibleHistory.length})
-                </p>
-                {visibleHistory.map((conv) => (
-                  <div
-                    key={conv.id}
-                    className={`flex items-center justify-between rounded-xl border p-3 transition ${
-                      conv.id === activeConv?.id
-                        ? 'border-[#0B7268] bg-[#F5F8F6] shadow-xs'
-                        : 'border-[#062B2A]/15 bg-white hover:bg-[#F5F8F6]'
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveId(conv.id);
-                        setShowHistory(false);
-                      }}
-                      className="flex-1 text-left cursor-pointer"
-                    >
-                      <p className="text-sm font-bold text-[#062B2A] line-clamp-1">{conv.title}</p>
-                      <p className="text-[11px] text-[#546C68]">
-                        {conv.messages.length} turns ·{' '}
-                        {new Date(conv.updated_at).toLocaleString('en-IN', {
-                          day: '2-digit',
-                          month: 'short',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
-                      </p>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void handleSoftDelete(conv.id)}
-                      title="Delete Conversation"
-                      className="ml-2 rounded-lg p-1.5 text-[#546C68] hover:bg-blue-50 hover:text-blue-700 cursor-pointer"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                ))}
+              <div className="dora-body">
+                <h3>Past chats</h3>
+                <ul className="dora-history">
+                  {visibleHistory.map((conv) => (
+                    <li key={conv.id}>
+                      <button type="button" aria-current={conv.id === activeConv?.id || undefined} onClick={() => { setActiveId(conv.id); setShowHistory(false); }}>
+                        <strong>{conv.title === 'New Conversation' ? 'New chat' : conv.title}</strong>
+                        <small>{new Date(conv.updated_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</small>
+                      </button>
+                      <button type="button" onClick={() => void handleSoftDelete(conv.id)} aria-label={`Delete ${conv.title}`}><Trash2 size={17} /></button>
+                    </li>
+                  ))}
+                </ul>
               </div>
             ) : (
-              <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#FFFFFF]">
+              <div className="dora-body" aria-live="polite">
                 {(activeConv?.messages || []).map((msg) => (
-                  <div
-                    key={msg.id}
-                    className={`flex flex-col ${
-                      msg.sender === 'customer' ? 'items-end' : 'items-start'
-                    }`}
-                  >
-                    <div
-                      className={`max-w-[88%] whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
-                        msg.sender === 'customer'
-                          ? 'bg-soft text-ink-primary font-medium rounded-br-sm shadow-xs'
-                          : 'bg-white border border-[#062B2A]/15 text-[#2C4643] rounded-bl-sm shadow-xs'
-                      }`}
-                    >
+                  <div key={msg.id} className={msg.sender === 'customer' ? 'dora-mine' : 'dora-reply'}>
+                    <p>
                       {msg.text.split(/(\*\*[^*\n]+\*\*)/g).map((part, idx) =>
-                        part.startsWith('**') && part.endsWith('**') && part.length > 4 ? (
-                          <strong key={idx} className="font-bold">
-                            {part.slice(2, -2)}
-                          </strong>
-                        ) : (
-                          <React.Fragment key={idx}>{part}</React.Fragment>
-                        )
+                        part.startsWith('**') && part.endsWith('**') && part.length > 4
+                          ? <strong key={idx}>{part.slice(2, -2)}</strong>
+                          : <React.Fragment key={idx}>{part}</React.Fragment>
                       )}
-                    </div>
-
+                    </p>
                     {msg.recommendations && msg.recommendations.length > 0 && (
-                      <div className="mt-2.5 w-full space-y-2">
-                        {msg.recommendations.map((card) => (
-                          <div
-                            key={card.id}
-                            className="rounded-xl border border-[#062B2A]/18 bg-white p-3 shadow-xs"
-                          >
-                            <div className="flex items-start justify-between gap-2">
-                              <div>
-                                <span className="inline-block rounded bg-[#F5F8F6] border border-[#0B7268]/40 px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#095A54]">
-                                  {card.type}
+                      <ul className="dora-results">
+                        {msg.recommendations.map((card) => {
+                          const whatsapp = card.whatsappPhone?.replace(/\D/g, '');
+                          return (
+                            <li key={card.id}>
+                              <Link href={card.href} onClick={() => setIsOpen(false)}>
+                                <span>
+                                  <strong>{card.title}</strong>
+                                  <small>{card.subtitle}</small>
+                                  <small>{card.city}</small>
                                 </span>
-                                <h4 className="mt-1 text-sm font-bold text-[#062B2A]">{card.title}</h4>
-                                <p className="text-xs text-[#546C68]">{card.subtitle}</p>
-                              </div>
-                            </div>
-                            <div className="mt-2 flex items-center justify-between text-xs text-[#546C68]">
-                              <span className="inline-flex items-center gap-1">
-                                <MapPin className="h-3.5 w-3.5 text-[#0B7268]" />
-                                {card.city}, {card.state}
-                              </span>
-                              <span className="font-bold text-[#062B2A] tabular-nums">
-                                {card.priceLabel}
-                              </span>
-                            </div>
-                            <div className="mt-2.5 flex items-center gap-2">
-                              {Boolean(card.whatsappPhone && card.whatsappPhone.replace(/\D/g, '')) && (
-                                <a
-                                  href={`https://wa.me/${card.whatsappPhone.replace(/\D/g, '')}?text=${encodeURIComponent(
-                                    `Hi ${card.title}, I found you on Needora AI and would like to enquire.`
-                                  )}`}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#E3F1EC] border border-[#0B7268]/30 px-3 py-1.5 text-xs font-bold text-[#095A54] hover:bg-[#0B7268] hover:text-white transition-colors"
-                                >
-                                  <MessageCircle className="h-3.5 w-3.5" />
-                                  WhatsApp
-                                </a>
-                              )}
-                              <Link
-                                href={card.href}
-                                onClick={() => setIsOpen(false)}
-                                className="inline-flex items-center justify-center gap-1 rounded-lg border border-[#062B2A]/20 bg-[#062B2A] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0B7268] transition-colors"
-                              >
-                                Open <ArrowUpRight className="h-3.5 w-3.5" />
+                                <ChevronRight size={18} aria-hidden="true" />
                               </Link>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
+                              <div>
+                                <b>{card.priceLabel}</b>
+                                {whatsapp && (
+                                  <a href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(`Hi, I found ${card.title} on Needora and would like to ask about it.`)}`} target="_blank" rel="noopener noreferrer">
+                                    <MessageCircle size={16} aria-hidden="true" /> WhatsApp
+                                  </a>
+                                )}
+                              </div>
+                            </li>
+                          );
+                        })}
+                      </ul>
                     )}
                   </div>
                 ))}
-
-                {isLoading && (
-                  <div className="inline-flex items-center gap-2 rounded-2xl border border-[#0B7268]/35 bg-[#F5F8F6] px-3.5 py-2 text-xs font-medium text-[#062B2A]">
-                    <span className="h-2 w-2 rounded-full bg-[#0B7268] animate-ping" />
-                    Dora is scanning verified local listings…
+                {(activeConv?.messages.length || 0) <= 1 && !isLoading && (
+                  <div className="dora-prompts">
+                    {PROMPTS[language].map((prompt) => <button key={prompt} type="button" onClick={() => void sendMessage(prompt)}>{prompt}</button>)}
                   </div>
                 )}
+                {isLoading && <p role="status" className="dora-looking"><i /><i /><i /><span className="sr-only">Looking…</span></p>}
                 <div ref={bottomRef} />
               </div>
             )}
 
-            {/* Quick Prompts + Composer */}
-            <div className="border-t border-[#062B2A]/15 bg-white p-3 space-y-2.5">
-              <div className="grid grid-cols-2 gap-1.5 pb-1">
-                {['Find shops', 'Explore reels', 'Local offers', 'Services'].map((chip) => (
-                  <button
-                    key={chip}
-                    type="button"
-                    onClick={() => void sendMessage(chip)}
-                    className="shrink-0 rounded-full border border-[#DAE5E1] bg-[#F5F8F6] px-3 py-1 text-[11px] font-semibold text-[#0C2422] hover:border-[#0B7268] hover:bg-[#E3F1EC] hover:text-[#095A54] cursor-pointer transition-colors"
-                  >
-                    {chip}
-                  </button>
-                ))}
-              </div>
-
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  void sendMessage();
-                }}
-                className="flex items-center gap-2"
-              >
-                <button
-                  type="button"
-                  onClick={() => void handleVoiceSearch()}
-                  title="Voice Query (Web Speech / Whisper)"
-                  className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition cursor-pointer ${
-                    isListening
-                      ? 'border-blue-400 bg-blue-50 text-blue-700 animate-pulse'
-                      : 'border-[#062B2A]/20 bg-white text-[#062B2A] hover:border-[#0B7268] hover:bg-[#F5F8F6]'
-                  }`}
-                >
-                  <Mic className="h-4 w-4" />
-                </button>
-                <input
-                  type="text"
-                  aria-label="Ask Dora"
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  maxLength={15000}
-                  placeholder={
-                    isListening ? 'Listening… speak now' : 'Type your query…'
-                  }
-                  className="h-10 min-w-0 flex-1 rounded-xl border border-[#062B2A]/20 bg-white px-3 text-sm text-[#2C4643] placeholder:text-[#546C68] outline-none focus:border-[#062B2A]"
-                />
-                <button
-                  type="submit"
-                  aria-label="Send message to Dora"
-                  disabled={!input.trim() || isLoading}
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0B7268] text-white hover:bg-[#095A54] disabled:opacity-40 cursor-pointer transition-colors"
-                >
-                  <Send className="h-4 w-4" />
-                </button>
-              </form>
-            </div>
+            <form className="dora-ask" onSubmit={(event) => { event.preventDefault(); void sendMessage(); }}>
+              <button type="button" onClick={() => void handleVoiceSearch()} aria-label="Speak" title="Speak" aria-pressed={isListening}><Mic size={20} /></button>
+              <input type="text" aria-label="Ask Dora" value={input} onChange={(event) => setInput(event.target.value)} maxLength={15000} placeholder={isListening ? 'Listening…' : ASK[language]} />
+              <button type="submit" aria-label="Send" disabled={!input.trim() || isLoading}><ArrowUp size={20} /></button>
+            </form>
           </aside>
         </Modal>
       )}

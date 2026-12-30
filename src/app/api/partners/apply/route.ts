@@ -1,4 +1,5 @@
-import { NextResponse } from 'next/server';
+import { after, NextResponse } from 'next/server';
+import { deliverPushes } from '@/lib/push';
 import { z } from 'zod';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
@@ -89,6 +90,7 @@ const serviceApplySchema = z.object({
 const applySchema = z.discriminatedUnion('type', [retailerApplySchema, serviceApplySchema]);
 
 export async function POST(request: Request) {
+  after(deliverPushes);
   const session = await getServerUnifiedSession();
   if (!session) {
     return NextResponse.json({ error: 'Sign in before applying.' }, { status: 401 });

@@ -1,51 +1,18 @@
 'use client';
 
-import React, { useState } from 'react';
-import { MessageCircle, HeartOff } from 'lucide-react';
-import { useAccountRecords } from '@/hooks/useAccountRecords';
+import Link from 'next/link';
+import SavedList, { type SavedRow } from '@/components/app/SavedList';
 import ProfileSubpageShell from '@/components/tr/ProfileSubpageShell';
+import { useAccountRecords } from '@/hooks/useAccountRecords';
 
+/** Shops and service providers. Products and services are under Saved items. */
 export default function ProfileFavouritesPage() {
-  const { records: favs, error, loading, mutate } = useAccountRecords<{
-    id: string; merchant_type: string; name: string; city: string; phone: string;
-  }>('favourites');
-
+  const { records, error, loading, mutate } = useAccountRecords<SavedRow>('favourites');
   return (
-    <ProfileSubpageShell
-      error={error} loading={loading}
-      title="Favourite businesses"
-      subtitle="Shops and service providers you’ve marked as favourites."
-    >
-      <div className="space-y-3">
-        {favs.map((f) => (
-          <div key={f.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-4">
-            <div>
-              <span className="rounded bg-[#E3F1EC] px-2 py-0.5 text-[10px] font-bold uppercase text-[#095A54]">
-                {f.merchant_type === 'retailer' ? 'Retailer Partner' : 'Service Provider'}
-              </span>
-              <h3 className="mt-1 font-bold text-navy-900">{f.name}</h3>
-              <p className="text-xs text-slate-500">{f.city}</p>
-            </div>
-            <div className="flex items-center gap-2">
-              <a
-                href={`https://wa.me/${f.phone}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-700"
-              >
-                <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
-              </a>
-              <button
-                type="button"
-                onClick={() => void mutate('DELETE', { id: f.id })}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-blue-50 hover:text-blue-600"
-              >
-                <HeartOff className="h-3.5 w-3.5" /> Remove
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
+    <ProfileSubpageShell error={error} loading={loading} title="Favourite businesses" subtitle="Shops and service providers you saved.">
+      {records.length
+        ? <SavedList rows={records} onRemove={(id) => void mutate('DELETE', { id })} />
+        : <p className="py-6 text-base text-[#546C68]">No favourite businesses yet. Open a <Link href="/shops" className="font-semibold text-[#0B7268] underline">shop</Link> and tap the heart to keep it here.</p>}
     </ProfileSubpageShell>
   );
 }

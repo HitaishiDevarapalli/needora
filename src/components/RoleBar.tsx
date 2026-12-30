@@ -1,5 +1,6 @@
 'use client';
 
+import { turnPushOff } from '@/components/app/push';
 import React, { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { Store, ShieldCheck, ShoppingBag, Wrench, LogOut } from 'lucide-react';
@@ -41,6 +42,7 @@ export default function RoleBar() {
   };
 
   const logout = async () => {
+    await turnPushOff().catch(() => null);
     await fetch('/api/auth/session', { method: 'DELETE' }).catch(() => {});
     await getSupabaseBrowserClient()?.auth.signOut().catch(() => {});
     window.location.assign('/login');

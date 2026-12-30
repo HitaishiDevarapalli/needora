@@ -300,10 +300,48 @@ function Reels({ data, loading, admin, run }: SectionProps) {
   );
 }
 
-const BLANK_EVENT = { title: '', category: 'Community', venue: '', city: '', startDate: '', endDate: '', bannerUrl: '', description: '' };
+const ENTRY_STATUS: Record<string, string> = { registered: 'Registered', pending: 'Not paid yet', paid: 'Paid', refunded: 'Refunded' };
+
+/** Who registered for an event, and who has paid. */
+function EventPeople({ event, onClose }: { event: any; onClose: () => void }) {
+  const [rows, setRows] = useState<any[] | null>(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    let active = true;
+    fetch('/api/admin/events/' + event.id, { cache: 'no-store' })
+      .then(async (response) => { const body = await response.json(); if (!response.ok) throw new Error(body.error); if (active) setRows(body.registrations); })
+      .catch((problem) => { if (active) setError(problem.message); });
+    return () => { active = false; };
+  }, [event.id]);
+  const coming = (rows || []).filter((row) => ['registered', 'paid'].includes(row.status)).reduce((sum, row) => sum + row.people, 0);
+  return (
+    <Dialog wide title={event.title} onClose={onClose}>
+      {error ? <p role="alert" className="text-[#B42318]">{error}</p> : !rows ? <p className="text-[#546C68]">Loading…</p> : !rows.length ? <p className="text-[#546C68]">Nobody has registered yet.</p> : (
+        <>
+          <p className="mb-3 text-[#546C68]">{coming} {coming === 1 ? 'person' : 'people'} coming</p>
+          <ul className="divide-y divide-[#E6EEEB]">
+            {rows.map((row) => (
+              <li key={row.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
+                <span>
+                  <strong className="block text-[#0C2422]">{row.full_name}{row.people > 1 && ` + ${row.people - 1}`}</strong>
+                  <span className="text-sm text-[#546C68]"><a className="hover:underline" href={'tel:' + row.phone}>{row.phone}</a>{row.email && ' · ' + row.email}</span>
+                  {row.extra_payment_id && <span className="block text-sm text-[#B42318]">Paid twice. Refund {row.extra_payment_id} in Razorpay.</span>}
+                </span>
+                <span className="text-right text-sm font-semibold">{ENTRY_STATUS[row.status]}{row.amount_inr > 0 && <span className="block font-normal text-[#546C68]">₹{Number(row.amount_inr).toLocaleString('en-IN')}</span>}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </Dialog>
+  );
+}
+
+const BLANK_EVENT = { title: '', category: 'Community', venue: '', city: '', startDate: '', endDate: '', price: '', bannerUrl: '', description: '' };
 
 function Events({ data, loading, admin, run }: SectionProps) {
   const [form, setForm] = useState<typeof BLANK_EVENT | null>(null);
+  const [people, setPeople] = useState<any>(null);
   const [busy, setBusy] = useState('');
   const allowed = canPerformAdminAction(admin.role, 'create_event');
   const field = (key: keyof typeof BLANK_EVENT, label: string, type = 'text', required = true) => (
@@ -333,15 +371,18 @@ function Events({ data, loading, admin, run }: SectionProps) {
           { key: 'title', label: 'Event', sort: (row) => row.title, render: (row) => <Cell image={row.bannerUrl} title={row.title} detail={row.category} /> },
           { key: 'place', label: 'Where', render: (row) => joined(row.venue, row.city) },
           { key: 'when', label: 'Starts', sort: (row) => String(row.startDate), render: (row) => moment(row.startDate) },
+          { key: 'fee', label: 'Entry', render: (row) => Number(row.price_inr) > 0 ? '₹' + Number(row.price_inr).toLocaleString('en-IN') : 'Free' },
           { key: 'status', label: 'Status', render: (row) => <Status value={row.status} /> },
           { key: 'actions', label: '', align: 'right', render: (row) => allowed && (
             <span className="inline-flex gap-2">
+              <Button onClick={() => setPeople(row)}>People</Button>
               <Button busy={busy === row.id} onClick={async () => { setBusy(row.id); await run('toggle_event_status', row.id, { status: row.status === 'published' ? 'draft' : 'published' }); setBusy(''); }}>{row.status === 'published' ? 'Unpublish' : 'Publish'}</Button>
-              <Button tone="danger" onClick={() => void run('delete_event', row.id, {}, { title: `Delete ${row.title}?`, description: 'The event and its sign-ups are removed for good.', confirmLabel: 'Delete event', destructive: true })}>Delete</Button>
+              <Button tone="danger" onClick={() => void run('delete_event', row.id, {}, { title: `Delete ${row.title}?`, description: 'The event is removed for good.', confirmLabel: 'Delete event', destructive: true })}>Delete</Button>
             </span>
           ) },
         ]}
       />
+      {people && <EventPeople event={people} onClose={() => setPeople(null)} />}
       {form && (
         <Dialog wide title="New event" onClose={() => setForm(null)}>
           <form onSubmit={(event) => { event.preventDefault(); void save(((event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value === 'draft' ? 'draft' : 'published'); }} className="grid gap-4 sm:grid-cols-2">
@@ -351,6 +392,7 @@ function Events({ data, loading, admin, run }: SectionProps) {
             {field('startDate', 'Starts', 'datetime-local')}
             {field('endDate', 'Ends', 'datetime-local', false)}
             {field('category', 'Category')}
+            <label><span className={LABEL}>Entry fee for each person <span className="font-normal text-[#546C68]">(₹, leave empty if free)</span></span><input type="number" min={0} max={100000} step={1} inputMode="numeric" value={form.price} onChange={(event) => setForm({ ...form, price: event.target.value })} className={INPUT} /></label>
             <div><MediaUpload label="Picture" onUploaded={({ url }) => setForm((now) => now && { ...now, bannerUrl: url })} onCleared={() => setForm((now) => now && { ...now, bannerUrl: '' })} /></div>
             <label className="sm:col-span-2"><span className={LABEL}>About it</span><textarea required rows={4} maxLength={3000} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} className={INPUT} /></label>
             <div className="flex justify-end gap-2 sm:col-span-2">
@@ -752,11 +794,52 @@ function Team({ data, loading, admin, run }: SectionProps) {
   );
 }
 
+function ChangePassword() {
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState({ current: '', password: '', again: '' });
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<{ text: string; ok?: boolean } | null>(null);
+  const close = () => { setOpen(false); setForm({ current: '', password: '', again: '' }); };
+  const save = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (form.password !== form.again) return setNote({ text: 'The two new passwords do not match.' });
+    setBusy(true);
+    setNote(null);
+    const response = await fetch('/api/admin/password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ current: form.current, password: form.password }) }).catch(() => null);
+    const body = await response?.json().catch(() => null);
+    setBusy(false);
+    if (!response?.ok) return setNote({ text: body?.error || 'Your password could not be changed. Please try again.' });
+    close();
+    setNote({ text: 'Your password is changed. Other devices are signed out.', ok: true });
+  };
+  return (
+    <div className="mt-6">
+      {!open && <Button onClick={() => { setNote(null); setOpen(true); }}>Change password</Button>}
+      {open && (
+        <form onSubmit={save} className="grid max-w-sm gap-4 border-t border-[#E9F0ED] pt-6">
+          {([['current', 'Current password', 'current-password'], ['password', 'New password', 'new-password'], ['again', 'New password again', 'new-password']] as const).map(([key, label, autoComplete]) => (
+            <label key={key} className="block">
+              <span className={LABEL}>{label}</span>
+              <input type="password" required maxLength={128} autoComplete={autoComplete} autoFocus={key === 'current'} className={INPUT} value={form[key]} onChange={(event) => setForm({ ...form, [key]: event.target.value })} />
+              {key === 'password' && <span className="mt-1.5 block text-sm text-[#546C68]">At least 8 characters with a capital letter, a small letter and a number.</span>}
+            </label>
+          ))}
+          <div className="flex gap-2">
+            <Button type="submit" tone="primary" disabled={busy}>{busy ? 'Saving…' : 'Save password'}</Button>
+            <Button onClick={() => { close(); setNote(null); }}>Cancel</Button>
+          </div>
+        </form>
+      )}
+      {note && <p role={note.ok ? 'status' : 'alert'} className={`mt-4 text-sm font-medium ${note.ok ? 'text-[#0B7268]' : 'text-[#B42318]'}`}>{note.text}</p>}
+    </div>
+  );
+}
+
 function Profile({ admin }: SectionProps) {
   return (
     <Panel className="max-w-2xl p-5 sm:p-6">
       <Facts items={[['Name', admin.name], ['Email', admin.email], ['Role', ADMIN_ROLE_LABELS[admin.role]], ['What you can do', ADMIN_ROLE_DESCRIPTIONS[admin.role]], ['Sign-in', 'Password and Google Authenticator']]} />
-      <Link href="/forgot-password" className="mt-6 inline-flex min-h-10 items-center rounded-lg border border-[#BFD0CB] px-4 text-sm font-semibold text-[#0A3B39] hover:border-[#0B7268] hover:bg-[#F5F8F6]">Change password</Link>
+      <ChangePassword />
     </Panel>
   );
 }

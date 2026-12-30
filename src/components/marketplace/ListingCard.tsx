@@ -1,6 +1,7 @@
 "use client";
 import { useState } from 'react';
 import Link from 'next/link';
+import SaveHeart from '@/components/SaveHeart';
 import {
   ArrowUpRight,
   MapPin,
@@ -71,7 +72,7 @@ export default function ListingCard({
 
   return (
     <article
-      className={`listing-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${
+      className={`listing-card relative transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${
         highlighted ? 'ring-2 ring-[#0B7268] border-[#0B7268]' : ''
       }`}
       onMouseEnter={() => onHover?.(item)}
@@ -123,6 +124,8 @@ export default function ListingCard({
           <ArrowUpRight size={18} />
         </span>
       </Link>
+
+      <SaveHeart kind={kind === 'products' ? 'product' : kind === 'services' ? 'service' : 'retailer'} id={item.id} name={item.name} />
 
       <div className="listing-details">
         <div className="listing-meta">

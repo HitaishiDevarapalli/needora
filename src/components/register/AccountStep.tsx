@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { Check, Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
 import type { UnifiedUserSession } from '@/lib/rbac';
@@ -8,7 +8,7 @@ import { getPasswordRequirements, getPasswordStrength, isStrongPassword, PASSWOR
 import { isMobile, mobileDigits } from '@/lib/phone';
 import { isValidPersonName } from '@/lib/trValidation';
 import { PhoneField, Problem, StepActions, StepTitle, TextField } from './RegisterKit';
-import VerifyMobile, { mobileCodesAvailable, otpRequest } from './VerifyMobile';
+import VerifyMobile, { otpRequest } from './VerifyMobile';
 
 export type AccountValues = { name: string; email: string; phone: string };
 export type AccountErrors = Partial<Record<keyof AccountValues, string>>;
@@ -29,8 +29,7 @@ export default function AccountStep({ signedIn, values, errors, problem, returnT
   const [exists, setExists] = useState(false);
   const [codeSent, setCodeSent] = useState(false);
   const [verified, setVerified] = useState('');
-  const [codes, setCodes] = useState(false);
-  useEffect(() => { void mobileCodesAvailable().then(setCodes); }, []);
+  const [shownCode, setShownCode] = useState('');
 
   const phone = mobileDigits(values.phone);
   const met = getPasswordRequirements(password);
@@ -77,8 +76,9 @@ export default function AccountStep({ signedIn, values, errors, problem, returnT
         window.dispatchEvent(new Event('needora_auth_update'));
         onSession(entered.data.session);
       }
-      if (codes && verified !== phone) {
-        await otpRequest({ action: 'send', purpose: 'confirm', phone });
+      if (verified !== phone) {
+        const sent = await otpRequest({ action: 'send', purpose: 'confirm', phone });
+        setShownCode(sent.screenCode || '');
         setCodeSent(true);
         return;
       }
@@ -97,6 +97,7 @@ export default function AccountStep({ signedIn, values, errors, problem, returnT
         <VerifyMobile
           phone={phone}
           purpose="confirm"
+          shownCode={shownCode}
           onVerified={() => { setVerified(phone); setCodeSent(false); onDone(); }}
           onChangeNumber={() => setCodeSent(false)}
         />
@@ -136,11 +137,11 @@ export default function AccountStep({ signedIn, values, errors, problem, returnT
           <TextField label="Confirm password" icon={Lock} type={show ? 'text' : 'password'} required maxLength={128} autoComplete="new-password" placeholder="Type it again" value={again} onChange={(e) => { setOwn({}); setAgain(e.target.value); }} error={own.again} />
         </>
       )}
-      <PhoneField value={values.phone} onChange={(digits) => set({ phone: digits })} verified={Boolean(verified) && verified === phone} hint={codes && verified !== phone ? 'We’ll send a code to this number.' : 'Customers will call this number.'} error={own.phone || errors.phone} />
+      <PhoneField value={values.phone} onChange={(digits) => set({ phone: digits })} verified={Boolean(verified) && verified === phone} hint={verified !== phone ? 'You will confirm this number with a code.' : 'Customers will call this number.'} error={own.phone || errors.phone} />
       {exists && <Problem>This email already has a Needora account. <Link href={signIn} className="underline">Sign in to continue</Link></Problem>}
       <Problem>{failure}</Problem>
       {!signedIn && <p className="text-[13px] text-[#546C68]">By continuing, you agree to our <Link href="/terms" className="font-semibold text-[#0B7268] underline">Terms</Link> and <Link href="/privacy" className="font-semibold text-[#0B7268] underline">Privacy Policy</Link>.</p>}
-      <StepActions busy={busy}>Continue</StepActions>
+      <StepActions busy={busy}>{verified === phone && phone ? 'Continue' : 'Send code'}</StepActions>
     </form>
   );
 }

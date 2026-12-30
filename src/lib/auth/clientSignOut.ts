@@ -1,5 +1,6 @@
 'use client';
 
+import { turnPushOff } from '@/components/app/push';
 import { clearCachedAccount } from '@/lib/storage';
 import { getSupabaseBrowserClient } from '@/lib/supabase/browser';
 
@@ -8,6 +9,7 @@ import { getSupabaseBrowserClient } from '@/lib/supabase/browser';
  * then navigates cleanly to the requested path.
  */
 export async function performClientSignOut(redirectTo = '/login'): Promise<void> {
+  await turnPushOff().catch(() => null);
   try {
     await fetch('/api/auth/session', { method: 'DELETE' });
   } catch {

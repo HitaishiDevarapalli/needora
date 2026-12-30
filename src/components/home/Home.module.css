@@ -218,3 +218,11 @@
   .merchant ul { gap: 14px 18px; }
 }
 @media (max-width: 420px) { .merchant ul { grid-template-columns: 1fr; } }
+
+/* The title that types itself. */
+.hero .typed { display: grid; width: 100%; }
+.typed > span:not(:first-child) { grid-area: 1 / 1; }
+.typedSpace { visibility: hidden; }
+.caret { display: inline-block; width: 3px; height: .9em; margin-left: 5px; vertical-align: -.1em; background: #0B7268; animation: caret 1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .caret { display: none; } }

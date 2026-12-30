@@ -1,4 +1,5 @@
-import { NextResponse } from 'next/server';
+import { after, NextResponse } from 'next/server';
+import { deliverPushes } from '@/lib/push';
 import { randomUUID } from 'crypto';
 import { PATCH as updateOrder } from '@/app/api/orders/route';
 import { z } from 'zod';
@@ -11,6 +12,7 @@ import { tellPartner } from '@/lib/supabase/partnerReview';
 const NO_DOCUMENT = 'There’s no KYC document on file. Ask the partner to upload one before approving.';
 
 export async function POST(request: Request) {
+  after(deliverPushes);
   const session = await getServerAdminSession();
   if (!session) return NextResponse.json({ error: 'Admin sign-in required.' }, { status: 401 });
   const database = getSupabaseServiceClient();
@@ -143,20 +145,28 @@ export async function POST(request: Request) {
           is_active: ['approved', 'published'].includes(String(payload.publicationStatus || 'published')),
         });
         break;
-      case 'create_event':
+      case 'create_event': {
+        const price = Number(payload.price || 0);
+        if (!Number.isFinite(price) || price < 0 || price > 100000) return NextResponse.json({ error: 'Enter an entry fee between ₹0 and ₹1,00,000.' }, { status: 400 });
         result = await database.from('events').insert({
           title: payload.title, slug: String(payload.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + randomUUID().slice(0, 8),
           description: payload.description || '', city: payload.city, venue: payload.venue,
           starts_at: payload.startDate, ends_at: payload.endDate || null, banner_url: payload.bannerUrl || null,
           category: payload.category || 'Community', is_published: payload.status === 'published',
+          ...(price ? { price_inr: price } : {}),
         }).select().single();
         break;
+      }
       case 'toggle_event_status':
         result = await update('events', { is_published: payload.status === 'published' });
         break;
-      case 'delete_event':
+      case 'delete_event': {
+        // Before the registration table exists there is nothing to protect.
+        const signUps = await database.from('event_registrations').select('id', { count: 'exact' }).eq('event_id', targetId!).limit(1);
+        if (signUps.data?.length) return NextResponse.json({ error: 'People have registered for this event. Unpublish it instead, so their details and payments are kept.' }, { status: 409 });
         result = await database.from('events').delete().eq('id', targetId!).select().single();
         break;
+      }
       case 'moderate_kyc': {
         const approved = payload.reviewStatus === 'verified' || payload.reviewStatus === 'approved';
         const rejected = payload.reviewStatus === 'rejected';

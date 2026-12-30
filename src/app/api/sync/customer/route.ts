@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { SERVICE_TIME_SLOTS } from '@/lib/trValidation';
-import { NextRequest, NextResponse } from 'next/server';
+import { after, NextRequest, NextResponse } from 'next/server';
+import { deliverPushes } from '@/lib/push';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import {accountTransaction} from '@/lib/supabase/transactions';
@@ -22,6 +23,7 @@ function bookingProblem(issue?: z.core.$ZodIssue) {
 }
 
 export async function POST(req: NextRequest) {
+  after(deliverPushes);
   let body: { action?: string; payload?: Record<string, unknown> } = {};
   try {
     body = await req.json();

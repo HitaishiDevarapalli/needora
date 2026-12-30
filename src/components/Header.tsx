@@ -1,4 +1,5 @@
 "use client";
+import { turnPushOff } from '@/components/app/push';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -221,6 +222,7 @@ export default function Header({
   };
 
   const logout = async () => {
+    await turnPushOff().catch(() => null);
     const response = await fetch('/api/auth/session', { method: 'DELETE' });
     if (!response.ok) return;
     await getSupabaseBrowserClient()?.auth.signOut();

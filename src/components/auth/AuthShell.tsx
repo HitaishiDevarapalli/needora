@@ -1,7 +1,30 @@
-"use client";
 import Link from 'next/link';
-import { ArrowLeft, ArrowUpRight, MapPin, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import NeedoraLogo from '@/components/NeedoraLogo';
-export default function AuthShell({children,admin=false,fullBleed=false}:{children:React.ReactNode;admin?:boolean;fullBleed?:boolean}) {
- return <main className={`auth-page${fullBleed?' auth-fullbleed':''}`}><section className="auth-story"><div className="auth-story-content"><span className="eyebrow">{admin?'NEEDORA WORKSPACE':'YOUR NEIGHBOURHOOD, CONNECTED'}</span><h2>{admin?<>A little more local.<br/>A lot more possibility.</>:<>Good things.<br/>Great people.<br/><em>Closer to you.</em></>}</h2><p>{admin?'A considered workspace for the people building a better local marketplace.':'Discover the stores you’ll love and the people you can count on. All in your neighbourhood.'}</p><div className="auth-story-footer mt-6"><ShieldCheck size={16}/> One secure account. Every local possibility.</div></div><div className="auth-orbit" aria-hidden="true"/></section><section className="auth-form-side"><div className="auth-mobile-brand"><Link href="/"><NeedoraLogo/></Link></div><Link href="/" className="auth-back"><ArrowLeft size={16}/> Back to Needora</Link><div className="auth-form-content">{children}</div><div className="auth-bottom"><span><ShieldCheck size={14}/> Securely connected</span><Link href="/profile/help">Need help? <ArrowUpRight size={13}/></Link></div></section></main>;
+
+/** One white page with one card, over a faint street map whose routes draw themselves. */
+export default function AuthShell({ children }: { children: React.ReactNode }) {
+  return (
+    <main className="auth-page auth-fullbleed">
+      <svg className="auth-map" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g className="auth-streets">
+          <path d="M-20 170H420L560 60V-20M-20 420H360L470 520V920M-20 700H300L380 780V920M150 -20V920M320 -20V560L240 660V920M1460 150H1110L980 40V-20M1460 380H1090L960 500V920M1460 640H1160L1060 740V920M1290 -20V920M1130 -20V300L1210 380V920" />
+        </g>
+        <path className="auth-route" pathLength="1" d="M150 780V420H320V170" />
+        <path className="auth-route auth-route-2" pathLength="1" d="M1290 150V380H1210V640H1290V760" />
+        {[[320, 170], [1290, 760]].map(([x, y], i) => (
+          <g key={x} className={`auth-pin auth-pin-${i + 1}`} transform={`translate(${x} ${y})`}>
+            <circle r="22" className="auth-ping" />
+            <path d="M0 0C-5 -9 -15 -16 -15 -27A15 15 0 1 1 15 -27C15 -16 5 -9 0 0Z" /><circle cy="-27" r="5.5" fill="#fff" />
+          </g>
+        ))}
+        <circle cx="150" cy="780" r="7" className="auth-dot" /><circle cx="1290" cy="150" r="7" className="auth-dot" />
+      </svg>
+      <section className="auth-form-side">
+        <div className="auth-mobile-brand"><Link href="/" aria-label="Needora home"><NeedoraLogo /></Link></div>
+        <Link href="/" className="auth-back"><ArrowLeft size={17} /> Back to Needora</Link>
+        <div className="auth-form-content">{children}</div>
+      </section>
+    </main>
+  );
 }

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import styles from '@/components/Storefront.module.css';
 import AppointmentForm from '@/components/AppointmentForm';
 import { loadPublicListing } from '@/lib/supabase/publicCatalog';
 
@@ -55,7 +56,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   };
 
   return (
-    <div className="premium-site min-h-screen text-[#062B2A] flex flex-col">
+    <div className="premium-site min-h-screen bg-white flex flex-col">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -63,7 +64,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         }}
       />
       <Header />
-      <main className="flex-1 px-4 py-10">
+      <main className={styles.main}>
         <AppointmentForm
           serviceId={service.id}
           initialService={service}

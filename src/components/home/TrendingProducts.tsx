@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { MessageCircle, Package, Send } from 'lucide-react';
+import SaveHeart from '@/components/SaveHeart';
 import { whatsappHref } from './hooks';
 import type { EnquiryTarget } from './EnquiryDialog';
 import styles from './Home.module.css';
@@ -33,6 +34,7 @@ export default function TrendingProducts({ products, onEnquire }: { products: Re
                 {off > 0 && <span className={styles.off}>{off}% off</span>}
                 {p.sample && <span className={styles.sample}>Sample</span>}
               </Link>
+              {!p.sample && <SaveHeart kind="product" id={p.id} name={p.name} />}
               <h3><Link href={href}>{p.name}</Link></h3>
               <p className={styles.productShop}>{p.shopName}</p>
               <p className={styles.price}>

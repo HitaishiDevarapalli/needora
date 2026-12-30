@@ -21,6 +21,8 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import GoogleMapsView, { type MapMarkerItem } from '@/components/maps/GoogleMapsView';
 import { DISCOVERY_CATEGORIES } from '@/lib/catalog/taxonomy';
+import { sameCategory, subcategoriesOf } from '@/lib/catalog/subcategories';
+import SubcategoryRow from './SubcategoryRow';
 import ListingCard, { ListingKind } from './ListingCard';
 import { useMarketplace } from './useMarketplace';
 
@@ -38,11 +40,13 @@ const titles = {
 export default function MarketplaceDirectory({
   kind = 'all',
   categoryName = 'all',
+  subcategory = '',
   title,
   initialGoldBadgeOnly = false,
 }: {
   kind?: Kind;
   categoryName?: string;
+  subcategory?: string;
   title?: string;
   initialGoldBadgeOnly?: boolean;
 }) {
@@ -50,6 +54,7 @@ export default function MarketplaceDirectory({
   const [query, setQuery] = useState('');
   const [city, setCity] = useState('');
   const [category, setCategory] = useState(categoryName === 'all' ? '' : categoryName);
+  const [type, setType] = useState(subcategory);
   const [goldBadgeOnly, setGoldBadgeOnly] = useState(initialGoldBadgeOnly);
   const [maxPriceFilter, setMaxPriceFilter] = useState('');
   const [sort, setSort] = useState('recommended');
@@ -156,10 +161,11 @@ export default function MarketplaceDirectory({
     setQuery(params.get('q') || '');
     setCity(params.get('city') || '');
     setCategory(params.get('category') || (categoryName === 'all' ? '' : categoryName));
+    setType(params.get('type') || subcategory);
     if (params.get('gold') === '1' || params.get('verified') === '1') {
       setGoldBadgeOnly(true);
     }
-  }, [categoryName]);
+  }, [categoryName, subcategory]);
 
   const toggleGoldBadge = () => {
     setGoldBadgeOnly((prev) => {
@@ -174,25 +180,40 @@ export default function MarketplaceDirectory({
     });
   };
 
+  const chosenName = data.categories.find((row) => row.slug === category)?.name || category;
+  const types = useMemo(() => subcategoriesOf(chosenName), [chosenName]);
+  const chosenType = types.find((row) => row.slug === type);
+  const chooseCategory = (name: string) => {
+    setCategory(name);
+    setType('');
+  };
+  const chooseType = (slug: string) => {
+    setType(slug);
+    const url = new URL(window.location.href);
+    if (slug) url.searchParams.set('type', slug);
+    else url.searchParams.delete('type');
+    window.history.replaceState(null, '', url);
+  };
+
   const rows = useMemo(() => {
     const list = (['shops', 'products', 'services'] as const)
       .filter((type) => active === 'all' || type === active)
       .flatMap((type) => data[type].map((item) => ({ kind: type, item })));
 
     const filtered = list.filter(({ item }) => {
-      const text = [item.name, item.description, item.category, item.shopName, item.providerName]
+      const text = [item.name, item.description, item.category, item.shopName, item.providerName, ...(item.skills || [])]
         .join(' ')
         .toLowerCase();
       const location = String(item.city || item.shopCity || '').toLowerCase();
-      const selectedCategory = (data.categories.find((row) => row.slug === category)?.name || category)
-        .trim()
-        .toLowerCase();
+      const selectedCategory = chosenName.trim().toLowerCase();
       const itemCategory = String(item.category || '').trim().toLowerCase();
       const catOk =
         !selectedCategory ||
         itemCategory === selectedCategory ||
         itemCategory.includes(selectedCategory) ||
-        selectedCategory.includes(itemCategory);
+        (itemCategory !== '' && selectedCategory.includes(itemCategory)) ||
+        sameCategory(selectedCategory, itemCategory);
+      const typeOk = !chosenType || chosenType.words.test(text);
       const cityOk = !city || location.includes(city.trim().toLowerCase());
       const goldOk = !goldBadgeOnly || Boolean(item.verified || item.goldBadge);
       const maxBudget = Number(maxPriceFilter);
@@ -205,6 +226,7 @@ export default function MarketplaceDirectory({
         (!query || query.toLowerCase().split(/\s+/).every((word) => text.includes(word))) &&
         cityOk &&
         catOk &&
+        typeOk &&
         goldOk &&
         priceOk
       );
@@ -221,7 +243,7 @@ export default function MarketplaceDirectory({
       );
     }
     return filtered;
-  }, [data, active, query, city, category, goldBadgeOnly, maxPriceFilter, sort]);
+  }, [data, active, query, city, chosenName, chosenType, goldBadgeOnly, maxPriceFilter, sort]);
 
   const goldVerifiedCount = useMemo(() => {
     const list = (['shops', 'products', 'services'] as const)
@@ -316,7 +338,7 @@ export default function MarketplaceDirectory({
       <main className="directory-page">
         <div className="premium-container">
           <nav className="directory-breadcrumb">
-            <Link href="/" className="font-semibold text-[#0C2422] hover:text-[#0B7268] hover:underline">← Back to Storefront</Link>
+            <Link href="/" className="font-semibold text-[#0C2422] hover:text-[#0B7268] hover:underline">← Home</Link>
             <ArrowRight size={11} />
             <span>{kind === 'all' ? 'Discover' : kind}</span>
           </nav>
@@ -341,6 +363,8 @@ export default function MarketplaceDirectory({
               </small>
             </span>
           </div>
+
+          {types.length > 0 && categoryName !== 'all' && <SubcategoryRow items={types} value={chosenType?.slug || ''} onChange={chooseType} />}
 
           <div ref={searchBoxRef} className="directory-search-wrap">
             <form className="directory-search" onSubmit={submit}>
@@ -427,7 +451,7 @@ export default function MarketplaceDirectory({
           {kind !== 'all' && visibleCategories.length > 0 && (
             <div className="directory-chips" role="group" aria-label="Choose a category">
               {[{ id: 'every', name: '' }, ...shownCategories].map((item) => (
-                <button key={item.id} type="button" aria-pressed={category.toLowerCase() === item.name.toLowerCase()} onClick={() => setCategory(item.name)}>
+                <button key={item.id} type="button" aria-pressed={category.toLowerCase() === item.name.toLowerCase()} onClick={() => chooseCategory(item.name)}>
                   {item.name || 'All'}
                 </button>
               ))}
@@ -439,6 +463,8 @@ export default function MarketplaceDirectory({
             </div>
           )}
 
+          {types.length > 0 && categoryName === 'all' && <SubcategoryRow items={types} value={chosenType?.slug || ''} onChange={chooseType} />}
+
           {kind === 'all' && (
             <div className="editorial-tabs directory-tabs" role="tablist" aria-label="Listing types">
               {(['all', 'shops', 'products', 'services'] as const).map((type) => (
@@ -449,7 +475,6 @@ export default function MarketplaceDirectory({
                   className={active === type ? 'active' : ''}
                   onClick={() => {
                     setActive(type);
-                    setCategory('');
                   }}
                 >
                   {type === 'all' ? 'Everything local' : type[0].toUpperCase() + type.slice(1)}
@@ -565,7 +590,7 @@ export default function MarketplaceDirectory({
               </label>
               <label>
                 Category
-                <select value={category} onChange={(event) => setCategory(event.target.value)}>
+                <select value={category} onChange={(event) => chooseCategory(event.target.value)}>
                   <option value="">All categories</option>
                   {visibleCategories.map((value) => (
                     <option key={value.id} value={value.name}>
@@ -621,7 +646,7 @@ export default function MarketplaceDirectory({
                   onClick={() => {
                     setQuery('');
                     setCity('');
-                    setCategory('');
+                    chooseCategory('');
                     setMaxPriceFilter('');
                     setGoldBadgeOnly(false);
                   }}
@@ -753,7 +778,7 @@ export default function MarketplaceDirectory({
                     onClick={() => {
                       setQuery('');
                       setCity('');
-                      setCategory('');
+                      chooseCategory('');
                       setGoldBadgeOnly(false);
                       setActive(kind);
                     }}

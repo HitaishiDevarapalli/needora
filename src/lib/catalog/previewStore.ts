@@ -400,7 +400,7 @@ export function getPreviewSaved() {
 
 export function mutatePreviewSaved(
   action: 'save' | 'follow',
-  entityType: 'retailer' | 'post' | 'reel' | 'product' | 'service',
+  entityType: 'retailer' | 'provider' | 'post' | 'reel' | 'product' | 'service',
   entityId: string,
   value: boolean
 ) {
@@ -412,7 +412,7 @@ export function mutatePreviewSaved(
         ? saved.products
         : entityType === 'service'
           ? saved.services
-          : entityType === 'retailer'
+          : entityType === 'retailer' || entityType === 'provider'
             ? saved.businesses
             : saved.posts;
   const idx = bucket.indexOf(entityId);

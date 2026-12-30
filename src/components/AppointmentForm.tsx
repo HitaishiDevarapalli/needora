@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Compass, Loader2, MapPin } from 'lucide-react';
+import { Clock, Compass, Heart, Loader2, MapPin, MessageSquare } from 'lucide-react';
+import { useSaved } from '@/hooks/useSaved';
+import styles from '@/components/Storefront.module.css';
 import BookingModal from '@/components/BookingModal';
 import ListingReviews from '@/components/ListingReviews';
 import PlacesAutocompleteInput from '@/components/maps/PlacesAutocompleteInput';
@@ -19,6 +21,7 @@ export default function AppointmentForm({
 }) {
   const [service, setService] = useState<Record<string, any> | null>(initialService || null);
   const [provider, setProvider] = useState<Record<string, any> | null>(initialProvider || null);
+  const [saved, toggleSaved] = useSaved('service', serviceId);
   const [error, setError] = useState('');
   const [signedOut, setSignedOut] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -208,51 +211,39 @@ export default function AppointmentForm({
   };
 
   return (
-    <section className="nd-3d-surface mx-auto max-w-3xl rounded-3xl p-6 sm:p-8 text-[#062B2A]">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <Link href="/services" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#062B2A] hover:text-[#062B2A]">
-          <ArrowLeft className="w-3.5 h-3.5" /> Back to All Services
-        </Link>
-        {provider?.id && (
-          <Link href="/shops" className="text-xs font-semibold text-[#0B7268] hover:underline">
-            Explore Stores
-          </Link>
-        )}
+    <>
+      <nav className={styles.crumbs} aria-label="Breadcrumb">
+        <Link href="/">Home</Link><span aria-hidden="true">/</span>
+        <Link href="/services">Services</Link><span aria-hidden="true">/</span>
+        <span aria-current="page">{service?.service_name || 'Book a service'}</span>
+      </nav>
+      <div className={styles.top} style={{ alignItems: 'start' }}>
+      <div>
+      {service?.image_url && <img src={service.image_url} alt="" className={`${styles.photo} mb-7`} />}
+      <h1>{service?.service_name || 'Book a service'}</h1>
+      {loading && <p role="status" className={styles.kind}>Loading service…</p>}
+      {provider && <p className={styles.kind}>{[provider.provider_name, provider.city].filter(Boolean).join(' · ')}</p>}
+      {service?.price_inr > 0 && (
+        <p className={styles.bigPrice}>₹{Number(service?.price_inr).toLocaleString('en-IN')} <span className="text-base font-medium text-[#546C68]">inspection fee, paid to the provider</span></p>
+      )}
+      {service?.description && <p className={`${styles.text} mt-5`}>{service.description}</p>}
+      {provider && (
+        <>
+          <ul className={styles.facts}>
+            {provider.working_hours && <li><Clock aria-hidden="true" />{provider.working_hours}</li>}
+            {provider.service_localities?.length > 0 && <li><MapPin aria-hidden="true" />{provider.service_localities.join(', ')}</li>}
+          </ul>
+          <div className={styles.actions}>
+            <button type="button" onClick={() => setEnquiry(true)} className={styles.btn}><MessageSquare aria-hidden="true" /> Ask a question</button>
+            <button type="button" aria-pressed={saved} onClick={() => void toggleSaved()} className={styles.btn}><Heart aria-hidden="true" fill={saved ? 'currentColor' : 'none'} /> {saved ? 'Saved' : 'Save'}</button>
+          </div>
+        </>
+      )}
+      <p className="mt-6 border-t border-[#E6EEEB] pt-5 text-sm leading-6 text-[#546C68]">{MANDATORY_INSPECTION_DISCLOSURE}</p>
       </div>
-      <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#062B2A]">{service?.service_name || 'Book a service visit'}</h1>
-      {loading && <p role="status" className="mt-4 text-xs text-[#546C68]">Loading service…</p>}
-      {provider && (
-        <p className="mt-2 text-sm font-medium text-[#546C68]">
-          {provider.provider_name} · {provider.city || 'Nidamanuru'}
-        </p>
-      )}
-      {service && (
-        <p className="mt-2 font-semibold text-[#0B7268]">
-          Inspection fee ₹{service.price_inr}. Pay the provider directly (₹0 Needora fee).
-        </p>
-      )}
-      {service?.description && <p className="mt-4 text-sm leading-7 text-[#062B2A]">{service.description}</p>}
-      {provider && (
-        <div className="mt-4 space-y-2 rounded-2xl border border-[#062B2A]/20 bg-[#F5F8F6]/60 p-4 backdrop-blur-md">
-          <p className="text-sm font-semibold text-[#062B2A]">{provider.working_hours}</p>
-          <p className="text-sm text-[#546C68] flex items-center gap-1.5">
-            <MapPin className="w-4 h-4 text-[#0B7268] shrink-0" />
-            <span>{provider.service_localities?.join(', ')}</span>
-          </p>
-          <button
-            type="button"
-            onClick={() => setEnquiry(true)}
-            className="mt-2 rounded-xl border border-[#062B2A]/20 bg-[#F5F8F6] px-4 py-2 text-xs font-semibold text-[#062B2A] hover:bg-[#E3F1EC]/60 cursor-pointer transition"
-          >
-            Ask the provider a question
-          </button>
-        </div>
-      )}
 
-      <p className="my-5 rounded-xl border border-[#0B7268]/35 bg-[#F5F8F6] p-3.5 text-xs font-medium text-[#062B2A]">
-        {MANDATORY_INSPECTION_DISCLOSURE}
-      </p>
-
+      <div>
+      <h2 className="mb-5 text-2xl font-bold tracking-tight">Book a visit</h2>
       {error && !service && (
         <p role="alert" className="mb-4 rounded-xl border border-[#FCA5A5] bg-[#FEF2F2] p-3.5 text-sm font-semibold text-[#991B1B]">
           {error}
@@ -269,7 +260,7 @@ export default function AppointmentForm({
       ) : (
         service && (
           <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
-            <label className="text-xs font-semibold text-[#062B2A]">
+            <label className="text-sm font-semibold text-[#062B2A]">
               Contact name
               <input
                 required
@@ -277,10 +268,10 @@ export default function AppointmentForm({
                 autoComplete="name"
                 value={form.customer_name}
                 onChange={(event) => setForm((previous) => ({ ...previous, customer_name: event.target.value }))}
-                className="mt-1 block w-full rounded-xl border border-[#062B2A]/20 bg-white/80 px-3 py-2.5 text-sm text-[#062B2A] outline-none focus:border-[#0B7268]"
+                className="mt-1 block w-full rounded-xl border border-[#062B2A]/20 bg-white px-3 py-3 text-base text-[#062B2A] outline-none focus:border-[#0B7268]"
               />
             </label>
-            <label className="text-xs font-semibold text-[#062B2A]">
+            <label className="text-sm font-semibold text-[#062B2A]">
               Contact phone
               <input
                 required
@@ -293,13 +284,13 @@ export default function AppointmentForm({
                 placeholder="e.g. 9876543210"
                 value={form.customer_phone}
                 onChange={(event) => setForm((previous) => ({ ...previous, customer_phone: event.target.value.replace(/[^\d+\s\-()]/g, '') }))}
-                className="mt-1 block w-full rounded-xl border border-[#062B2A]/20 bg-white/80 px-3 py-2.5 text-sm text-[#062B2A] outline-none focus:border-[#0B7268]"
+                className="mt-1 block w-full rounded-xl border border-[#062B2A]/20 bg-white px-3 py-3 text-base text-[#062B2A] outline-none focus:border-[#0B7268]"
               />
             </label>
 
             <div className="sm:col-span-2 space-y-1.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#062B2A]">Service address (OpenStreetMap Search or GPS)</span>
+                <span className="text-xs font-semibold text-[#062B2A]">Service address</span>
                 <button
                   type="button"
                   onClick={detectGpsAddress}
@@ -307,7 +298,7 @@ export default function AppointmentForm({
                   className="inline-flex items-center gap-1 rounded-lg border border-[#062B2A]/20 bg-[#F5F8F6] px-2.5 py-1 text-[11px] font-semibold text-[#062B2A] hover:bg-[#E3F1EC]/60 cursor-pointer"
                 >
                   {detectingLoc ? <Loader2 className="w-3 h-3 animate-spin" /> : <Compass className="w-3 h-3" />}
-                  <span>{detectingLoc ? 'Detecting…' : 'Use GPS Location'}</span>
+                  <span>{detectingLoc ? 'Detecting…' : 'Use my location'}</span>
                 </button>
               </div>
                 {savedAddresses.length > 0 && (
@@ -353,7 +344,7 @@ export default function AppointmentForm({
               />
             </div>
 
-            <label className="text-xs font-semibold text-[#062B2A]">
+            <label className="text-sm font-semibold text-[#062B2A]">
               Date
               <input
                 required
@@ -361,17 +352,17 @@ export default function AppointmentForm({
                 type="date"
                 value={form.appointment_date}
                 onChange={(event) => setForm((previous) => ({ ...previous, appointment_date: event.target.value }))}
-                className="mt-1 block w-full rounded-xl border border-[#062B2A]/20 bg-white/80 px-3 py-2.5 text-sm text-[#062B2A] outline-none focus:border-[#0B7268]"
+                className="mt-1 block w-full rounded-xl border border-[#062B2A]/20 bg-white px-3 py-3 text-base text-[#062B2A] outline-none focus:border-[#0B7268]"
               />
             </label>
 
-            <label className="text-xs font-semibold text-[#062B2A]">
+            <label className="text-sm font-semibold text-[#062B2A]">
               Arrival window
               <select
                 disabled={slotLoading}
                 value={form.time_slot}
                 onChange={(event) => setForm((previous) => ({ ...previous, time_slot: event.target.value }))}
-                className="mt-1 block w-full rounded-xl border border-[#062B2A]/20 bg-white/80 px-3 py-2.5 text-sm text-[#062B2A] outline-none focus:border-[#0B7268]"
+                className="mt-1 block w-full rounded-xl border border-[#062B2A]/20 bg-white px-3 py-3 text-base text-[#062B2A] outline-none focus:border-[#0B7268]"
               >
                 {!form.time_slot && <option value="">No arrival window selected</option>}
                 {(form.appointment_date ? slots : SERVICE_TIME_SLOTS.map((slot) => ({ ...slot, available: true }))).map(
@@ -385,7 +376,7 @@ export default function AppointmentForm({
               </select>
             </label>
 
-            <label className="sm:col-span-2 text-xs font-semibold text-[#062B2A]">
+            <label className="sm:col-span-2 text-sm font-semibold text-[#062B2A]">
               Notes
               <textarea
                 rows={2}
@@ -412,15 +403,16 @@ export default function AppointmentForm({
 
             <button
               disabled={busy || slotLoading || !form.time_slot || !form.service_address.trim()}
-              className="sm:col-span-2 nd-3d-btn rounded-xl px-5 py-3 text-sm font-bold disabled:opacity-50 cursor-pointer transition"
+              className="sm:col-span-2 min-h-[48px] rounded-[10px] bg-[#0B7268] px-5 text-base font-semibold text-white hover:bg-[#095A54] disabled:opacity-50 cursor-pointer"
             >
-              {busy ? 'Requesting…' : 'Request appointment (₹0 Booking Fee)'}
+              {busy ? 'Requesting…' : 'Request visit'}
             </button>
           </form>
         )
       )}
 
-      <p className="mt-4 text-xs text-[#546C68]">Enter or search your address above. Sharing device GPS location is optional.</p>
+      </div>
+      </div>
       {provider && (
         <>
           <BookingModal
@@ -430,12 +422,9 @@ export default function AppointmentForm({
             businessName={provider.provider_name}
             serviceName={service?.service_name}
           />
-          <ListingReviews kind="provider" entityId={provider.id} />
+          <section className={`${styles.section} mt-11 border-t`}><ListingReviews kind="provider" entityId={provider.id} /></section>
         </>
       )}
-      <Link className="mt-5 inline-block text-xs font-semibold text-[#0B7268] underline" href="/services">
-        Browse services
-      </Link>
-    </section>
+    </>
   );
 }

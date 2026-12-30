@@ -2,16 +2,26 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
+import { isPushService, pushKeys } from '@/lib/push';
 
 export const dynamic = 'force-dynamic';
 
 const subscriptionSchema = z.object({
-  endpoint: z.string().trim().regex(/^https:\/\/[^\s/$.?#].[^\s]*$/i, 'Provide a valid HTTPS push endpoint.').max(2000),
+  endpoint: z.string().trim().regex(/^https:\/\/[^\s/$.?#].[^\s]*$/i, 'Provide a valid HTTPS push endpoint.').max(2000).refine(isPushService, 'This browser is not supported.'),
   keys: z.object({
     p256dh: z.string().min(20).max(500),
     auth: z.string().min(10).max(500),
   }),
 });
+
+/** The public half of the website's keys, which a browser needs to subscribe. */
+export async function GET() {
+  try {
+    return NextResponse.json({ publicKey: (await pushKeys()).publicKey });
+  } catch {
+    return NextResponse.json({ error: 'Notifications are not ready yet. Please try again later.' }, { status: 503 });
+  }
+}
 
 export async function POST(request: NextRequest) {
   const session = await getServerUnifiedSession();

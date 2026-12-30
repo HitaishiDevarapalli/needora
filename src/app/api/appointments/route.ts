@@ -1,4 +1,5 @@
-import { NextResponse } from 'next/server';
+import { after, NextResponse } from 'next/server';
+import { deliverPushes } from '@/lib/push';
 import { z } from 'zod';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
@@ -21,6 +22,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  after(deliverPushes);
   const database = getSupabaseServiceClient();
   if (!database) {
     if (!previewCatalogAllowed()) return directoryUnavailable();
@@ -40,6 +42,7 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  after(deliverPushes);
   const parsed=z.object({id:z.string().uuid(),action:z.enum(['cancel','reschedule']).default('cancel'),date:z.string().optional(),slot:z.string().optional(),note:z.string().max(1000).optional()}).safeParse(await request.json().catch(()=>null));
   if(!parsed.success)return NextResponse.json({error:'Select an appointment and valid action.'},{status:400});
   const database = getSupabaseServiceClient();

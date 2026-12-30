@@ -33,5 +33,5 @@ export default async function SubcategoryPage({
       .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
       .join(' ');
 
-  return <BusinessSearch categoryName={resolvedCat.name} title={subTitle} />;
+  return <BusinessSearch categoryName={resolvedCat.name} subcategory={subslug.toLowerCase()} title={subTitle} />;
 }

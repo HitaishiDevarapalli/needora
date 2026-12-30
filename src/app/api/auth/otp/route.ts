@@ -1,16 +1,22 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { POST as establishSession } from '../session/route';
 import { createSupabaseAuthClient, getSupabaseServiceClient } from '@/lib/supabase/server';
 import { readSessionTokens, saveSupabaseSession } from '@/lib/supabase/session';
+import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { isMobile, mobileDigits } from '@/lib/phone';
 
 export const dynamic = 'force-dynamic';
 
 let known: { enabled: boolean; until: number } | null = null;
 
-/** Whether text messages are switched on in Supabase. Until then the site offers email only. */
+/**
+ * Whether text messages really reach people. Supabase says "on" as soon as phone sign-in is ticked, even with
+ * no working SMS company behind it, so SMS_READY=1 is set by hand once a real code has arrived.
+ */
 async function phoneEnabled(): Promise<boolean> {
+  if (process.env.SMS_READY !== '1') return false;
   if (known && known.until > Date.now()) return known.enabled;
   const url = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').trim();
   const key = (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '').trim();
@@ -25,6 +31,18 @@ async function phoneEnabled(): Promise<boolean> {
     return false;
   }
 }
+
+/**
+ * Until texts work, registration shows its code on the screen. It proves nothing about the number, so it is
+ * never accepted for signing in, and the number is not saved as verified.
+ */
+function screenCode(userId: string, phone: string, slot: number) {
+  const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!secret) throw new Error('Not configured.');
+  const digest = createHmac('sha256', secret).update(`screen-code|${userId}|${phone}|${slot}`).digest();
+  return String(digest.readUInt32BE(0) % 1_000_000).padStart(6, '0');
+}
+const slotNow = () => Math.floor(Date.now() / 600_000);
 
 export async function GET() {
   return NextResponse.json({ enabled: await phoneEnabled() });
@@ -48,6 +66,14 @@ export async function POST(request: Request) {
   const phone = `+91${parsed.data.phone}`;
   if (action === 'verify' && !code) return fail('Enter the 6-digit code.', 400);
   const auth = createSupabaseAuthClient();
+  if (auth && purpose === 'confirm' && !(await phoneEnabled())) {
+    const session = await getServerUnifiedSession();
+    if (!session) return fail('Your session has ended. Sign in again.', 401);
+    const slot = slotNow();
+    if (action === 'send') return NextResponse.json({ sent: true, screenCode: screenCode(session.userId, phone, slot) });
+    const right = [slot, slot - 1].some((time) => timingSafeEqual(Buffer.from(screenCode(session.userId, phone, time)), Buffer.from(code!)));
+    return right ? NextResponse.json({ verified: false, accepted: true }) : fail('That code is wrong or has expired.', 400);
+  }
   if (!auth || !(await phoneEnabled())) return fail('Mobile sign-in isn’t available right now. Use your email instead.', 503);
 
   try {

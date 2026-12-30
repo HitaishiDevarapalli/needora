@@ -6,7 +6,7 @@ import { spacedMobile } from '@/lib/phone';
 import { CodeInput, Problem } from './RegisterKit';
 
 let asked: Promise<boolean> | null = null;
-/** Whether Needora can send text messages at the moment. */
+/** Whether people can sign in with a texted code at the moment. */
 export function mobileCodesAvailable(): Promise<boolean> {
   asked ??= fetch('/api/auth/otp', { cache: 'no-store' }).then((r) => r.json()).then((body) => Boolean(body.enabled)).catch(() => {
     asked = null;
@@ -27,10 +27,11 @@ export async function otpRequest(body: Record<string, unknown>) {
 }
 
 /** The code has already been sent when this appears. */
-export default function VerifyMobile({ phone, purpose, loginBoard, onVerified, onChangeNumber }: {
-  phone: string; purpose: 'login' | 'confirm'; loginBoard?: string; onVerified: (data: any) => void; onChangeNumber: () => void;
+export default function VerifyMobile({ phone, purpose, loginBoard, shownCode = '', onVerified, onChangeNumber }: {
+  phone: string; shownCode?: string; purpose: 'login' | 'confirm'; loginBoard?: string; onVerified: (data: any) => void; onChangeNumber: () => void;
 }) {
   const [code, setCode] = useState('');
+  const [onScreen, setOnScreen] = useState(shownCode);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   const [wait, setWait] = useState(60);
@@ -67,9 +68,17 @@ export default function VerifyMobile({ phone, purpose, loginBoard, onVerified, o
       onSubmit={(event) => { event.preventDefault(); if (code.length === 6 && !busy) void verify(code); }}
       className="space-y-5 rounded-2xl border border-[#DAE5E1] bg-[#F9FBFA] p-5 text-center"
     >
-      <p className="text-[15px] text-[#546C68]">
-        We sent a code to <strong className="whitespace-nowrap text-[#0C2422]">+91 {spacedMobile(phone)}</strong>
-      </p>
+      {onScreen ? (
+        <div role="status">
+          <p className="text-[15px] text-[#546C68]">Your code for <strong className="whitespace-nowrap text-[#0C2422]">+91 {spacedMobile(phone)}</strong></p>
+          <p className="mt-1 text-[32px] font-bold tracking-[.2em] text-[#0B7268]">{onScreen}</p>
+          <p className="text-[14px] text-[#546C68]">Text messages are not on yet, so your code is shown here. Type it below.</p>
+        </div>
+      ) : (
+        <p className="text-[15px] text-[#546C68]">
+          We sent a code to <strong className="whitespace-nowrap text-[#0C2422]">+91 {spacedMobile(phone)}</strong>
+        </p>
+      )}
       <CodeInput value={code} onChange={enter} />
       <Problem>{problem}</Problem>
       <button type="submit" disabled={busy || code.length < 6} className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#0B7268] px-5 text-[15px] font-bold text-white hover:bg-[#095A54]">
@@ -78,7 +87,8 @@ export default function VerifyMobile({ phone, purpose, loginBoard, onVerified, o
       <div className="flex justify-between text-[14px] font-semibold text-[#0B7268]">
         <button type="button" onClick={onChangeNumber} className="min-h-10">Change number</button>
         <button type="button" disabled={busy || wait > 0} className="min-h-10" onClick={() => void run(async () => {
-          await otpRequest({ action: 'send', purpose, phone });
+          const sent = await otpRequest({ action: 'send', purpose, phone });
+          setOnScreen(sent.screenCode || '');
           setWait(60);
           setCode('');
           tried.current = '';

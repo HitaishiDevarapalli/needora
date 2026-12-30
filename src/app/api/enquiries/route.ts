@@ -1,4 +1,5 @@
-import { NextResponse } from 'next/server';
+import { after, NextResponse } from 'next/server';
+import { deliverPushes } from '@/lib/push';
 import { z } from 'zod';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
@@ -43,6 +44,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  after(deliverPushes);
   const parsed = z.object({
     businessId: z.string().uuid(), requirement: z.string().trim().min(3).max(5000),
     customerName: z.string().trim().min(2).max(100).refine(isValidContactName, 'Enter a contact name using letters.'), customerPhone: z.string().min(8),

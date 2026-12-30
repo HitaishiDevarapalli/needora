@@ -1,17 +1,18 @@
 "use client";
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ListingReviews from '@/components/ListingReviews';
+import { useSaved } from '@/hooks/useSaved';
+import styles from '@/components/Storefront.module.css';
+import { Heart, MapPin, ShoppingBag, Store } from 'lucide-react';
 export default function ProductDetails({initialProduct}:{initialProduct:Record<string,any>}) {
   const [product] = useState<Record<string,any>>(initialProduct);
   const [error, setError] = useState('');
   const [adding,setAdding]=useState(false);
   const [notice, setNotice] = useState('');
-  const[saved,setSaved]=useState(false);
-  useEffect(()=>{fetch('/api/account/saved',{cache:'no-store'}).then(response=>response.ok?response.json():null).then(data=>{if(data)setSaved(data.savedProducts?.includes(initialProduct.id));}).catch(()=>{});},[initialProduct.id]);
-  const toggleSaved=async()=>{try{const response=await fetch('/api/account/saved',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'save',entityType:'product',entityId:product.id,value:!saved})});const data=await response.json();if(response.status===401){window.location.assign('/login?next='+encodeURIComponent(window.location.pathname));return;}if(!response.ok)throw new Error(data.error);setSaved(value=>!value);}catch(error){setError(error instanceof Error?error.message:'Unable to save favourite.');}};
+  const [saved, toggleSaved] = useSaved('product', initialProduct.id);
   const add = async () => {
     if(adding)return;setAdding(true);setError('');
     try { const response = await fetch('/api/cart', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'add', productId: product!.id, quantity: 1 }) }); const data = await response.json(); if(response.status===401){window.location.assign('/login?next='+encodeURIComponent(window.location.pathname));return;}if (!response.ok) throw new Error(data.error || 'Unable to add product.'); setNotice('Added to cart.'); window.dispatchEvent(new Event('needora_cart_update')); }
@@ -21,28 +22,63 @@ export default function ProductDetails({initialProduct}:{initialProduct:Record<s
   const gallery: string[] = Array.isArray(product.images) && product.images.length
     ? product.images.filter(Boolean)
     : product.image ? [product.image] : [];
-  return <div className="premium-site min-h-screen text-[#2C4643] flex flex-col"><Header /><main className="nd-perspective mx-auto max-w-5xl w-full flex-1 px-4 py-10"><div className="flex flex-wrap items-center gap-4 text-xs font-semibold"><Link href="/products" className="text-[#062B2A] hover:text-[#095A54] underline">← Back to All Products</Link>{(product.shopSlug||product.shopId)&&<Link href={'/businesses/'+(product.shopSlug||product.shopId)} className="text-[#095A54] hover:underline">← Back to {product.shopName || 'Store'}</Link>}</div>
-    {error && <p role="alert" className="my-4 rounded-xl border border-blue-300 bg-blue-50 p-3 text-sm text-blue-800">{error}</p>}{notice && <p role="status" className="my-4 rounded-xl border border-[#0B7268]/45 bg-[#F5F8F6] p-3 text-sm text-[#062B2A]">{notice} <Link href="/cart" className="font-bold text-[#095A54] underline ml-1">Open your bag →</Link></p>}
-    {product && <article className="nd-3d-surface mt-6 grid gap-8 rounded-3xl p-6 sm:p-8 md:grid-cols-2">
-      <div className="space-y-3">
-        {(selectedImage || gallery[0]) && <img src={selectedImage || gallery[0]} alt={product.name} className="w-full h-80 rounded-2xl border border-[#062B2A]/16 bg-[#F5F8F6] object-cover" />}
-        {gallery.length > 1 && <div className="flex flex-wrap gap-2">{gallery.map((imgUrl, idx) => <button key={idx} type="button" onClick={() => setSelectedImage(imgUrl)} className={`h-16 w-16 overflow-hidden rounded-xl border-2 cursor-pointer ${(selectedImage || gallery[0]) === imgUrl ? 'border-[#0B7268]' : 'border-[#062B2A]/18'}`}><img src={imgUrl} alt={`${product.name} ${idx + 1}`} className="h-full w-full object-cover" /></button>)}</div>}
-      </div>
-      <div className="space-y-4">
-        <span className="glass-badge inline-block rounded-full px-3 py-1 text-[11px] font-bold">{product.category}</span>
-        <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#062B2A]">{product.name}</h1>
-        <div className="flex items-baseline gap-3"><p className="text-2xl font-bold text-[#062B2A] tabular-nums">₹{Number(product.price).toLocaleString('en-IN')}</p>{product.originalPrice > product.price && <del className="text-sm text-[#546C68] tabular-nums">₹{Number(product.originalPrice).toLocaleString('en-IN')}</del>}</div>
-        <p className="text-sm leading-relaxed text-[#546C68]">{product.description}</p>
-        <div className="rounded-xl border border-[#062B2A]/16 bg-[#FFFFFF] p-3.5 text-xs space-y-1">
-          <div><span className="text-[#546C68]">Sold by: </span><Link href={'/businesses/' + (product.shopSlug||product.shopId)} className="font-bold text-[#062B2A] hover:text-[#095A54] underline">{product.shopName}</Link></div>
-          <p className="text-[#546C68]">{product.shopAddress}, {product.shopCity}</p>
+  const shop = product.shopSlug || product.shopId;
+  const current = selectedImage || gallery[0];
+  const available = product.availabilityStatus === 'available';
+  return (
+    <div className="premium-site min-h-screen bg-white flex flex-col">
+      <Header />
+      <main className={styles.main}>
+        <nav className={styles.crumbs} aria-label="Breadcrumb">
+          <Link href="/">Home</Link><span aria-hidden="true">/</span>
+          <Link href="/products">Products</Link><span aria-hidden="true">/</span>
+          <span aria-current="page">{product.name}</span>
+        </nav>
+        {error && <p role="alert" className={styles.error}>{error}</p>}
+        {notice && <p role="status" className={styles.notice}>{notice} <Link href="/cart">Open your cart</Link></p>}
+        <div className={styles.top} style={{ alignItems: 'start' }}>
+          <div>
+            {current
+              ? <img src={current} alt={product.name} className={`${styles.photo} ${styles.square}`} />
+              : <div className={`${styles.photo} ${styles.square}`} aria-hidden="true" />}
+            {gallery.length > 1 && (
+              <div className={styles.thumbs}>
+                {gallery.map((url, index) => (
+                  <button key={url + index} type="button" aria-pressed={current === url} aria-label={`Photo ${index + 1}`} onClick={() => setSelectedImage(url)}>
+                    <img src={url} alt="" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <div>
+            <h1>{product.name}</h1>
+            <p className={styles.kind}>{[product.brand, product.category].filter(Boolean).join(' · ')}</p>
+            {Number(product.price) > 0 && (
+              <p className={styles.bigPrice}>
+                ₹{Number(product.price).toLocaleString('en-IN')}
+                {product.originalPrice > product.price && <del>₹{Number(product.originalPrice).toLocaleString('en-IN')}</del>}
+              </p>
+            )}
+            {!available && <p className={styles.out}>Not available now</p>}
+            <div className={styles.actions}>
+              <button type="button" disabled={adding || !available} onClick={() => void add()} className={`${styles.btn} ${styles.primary}`}>
+                <ShoppingBag aria-hidden="true" /> {adding ? 'Adding…' : 'Add to cart'}
+              </button>
+              <button type="button" aria-pressed={saved} onClick={() => void toggleSaved()} className={styles.btn}>
+                <Heart aria-hidden="true" fill={saved ? 'currentColor' : 'none'} /> {saved ? 'Saved' : 'Save'}
+              </button>
+            </div>
+            <ul className={styles.facts}>
+              {shop && <li><Store aria-hidden="true" /><Link href={'/businesses/' + shop} className="font-semibold text-[#0B7268] hover:underline">{product.shopName || 'See the shop'}</Link></li>}
+              {(product.shopAddress || product.shopCity) && <li><MapPin aria-hidden="true" />{product.shopAddress?.includes(product.shopCity) ? product.shopAddress : [product.shopAddress, product.shopCity].filter(Boolean).join(', ')}</li>}
+            </ul>
+          </div>
         </div>
-        <div className="flex flex-wrap gap-3 pt-2">
-          <button type="button" aria-pressed={saved} onClick={()=>void toggleSaved()} className="rounded-xl border border-[#062B2A]/20 bg-white px-4 py-2.5 text-xs font-semibold text-[#062B2A] hover:border-[#0B7268] hover:bg-[#F5F8F6] cursor-pointer transition">{saved?'Saved to favourites':'Save favourite'}</button>
-          <button disabled={adding||product.availabilityStatus !== 'available'} onClick={() => void add()} className="nd-3d-btn rounded-xl px-5 py-2.5 text-xs font-bold disabled:opacity-40 cursor-pointer">{adding?'Adding…':'Add to cart'}</button>
-        </div>
-      </div>
-    </article>}
-    {product && <ListingReviews kind="product" entityId={product.id}/> }
-  </main><Footer /></div>;
+        {product.description && <section className={styles.section}><h2>About this product</h2><p className={styles.text}>{product.description}</p></section>}
+        <section className={styles.section}><ListingReviews kind="product" entityId={product.id} /></section>
+      </main>
+      <Footer />
+    </div>
+  );
 }

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Store, Wrench, Package } from 'lucide-react';
 import { useCity } from './hooks';
+import TypedHeadline from './TypedHeadline';
 import SearchConsole from './SearchConsole';
 import styles from './Home.module.css';
 
@@ -19,9 +20,7 @@ export default function HomeHero({ headline, description }: { headline?: string;
   const [query, setQuery] = useState('');
   return (
     <section className={styles.hero} aria-labelledby="home-title">
-      <h1 id="home-title">
-        {headline ? <span>{headline}</span> : <><span>Everything you need.</span> <span>Right around you.</span></>}
-      </h1>
+      <TypedHeadline first={headline || 'Everything you need. Right around you.'} />
       <p className={styles.heroAbout}>{description || 'Find nearby shops, services and products, and contact them directly.'}</p>
       <SearchConsole city={city} query={query} onQuery={setQuery} />
       <nav className={styles.popular} aria-label="Popular searches">

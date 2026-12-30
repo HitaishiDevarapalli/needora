@@ -3,12 +3,16 @@ import { z } from 'zod';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { getFullyAuthenticatedIdentity, clearSupabaseSession } from '@/lib/supabase/session';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
+import { publicAssetUrl } from '@/lib/supabase/catalog';
 import { accountTransaction } from '@/lib/supabase/transactions';
 
 const tables: Record<string, string> = {
-  addresses: 'customer_addresses', favourites: 'customer_favourites', saved: 'saved_list',
+  addresses: 'customer_addresses', favourites: 'saved_list', saved: 'saved_list',
   transactions: 'customer_transactions', feedback: 'feedback', tickets: 'support_tickets',
 };
+/** A saved shop is a favourite business; everything else is a saved item. */
+const BUSINESS_TYPES = ['retailer', 'provider'];
+const ITEM_TYPES = ['product', 'service', 'reel', 'post'];
 const addressSchema = z.object({
   id: z.string().uuid().optional(), label: z.enum(['Home', 'Work', 'Other']),
   addressLine: z.string().trim().min(4), locality: z.string().trim().min(2), city: z.string().trim().min(2),
@@ -32,24 +36,32 @@ export async function GET(request: Request) {
   if (!table) return NextResponse.json({ error: 'Unknown account resource.' }, { status: 400 });
   const database = getSupabaseServiceClient();
   if (!database) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
-  const { data, error } = await database.from(table).select('*').eq('customer_id', session.userId).order('created_at', { ascending: false }).limit(100);
+  const listing = resource === 'favourites' || resource === 'saved';
+  let query = database.from(table).select('*').eq('customer_id', session.userId);
+  if (listing) query = query.in('entity_type', resource === 'favourites' ? BUSINESS_TYPES : ITEM_TYPES);
+  const { data, error } = await query.order('created_at', { ascending: false }).limit(100);
   if (error) return NextResponse.json({ error: 'Unable to load account records.' }, { status: 503 });
-  if (resource === 'favourites' || resource === 'saved') {
-    const ids = data.map(row => resource === 'favourites' ? row.merchant_id : row.entity_id);
+  if (listing) {
+    const ids = data.map(row => row.entity_id);
     const targetTables = resource === 'favourites'
       ? ['retailer_profiles', 'service_provider_profiles']
-      : ['retailer_profiles', 'service_provider_profiles', 'products', 'services', 'product_reels', 'community_posts'];
+      : ['products', 'services', 'product_reels', 'community_posts'];
     const targets = ids.length ? await Promise.all(targetTables.map(table => database.from(table).select('*').in('id', ids))) : [];
     if (targets.some(result => result.error)) return NextResponse.json({ error: 'Unable to load saved content details.' }, { status: 503 });
+    const found = new Map(targets.flatMap<Record<string, any>>(result => result.data || []).map(item => [item.id, item]));
     return NextResponse.json({ records: data.map(row => {
-      const id = resource === 'favourites' ? row.merchant_id : row.entity_id;
-      const target = targets.flatMap<Record<string, any>>(result => result.data || []).find(item => item.id === id);
-      const kind = row.entity_type || row.merchant_type;
+      const id = row.entity_id, kind = row.entity_type;
+      const target = found.get(id);
+      const name = target?.business_name || target?.provider_name || target?.product_name || target?.service_name || (target?.caption || target?.content)?.split('\n')[0] || 'No longer listed';
       return { ...row,
-        name: target?.business_name || target?.provider_name || target?.product_name || target?.service_name || target?.caption || target?.content || 'Unavailable item',
-        title: target?.business_name || target?.provider_name || target?.product_name || target?.service_name || target?.caption || target?.content || 'Unavailable item',
+        name, title: name,
+        subtitle: [target?.primary_category || target?.category, target?.city].filter(Boolean).join(', '),
+        price: kind === 'product' ? target?.base_price : kind === 'service' ? target?.price_inr : null,
+        image: kind === 'provider' ? publicAssetUrl('user-avatars', target?.profile_image_url)
+          : kind === 'retailer' ? target?.logo_url || target?.cover_image_url
+          : publicAssetUrl('product-images', kind === 'reel' ? target?.thumbnail_storage_path : target?.image_paths?.[0]),
         city: target?.city || '', phone: target?.contact_phone || '',
-        href: kind === 'retailer' ? '/businesses/' + (target?.slug||id) : kind === 'post' ? '/explore' : kind === 'reel' ? '/reels/'+id : kind === 'product' ? '/products/'+(target?.slug||id) : '/services/'+(target?.slug||id),
+        href: kind === 'retailer' || kind === 'provider' ? '/businesses/' + (target?.slug || id) : kind === 'post' ? '/explore' : kind === 'reel' ? '/reels/' + id : (kind === 'product' ? '/products/' : '/services/') + (target?.slug || id),
       };
     }) });
   }

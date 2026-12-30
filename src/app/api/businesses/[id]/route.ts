@@ -2,11 +2,30 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
-import { mapProduct } from '@/lib/supabase/catalog';
+import { mapProduct, publicAssetUrl } from '@/lib/supabase/catalog';
+import { loadPublicListing } from '@/lib/supabase/publicCatalog';
 import { LOCAL_CATEGORIES, LOCAL_POSTS, LOCAL_PRODUCTS, LOCAL_RETAILERS } from '@/lib/catalog/localCatalog';
 import { directoryUnavailable, previewCatalogAllowed } from '@/lib/catalog/previewGate';
 
 export const dynamic = 'force-dynamic';
+
+/** A service provider has the same kind of page as a shop, with services in place of products. */
+async function serviceBusiness(database: NonNullable<ReturnType<typeof getSupabaseServiceClient>>, column: 'id' | 'slug', value: string) {
+  const provider = await loadPublicListing('provider', value);
+  if (!provider || provider[column] !== value) return NextResponse.json({ error: 'Business not found.' }, { status: 404 });
+  const services = await database.from('services').select('*').eq('provider_id', provider.id).eq('is_active', true)
+    .in('moderation_status', ['approved', 'published']).order('created_at', { ascending: false });
+  if (services.error) return NextResponse.json({ error: 'Unable to load business records.' }, { status: 503 });
+  return NextResponse.json({ business: {
+    id: provider.id, slug: provider.slug, kind: 'service', name: provider.provider_name, followersCount: 0, description: provider.description,
+    verified: true, logo: publicAssetUrl('user-avatars', provider.profile_image_url), coverImage: null, category: provider.primary_category ? { name: provider.primary_category } : null,
+    workingHours: provider.working_hours, areas: provider.service_localities || [], businessHours: null, temporarilyClosed: false,
+    branches: [{ id: provider.id, address: '', city: provider.city, phone: provider.contact_phone, hours: [] }],
+    products: [],
+    services: services.data.map(row => ({ id: row.id, slug: row.slug, name: row.service_name, price: Number(row.price_inr) || null, image: publicAssetUrl('product-images', row.image_paths?.[0]) })),
+    offers: [], reviews: [], posts: [],
+  } });
+}
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -62,7 +81,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     .eq('kyc_status', 'approved')
     .maybeSingle();
   if (profile.error) return NextResponse.json({ error: 'Unable to load business.' }, { status: 503 });
-  if (!profile.data) return NextResponse.json({ error: 'Business not found.' }, { status: 404 });
+  if (!profile.data) return serviceBusiness(database, isUuid ? 'id' : 'slug', id);
   const businessId = profile.data.id;
   const [products, branches, categories, followers] = await Promise.all([
     database.from('products').select('*').eq('retailer_id', businessId).eq('is_active', true).in('moderation_status', ['approved', 'published']),
