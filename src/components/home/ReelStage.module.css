@@ -1,8 +1,8 @@
 /* The middle reel is the biggest; the others step down and run off both edges. */
-.stage { --w: clamp(215px, 19vw, 340px); --gap: 8px; position: relative; height: calc(var(--w) * 1.52); overflow: hidden; touch-action: pan-y; }
-.card { position: absolute; left: 50%; top: 0; width: var(--w); height: 100%; margin-left: calc(var(--w) / -2); overflow: hidden; border-radius: 6px; background: #0a3b39; color: #fff; transform: translateX(calc(var(--w) * var(--x) + var(--gap) * var(--d))) scale(var(--s)); transition: transform .9s cubic-bezier(.65, 0, .35, 1), opacity .5s, visibility 0s; -webkit-user-drag: none; }
+.stage { --w: clamp(215px, 19vw, 340px); --gap: 8px; position: relative; height: calc(var(--w) * 1.52); overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; }
+.stage:active { cursor: grabbing; }
+.card { position: absolute; left: 50%; top: 0; width: var(--w); height: 100%; margin-left: calc(var(--w) / -2); overflow: hidden; border-radius: 6px; background: #0a3b39; color: #fff; will-change: transform; -webkit-user-drag: none; }
 .card :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-.card[data-hidden] { opacity: 0; visibility: hidden; transition-delay: 0s, 0s, .5s; }
 .card video { opacity: 0; transition: opacity .4s; }
 .card video[data-ready] { opacity: 1; }
 .cover { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; background: linear-gradient(160deg, #12897c, #0b7268 45%, #095a54); text-align: center; }
@@ -22,4 +22,4 @@
 .actions > *:hover { border-color: var(--nd-electric); }
 .actions > a:first-child { border-color: #0b7268; background: #0b7268; color: #fff; }
 .actions > a:first-child:hover { background: #095a54; }
-@media (prefers-reduced-motion: reduce) { .card, .card video { transition: none; } .waiting i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .card video { transition: none; } .waiting i { animation: none; } }

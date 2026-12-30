@@ -1,5 +1,6 @@
 import { Heart, Play } from 'lucide-react';
 import type { StoredVideo } from '@/lib/storage';
+import ClipCover from './ClipCover';
 import { isClip } from './reels';
 import styles from './ReelGrid.module.css';
 
@@ -13,7 +14,7 @@ export default function ReelGrid({ reels, tight = false, onOpen }: { reels: Stor
             <span className={styles.cover}>
               {reel.thumbnailUrl || !isClip(reel.videoUrl)
                 ? <img loading="lazy" decoding="async" src={reel.thumbnailUrl || reel.videoUrl} alt="" />
-                : <video src={reel.videoUrl + '#t=0.1'} muted playsInline preload="metadata" tabIndex={-1} />}
+                : <><i>{reel.merchantName || reel.title}</i><ClipCover src={reel.videoUrl!} /></>}
               <span className={styles.meta}>
                 {isClip(reel.videoUrl) && <Play size={17} fill="currentColor" aria-hidden="true" />}
                 {reel.likes?.length > 0 && <><Heart size={16} fill="currentColor" aria-hidden="true" /> {reel.likes.length}</>}

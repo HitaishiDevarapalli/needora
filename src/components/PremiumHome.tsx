@@ -15,7 +15,7 @@ import NearbyBusinesses from './home/NearbyBusinesses';
 import TrendingProducts from './home/TrendingProducts';
 import HomeReels from './home/HomeReels';
 import PopularServices from './home/PopularServices';
-import PinWindow from './home/PinWindow';
+import RollingWords from './home/RollingWords';
 import NeedoraGlobe from './home/NeedoraGlobe';
 import HowItWorks from './home/HowItWorks';
 import HomeQuestions from './home/HomeQuestions';
@@ -112,7 +112,7 @@ export default function PremiumHome() {
         )}
         {enabled('explore_categories') && <CategoryStreet />}
         <PopularServices />
-        <PinWindow />
+        <RollingWords />
         {enabled('trending_businesses') && (
           <>
             <NearbyBusinesses kind="shop" items={businesses} city={city} coords={coords} loading={loading} error={error} onRetry={() => void refresh()} onEnquire={enquire} />
