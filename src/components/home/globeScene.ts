@@ -9,6 +9,8 @@ const CAMERA = 3.7;
 /** Room around the sphere for the lines that rise above it. */
 const ROOM = 1.13;
 const LINES_AFTER = 1.5;
+/** The globe always turns by itself: about one full turn in 28 seconds. */
+const DRIFT = 0.22;
 
 const PLACE = `
 uniform vec2 turn; uniform vec4 grow; uniform float focal;
@@ -47,7 +49,7 @@ void main() {
   view = seen(at); vec4 a = flat_(view), b = flat_(seen(next));
   vec2 along = normalize(b.xy / b.w - a.xy / a.w + 1e-6);
   line = kind; gl_Position = a;
-  gl_Position.xy += vec2(-along.y, along.x) * kind.x * pixel * 2.5 * a.w;
+  gl_Position.xy += vec2(-along.y, along.x) * kind.x * pixel * 4. * a.w;
 }`;
 /** A point is hidden when the sphere stands between it and the eye. */
 const HIDDEN = `
@@ -60,20 +62,25 @@ precision highp float; in vec3 view; in vec4 line; uniform float clock; uniform 
 void main() {
   float drawn = step(line.y, clamp((clock - line.w) / .9, 0., 1.));
   float edge = 1. - smoothstep(.35, 1., abs(line.x));
-  float spot = fract(pulse * .28 + line.z) * 1.5 - line.y;
-  float bright = .5 + .5 * exp(-spot * spot * 160.);
-  float a = drawn * edge * clear_(view) * bright;
-  colour = vec4(vec3(.80, 1., .94) * a, a);
+  // A light with a short tail runs along the line, which is thin except where the light is.
+  float spot = fract(pulse * .3 + line.z) * 1.6 - line.y;
+  float light = exp(-spot * spot * (spot > 0. ? 45. : 900.));
+  float thin = 1. - smoothstep(.2, .62, abs(line.x));
+  float a = drawn * clear_(view) * max(thin * .62, edge * light);
+  colour = vec4(mix(vec3(.62, .95, .86), vec3(1.), light) * a, a);
 }`;
 const NODE_VERTEX = `#version 300 es
 in vec3 at; in float delay; ${PLACE}
 uniform float dot_; out vec3 view; out float wait;
 void main() { view = seen(at); wait = delay; gl_Position = flat_(view); gl_PointSize = dot_; }`;
 const NODE_FRAGMENT = `#version 300 es
-precision highp float; in vec3 view; in float wait; uniform float clock; out vec4 colour; ${HIDDEN}
+precision highp float; in vec3 view; in float wait; uniform float clock; uniform float pulse; out vec4 colour; ${HIDDEN}
 void main() {
   float r = length(gl_PointCoord - .5) * 2.;
-  float a = (1. - smoothstep(.42, .54, r) + .3 * (1. - smoothstep(.5, 1., r))) * clamp((clock - wait) / .4, 0., 1.) * clear_(view);
+  // A ring spreads out from each place, like a signal.
+  float ring = fract(pulse * .45 + wait * 3.7);
+  float wave = (1. - smoothstep(.0, .1, abs(r - .3 - ring * .6))) * (1. - ring) * .85;
+  float a = min(1., 1. - smoothstep(.24, .32, r) + wave) * clamp((clock - wait) / .4, 0., 1.) * clear_(view);
   colour = vec4(vec3(1.) * a, a);
 }`;
 
@@ -129,7 +136,7 @@ function build() {
   const steps = 28;
   places.forEach((from, index) => {
     const near = places.map((to, other) => ({ to, other, far: angle(from, to) })).filter(({ far }) => far > 0.42 && far < 1.15).sort((a, b) => a.far - b.far);
-    [near[0], near[2]].forEach((link) => {
+    [near[0], near[1], near[2], near[5]].forEach((link) => {
       const key = link && [index, link.other].sort((a, b) => a - b).join();
       if (!link || joined.has(key)) return;
       joined.add(key);
@@ -234,7 +241,8 @@ export function startGlobe(canvas: HTMLCanvasElement, photos: HTMLImageElement, 
         gl.uniform1f(part.set('pulse'), pulse);
         gl.drawArrays(gl.TRIANGLES, 0, part.amount);
       } else {
-        gl.uniform1f(part.set('dot_'), 13 * ratio);
+        gl.uniform1f(part.set('dot_'), 30 * ratio);
+        gl.uniform1f(part.set('pulse'), pulse);
         gl.drawArrays(gl.POINTS, 0, part.amount);
       }
     });
@@ -250,7 +258,7 @@ export function startGlobe(canvas: HTMLCanvasElement, photos: HTMLImageElement, 
       spin += (1 - Math.min(1, clock / 1.1)) ** 2 * 2.6 * step;
     }
     if (!drag) {
-      spin += speed * step;
+      spin += (speed + (still ? 0 : DRIFT)) * step;
       speed *= Math.exp(-2.6 * step);
       tilt += (REST_TILT - tilt) * (1 - Math.exp(-2.2 * step));
     }
