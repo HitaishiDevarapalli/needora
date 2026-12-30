@@ -11,6 +11,7 @@ import Footer from '@/components/Footer';
 import BookingModal from '@/components/BookingModal';
 import GoogleMapsView from '@/components/maps/GoogleMapsView';
 import ListingReviews from '@/components/ListingReviews';
+import { fullAddress } from '@/lib/fullAddress';
 import { useSaved } from '@/hooks/useSaved';
 import ReelGrid from '@/components/reels/ReelGrid';
 import ReelViewer from '@/components/reels/ReelViewer';
@@ -185,8 +186,7 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
   const sells = !service && (productItems.length > 0 || !serviceItems.length);
   const serves = service || serviceItems.length > 0;
   const items = tab === 'services' || !sells ? serviceItems : productItems;
-  // Some addresses already end with the city.
-  const address = [business.address, business.address.includes(business.city) ? '' : business.city].filter(Boolean).join(', ');
+  const address = fullAddress(business.address, business.city, business.pincode);
   const phoneDigits = (business.phone || '').replace(/[^0-9]/g, '').slice(-10);
   const hasPin = record.latitude != null && record.longitude != null;
   const directions = 'https://www.google.com/maps/dir/?api=1&destination=' +
@@ -246,7 +246,7 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
           <div className={styles.bio}>
             {business.description && <p>{business.description}</p>}
             <ul className={styles.facts}>
-              {address && <li><MapPin aria-hidden="true" />{address}{business.pincode && !address.includes(business.pincode) ? ` ${business.pincode}` : ''}</li>}
+              {address && <li><MapPin aria-hidden="true" />{address}</li>}
               {hoursLine && <li><Clock aria-hidden="true" />{hoursLine}</li>}
             </ul>
           </div>

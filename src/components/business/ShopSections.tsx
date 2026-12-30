@@ -7,10 +7,8 @@ import OwnerCatalog from '@/components/OwnerCatalog';
 import OfflineCustomerRecords from '@/components/OfflineCustomerRecords';
 import type { BusinessTab } from '@/lib/partner-navigation';
 import MediaUpload from '@/components/MediaUpload';
-import AiStorefrontThreeSteps from '@/components/AiStorefrontThreeSteps';
-import { STOREFRONT_THEME, type PublishedAiStorefront } from '@/lib/storefrontTemplates';
+import type { PublishedAiStorefront } from '@/lib/storefrontTemplates';
 import { Sparkles } from 'lucide-react';
-import { PRODUCT_CATEGORIES } from '@/lib/catalog/taxonomy';
 
 
 const BUSINESS_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -32,14 +30,12 @@ export interface SectionProps {
 
 /** The parts of the dashboard for a business that sells products. */
 export default function ShopSections({ tab, setTab, data, reload, showToast }: SectionProps) {
-  const [savingStorefront, setSavingStorefront] = useState(false);
   const [shopForm, setShopForm] = useState({
     name: '',
     description: '',
     logo: '',
     coverImage: '',
     websiteUrl: '',
-    templateId: STOREFRONT_THEME.id,
   });
   const [businessHours, setBusinessHours] = useState<BusinessHours>(DEFAULT_BUSINESS_HOURS);
   const [temporarilyClosed, setTemporarilyClosed] = useState(false);
@@ -53,7 +49,6 @@ export default function ShopSections({ tab, setTab, data, reload, showToast }: S
       logo: shop.logo || '',
       coverImage: shop.coverImage || '',
       websiteUrl: shop.websiteUrl || mine?.websiteUrl || '',
-      templateId: mine?.templateId || STOREFRONT_THEME.id,
     });
     void fetch('/api/storefronts/published', { cache: 'no-store' })
       .then((response) => (response.ok ? response.json() : null))
@@ -78,128 +73,8 @@ export default function ShopSections({ tab, setTab, data, reload, showToast }: S
     if (res.ok) void reload();
   };
 
-  const publishStorefront = async (payload: {
-    shopName: string;
-    logoUrl: string | null;
-    description: string;
-    websiteUrl: string;
-    templateId: string;
-    addedProducts: { name: string; price: string; image?: string }[];
-  }): Promise<string | null> => {
-    const priced = payload.addedProducts.map((prod) => ({ ...prod, amount: Number(String(prod.price).replace(/[^0-9.]/g, '')) }));
-    const unpriced = priced.find((prod) => !(prod.amount > 0));
-    if (unpriced) return `Add a price for “${unpriced.name}” first.`;
-    setSavingStorefront(true);
-    try {
-      const updatedProfile = {
-        ...shopForm,
-        name: payload.shopName?.trim() || shopForm.name || data?.shop?.name || '',
-        logo: payload.logoUrl ?? shopForm.logo,
-        description: payload.description.trim() || shopForm.description,
-        websiteUrl: payload.websiteUrl ?? shopForm.websiteUrl,
-        templateId: payload.templateId || shopForm.templateId || STOREFRONT_THEME.id,
-      };
-      const res = await fetch('/api/retailer/dashboard', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'update_shop_profile',
-          targetId: data?.shop?.id,
-          payload: updatedProfile,
-        }),
-      });
-      const json = await res.json();
-      if (!res.ok) {
-        return json.error || 'Unable to save storefront.';
-      }
-      const failed: string[] = [];
-      for (const prod of priced) {
-        const numericPrice = prod.amount;
-        const safeImagePath = prod.image && !prod.image.startsWith('data:') ? [prod.image] : [];
-        const created = await fetch('/api/retailer/dashboard', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: 'create_product',
-            targetId: data?.shop?.id,
-            payload: {
-              name: prod.name,
-              categorySlug: data?.shop?.category || PRODUCT_CATEGORIES[0].name,
-              description: updatedProfile.description || prod.name,
-              sellingPrice: numericPrice,
-              originalPrice: numericPrice,
-              stockQuantity: 15,
-              image_paths: safeImagePath,
-            },
-          }),
-        }).catch(() => null);
-        if (!created?.ok) failed.push(prod.name);
-      }
-
-      const publishedPayload = {
-        id: data?.shop?.id || `retailer-${updatedProfile.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
-        shopName: updatedProfile.name,
-        description: updatedProfile.description,
-        websiteUrl: updatedProfile.websiteUrl || '',
-        logoUrl: updatedProfile.logo || null,
-        templateId: updatedProfile.templateId,
-        city: data?.shop?.branch?.city || 'Nidamanuru',
-        category: data?.shop?.category || 'Local Store',
-        products: [
-          ...payload.addedProducts,
-          ...(data?.products || []).slice(0, 3).map((p: any) => ({
-            name: p.name || p.product_name || 'Product',
-            price: `₹${Number(p.sellingPrice ?? p.indicativePrice ?? 0).toLocaleString('en-IN')}`,
-            image: p.images?.[0]?.media?.url || undefined,
-          })),
-        ].slice(0, 6),
-        publishedAt: new Date().toISOString(),
-      };
-
-      const pubRes = await fetch('/api/storefronts/published', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(publishedPayload),
-      }).catch(() => null);
-
-      setShopForm(updatedProfile);
-      await reload();
-      if (!pubRes?.ok) {
-        const problem = await pubRes?.json().catch(() => null);
-        return `Your shop details were saved, but the storefront wasn’t published. ${problem?.error || 'Please try again.'}`;
-      }
-      if (failed.length) return `Published, but these products weren’t saved: ${failed.join(', ')}.`;
-      showToast('Storefront saved and published.');
-      return null;
-    } catch {
-      return 'Unable to reach Needora. Check your connection and try again.';
-    } finally {
-      setSavingStorefront(false);
-    }
-  };
-
   return (
     <>
-        {tab === 'storefront-builder' && (
-          <AiStorefrontThreeSteps
-            embedded
-            partnerStore={{
-              shopName: shopForm.name || data?.shop?.name || 'Your Store',
-              logoUrl: shopForm.logo || data?.shop?.logo || '',
-              description: shopForm.description || data?.shop?.description || '',
-              websiteUrl: shopForm.websiteUrl || data?.shop?.websiteUrl || '',
-              templateId: shopForm.templateId || STOREFRONT_THEME.id,
-              products: (data?.products || []).slice(0, 3).map((p: any) => ({
-                name: p.name || p.product_name || 'Product',
-                price: `₹${Number(p.sellingPrice ?? p.indicativePrice ?? 0).toLocaleString('en-IN')}`,
-                image: p.images?.[0]?.media?.url || undefined,
-              })),
-              saving: savingStorefront,
-              onPublishStorefront: publishStorefront,
-            }}
-          />
-        )}
-
         {tab === 'orders' && <ShopOrders orders={data?.orders || []} onChanged={() => void reload()} />}
 
         {tab === 'shop-profile' && (
@@ -212,7 +87,7 @@ export default function ShopSections({ tab, setTab, data, reload, showToast }: S
                 className="inline-flex items-center gap-1.5 rounded-full bg-[#062B2A] px-3.5 py-1.5 text-[11px] font-bold text-white hover:bg-[#0B7268] transition cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Open 3-Step Storefront Builder</span>
+                <span>Edit storefront page</span>
               </button>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

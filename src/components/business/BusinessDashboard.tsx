@@ -23,6 +23,7 @@ import type { BusinessTab } from '@/lib/partner-navigation';
 import BusinessSwitcher from './BusinessSwitcher';
 import OfferSettings from './OfferSettings';
 import ServiceSections from './ServiceSections';
+import StorefrontEditor from './StorefrontEditor';
 import ShopSections from './ShopSections';
 
 /** Fetches one half's records, or explains why it could not. */
@@ -141,7 +142,7 @@ export default function BusinessDashboard() {
     sells && { id: 'products', label: 'Products', short: 'Products', icon: Package },
     serves && { id: 'services', label: 'Services', short: 'Services', icon: Wrench },
     open && { id: 'enquiries', label: 'Enquiries', short: 'Enquiries', icon: MessageSquare, count: enquiries },
-    sells && { id: 'storefront-builder', label: 'Storefront page', icon: Sparkles },
+    open && (sells || serves) && { id: 'storefront-builder', label: 'Storefront page', icon: Sparkles },
     open && { id: 'reels', label: 'Reels', icon: Clapperboard },
     open && { id: 'jobs', label: 'Jobs', icon: Briefcase },
     { id: 'offer', label: 'What I offer', icon: ToggleRight },
@@ -165,6 +166,24 @@ export default function BusinessDashboard() {
         <section key={String(kind)}><h2 className="mb-4 text-xl font-bold">{kind}{apart && <span className="font-normal text-[#546C68]"> · {title}</span>}</h2>{part}</section>
       ))}</div>
     : sells ? shop : serves ? service : null);
+
+  /** A shop and a service with one name share one customer page. */
+  const storefront = (half: 'products' | 'services', together = false) => {
+    const shop = half === 'products';
+    return (
+      <StorefrontEditor
+        key={half}
+        kind={shop ? 'retailer' : 'provider'}
+        shop={shop ? shopData?.shop : undefined}
+        gold={Boolean(shop ? shopData?.shop?.goldBadge : serviceData?.profile?.goldBadge)}
+        products={shop ? shopData?.products || [] : undefined}
+        services={!shop || together ? serviceData?.services || [] : undefined}
+        reels={(shop ? shopData?.reels : serviceData?.reels) || []}
+        onOpen={setTab}
+        onSaved={(message) => { setToast(message); void load(); }}
+      />
+    );
+  };
 
   const waiting = (['products', 'services'] as const).filter((kind) => offers[kind].state === 'waiting' || offers[kind].state === 'rejected');
   const stats = ([
@@ -229,6 +248,10 @@ export default function BusinessDashboard() {
         </div>
       )}
       {current === 'jobs' && both(<OwnerJobs portal="retailer" />, <OwnerJobs portal="service" />)}
+
+      {current === 'storefront-builder' && (apart
+        ? both(storefront('products'), storefront('services'))
+        : storefront(sells ? 'products' : 'services', sells && serves))}
 
       {current === 'reels' && <OwnerReels sells={sells} serves={serves} />}
 

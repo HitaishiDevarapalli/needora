@@ -39,12 +39,15 @@ async function serviceBusiness(request: Request, database: Database, column: 'id
   if (!provider || provider[column] !== value) return NextResponse.json({ error: 'Business not found.' }, { status: 404 });
   const shopId = await shopOf(database, provider.id);
   if (shopId) return GET(request, { params: Promise.resolve({ id: shopId }) });
-  const services = await database.from('services').select('*').eq('provider_id', provider.id).eq('is_active', true)
-    .in('moderation_status', ['approved', 'published']).order('created_at', { ascending: false });
+  const [services, full] = await Promise.all([
+    database.from('services').select('*').eq('provider_id', provider.id).eq('is_active', true)
+      .in('moderation_status', ['approved', 'published']).order('created_at', { ascending: false }),
+    database.from('service_provider_profiles').select('*').eq('id', provider.id).maybeSingle(),
+  ]);
   if (services.error) return NextResponse.json({ error: 'Unable to load business records.' }, { status: 503 });
   return NextResponse.json({ business: {
     id: provider.id, slug: provider.slug, kind: 'service', name: provider.provider_name, followersCount: 0, description: provider.description,
-    verified: true, goldBadge: (await loadGold(database, provider.id)).has(provider.id), logo: publicAssetUrl('user-avatars', provider.profile_image_url), coverImage: null, category: provider.primary_category ? { name: provider.primary_category } : null,
+    verified: true, goldBadge: (await loadGold(database, provider.id)).has(provider.id), logo: publicAssetUrl('user-avatars', provider.profile_image_url), coverImage: full.data?.cover_image_url || null, category: provider.primary_category ? { name: provider.primary_category } : null,
     workingHours: provider.working_hours, areas: provider.service_localities || [], businessHours: null, temporarilyClosed: false,
     branches: [{ id: provider.id, address: '', city: provider.city, phone: provider.contact_phone, hours: [] }],
     products: [],

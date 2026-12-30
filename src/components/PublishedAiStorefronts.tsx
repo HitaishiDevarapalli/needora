@@ -60,7 +60,7 @@ export default function PublishedAiStorefronts() {
               Published Partner Storefronts
             </h2>
             <p className="text-sm text-[#546C68]">
-              Live storefronts created and published using the Needora AI Storefront Builder.
+              Pages made by local shop owners on Needora.
             </p>
           </div>
           <Link

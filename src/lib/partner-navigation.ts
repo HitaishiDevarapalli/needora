@@ -8,7 +8,7 @@ export type BusinessTab = typeof BUSINESS_TABS[number];
 /** Other words people use in a dashboard address, such as /business/settings. */
 const OTHER_NAMES: Record<'retailer' | 'service-partner', Record<string, BusinessTab>> = {
   retailer: { leads: 'enquiries', settings: 'shop-profile', profile: 'shop-profile', location: 'shop-location', storefront: 'storefront-builder', customers: 'offline-customers', order: 'orders', product: 'products', bookings: 'appointments' },
-  'service-partner': { bookings: 'appointments', leads: 'appointments', settings: 'profile', location: 'shop-location' },
+  'service-partner': { bookings: 'appointments', leads: 'appointments', settings: 'profile', location: 'shop-location', storefront: 'storefront-builder' },
 };
 
 export function parseBusinessTab(value: string | null | undefined): BusinessTab {
