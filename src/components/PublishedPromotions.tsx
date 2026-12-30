@@ -27,7 +27,7 @@ export default function PublishedPromotions() {
         });
     };
     load();
-    const timer = setInterval(load, 30000);
+    const timer = setInterval(load, 300000);
     window.addEventListener('focus', load);
     window.addEventListener('storage', load);
     window.addEventListener('needora_portal_sync', load);

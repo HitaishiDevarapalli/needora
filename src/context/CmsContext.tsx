@@ -70,7 +70,7 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
     };
     window.addEventListener('needora_cms_updated', onCmsChanged);
     const visibleRefresh=()=>{if(document.visibilityState==='visible')void refreshCms();};
-    const timer=setInterval(visibleRefresh,30000);
+    const timer=setInterval(visibleRefresh,300000);
     window.addEventListener('focus',visibleRefresh);
     return () => {clearInterval(timer);window.removeEventListener('needora_cms_updated', onCmsChanged);window.removeEventListener('focus',visibleRefresh);};
   }, []);

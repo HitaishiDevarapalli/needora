@@ -33,7 +33,7 @@ export default function PublishedReels({products=[]}:{products?:Record<string,un
   return mapped;
  },[products]);
  const visibleRows=rows.filter(row=>filter==='All'||row.reelType===filter.slice(0,-1).toLowerCase());
- useEffect(()=>{let active=true;const load=()=>{if(document.visibilityState!=='visible')return;void fetch('/api/videos?preview=1',{cache:'no-store'}).then(async response=>{if(!response.ok)throw new Error('Unavailable');return response.json();}).then(body=>{if(active)setRows(body.previewMode ? [] : body.data);}).catch(()=>{if(active)setRows([]);});};load();const timer=setInterval(load,30000);window.addEventListener('focus',load);window.addEventListener('storage',load);window.addEventListener('needora_portal_sync',load);return()=>{active=false;clearInterval(timer);window.removeEventListener('focus',load);window.removeEventListener('storage',load);window.removeEventListener('needora_portal_sync',load);};},[]);
+ useEffect(()=>{let active=true;const load=()=>{if(document.visibilityState!=='visible')return;void fetch('/api/videos?preview=1',{cache:'no-store'}).then(async response=>{if(!response.ok)throw new Error('Unavailable');return response.json();}).then(body=>{if(active)setRows(body.previewMode ? [] : body.data);}).catch(()=>{if(active)setRows([]);});};load();const timer=setInterval(load,300000);window.addEventListener('focus',load);window.addEventListener('storage',load);window.addEventListener('needora_portal_sync',load);return()=>{active=false;clearInterval(timer);window.removeEventListener('focus',load);window.removeEventListener('storage',load);window.removeEventListener('needora_portal_sync',load);};},[]);
  const addProduct=async(product:ProductPreview)=>{
   if(addingId)return;
   setAddingId(product.id);setNotice('');

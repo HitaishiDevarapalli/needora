@@ -122,7 +122,7 @@ export default function CreateHubPage() {
     if (!response.ok) throw new Error(authorization.error || 'Unable to authorize upload.');
     const client = getSupabaseBrowserClient();
     if (!client) throw new Error('Storage unavailable.');
-    const result = await client.storage.from(authorization.bucket).uploadToSignedUrl(authorization.storageKey,authorization.token,file,{contentType:file.type});
+    const result = await client.storage.from(authorization.bucket).uploadToSignedUrl(authorization.storageKey,authorization.token,file,{contentType:file.type,cacheControl:'31536000'});
     if (result.error) throw new Error('Unable to upload this file. Please try again.');
     return {bucket:authorization.bucket,storageKey:authorization.storageKey,url:authorization.url};
   };

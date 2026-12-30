@@ -74,7 +74,7 @@ export async function POST(request: Request) {
     const bytes = Buffer.from(await file.arrayBuffer());
     const { data, error } = await database.storage
       .from(bucket)
-      .upload(storageKey, bytes, { contentType: effectiveMime === 'image/jpg' ? 'image/jpeg' : effectiveMime, upsert: true });
+      .upload(storageKey, bytes, { contentType: effectiveMime === 'image/jpg' ? 'image/jpeg' : effectiveMime, upsert: true, cacheControl: purpose === 'kyc' ? '3600' : '31536000' });
     if (error) {
       console.error('Supabase storage upload error:', bucket, effectiveMime, error);
       return NextResponse.json(

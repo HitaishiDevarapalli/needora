@@ -12,6 +12,6 @@ export function useMarketplace(){
  const[data,setData]=useState<MarketplaceData>(cached||empty);const[loading,setLoading]=useState(!cached);const[error,setError]=useState('');
  const refresh=useCallback(async()=>{setLoading(true);try{setData(await loadMarketplace(true));setError('');}catch(error){setError(error instanceof Error?error.message:'Unable to load listings.');}finally{setLoading(false);}},[]);
  useEffect(()=>{let active=true;const load=(force=false)=>{void loadMarketplace(force).then(data=>{if(active){setData(data);setError('');}}).catch(error=>{if(active)setError(error.message);}).finally(()=>{if(active)setLoading(false);});};
- const update=()=>{if(document.visibilityState==='visible')load(true);};load();const timer=setInterval(update,30000);window.addEventListener('focus',update);window.addEventListener('storage',update);window.addEventListener('needora_portal_sync',update);
+ const update=()=>{if(document.visibilityState==='visible')load(true);};load();const timer=setInterval(update,300000);window.addEventListener('focus',update);window.addEventListener('storage',update);window.addEventListener('needora_portal_sync',update);
  return()=>{active=false;clearInterval(timer);window.removeEventListener('focus',update);window.removeEventListener('storage',update);window.removeEventListener('needora_portal_sync',update);};},[]);return{data,loading,error,refresh};
 }

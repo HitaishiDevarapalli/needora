@@ -85,7 +85,7 @@ export async function uploadMedia(original: File, purpose: UploadPurpose): Promi
   );
   const client = getSupabaseBrowserClient();
   if (!client) throw new Error('File storage is unavailable right now. Please try again shortly.');
-  const sent = await client.storage.from(permit.bucket).uploadToSignedUrl(permit.storageKey, permit.token, file, { contentType: type });
+  const sent = await client.storage.from(permit.bucket).uploadToSignedUrl(permit.storageKey, permit.token, file, { contentType: type, cacheControl: purpose === 'kyc' ? '3600' : '31536000' });
   if (sent.error) throw new Error('Unable to upload the file. Check your connection and try again.');
   return { url: permit.url || '', storageKey: permit.storageKey };
 }

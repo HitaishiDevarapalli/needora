@@ -28,7 +28,8 @@ export function useSupabaseRealtimeSync({
 
     const handleLocalCrossTabSync = () => onSyncRef.current();
     const refreshWhenVisible = () => { if (document.visibilityState === 'visible') onSyncRef.current(); };
-    const poll = setInterval(refreshWhenVisible, 30000);
+    // A backup only: changes normally arrive through the channel below.
+    const poll = setInterval(refreshWhenVisible, 300000);
     window.addEventListener('storage',refreshWhenVisible);
     window.addEventListener('focus', refreshWhenVisible);
     window.addEventListener('needora_portal_sync', handleLocalCrossTabSync);
