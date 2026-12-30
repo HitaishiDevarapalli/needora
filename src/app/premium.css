@@ -462,3 +462,6 @@
  .premium-site .directory-view button {align-items:center;padding:0 9px;font-size:14px}
  .premium-site .directory-filter-toggle {order:5;padding:0 11px;border:1px solid var(--nd-border);border-radius:999px;background:#fff;font-size:14px;font-weight:600;color:#0C2422}
 }
+
+/* No path at the top on phones or in the app. */
+@media (max-width:1000px),(display-mode:standalone){.premium-site .directory-breadcrumb{display:none}}

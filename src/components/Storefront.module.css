@@ -3,6 +3,9 @@
 .crumbs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 14px; color: #546C68; margin-bottom: 20px; }
 .crumbs a:hover { color: #0B7268; text-decoration: underline; }
 .crumbs span[aria-current] { color: #0C2422; }
+/* The app and phones have the bar at the bottom and the back button, so no path at the top. */
+@media (max-width: 1000px), (display-mode: standalone) { .crumbs { display: none; } }
+@media (max-width: 760px) { .main:has(> .profile) { padding-top: 0; } }
 
 .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
 .photo { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px; background: #E3F1EC; display: block; }
