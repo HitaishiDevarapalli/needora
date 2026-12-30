@@ -4,7 +4,9 @@ import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Plus } from 'lucide-react';
 import { Button, Dialog, INPUT, Panel, plural } from '@/components/admin/kit';
 import type { Ask, Say } from '@/components/admin/AdminRecords';
-import { SUBCATEGORY_ICONS, SubcategoryIcon } from '@/components/marketplace/SubcategoryRow';
+import IconPicker from '@/components/admin/IconPicker';
+import { SubcategoryIcon } from '@/components/marketplace/SubcategoryRow';
+import { suggestIcons } from '@/lib/catalog/categoryGroups';
 import { useNeedoraCategories } from '@/hooks/useNeedoraCategories';
 import { useSubcategories } from '@/hooks/useSubcategories';
 import { categoryKey, isBuiltIn, savedListOf, subcategoriesOf, type SavedSubcategory } from '@/lib/catalog/subcategories';
@@ -50,10 +52,11 @@ export default function AdminSubcategories({ data, ask, say }: { data: any; ask:
     void save(category, list, 'Order saved.');
   };
   const change = (index: number, patch: Partial<SavedSubcategory>, done: string) => save(category, items.map((item, at) => (at === index ? { ...item, ...patch } : item)), done);
+  const iconOf = (item: Form) => item.icon || suggestIcons(item.name, category)[0] || 'Storefront';
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     if (!form) return;
-    const { index, ...item } = form;
+    const { index, ...item } = { ...form, icon: iconOf(form) };
     void (index < 0 ? save(category, [...items, item], `${item.name} added.`) : change(index, item, 'Saved.'));
   };
   const count = (item: SavedSubcategory) => {
@@ -70,7 +73,7 @@ export default function AdminSubcategories({ data, ask, say }: { data: any; ask:
             {suggestions.map((row) => (
               <li key={row.category + row.name} className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E9F0ED] px-5 py-3">
                 <span><strong className="text-[#0C2422]">{row.name}</strong> <span className="text-sm text-[#546C68]">in {row.category}, on {plural(row.count, 'listing')}</span></span>
-                <Button tone="primary" disabled={busy} onClick={() => void save(row.category, [...savedListOf(row.category, saved), { slug: '', name: row.name, icon: '', words: '', active: true }], `${row.name} added to ${row.category}.`)}>Add to {row.category}</Button>
+                <Button tone="primary" disabled={busy} onClick={() => void save(row.category, [...savedListOf(row.category, saved), { slug: '', name: row.name, icon: suggestIcons(row.name, row.category)[0] || '', words: '', active: true }], `${row.name} added to ${row.category}.`)}>Add to {row.category}</Button>
               </li>
             ))}
           </ul>
@@ -120,11 +123,7 @@ export default function AdminSubcategories({ data, ask, say }: { data: any; ask:
               <input maxLength={300} value={form.words} onChange={(event) => setForm({ ...form, words: event.target.value })} placeholder="sherwani, kurta pyjama" className={INPUT} />
               <span className="mt-1 block text-sm text-[#546C68]">Separate them with commas. Listings that use one of these words show here, even when the shop didn’t choose it.</span>
             </label>
-            <fieldset><legend className={LABEL}>Picture</legend>
-              <div className="flex max-h-44 flex-wrap gap-1.5 overflow-y-auto rounded-lg border border-[#DAE5E1] p-2">
-                {SUBCATEGORY_ICONS.map((name) => <button key={name} type="button" aria-label={name.replace(/([a-z])([A-Z0-9])/g, '$1 $2')} aria-pressed={form.icon === name} onClick={() => setForm({ ...form, icon: name })} className={`grid h-10 w-10 place-items-center rounded-lg ${form.icon === name ? 'bg-[#0B7268] text-white' : 'text-[#0A3B39] hover:bg-[#E3F1EC]'}`}><SubcategoryIcon name={name} size={20} /></button>)}
-              </div>
-            </fieldset>
+            <IconPicker name={form.name} category={category} value={iconOf(form)} onChange={(icon) => setForm({ ...form, icon })} />
             <div className="flex justify-end gap-2"><Button onClick={() => setForm(null)}>Cancel</Button><Button type="submit" tone="primary" busy={busy}>Save</Button></div>
           </form>
         </Dialog>

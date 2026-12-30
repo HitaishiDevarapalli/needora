@@ -61,7 +61,7 @@ export async function GET(request: NextRequest) {
       const review = signals?.ratings.get(row.provider_id);
       return {
         id: row.id, slug: row.slug, name: row.service_name, description: row.description || row.additional_charges_note, category: row.category, subcategory: types.get(row.id) || '', image: publicAssetUrl('product-images', row.image_paths?.[0]),
-        skills: provider?.skills || [], priceRange: String(row.price_inr),
+        skills: provider?.skills || [], priceRange: String(row.price_inr), originalPrice: row.original_price_inr ?? null,
         businessId: row.provider_id, providerSlug: provider?.slug, providerName: provider?.provider_name,
         businessName: provider?.provider_name, city: provider?.city, address: provider?.workshop_address,
         phone: provider?.contact_phone || '', sample, rating: review?.rating ?? null, reviewsCount: review?.count ?? 0,

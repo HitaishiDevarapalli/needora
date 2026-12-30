@@ -322,7 +322,7 @@ export default function Header({
                   aria-label="Account menu"
                   onClick={() => setAccount((value) => !value)}
                 >
-                  <span>{(session.name || session.email || 'N').slice(0, 1).toUpperCase()}</span>
+                  <span className="overflow-hidden">{session.avatarUrl ? <img src={session.avatarUrl} alt="" className="h-full w-full object-cover" /> : (session.name || session.email || 'N').slice(0, 1).toUpperCase()}</span>
                   <ChevronDown size={13} />
                 </button>
                 {account && (

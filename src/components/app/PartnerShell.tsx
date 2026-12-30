@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ChevronDown, ExternalLink, LogOut, Menu, User, X } from 'lucide-react';
 import NeedoraLogo from '@/components/NeedoraLogo';
@@ -11,6 +11,8 @@ export interface PartnerSection<T extends string> {
   label: string;
   /** A one-word name for the phone's bottom tabs. The first four sections that have one appear there. */
   short?: string;
+  /** Sections with the same group sit together under its name. */
+  group?: string;
   icon: ComponentType<{ className?: string }>;
   count?: number;
 }
@@ -60,13 +62,16 @@ export default function PartnerShell<T extends string>({ kind, name, sections, c
   const list = (
     <>
       <nav aria-label={`${kind} dashboard`} className="relative min-h-0 flex-1 space-y-0.5 overflow-y-auto p-3 [scrollbar-color:#B9CBC5_transparent] [scrollbar-width:thin]">
-        {sections.map(({ id, label, icon: Icon, count }) => (
-          <button key={id} type="button" onClick={() => choose(id)} aria-current={current === id ? 'page' : undefined}
+        {sections.map(({ id, label, icon: Icon, count, group }, index) => (
+          <Fragment key={id}>
+          {group && group !== sections[index - 1]?.group && <p className="px-3 pb-1 pt-4 text-sm font-semibold text-[#546C68]">{group}</p>}
+          <button type="button" onClick={() => choose(id)} aria-current={current === id ? 'page' : undefined}
             className={`${row} ${current === id ? 'bg-[#E3F1EC] text-[#095A54]' : 'text-[#2C4643] hover:bg-[#F5F8F6]'}`}>
             <Icon className="h-5 w-5 shrink-0" />
             <span className="flex-1">{label}</span>
             {!!count && <span className="rounded-full bg-[#0B7268] px-2 py-0.5 text-xs font-bold tabular-nums text-white">{count}</span>}
           </button>
+          </Fragment>
         ))}
       </nav>
       <div className="relative flex border-t border-[#DAE5E1] p-2 text-[#2C4643]">

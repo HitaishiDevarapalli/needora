@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, AlertCircle } from 'lucide-react';
-import MediaUpload from '@/components/MediaUpload';
+import ItemPicture from '@/components/business/ItemPicture';
 import ProfileSubpageShell from '@/components/tr/ProfileSubpageShell';
 import { ALLOWED_STATES, validateFullName, type AllowedState } from '@/lib/trValidation';
 import { patchTrSession } from '@/lib/trClientStore';
@@ -16,6 +16,7 @@ export default function ProfileEditPage() {
   const [mobile, setMobile] = useState('');
   const [email, setEmail] = useState('');
   const [avatar, setAvatar] = useState('');
+  const [photoNote, setPhotoNote] = useState('');
   const [city, setCity] = useState('');
   const [prefLang, setPrefLang] = useState<SupportedLang>('en');
   const [fullName, setFullName] = useState('');
@@ -75,6 +76,19 @@ export default function ProfileEditPage() {
 
   const err = validateFullName(fullName);
 
+  /** The top bar shows the photo too, so it is told to look again. */
+  const savePhoto = async (url: string) => {
+    setPhotoNote('');
+    const response = await fetch('/api/auth/profile', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ avatarUrl: url }) });
+    const data = await response.json().catch(() => null);
+    if (!response.ok) throw new Error(data?.error || 'We couldn’t save your photo. Please try again.');
+    setAvatar(url);
+    setError('');
+    setPhotoNote(url ? 'Photo saved.' : 'Photo removed.');
+    invalidateClientSessionCache();
+    window.dispatchEvent(new Event('needora_auth_update'));
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (err) return;
@@ -89,7 +103,6 @@ export default function ProfileEditPage() {
           fullName: fullName.trim(),
           state: stateName,
           mobile: formattedPhone,
-          avatarUrl: avatar,
           city,
           preferredLanguage: prefLang,
         }),
@@ -127,8 +140,13 @@ export default function ProfileEditPage() {
     >
       <form onSubmit={handleSave} className="max-w-lg space-y-4">
         <div className="flex items-center gap-4">
-          {avatar && <img src={avatar} alt="Your profile" className="h-16 w-16 rounded-full object-cover" />}
-          <MediaUpload purpose="avatar" onUploaded={(value) => setAvatar(value.url)} label="Profile photo (optional)" />
+          <ItemPicture person large url={avatar} name="" onPicture={savePhoto} onProblem={setError} />
+          <div>
+            <p className="font-semibold">Profile photo (optional)</p>
+            <p className="text-[15px] text-[#546C68]">Tap the circle to choose a photo. It saves straight away.</p>
+            {avatar && <button type="button" onClick={() => void savePhoto('').catch((problem: Error) => setError(problem.message))} className="min-h-10 font-semibold text-[#B42318] underline">Remove photo</button>}
+            {photoNote && <p role="status" className="font-semibold text-[#095A54]">{photoNote}</p>}
+          </div>
         </div>
 
         <label className="block text-xs font-bold uppercase text-slate-500">

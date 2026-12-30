@@ -23,7 +23,7 @@ const IDENTITY_CACHE_TTL_MS = 15_000;
 const identityCache = new Map<string, { user: User; expiresAt: number }>();
 const profileCache = new Map<string, { session: UnifiedUserSession; expiresAt: number }>();
 
-/** After a business is added, turned on or off, the next request reads it afresh. */
+/** After a business is added, turned on or off, or a name or photo changes, the next request reads it afresh. */
 export const forgetProfile = (userId: string) => clearServerCaches(undefined, userId);
 
 function clearServerCaches(token?: string, userId?: string) {
@@ -150,7 +150,7 @@ export async function resolveSupabaseUser(user: User): Promise<UnifiedUserSessio
   const client = getSupabaseServiceClient();
   if (!client) return null;
   const [customer, business, admin] = await Promise.all([
-    client.from('customers').select('full_name, mobile_number, state, preferred_language, is_profile_completed, is_active, is_deleted').eq('id', user.id).maybeSingle(),
+    client.from('customers').select('full_name, avatar_url, mobile_number, state, preferred_language, is_profile_completed, is_active, is_deleted').eq('id', user.id).maybeSingle(),
     currentBusiness(client, user.id),
     client.from('admin_users').select('full_name, is_active, role_key').eq('user_id', user.id).maybeSingle(),
   ]);
@@ -171,6 +171,7 @@ export async function resolveSupabaseUser(user: User): Promise<UnifiedUserSessio
     email: user.email || '',
     emailVerified: Boolean(user.email_confirmed_at),
     phone: customer.data?.mobile_number || user.phone || '',
+    avatarUrl: customer.data?.avatar_url || undefined,
     roles,
     retailerId: retailer.data?.id,
     providerId: provider.data?.id,

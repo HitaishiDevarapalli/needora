@@ -29,7 +29,8 @@ export default function CampaignReview({ ask, say }: { ask: Ask; say: Say }) {
   };
   return (
     <section className="mt-8">
-      <h2 className="mb-3 text-lg font-bold text-[#0A3B39]">Campaigns from partners</h2>
+      <h2 className="text-lg font-bold text-[#0A3B39]">Campaigns from partners</h2>
+      <p className="mb-3 mt-1 text-sm text-[#546C68]">Shops and service partners send these from the Advertise page. Approve one and it shows on the home page to people in its city, between its dates, marked as sponsored.</p>
       {error ? (
         <div role="alert" className="flex items-center justify-between gap-3 rounded-xl border border-[#F3B8B8] bg-[#FEF3F2] px-5 py-4 text-sm font-semibold text-[#912018]">{error}<Button onClick={() => void load()}>Try again</Button></div>
       ) : (
@@ -37,7 +38,7 @@ export default function CampaignReview({ ask, say }: { ask: Ask; say: Say }) {
           rows={rows} loading={loading} noun="campaign" empty="No partner has asked to run a campaign yet."
           search={(row) => [row.title, row.businessName, row.targetCity].join(' ')}
           columns={[
-            { key: 'title', label: 'Campaign', render: (row) => <Cell title={row.title} detail={row.description} /> },
+            { key: 'title', label: 'Campaign', render: (row) => <Cell image={row.imageUrl} title={row.title} detail={row.description} /> },
             { key: 'by', label: 'From', render: (row) => <Cell title={row.businessName} detail={row.targetCity} /> },
             { key: 'dates', label: 'Runs', render: (row) => joined(row.startDate, row.endDate && `to ${row.endDate}`).replace(', to', ' to') },
             { key: 'link', label: 'Opens', render: (row) => <span className="[overflow-wrap:anywhere]">{row.destinationUrl}</span> },

@@ -12,7 +12,7 @@ import { directoryUnavailable, previewCatalogAllowed } from '@/lib/catalog/previ
 export const dynamic = 'force-dynamic';
 
 type Database = NonNullable<ReturnType<typeof getSupabaseServiceClient>>;
-const mapService = (row: Record<string, any>) => ({ id: row.id, slug: row.slug, name: row.service_name, price: Number(row.price_inr) || null, image: publicAssetUrl('product-images', row.image_paths?.[0]) });
+const mapService = (row: Record<string, any>) => ({ id: row.id, slug: row.slug, name: row.service_name, price: Number(row.price_inr) || null, was: Number(row.original_price_inr) || 0, image: publicAssetUrl('product-images', row.image_paths?.[0]) });
 
 /** The services of a shop that also offers them under the same name. */
 async function servicesOf(database: Database, shop: Record<string, any>) {

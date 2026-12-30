@@ -10,6 +10,8 @@ export interface CanonicalCategoryItem {
   name: string;
   slug: string;
   icon: string;
+  /** The admin's own choice of icon. "Store" is the database's default, not a choice. */
+  ownIcon?: boolean;
   categoryType: 'shop' | 'product' | 'service';
   description: string;
   subcategories: Array<{ id: string; name: string; slug: string }>;
@@ -135,6 +137,7 @@ export function buildAllNeedoraCategories(
       name,
       slug,
       icon: String(row.icon_name || row.icon || 'Store'),
+      ownIcon: Boolean(row.icon_name || row.icon) && (row.icon_name || row.icon) !== 'Store',
       categoryType,
       description:
         String(row.description || '').trim() ||

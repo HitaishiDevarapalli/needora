@@ -31,6 +31,7 @@
 .listing-bottom>span{display:flex;align-items:center;gap:5px;color:var(--nd-muted)}
 .listing-bottom strong{font-size:18px;font-weight:600}
 .listing-bottom del{font-size:12px;color:var(--nd-muted);margin-left:8px}
+.offer-tag{display:block;width:fit-content;margin-top:4px;color:#0B7268;font-size:13px;font-weight:700}
 .listing-bottom small{display:block;color:var(--nd-muted);font-size:12px;margin-top:3px}
 .listing-action{display:flex;align-items:center;gap:8px;font-weight:600}
 .listing-cart{width:34px;height:34px;background:var(--premium-green);color:white;border-radius:6px;display:grid;place-items:center}

@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { CalendarCheck, ChevronRight, MessageSquare, ShoppingBag, Store, Wrench } from 'lucide-react';
+import { CalendarCheck, Camera, ChevronRight, MessageSquare, ShoppingBag, Store, Wrench } from 'lucide-react';
 import AccountShell, { AccountMenu, Nothing, StatusTag, Trouble, accountButton, accountButtonLight } from '@/components/app/AccountShell';
 import { getTrSession } from '@/lib/trClientStore';
 
-interface Person { name: string; contact: string; signedIn: boolean; shop: boolean; service: boolean }
+interface Person { name: string; photo: string; contact: string; signedIn: boolean; shop: boolean; service: boolean }
 interface Happening { id: string; href: string; icon: typeof Store; title: string; detail: string; status: string; at: number }
 interface Activity { orders: number; bookings: number; enquiries: number; recent: Happening[]; missed: boolean }
 
@@ -24,6 +24,7 @@ async function loadPerson(): Promise<Person> {
   const mobile = details?.profile?.mobile_number || (kept?.mobile ? `+91 ${kept.mobile}` : '');
   return {
     name: details?.profile?.full_name || kept?.fullName || '',
+    photo: details?.profile?.avatar_url || '',
     contact: [mobile, details?.profile?.email].filter(Boolean).join(' · '),
     signedIn: Boolean(session?.authenticated || details?.profile || kept),
     shop: has(session?.session?.retailerStatus),
@@ -70,7 +71,11 @@ export default function CustomerDashboard() {
       back={null}
       title={person?.name ? `Hello, ${person.name.split(' ')[0]}` : 'Your account'}
       subtitle={person?.contact || (person && !person.signedIn ? 'Sign in to see your orders, bookings and enquiries.' : undefined)}
-      action={person && !person.signedIn ? <Link href="/login?next=/profile" className={accountButton}>Sign in</Link> : undefined}
+      action={person && !person.signedIn ? <Link href="/login?next=/profile" className={accountButton}>Sign in</Link> : person ? (
+        <Link href="/profile/edit" aria-label={person.photo ? 'Change your photo' : 'Add your photo'} className="grid h-16 w-16 place-items-center overflow-hidden rounded-full border border-[#CFDDD8] bg-[#E3F1EC] text-[#0B7268] hover:border-[#0B7268]">
+          {person.photo ? <img src={person.photo} alt="" className="h-full w-full object-cover" /> : <Camera className="h-6 w-6" aria-hidden="true" />}
+        </Link>
+      ) : undefined}
     >
       {person && (person.shop || person.service) && (
         <div className="mb-6 flex flex-wrap gap-3">

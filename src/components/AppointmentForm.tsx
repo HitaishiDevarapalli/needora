@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Clock, Compass, Heart, Loader2, MapPin, MessageSquare } from 'lucide-react';
+import { percentOff } from '@/lib/offer';
 import { useSaved } from '@/hooks/useSaved';
 import styles from '@/components/Storefront.module.css';
 import BookingModal from '@/components/BookingModal';
@@ -224,7 +225,7 @@ export default function AppointmentForm({
       {loading && <p role="status" className={styles.kind}>Loading service…</p>}
       {provider && <p className={styles.kind}>{[provider.provider_name, provider.city].filter(Boolean).join(' · ')}</p>}
       {service?.price_inr > 0 && (
-        <p className={styles.bigPrice}>₹{Number(service?.price_inr).toLocaleString('en-IN')} <span className="text-base font-medium text-[#546C68]">starting price, paid to the provider</span></p>
+        <p className={styles.bigPrice}>₹{Number(service?.price_inr).toLocaleString('en-IN')} {percentOff(service?.price_inr, service?.original_price_inr) > 0 && <><del>₹{Number(service?.original_price_inr).toLocaleString('en-IN')}</del> <span className="text-base text-[#0B7268]">{percentOff(service?.price_inr, service?.original_price_inr)}% off</span> </>}<span className="text-base font-medium text-[#546C68]">starting price, paid to the provider</span></p>
       )}
       {service?.description && <p className={`${styles.text} mt-5`}>{service.description}</p>}
       {provider && (

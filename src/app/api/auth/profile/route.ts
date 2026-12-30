@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { forgetProfile } from '@/lib/supabase/session';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { isValidPersonName } from '@/lib/trValidation';
@@ -67,7 +68,7 @@ export async function PUT(request: Request) {
     .eq('id', user.userId)
     .eq('is_active', true)
     .eq('is_deleted', false)
-    .select('id, mobile_number, full_name, state, preferred_language, city')
+    .select('id, mobile_number, full_name, state, preferred_language, city, avatar_url')
     .single();
 
   if (error) {
@@ -79,6 +80,8 @@ export async function PUT(request: Request) {
     }
     return NextResponse.json({ error: error.message || 'Unable to save profile.' }, { status: 400 });
   }
+
+  forgetProfile(user.userId);
 
   if (parsed.data.mobile !== undefined) {
     await database

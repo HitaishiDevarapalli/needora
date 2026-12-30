@@ -1,4 +1,4 @@
-import { categoryKey, sameCategory } from './subcategories';
+import { categoryKey, iconsFor, sameCategory } from './subcategories';
 
 /** One name and icon for categories that the database keeps under several names. */
 const GROUPS: Record<string, [name: string, icon: string]> = {
@@ -15,6 +15,16 @@ const GROUPS: Record<string, [name: string, icon: string]> = {
 /** Footwear is a type inside Fashion, so it is not a second tab. */
 export const groupKey = (category: string) => { const key = categoryKey(category); return key === 'footwear' ? 'fashion' : key; };
 
+/** Icons that suit a category or subcategory name, the best one first. */
+export function suggestIcons(name: string, category = '') {
+  if (name.trim().length < 2) return iconsFor('', category);
+  const own = category ? undefined : GROUPS[groupKey(name)]?.[1];
+  return [...new Set([...(own ? [own] : []), ...iconsFor(name, category)])].slice(0, 14);
+}
+
+/** The icon customers see for a category: the admin's choice, or the one that suits its name. */
+export const categoryIcon = (name: string, icon?: string | null) => (icon && icon !== 'Store' ? icon : suggestIcons(name)[0] || 'Store');
+
 export interface CategoryGroup { key: string; name: string; icon: string; /** The database name that stands for the group. */ value: string; count: number }
 
 /** Does something listed under `listed` belong in the category a customer chose? */
@@ -27,12 +37,16 @@ export function inCategory(chosen: string, listed: unknown) {
 /** Categories joined by meaning, the ones with listings first. */
 export function groupCategories(categories: Record<string, any>[], listings: Record<string, any>[]): CategoryGroup[] {
   const groups = new Map<string, CategoryGroup>();
-  for (const { name, slug } of categories) {
+  const settled = new Set<string>();
+  for (const { name, slug, icon: own, ownIcon } of categories) {
     const key = groupKey(name);
     const group = groups.get(key);
-    if (group) { if (slug === key) group.value = name; continue; }
+    const settle = (group: CategoryGroup) => { if (ownIcon && (slug === key || !settled.has(key))) { group.icon = own; settled.add(key); } };
+    if (group) { if (slug === key) group.value = name; settle(group); continue; }
     const [label, icon] = GROUPS[key] || [name.charAt(0).toUpperCase() + name.slice(1), 'Store'];
-    groups.set(key, { key, name: label, icon, value: name, count: 0 });
+    const fresh = { key, name: label, icon, value: name, count: 0 };
+    settle(fresh);
+    groups.set(key, fresh);
   }
   return [...groups.values()]
     .map((group) => ({ ...group, count: listings.filter((row) => inCategory(group.value, row.category)).length }))

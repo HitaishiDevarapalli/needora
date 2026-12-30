@@ -9,7 +9,7 @@ export const PORTAL_HEADER = 'x-needora-portal';
 
 const HOMES: [RegExp, Portal][] = [
   [/^\/admin(\/|$)/, 'admin'],
-  [/^\/(partner\/)?retailer(\/|$)|^\/(merchant|business)(\/|$)/, 'retailer'],
+  [/^\/(partner\/)?retailer(\/|$)|^\/(merchant|business|advertise)(\/|$)/, 'retailer'],
   [/^\/service-partner(\/|$)|^\/provider(\/|$)|^\/partner\/service(\/|$)/, 'service'],
 ];
 /** Pages that belong to whichever portal they lead back to. */

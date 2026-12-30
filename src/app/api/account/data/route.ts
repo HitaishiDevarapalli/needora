@@ -30,9 +30,9 @@ export async function GET(request: Request) {
   if (resource === 'business') {
     const database = getSupabaseServiceClient();
     if (!database) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
-    const results = await Promise.all([database.from('retailer_profiles').select('id,business_name,is_active').eq('customer_id', session.userId), database.from('service_provider_profiles').select('id,provider_name,is_active').eq('customer_id', session.userId)]);
+    const results = await Promise.all([database.from('retailer_profiles').select('id,slug,city,business_name,is_active').eq('customer_id', session.userId), database.from('service_provider_profiles').select('id,slug,city,provider_name,is_active').eq('customer_id', session.userId)]);
     if (results.some(result => result.error)) return NextResponse.json({ error: 'Unable to load business profiles.' }, { status: 503 });
-    return NextResponse.json({ records: results.flatMap<Record<string, any>>(result => result.data || []).map(row => ({ id: row.id, name: row.business_name || row.provider_name, active: row.is_active })) });
+    return NextResponse.json({ records: results.flatMap<Record<string, any>>(result => result.data || []).map(row => ({ id: row.id, name: row.business_name || row.provider_name, slug: row.slug, city: row.city, active: row.is_active })) });
   }
   if (!table) return NextResponse.json({ error: 'Unknown account resource.' }, { status: 400 });
   const database = getSupabaseServiceClient();

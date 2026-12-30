@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Calendar, Download, FileSpreadsheet, Plus, Receipt, Search, ShieldCheck, Trash2, Users } from 'lucide-react';
+import { Calendar, Download, FileSpreadsheet, Plus, Receipt, Search, ShieldCheck, Trash2 } from 'lucide-react';
 import { PRODUCT_CATEGORIES } from '@/lib/catalog/taxonomy';
 import { downloadSpreadsheet } from '@/lib/exportSpreadsheet';
 
@@ -17,13 +17,6 @@ interface OfflineSaleRow {
   created_at?: string;
 }
 
-interface ReferralRow {
-  id: string;
-  product_name?: string;
-  referral_status?: string;
-  created_at?: string;
-}
-
 function maskMobileRef(hashValue?: string | null) {
   if (!hashValue) return 'Hidden';
   const match = /:last4:(\d{4})$/.exec(hashValue);
@@ -32,7 +25,6 @@ function maskMobileRef(hashValue?: string | null) {
 
 export default function OfflineCustomerRecords() {
   const [sales, setSales] = useState<OfflineSaleRow[]>([]);
-  const [referrals, setReferrals] = useState<ReferralRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -57,7 +49,6 @@ export default function OfflineCustomerRecords() {
       const body = await response.json();
       if (!response.ok) throw new Error(body.error || 'Unable to load offline customer records.');
       setSales(body.sales || []);
-      setReferrals(body.referrals || []);
       setError('');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load offline customer records.');
@@ -88,7 +79,7 @@ export default function OfflineCustomerRecords() {
       });
       const body = await response.json();
       if (!response.ok) throw new Error(body.error || 'Unable to save offline customer info.');
-      setNotice(`Saved offline customer record for ${form.customer_name}.`);
+      setNotice(`Saved the sale for ${form.customer_name}.`);
       setForm({
         customer_name: '',
         customer_mobile: '',
@@ -138,14 +129,9 @@ export default function OfflineCustomerRecords() {
       <div className="rounded-2xl border border-[#BFD0CB] bg-white p-6 space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F8F6] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#062B2A]">
-              <Users className="w-3.5 h-3.5" /> Offline Walk-in &amp; POS Records
-            </span>
-            <h2 className="mt-2 font-display text-lg font-bold text-[#0A3B39]">
-              Offline Customer Info &amp; Purchases
-            </h2>
-            <p className="text-xs text-[#546C68]">
-              Record in-store walk-in customer purchases, invoices, and warranty periods. Customer mobile numbers are hashed for privacy before storage.
+            <h2 className="text-xl font-bold text-[#0C2422]">Walk-in customers</h2>
+            <p className="mt-1 max-w-2xl text-[15px] text-[#546C68]">
+              Your sales book for people who buy at your shop, not on Needora. Save the bill after a sale, then search for it here when the customer comes back about a warranty or repair. Only you can see it, and only the last 4 digits of the mobile number are shown.
             </p>
           </div>
           <div className="rounded-xl bg-[#F5F8F6] border border-[#BFD0CB] px-4 py-2 text-right">
@@ -263,7 +249,7 @@ export default function OfflineCustomerRecords() {
 
           <div className="sm:col-span-2 lg:col-span-3 flex items-center justify-between pt-1">
             <span className="inline-flex items-center gap-1.5 text-[11px] text-[#546C68]">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#062B2A]" /> Stored permanently in your Needora store database
+              <ShieldCheck className="w-3.5 h-3.5 text-[#062B2A]" /> Private to your shop
             </span>
             <button
               type="submit"
@@ -271,7 +257,7 @@ export default function OfflineCustomerRecords() {
               className="inline-flex items-center gap-1.5 rounded-xl bg-[#062B2A] hover:bg-[#062B2A] px-5 py-2.5 text-xs font-semibold text-white cursor-pointer disabled:opacity-50"
             >
               <Plus className="w-3.5 h-3.5" />
-              {saving ? 'Saving Customer…' : 'Save Offline Customer'}
+              {saving ? 'Saving…' : 'Save sale'}
             </button>
           </div>
         </form>
@@ -280,7 +266,7 @@ export default function OfflineCustomerRecords() {
       <div className="rounded-2xl border border-[#BFD0CB] bg-white p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="font-display text-base font-bold text-[#062B2A] flex items-center gap-2">
-            <Receipt className="w-4 h-4 text-[#062B2A]" /> Walk-in Customer Directory
+            <Receipt className="w-4 h-4 text-[#062B2A]" /> Saved sales
           </h3>
           <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             {filtered.length > 0 && (
@@ -345,10 +331,10 @@ export default function OfflineCustomerRecords() {
         </div>
 
         {loading ? (
-          <p className="py-6 text-center text-[#546C68]">Loading offline customer records…</p>
+          <p className="py-6 text-center text-[#546C68]">Loading your saved sales…</p>
         ) : filtered.length === 0 ? (
           <div className="rounded-xl border border-dashed border-[#BFD0CB] bg-[#F5F8F6] p-6 text-center text-[#546C68]">
-            No offline customer records saved yet. Use the form above to record your first walk-in sale.
+            {search.trim() ? 'No sale matches your search.' : 'No sales saved yet. Fill in the form above after a customer buys at your shop.'}
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -401,25 +387,6 @@ export default function OfflineCustomerRecords() {
         )}
       </div>
 
-      <div className="rounded-2xl border border-[#BFD0CB] bg-white p-6 space-y-3">
-        <h3 className="font-display text-base font-bold text-[#0A3B39]">Service Partner Referrals</h3>
-        {referrals.length === 0 ? (
-          <p className="text-[#546C68]">
-            No service referrals linked to offline customers yet. Referrals connected to walk-in installations or warranty service appear here automatically.
-          </p>
-        ) : (
-          <div className="space-y-2">
-            {referrals.map((row) => (
-              <div key={row.id} className="flex items-center justify-between rounded-xl border border-[#BFD0CB] bg-[#F5F8F6] px-4 py-2.5">
-                <span className="font-semibold text-[#0A3B39]">{row.product_name || 'Referred Product'}</span>
-                <span className="rounded-full bg-[#F5F8F6] px-2.5 py-0.5 text-[11px] font-semibold text-[#062B2A] capitalize">
-                  {row.referral_status || 'pending'}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
     </div>
   );
 }

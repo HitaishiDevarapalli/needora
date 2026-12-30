@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOff } from '@/lib/offer';
 import GoldBadge from '@/components/GoldBadge';
 import { cleanSlug } from '@/lib/urls';
 import React, { useState, useEffect } from 'react';
@@ -174,10 +175,10 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
     /** Set when a shop also offers services under the same name. */
     providerId?: string;
     areas?: string[];
-    services?: { id: string; slug?: string; name: string; price: number | null; image?: string | null }[];
+    services?: { id: string; slug?: string; name: string; price: number | null; was?: number; image?: string | null }[];
   };
   const service = record.kind === 'service';
-  const serviceItems = (record.services || []).map((row) => ({ id: row.id, href: '/services/' + cleanSlug(row.slug || row.id), name: row.name, price: Number(row.price), was: 0, image: row.image, available: true }));
+  const serviceItems = (record.services || []).map((row) => ({ id: row.id, href: '/services/' + cleanSlug(row.slug || row.id), name: row.name, price: Number(row.price), was: Number(row.was) || 0, image: row.image, available: true }));
   const productItems = (record.products || []).map((row) => ({
         id: row.id, href: '/products/' + cleanSlug(row.slug || row.id), name: row.name, price: Number(row.indicativePrice), was: Number(row.originalPrice),
         image: row.images?.[0]?.media?.url, available: !row.availabilityStatus || row.availabilityStatus === 'available',
@@ -288,7 +289,7 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
                   {!item.available && <span className="sold-out">Out of stock</span>}
                   <h3>{item.name}</h3>
                   {item.price > 0 && <p className={styles.price}>{rupees(item.price)}{item.was > item.price && <del>{rupees(item.was)}</del>}{items === serviceItems && <small> starting price</small>}</p>}
-                  
+                  {percentOff(item.price, item.was) > 0 && <p className="text-sm font-bold text-[#0B7268]">{percentOff(item.price, item.was)}% off</p>}
                 </Link>
               ))}
             </div>

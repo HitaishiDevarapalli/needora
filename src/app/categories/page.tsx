@@ -4,6 +4,8 @@ import Footer from '@/components/Footer';
 import { ChevronRight } from 'lucide-react';
 import PageHead from '@/components/ui/PageHead';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
+import { SubcategoryIcon } from '@/components/marketplace/SubcategoryRow';
+import { categoryIcon } from '@/lib/catalog/categoryGroups';
 import { buildAllNeedoraCategories } from '@/lib/catalog/allCategories';
 
 export const dynamic = 'force-dynamic';
@@ -28,7 +30,7 @@ export default async function CategoriesPage() {
           {categories.map((category) => (
             <li key={category.slug} className="border-b border-[#E6EEEB]">
               <Link href={`/categories/${category.slug}`} className="flex min-h-[60px] items-center justify-between gap-3 py-2 text-base font-semibold hover:text-[#0B7268]">
-                {category.name} <ChevronRight className="h-5 w-5 shrink-0 text-[#546C68]" aria-hidden="true" />
+                <span className="flex items-center gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#E3F1EC] text-[#0B7268]"><SubcategoryIcon name={category.ownIcon ? category.icon : categoryIcon(category.name)} size={20} /></span>{category.name}</span> <ChevronRight className="h-5 w-5 shrink-0 text-[#546C68]" aria-hidden="true" />
               </Link>
             </li>
           ))}

@@ -14,7 +14,7 @@ const safeHref=z.string().max(400).refine(value=>!value||/^\/(?!\/)[^\\\s]*$/.te
 const image=z.string().max(2000).refine(value=>!value||/^https:\/\//.test(value),'Use an HTTPS image URL.');
 const schemas={
  comments:z.object({comment_text:z.literal('[Removed by moderator]')}),
- categories:z.object({name:z.string().trim().min(2).max(100),slug:z.string().trim().min(2).max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),category_type:categoryType,display_order:z.number().int().min(0).max(10000),is_active:z.boolean()}),
+ categories:z.object({name:z.string().trim().min(2).max(100),slug:z.string().trim().min(2).max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),icon_name:z.string().regex(/^[A-Za-z0-9]{0,50}$/).transform(value=>value||'Store').optional(),category_type:categoryType,display_order:z.number().int().min(0).max(10000),is_active:z.boolean()}),
  banners:z.object({headline:z.string().trim().min(2).max(180),subtext:z.string().trim().max(2000),image_url:image,cta_label:z.string().trim().max(80),cta_href:safeHref,is_active:z.boolean(),placement:z.literal('homepage_promo')}).refine(row=>!row.cta_label||Boolean(row.cta_href),'Add a destination for the button.'),
  offers:z.object({code:z.string().trim().min(2).max(40).regex(/^[A-Z0-9_-]+$/),title:z.string().trim().min(2).max(150),discount_type:z.enum(['percentage','flat']),discount_value:z.number().positive().max(100000),min_order_inr:z.number().min(0).max(10000000),valid_until:z.string().datetime().nullable(),is_active:z.boolean()}).refine(row=>row.discount_type!=='percentage'||row.discount_value<=100,'Percentage discounts cannot exceed 100.'),
  services:z.object({moderation_status:z.enum(['pending','published','rejected','archived']),is_active:z.boolean()}),

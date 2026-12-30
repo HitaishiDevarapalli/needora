@@ -1,4 +1,5 @@
 "use client";
+import { percentOff } from '@/lib/offer';
 import { cleanSlug } from '@/lib/urls';
 import { useState } from 'react';
 import Link from 'next/link';
@@ -58,7 +59,7 @@ export default function ProductDetails({initialProduct}:{initialProduct:Record<s
             {Number(product.price) > 0 && (
               <p className={styles.bigPrice}>
                 ₹{Number(product.price).toLocaleString('en-IN')}
-                {product.originalPrice > product.price && <del>₹{Number(product.originalPrice).toLocaleString('en-IN')}</del>}
+                {product.originalPrice > product.price && <><del>₹{Number(product.originalPrice).toLocaleString('en-IN')}</del> <span className="text-base text-[#0B7268]">{percentOff(product.price, product.originalPrice)}% off</span></>}
               </p>
             )}
             {!available && <p className={styles.out}>Out of stock</p>}

@@ -164,3 +164,13 @@ export function sameCategory(chosen: string, listed: string) {
   if (!family || !listed) return false;
   return family === familyOf(listed) || (family.slugs.includes('home-services') && !familyOf(listed)?.slugs.includes('electronics') && family.subs.some((row) => row.words.test(listed)));
 }
+
+/** Icons of the subcategories whose words match a name, then those of its category. */
+export function iconsFor(name: string, category = ''): string[] {
+  // "Pet food" is closer to the pet list than to restaurants, and "Bike showroom" to the bike.
+  const said = slugOf(name).split('-');
+  const near = (family: Family, icon: string) => Number(said.includes(icon.toLowerCase().replace(/\d/g, ''))) * 2 + Number(family.slugs.some((slug) => said.includes(slug.split('-')[0])));
+  const matches = name ? FAMILIES.flatMap((family) => family.subs.filter((row) => row.words.test(name)).map((row) => ({ icon: row.icon, near: near(family, row.icon) }))).sort((x, y) => y.near - x.near) : [];
+  const siblings = familyOf(category || name)?.subs || [];
+  return [...new Set([...matches, ...siblings].map((row) => row.icon))];
+}

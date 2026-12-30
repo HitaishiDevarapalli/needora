@@ -135,7 +135,7 @@ export default function PremiumHome() {
             </div>
           </section>
         )}
-        {enabled('trending_offers') && <PublishedPromotions />}
+        {enabled('trending_offers') && <PublishedPromotions city={city} />}
         <PublishedAiStorefronts />
         <HowItWorks />
         <section className={`${styles.inner} ${styles.app}`} aria-labelledby="app-title">

@@ -1,5 +1,8 @@
 'use client';
 
+import IconPicker from '@/components/admin/IconPicker';
+import { SubcategoryIcon } from '@/components/marketplace/SubcategoryRow';
+import { categoryIcon } from '@/lib/catalog/categoryGroups';
 import { useCallback, useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import MediaUpload from '@/components/MediaUpload';
@@ -13,7 +16,7 @@ type Row = Record<string, any>;
 const LABEL = 'mb-1.5 block text-sm font-semibold text-[#0C2422]';
 const NOUN: Record<Resource, string> = { categories: 'category', banners: 'banner', offers: 'offer', services: 'service', reviews: 'review', bookings: 'booking', payments: 'payment', subscriptions: 'subscription' };
 const EMPTY: Record<Resource, string> = {
-  categories: 'No categories yet. Add the first one.', banners: 'No banners yet. Add one to show it on the home page.', offers: 'No offers yet. Add the first one.',
+  categories: 'No categories yet. Add the first one.', banners: 'No banners yet. Add one, such as a festival sale, and it shows on the home page.', offers: 'No offers yet. Add the first one.',
   services: 'No services yet. Service partners add them from their dashboard.', reviews: 'Nothing here yet.', bookings: 'No service bookings yet.',
   payments: 'No online payments yet.', subscriptions: 'No shop has subscribed yet.',
 };
@@ -67,11 +70,12 @@ export default function AdminRecords({ resource, type = 'product', data, ask, sa
   };
 
   const blank = (): Row =>
-    resource === 'categories' ? { name: '', slug: '', category_type: type, display_order: 0, is_active: true }
+    resource === 'categories' ? { name: '', slug: '', icon_name: '', category_type: type, display_order: 0, is_active: true }
       : resource === 'banners' ? { headline: '', subtext: '', image_url: '', cta_label: '', cta_href: '', placement: 'homepage_promo', is_active: true }
         : { code: '', title: '', discount_type: 'percentage', discount_value: 10, min_order_inr: 0, valid_until: null, is_active: true };
   const only = (row: Row) => Object.fromEntries(Object.entries(blank()).map(([key, value]) => [key, row[key] ?? value]));
   const editable = ['categories', 'banners', 'offers'].includes(resource);
+  const iconOf = (row: Row) => { const icon = categoryIcon(row.name || '', row.icon_name); return icon === 'Store' ? 'Storefront' : icon; };
   const set = (patch: Row) => setForm((now) => ({ ...now, ...patch }));
   const text = (key: string, label: string, options: { type?: string; optional?: boolean; hint?: string; wide?: boolean } = {}) => (
     <label className={options.wide ? 'sm:col-span-2' : ''}>
@@ -112,7 +116,7 @@ export default function AdminRecords({ resource, type = 'product', data, ask, sa
 
   const columns: Record<Resource, Column[]> = {
     categories: [
-      { key: 'name', label: 'Category', sort: (row) => row.name, render: (row) => <Cell title={row.name} detail={row.slug} /> },
+      { key: 'name', label: 'Category', sort: (row) => row.name, render: (row) => <span className="flex items-center gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#E3F1EC] text-[#0B7268]"><SubcategoryIcon name={categoryIcon(row.name, row.icon_name)} size={21} /></span><Cell title={row.name} detail={row.slug} /></span> },
       { key: 'order', label: 'Position', align: 'right', sort: (row) => row.display_order, render: (row) => row.display_order },
       status, edit,
     ],
@@ -226,8 +230,8 @@ export default function AdminRecords({ resource, type = 'product', data, ask, sa
       )}
       {form && (
         <Dialog wide title={`${form.id ? 'Edit' : 'New'} ${NOUN[resource]}`} onClose={() => setForm(null)}>
-          <form className="grid gap-4 sm:grid-cols-2" onSubmit={(event) => { event.preventDefault(); void save(only(form), form.id, 'Saved.'); }}>
-            {resource === 'categories' && <>{text('name', 'Name')}{text('slug', 'Web address', { hint: 'Small letters, numbers and hyphens.' })}{text('display_order', 'Position', { type: 'number', hint: 'Lower numbers show first.' })}</>}
+          <form className="grid gap-4 sm:grid-cols-2" onSubmit={(event) => { event.preventDefault(); void save(resource === 'categories' ? { ...only(form), icon_name: iconOf(form) } : only(form), form.id, 'Saved.'); }}>
+            {resource === 'categories' && <>{text('name', 'Name')}{text('slug', 'Web address', { hint: 'Small letters, numbers and hyphens.' })}{text('display_order', 'Position', { type: 'number', hint: 'Lower numbers show first.' })}<div className="sm:col-span-2"><IconPicker name={form.name} value={iconOf(form)} onChange={(icon) => set({ icon_name: icon })} /></div></>}
             {resource === 'banners' && (
               <>
                 {text('headline', 'Headline', { wide: true })}{text('subtext', 'Text under it', { optional: true, wide: true })}

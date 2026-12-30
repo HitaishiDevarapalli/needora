@@ -1,5 +1,6 @@
 "use client";
 import GoldBadge from '@/components/GoldBadge';
+import { percentOff } from '@/lib/offer';
 import { cleanSlug } from '@/lib/urls';
 import { useState } from 'react';
 import Link from 'next/link';
@@ -71,6 +72,7 @@ export default function ListingCard({
   const priceVal = Number(item.price);
   const originalVal = Number(item.originalPrice);
   const servicePriceVal = Number(item.priceRange);
+  const off = kind === 'shops' ? 0 : percentOff(kind === 'services' ? servicePriceVal : priceVal, originalVal);
 
   return (
     <article
@@ -172,6 +174,7 @@ export default function ListingCard({
                     {Number.isFinite(originalVal) && originalVal > priceVal && (
                       <del>₹{originalVal.toLocaleString('en-IN')}</del>
                     )}
+                    {off > 0 && <span className="offer-tag">{off}% off</span>}
                   </>
                 ) : (
                   <strong className="text-sm font-semibold text-[#2C4643]">Price in store</strong>
@@ -198,6 +201,7 @@ export default function ListingCard({
                 {Number.isFinite(servicePriceVal) && servicePriceVal > 0 ? (
                   <>
                     <strong>₹{servicePriceVal.toLocaleString('en-IN')}</strong>
+                    {off > 0 && <><del>₹{originalVal.toLocaleString('en-IN')}</del><span className="offer-tag">{off}% off</span></>}
                     <small>inspection visit</small>
                   </>
                 ) : (

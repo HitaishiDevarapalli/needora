@@ -2,13 +2,16 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { DEFAULT_CITY } from '@/lib/preferences';
 import { ArrowUpRight, TicketPercent } from 'lucide-react';
 
-export default function PublishedPromotions() {
+/** Banners by Needora, campaigns by partners for the customer's city, and offer codes. */
+export default function PublishedPromotions({ city = '' }: { city?: string }) {
   const [data, setData] = useState<{
     banners: Record<string, any>[];
     offers: Record<string, any>[];
-  }>({ banners: [], offers: [] });
+    campaigns: Record<string, any>[];
+  }>({ banners: [], offers: [], campaigns: [] });
 
   useEffect(() => {
     let active = true;
@@ -20,10 +23,10 @@ export default function PublishedPromotions() {
           return response.json();
         })
         .then((body) => {
-          if (active) setData(body.previewMode ? {banners:[],offers:[]} : body);
+          if (active) setData(body.previewMode ? { banners: [], offers: [], campaigns: [] } : { campaigns: [], ...body });
         })
         .catch(() => {
-          if (active) setData({ banners: [], offers: [] });
+          if (active) setData({ banners: [], offers: [], campaigns: [] });
         });
     };
     load();
@@ -40,7 +43,11 @@ export default function PublishedPromotions() {
     };
   }, []);
 
-  if (!data.banners.length && !data.offers.length) return null;
+  // Without a chosen place there is nothing to match, so every campaign shows.
+  const here = city === DEFAULT_CITY ? '' : city.split(',')[0].trim().toLowerCase();
+  const campaigns = data.campaigns.filter((row) => !here || !row.city || here.includes(row.city.trim().toLowerCase()) || row.city.trim().toLowerCase().includes(here));
+  const banners = [...data.banners, ...campaigns];
+  if (!banners.length && !data.offers.length) return null;
 
   return (
     <div className="mt-8">
@@ -55,9 +62,9 @@ export default function PublishedPromotions() {
           </Link>
         </div>
 
-        {data.banners.length > 0 && (
+        {banners.length > 0 && (
           <div className="mb-8 grid gap-6 md:grid-cols-2">
-            {data.banners.map((row) => (
+            {banners.map((row) => (
               <article
                 key={row.id}
                 className="overflow-hidden rounded-3xl border border-[rgba(6,43,42,0.16)] bg-white shadow-sm transition hover:border-[#062B2A]/40"
@@ -71,6 +78,7 @@ export default function PublishedPromotions() {
                   />
                 )}
                 <div className="p-6 md:p-8">
+                  {row.business && <p className="mb-2 text-sm text-[#546C68]">Sponsored by {row.business}</p>}
                   <h3 className="font-serif text-2xl font-semibold text-[#062B2A]">
                     {row.headline}
                   </h3>

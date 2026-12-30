@@ -13,6 +13,7 @@ export interface UnifiedUserSession {
   name: string;
   email: string;
   phone: string;
+  avatarUrl?: string;
   roles: PlatformRole[];
   retailerStatus: 'none' | 'pending' | 'approved' | 'rejected' | 'suspended';
   serviceStatus: 'none' | 'pending' | 'approved' | 'rejected' | 'suspended';

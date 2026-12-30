@@ -155,7 +155,15 @@ export async function POST(req: NextRequest) {
           ? supabase.from('services').update(values).eq('id', String(payload.id)).eq('provider_id', targetProviderId)
           : supabase.from('services').insert(values)).select().single();
         const type = payload.sub_category === undefined ? {} : { sub_category: String(payload.sub_category).trim().slice(0, 40) || null };
-        let { data, error } = await write({ ...record, ...type });
+        const usual = payload.original_price_inr === undefined ? undefined : payload.original_price_inr === null ? null : Number(payload.original_price_inr);
+        if (usual != null && !(usual > fee && usual <= 100000)) return NextResponse.json({ error: 'The offer price must be lower than the usual price.' }, { status: 400 });
+        const offer = usual === undefined ? {} : { original_price_inr: usual };
+        let { data, error } = await write({ ...record, ...type, ...offer });
+        // Before the offer SQL has run a service can be saved, but not with an offer.
+        if (error && /original_price_inr/.test(error.message)) {
+          if (usual != null) return NextResponse.json({ error: 'Service offers aren’t ready yet. Save without the offer for now.' }, { status: 503 });
+          ({ data, error } = await write({ ...record, ...type }));
+        }
         // Before the latest SQL has run there is nowhere to keep the subcategory; the service still saves.
         if (error && /sub_category/.test(error.message)) ({ data, error } = await write(record));
         if (error) return NextResponse.json({ error: error.message }, { status: 400 });

@@ -1,8 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import Link from 'next/link';
+import { Fragment, useCallback, useEffect, useState, type ReactNode } from 'react';
 import {
-  Briefcase, CalendarCheck, Clapperboard, Download, Clock, FileSignature, LayoutDashboard, MapPin, MessageSquare, Package, ShieldCheck, ShoppingBag, Sparkles, Star, Store,
+  Briefcase, CalendarCheck, Clapperboard, Download, Clock, FileSignature, LayoutDashboard, MapPin, Megaphone, MessageSquare, Package, ShieldCheck, ShoppingBag, Sparkles, Star, Store,
   ToggleRight, UserCog, Users, Wrench,
 } from 'lucide-react';
 import OwnerEnquiries from '@/components/OwnerEnquiries';
@@ -43,6 +44,7 @@ export default function BusinessDashboard() {
   const [shopData, setShopData] = useState<any>(null);
   const [serviceData, setServiceData] = useState<any>(null);
   const [problem, setProblem] = useState('');
+  const [half, setHalf] = useState<'products' | 'services'>('products');
   const [toast, setToast] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
 
@@ -135,36 +137,49 @@ export default function BusinessDashboard() {
   const shopStats = shopData?.stats || {};
   const serviceStats = serviceData?.stats || {};
   const enquiries = (sells ? shopStats.customerEnquiries || 0 : 0) + (serves ? serviceStats.serviceEnquiries || 0 : 0);
+  const pair = sells && serves;
+  const inProducts = pair ? 'Products' : undefined;
+  const inServices = pair ? 'Services' : undefined;
+  const inAll = pair ? 'Whole business' : undefined;
   const sections = ([
     { id: 'overview', label: 'Dashboard', short: 'Home', icon: LayoutDashboard },
-    sells && { id: 'orders', label: 'Orders', short: 'Orders', icon: ShoppingBag, count: shopStats.ordersCount || 0 },
-    serves && { id: 'appointments', label: 'Bookings', short: 'Bookings', icon: CalendarCheck, count: serviceStats.appointmentsCount || 0 },
-    sells && { id: 'products', label: 'Products', short: 'Products', icon: Package },
-    serves && { id: 'services', label: 'Services', short: 'Services', icon: Wrench },
-    open && { id: 'enquiries', label: 'Enquiries', short: 'Enquiries', icon: MessageSquare, count: enquiries },
-    open && (sells || serves) && { id: 'storefront-builder', label: 'Storefront page', icon: Sparkles },
-    open && { id: 'reels', label: 'Reels', icon: Clapperboard },
-    open && { id: 'jobs', label: 'Jobs', icon: Briefcase },
     { id: 'offer', label: 'What I offer', icon: ToggleRight },
-    sells && { id: 'offline-customers', label: 'Walk-in customers', icon: Users },
-    serves && { id: 'availability', label: 'Working hours', icon: Clock },
-    serves && { id: 'reviews', label: 'Reviews', icon: Star },
-    sells && { id: 'shop-profile', label: 'Shop details and hours', icon: Store },
-    serves && { id: 'profile', label: 'Service details', icon: UserCog },
-    open && (sells || serves) && { id: 'shop-location', label: 'Location', icon: MapPin },
-    { id: 'kyc', label: 'Documents', icon: ShieldCheck },
-    serves && { id: 'agreements', label: 'Agreements', icon: FileSignature },
+    sells && { id: 'orders', label: 'Orders', short: 'Orders', group: inProducts, icon: ShoppingBag, count: shopStats.ordersCount || 0 },
+    sells && { id: 'products', label: 'Products', short: 'Products', group: inProducts, icon: Package },
+    sells && { id: 'offline-customers', label: 'Walk-in customers', group: inProducts, icon: Users },
+    sells && { id: 'shop-profile', label: 'Shop details and hours', group: inProducts, icon: Store },
+    serves && { id: 'appointments', label: 'Bookings', short: 'Bookings', group: inServices, icon: CalendarCheck, count: serviceStats.appointmentsCount || 0 },
+    serves && { id: 'services', label: 'Services', short: 'Services', group: inServices, icon: Wrench },
+    serves && { id: 'availability', label: 'Working hours', group: inServices, icon: Clock },
+    serves && { id: 'reviews', label: 'Reviews', group: inServices, icon: Star },
+    serves && { id: 'profile', label: 'Service details', group: inServices, icon: UserCog },
+    serves && { id: 'agreements', label: 'Agreements', group: inServices, icon: FileSignature },
+    open && { id: 'enquiries', label: 'Enquiries', short: 'Enquiries', group: inAll, icon: MessageSquare, count: enquiries },
+    open && (sells || serves) && { id: 'storefront-builder', label: 'Storefront page', group: inAll, icon: Sparkles },
+    open && { id: 'reels', label: 'Reels', group: inAll, icon: Clapperboard },
+    open && { id: 'jobs', label: 'Jobs', group: inAll, icon: Briefcase },
+    open && (sells || serves) && { id: 'shop-location', label: 'Location', group: inAll, icon: MapPin },
+    { id: 'kyc', label: 'Documents', group: inAll, icon: ShieldCheck },
   ] as (PartnerSection<BusinessTab> | false)[]).filter((section): section is PartnerSection<BusinessTab> => Boolean(section));
   // An old link can name a section this business doesn't have.
   const current = sections.some((section) => section.id === tab) ? tab : tab === 'profile' ? 'kyc' : 'overview';
 
   const name = (sells || !serves ? products.name || services.name : services.name) || 'Your business';
   const apart = sells && serves && !sameBusiness(products.name, services.name);
-  /** The same section for each half, named only when there are two. */
-  const both = (shop: ReactNode, service: ReactNode) => (sells && serves
-    ? <div className="space-y-10">{[[products.name, 'Products', shop], [services.name, 'Services', service]].map(([title, kind, part]) => (
-        <section key={String(kind)}><h2 className="mb-4 text-xl font-bold">{kind}{apart && <span className="font-normal text-[#546C68]"> · {title}</span>}</h2>{part}</section>
-      ))}</div>
+  /** One half at a time. With products and services, the owner switches between them. */
+  const both = (shop: ReactNode, service: ReactNode, switching = pair) => (switching
+    ? (
+      <div className="space-y-6">
+        <div role="tablist" aria-label="Products or services" className="inline-flex rounded-xl bg-[#E3F1EC] p-1">
+          {([['products', 'Products', products.name], ['services', 'Services', services.name]] as const).map(([id, label, title]) => (
+            <button key={id} type="button" role="tab" aria-selected={half === id} onClick={() => setHalf(id)} className={`min-h-11 rounded-lg px-6 font-semibold ${half === id ? 'bg-white text-[#0C2422] shadow-sm' : 'text-[#546C68] hover:text-[#0C2422]'}`}>
+              {label}{apart && <span className="hidden font-normal sm:inline"> · {title}</span>}
+            </button>
+          ))}
+        </div>
+        <div key={half} role="tabpanel">{half === 'products' ? shop : service}</div>
+      </div>
+    )
     : sells ? shop : serves ? service : null);
 
   /** A shop and a service with one name share one customer page. */
@@ -186,14 +201,18 @@ export default function BusinessDashboard() {
   };
 
   const waiting = (['products', 'services'] as const).filter((kind) => offers[kind].state === 'waiting' || offers[kind].state === 'rejected');
-  const stats = ([
-    sells && { label: 'Orders', value: shopStats.ordersCount || 0, onOpen: () => setTab('orders') },
-    serves && { label: 'Bookings', value: serviceStats.appointmentsCount || 0, onOpen: () => setTab('appointments') },
-    (sells || serves) && { label: 'Enquiries', value: enquiries, onOpen: () => setTab('enquiries') },
-    sells && { label: 'Products', value: shopStats.productListings || 0, onOpen: () => setTab('products') },
-    serves && { label: 'Services', value: (serviceData?.services || []).length, onOpen: () => setTab('services') },
-    serves && { label: 'Average rating', value: serviceStats.ratingAverage ? Number(serviceStats.ratingAverage).toFixed(1) : 'None yet', onOpen: () => setTab('reviews') },
-  ] as (Stat | false)[]).filter((stat): stat is Stat => Boolean(stat));
+  const productStats: Stat[] = [
+    { label: 'Orders', value: shopStats.ordersCount || 0, onOpen: () => setTab('orders') },
+    { label: 'Products', value: shopStats.productListings || 0, onOpen: () => setTab('products') },
+    { label: 'Enquiries', value: shopStats.customerEnquiries || 0, onOpen: () => { setHalf('products'); setTab('enquiries'); } },
+  ];
+  const serviceStatsRow: Stat[] = [
+    { label: 'Bookings', value: serviceStats.appointmentsCount || 0, onOpen: () => setTab('appointments') },
+    { label: 'Services', value: (serviceData?.services || []).length, onOpen: () => setTab('services') },
+    { label: 'Enquiries', value: serviceStats.serviceEnquiries || 0, onOpen: () => { setHalf('services'); setTab('enquiries'); } },
+    { label: 'Average rating', value: serviceStats.ratingAverage ? Number(serviceStats.ratingAverage).toFixed(1) : 'None yet', onOpen: () => setTab('reviews') },
+  ];
+  const tiles = sections.filter((section) => !section.short);
 
   return (
     <PartnerShell kind="Business" name={name} sections={sections} current={current} onChoose={setTab} signingOut={signingOut} onSignOut={() => void signOut()} toast={toast} switcher={switcher}>
@@ -214,18 +233,29 @@ export default function BusinessDashboard() {
         </div>
       ))}
 
-      {current === 'overview' && stats.length > 0 && <StatRow stats={stats} />}
+      {current === 'overview' && sells && <section>{pair && <h2 className="mb-3 text-xl font-bold">Products</h2>}<StatRow stats={productStats} /></section>}
+      {current === 'overview' && serves && <section>{pair && <h2 className="mb-3 text-xl font-bold">Services</h2>}<StatRow stats={serviceStatsRow} /></section>}
       {current === 'overview' && open && (
         <section>
           <h2 className="mb-3 text-xl font-bold">Manage your business</h2>
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
-            {sections.filter((section) => !section.short && section.id !== 'overview').map(({ id, label, icon: Icon }) => (
-              <li key={id}>
-                <button type="button" onClick={() => { setTab(id); window.scrollTo(0, 0); }} className="flex h-full min-h-16 w-full items-center gap-3 rounded-2xl border border-[#DAE5E1] p-3 text-left text-[15px] font-semibold leading-snug hover:border-[#0B7268] hover:bg-[#F5F8F6] sm:p-4">
-                  <Icon className="h-5 w-5 shrink-0 text-[#0B7268]" /> {label}
-                </button>
-              </li>
+            {tiles.map(({ id, label, icon: Icon, group }, index) => (
+              <Fragment key={id}>
+                {pair && group && group !== tiles[index - 1]?.group && <li className="col-span-full pt-3 font-semibold text-[#546C68]">{group}</li>}
+                <li>
+                  <button type="button" onClick={() => { setTab(id); window.scrollTo(0, 0); }} className="flex h-full min-h-16 w-full items-center gap-3 rounded-2xl border border-[#DAE5E1] p-3 text-left text-[15px] font-semibold leading-snug hover:border-[#0B7268] hover:bg-[#F5F8F6] sm:p-4">
+                    <Icon className="h-5 w-5 shrink-0 text-[#0B7268]" /> {label}
+                  </button>
+                </li>
+              </Fragment>
             ))}
+            {open && (sells || serves) && (
+              <li>
+                <Link href="/advertise" className="flex h-full min-h-16 items-center gap-3 rounded-2xl border border-[#DAE5E1] p-3 text-[15px] font-semibold leading-snug hover:border-[#0B7268] hover:bg-[#F5F8F6] sm:p-4">
+                  <Megaphone className="h-5 w-5 shrink-0 text-[#0B7268]" /> Advertise
+                </Link>
+              </li>
+            )}
             <li>
               <a href={ANDROID_APPS.business.file} download={ANDROID_APPS.business.name} className="flex h-full min-h-16 items-center gap-3 rounded-2xl border border-[#DAE5E1] p-3 text-[15px] font-semibold leading-snug hover:border-[#0B7268] hover:bg-[#F5F8F6] sm:p-4">
                 <Download className="h-5 w-5 shrink-0 text-[#0B7268]" /> Business app for Android
@@ -241,11 +271,12 @@ export default function BusinessDashboard() {
         ? both(<OwnerProfile kind="retailer" part="location" />, <OwnerProfile kind="provider" part="location" />)
         : <OwnerProfile kind={sells ? 'retailer' : 'provider'} part="location" shared={sells && serves} />)}
       {current === 'kyc' && (
-        <div className="space-y-10">
-          {/* A half still being checked can be corrected here in full. */}
-          {products.state !== 'none' && <OwnerProfile kind="retailer" part={sells ? 'documents' : 'all'} heading={services.state === 'none' ? undefined : 'Products'} />}
-          {services.state !== 'none' && <OwnerProfile kind="provider" part={serves ? 'documents' : 'all'} heading={products.state === 'none' ? undefined : 'Services'} />}
-        </div>
+        /* A half still being checked can be corrected here in full. */
+        both(
+          products.state !== 'none' && <OwnerProfile kind="retailer" part={sells ? 'documents' : 'all'} />,
+          services.state !== 'none' && <OwnerProfile kind="provider" part={serves ? 'documents' : 'all'} />,
+          products.state !== 'none' && services.state !== 'none',
+        ) || <OwnerProfile kind={products.state !== 'none' ? 'retailer' : 'provider'} part="all" />
       )}
       {current === 'jobs' && both(<OwnerJobs portal="retailer" />, <OwnerJobs portal="service" />)}
 
@@ -253,7 +284,7 @@ export default function BusinessDashboard() {
         ? both(storefront('products'), storefront('services'))
         : storefront(sells ? 'products' : 'services', sells && serves))}
 
-      {current === 'reels' && <OwnerReels sells={sells} serves={serves} />}
+      {current === 'reels' && both(<OwnerReels sells serves={false} />, <OwnerReels sells={false} serves />)}
 
       {shopData?.shop && sells && <ShopSections tab={current} setTab={setTab} data={shopData} reload={load} showToast={setToast} />}
       {serviceData?.profile && serves && <ServiceSections tab={current} data={serviceData} reload={load} showToast={setToast} />}
