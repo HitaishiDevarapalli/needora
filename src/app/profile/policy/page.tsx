@@ -1,39 +1,21 @@
 'use client';
 
-import React from 'react';
+import Link from 'next/link';
 import ProfileSubpageShell from '@/components/tr/ProfileSubpageShell';
 import { MANDATORY_INSPECTION_DISCLOSURE, ZERO_COMMISSION_NOTICE } from '@/lib/trValidation';
 
 export default function ProfilePolicyPage() {
   return (
     <ProfileSubpageShell
-      title="Policy & Platform Guidelines"
-      subtitle="Zero-Commission Commercial Boundary, Service Disclosure & Data Privacy."
+      title="Policies"
+      subtitle="How Needora works with businesses and looks after your data."
     >
-      <div className="space-y-4 text-sm text-[#2C4643] leading-relaxed">
-        <div className="rounded-xl border border-[#0B7268]/35 bg-[#F5F8F6] p-4">
-          <h3 className="font-serif text-base font-semibold text-[#062B2A]">
-            Zero Consumer Commission Guarantee
-          </h3>
-          <p className="mt-1 text-xs text-[#546C68]">{ZERO_COMMISSION_NOTICE}</p>
-        </div>
-
-        <div className="rounded-xl border border-[#062B2A]/15 bg-white p-4">
-          <h3 className="font-serif text-base font-semibold text-[#062B2A]">
-            1. Service Inspection Fee Disclosure
-          </h3>
-          <p className="mt-1 text-xs text-[#546C68]">{MANDATORY_INSPECTION_DISCLOSURE}</p>
-        </div>
-
-        <div className="rounded-xl border border-[#062B2A]/15 bg-white p-4">
-          <h3 className="font-serif text-base font-semibold text-[#062B2A]">
-            2. Offline POS Referral Consent Policy
-          </h3>
-          <p className="mt-1 text-xs text-[#546C68]">
-            Retailers (such as Vijay Digitals) only share post-purchase customer phone numbers for installation services after explicit WhatsApp interactive consent recorded in customer_consents.
-          </p>
-        </div>
-      </div>
+      <dl className="max-w-2xl divide-y divide-[#E6EEEB] border-y border-[#E6EEEB]">
+        <div className="py-5"><dt className="font-bold">No commission from customers</dt><dd className="mt-1 text-[#546C68]">{ZERO_COMMISSION_NOTICE}</dd></div>
+        <div className="py-5"><dt className="font-bold">Service visit charges</dt><dd className="mt-1 text-[#546C68]">{MANDATORY_INSPECTION_DISCLOSURE}</dd></div>
+        <div className="py-5"><dt className="font-bold">Sharing your phone number</dt><dd className="mt-1 text-[#546C68]">A shop shares your number for installation work only after you agree on WhatsApp.</dd></div>
+      </dl>
+      <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2 font-semibold text-[#0B7268]"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/refund-policy">Refunds</Link></p>
     </ProfileSubpageShell>
   );
 }

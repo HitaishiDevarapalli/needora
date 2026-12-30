@@ -5,8 +5,7 @@ import Link from 'next/link';
 import { MessageCircle, Calendar, Clock, MapPin, ShieldCheck, XCircle } from 'lucide-react';
 import RescheduleAppointment from '@/components/RescheduleAppointment';
 import ReviewForm from '@/components/ReviewForm';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
+import AccountShell, { Nothing, StatusTag, Trouble, accountButton, accountButtonLight } from '@/components/app/AccountShell';
 import { MANDATORY_INSPECTION_DISCLOSURE } from '@/lib/trValidation';
 
 interface AppointmentItem {
@@ -48,63 +47,26 @@ export default function AppointmentsPage() {
   };
 
   return (
-    <div className="premium-site min-h-screen text-[#062B2A] flex flex-col">
-      <Header />
-      <main className="nd-perspective mx-auto w-full max-w-5xl flex-1 px-4 py-8">
-        <div className="mb-4 flex flex-wrap items-center gap-4 text-xs font-semibold">
-          <Link href="/services" className="text-[#062B2A] hover:text-[#062B2A]">← Back to Services</Link>
-          <Link href="/profile" className="text-[#0B7268] hover:underline">Customer Profile</Link>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-          <div>
-            <h1 className="text-2xl md:text-3xl font-extrabold text-[#062B2A]">
-              My Service Appointments
-            </h1>
-            <p className="text-sm text-[#546C68]">
-              Booking progress with ₹0 booking fee and direct doorstep technician settlement.
-            </p>
-          </div>
-          <Link
-            href="/services"
-            className="nd-3d-btn rounded-xl px-5 py-2.5 text-xs font-bold"
-          >
-            + Book New Service (₹0 Fee)
-          </Link>
-        </div>
-
-        {error && <p role="alert" className="mb-5 rounded-xl border border-blue-200 bg-blue-50 p-3 text-blue-800">{error}</p>}
+    <AccountShell title="Service bookings" subtitle="Follow, move or cancel a visit." action={<Link href="/services" className={accountButton}>Book a service</Link>}>
+        {error && <Trouble>{error}</Trouble>}
         {loading && <p role="status" className="text-[#546C68]">Loading appointments…</p>}
         {!loading && !error && !list.length && (
-          <div className="nd-3d-surface rounded-2xl p-8 text-center space-y-3">
-            <p className="text-[#062B2A]">No service appointments yet.</p>
-            <Link href="/services" className="premium-button inline-flex">Book a verified local pro</Link>
-          </div>
+          <Nothing title="No bookings yet" text="Book a visit from an electrician, plumber, cleaner or other local professional." href="/services" action="Find a service" />
         )}
         <div className="space-y-4">
           {list.map((apt) => {
             const stepIndex = STEPS.indexOf(apt.status as (typeof STEPS)[number]);
             return (
-              <div key={apt.id} className="nd-3d-card rounded-3xl p-6 space-y-4">
+              <div key={apt.id} className="rounded-2xl border border-[#DAE5E1] p-5 space-y-4 sm:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-[#546C68]">{apt.id.slice(0, 8)}</span>
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${
-                          apt.status === 'cancelled'
-                            ? 'bg-blue-50 text-blue-800 border border-blue-200'
-                            : 'bg-[#F5F8F6] text-[#062B2A] border border-[#062B2A]/20'
-                        }`}
-                      >
-                        {apt.status.replace('_', ' ')}
-                      </span>
-                    </div>
-                    <h2 className="mt-1 text-lg font-extrabold text-[#062B2A]">{apt.serviceName}</h2>
-                    <p className="text-xs font-semibold text-[#0B7268]">{apt.providerName}</p>
+                    <StatusTag status={apt.status} />
+                    <h2 className="mt-2 text-lg font-bold text-[#062B2A]">{apt.serviceName}</h2>
+                    <p className="text-[15px] text-[#546C68]">{apt.providerName}</p>
                   </div>
 
                   <div className="text-right">
-                    <p className="text-xs font-bold text-[#546C68]">Inspection Fee</p>
+                    <p className="text-sm text-[#546C68]">Visit fee</p>
                     <p className="text-lg font-extrabold text-[#0B7268]">
                       ₹{apt.startingInspectionFeeInr}
                     </p>
@@ -122,10 +84,10 @@ export default function AppointmentsPage() {
                       const active = idx <= stepIndex;
                       return (
                         <div key={st} className="space-y-1">
-                          <div className={`h-2 rounded-full ${active ? 'bg-blue-400 shadow-[0_0_10px_rgba(11,114,104,0.5)]' : 'bg-white/10'}`} />
+                          <div className={`h-1.5 rounded-full ${active ? 'bg-[#0B7268]' : 'bg-[#E3EBE8]'}`} />
                           <p
-                            className={`text-[11px] font-bold capitalize ${
-                              active ? 'text-[#062B2A]' : 'text-[#6C7B98]'
+                            className={`text-[12px] font-semibold capitalize leading-tight sm:text-sm ${
+                              active ? 'text-[#062B2A]' : 'text-[#546C68]'
                             }`}
                           >
                             {st.replaceAll('_',' ')}
@@ -136,7 +98,7 @@ export default function AppointmentsPage() {
                   </div>
                 )}
 
-                <div className="grid gap-2 sm:grid-cols-3 text-xs text-[#062B2A] border-t border-[#062B2A]/20 pt-3">
+                <div className="grid gap-2 sm:grid-cols-3 text-[15px] border-t border-[#E6EEEB] pt-4">
                   <span className="inline-flex items-center gap-1.5">
                     <Calendar className="h-3.5 w-3.5 text-[#0B7268]" /> {apt.date}
                   </span>
@@ -148,9 +110,9 @@ export default function AppointmentsPage() {
                   </span>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#062B2A]/20 bg-[#F5F8F6]/60 px-4 py-3 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
                   <span className="inline-flex items-center gap-1.5 text-[#546C68]">
-                    <ShieldCheck className="h-4 w-4 text-[#0B7268]" />
+                    <ShieldCheck className="h-4 w-4 shrink-0 text-[#0B7268]" />
                     {MANDATORY_INSPECTION_DISCLOSURE}
                   </span>
                   <div className="flex items-center gap-2">
@@ -160,15 +122,15 @@ export default function AppointmentsPage() {
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#E3F1EC]/60 border border-[#062B2A]/20 px-3.5 py-2 font-bold text-[#062B2A] hover:bg-blue-500/35"
+                      className={accountButtonLight}
                     >
-                      <MessageCircle className="h-3.5 w-3.5" /> WhatsApp Technician
+                      <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
                     </a>}
                     {(apt.status === 'requested' || apt.status === 'confirmed') && (
                       <button
                         type="button"
                         onClick={() => cancelApt(apt.id)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-blue-400/35 bg-blue-50 px-3 py-2 font-bold text-blue-800 hover:bg-blue-500/25 cursor-pointer"
+                        className={`${accountButtonLight} text-[#B42318]`}
                       >
                         <XCircle className="h-3.5 w-3.5" /> Cancel
                       </button>
@@ -179,8 +141,6 @@ export default function AppointmentsPage() {
             );
           })}
         </div>
-      </main>
-      <Footer />
-    </div>
+    </AccountShell>
   );
 }

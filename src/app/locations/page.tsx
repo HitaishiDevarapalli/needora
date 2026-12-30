@@ -1,11 +1,11 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, ArrowUpRight, CheckCircle2, MapPin, Navigation } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import PageHead from '@/components/ui/PageHead';
 import GoogleMapsView, { type MapMarkerItem } from '@/components/maps/GoogleMapsView';
 import { setStoredCity } from '@/lib/preferences';
 
@@ -103,48 +103,12 @@ export default function LocationsPage() {
   return (
     <div className="premium-site min-h-screen flex flex-col">
       <Header />
-      <main className="nd-perspective mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6 py-10 space-y-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#062B2A] hover:text-[#0B7268] transition-colors"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" /> Back to Storefront
-          </Link>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <a
-              href={`https://www.openstreetmap.org/?mlat=${chosen.lat}&mlon=${chosen.lng}#map=15/${chosen.lat}/${chosen.lng}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#062B2A] bg-white px-4 py-2 text-xs font-bold text-[#062B2A] transition-colors hover:bg-[#062B2A] hover:text-white"
-            >
-              <MapPin className="h-3.5 w-3.5" />
-              <span>Open in OpenStreetMap</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </a>
-            <button
-              type="button"
-              onClick={() => selectCity(chosen, true)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#062B2A] px-4 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#0B7268] cursor-pointer"
-            >
-              <Navigation className="h-3.5 w-3.5" />
-              <span>Explore {chosen.city} Now</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <span className="eyebrow">OPENSTREETMAP NEIGHBOURHOOD EXPLORER</span>
-          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#062B2A] tracking-tight">
-            Choose Your Neighbourhood
-          </h1>
-          <p className="text-sm text-[#546C68] max-w-2xl">
-            Explore Nidamanuru, Vijayawada &amp; Ramavarapadu on interactive OpenStreetMap with
-            Leaflet, check live OSRM driving routes, or pin your exact area to filter nearby verified
-            shops and service experts.
-          </p>
-        </div>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6 py-10 space-y-6">
+        <PageHead
+          title="Choose your area"
+          text="Pick a place, or move the pin on the map, to see shops and services near it."
+          action={<button type="button" onClick={() => selectCity(chosen, true)} className="min-h-11 rounded-xl bg-[#0B7268] px-5 font-semibold text-white hover:bg-[#095A54]">Show {chosen.city}</button>}
+        />
 
         {/* Live Interactive OpenStreetMap View */}
         <GoogleMapsView
@@ -175,19 +139,11 @@ export default function LocationsPage() {
                 type="button"
                 onClick={() => selectCity(c, false)}
                 onDoubleClick={() => selectCity(c, true)}
-                className={`nd-3d-card rounded-2xl p-5 text-left cursor-pointer transition-all ${
-                  active ? 'ring-2 ring-[#062B2A] bg-white' : 'bg-white'
-                }`}
+                aria-pressed={active}
+                className={`flex min-h-[72px] items-center gap-3 rounded-xl border px-4 text-left ${active ? 'border-[#0B7268] bg-[#E3F1EC]' : 'border-[#DAE5E1] bg-white hover:border-[#0B7268]'}`}
               >
-                <div className="flex items-center justify-between">
-                  <span className="nd-3d-icon-orb w-9 h-9 rounded-xl flex items-center justify-center">
-                    <MapPin className="h-4 w-4" />
-                  </span>
-                  {active && <CheckCircle2 className="h-4 w-4 text-[#062B2A]" />}
-                </div>
-                <h2 className="mt-3.5 font-serif text-base font-bold text-[#062B2A]">{c.city}</h2>
-                <p className="text-xs text-[#546C68]">{c.state}</p>
-                <p className="mt-2.5 text-[11px] font-bold text-[#062B2A]">{c.stores}</p>
+                <MapPin className="h-5 w-5 shrink-0 text-[#0B7268]" strokeWidth={1.7} aria-hidden="true" />
+                <span><span className="block font-semibold">{c.city}</span><span className="block text-sm text-[#546C68]">{c.state}</span></span>
               </button>
             );
           })}

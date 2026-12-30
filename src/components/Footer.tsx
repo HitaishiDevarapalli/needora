@@ -10,8 +10,8 @@ import styles from './Footer.module.css';
 const mapUrl = 'https://www.openstreetmap.org/search?query=Nidamanuru%2C%20Vijayawada';
 
 const COLUMNS: Array<{ title: string; links: Array<[string, string]> }> = [
-  { title: 'Company', links: [['About Needora', '/about'], ['How it works', '/how-it-works'], ['News', '/news'], ['Blog', '/blog'], ['Events', '/events']] },
-  { title: 'For businesses', links: [['Register your business', '/profile/become-merchant'], ['Advertise', '/advertise'], ['Retailer workspace', '/retailer'], ['Service workspace', '/service-partner']] },
+  { title: 'Company', links: [['About Needora', '/about'], ['How it works', '/how-it-works'], ['Get the app', '/get-app'], ['News', '/news'], ['Blog', '/blog'], ['Events', '/events']] },
+  { title: 'For businesses', links: [['Register your business', '/profile/become-merchant'], ['Advertise', '/advertise'], ['Shop dashboard', '/retailer'], ['Service dashboard', '/service-partner']] },
   { title: 'Support', links: [['Help centre', '/help'], ['Questions and answers', '/faq'], ['Contact us', '/contact'], ['My enquiries', '/my-enquiries'], ['Post a requirement', '/create']] },
   { title: 'Policies', links: [['Privacy', '/privacy'], ['Terms', '/terms'], ['Refunds', '/refund-policy']] },
 ];

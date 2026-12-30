@@ -253,7 +253,6 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
           title={PROVIDER_TABS.find((t) => t.key === tab)?.label || 'Service Partner Workspace'}
           subtitle="Manage live 180-second neighbourhood leads, scheduled doorstep visits, rate cards, and direct settlement."
           badgeText={isOnline ? 'Online · Receiving Leads' : 'Offline · Paused'}
-          icon={<Wrench className="h-5 w-5" />}
         />
 
         {syncState.banner && (

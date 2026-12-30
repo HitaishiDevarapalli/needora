@@ -15,8 +15,8 @@ export default function ProfileTransactionsPage() {
   return (
     <ProfileSubpageShell
       error={error} loading={loading}
-      title="My Transactions & Enquiry Ledger"
-      subtitle="Zero-Commission audit trail of store enquiries, ₹0 service bookings, and POS receipts."
+      title="Payment history"
+      subtitle="Your receipts, bookings and enquiries."
     >
       <div className="mb-5 flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-xs font-bold text-blue-800">
         <ShieldCheck className="h-4 w-4 shrink-0" />

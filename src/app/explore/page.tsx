@@ -10,14 +10,13 @@ import {
   Video,
   Heart,
   MessageCircle,
-  PlusCircle,
   Sparkles,
   CheckCircle2,
-  Compass,
   Phone,
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import PageHead from '@/components/ui/PageHead';
 import BookingModal from '@/components/BookingModal';
 import { useSupabaseRealtimeSync } from '@/hooks/useSupabaseRealtimeSync';
 import {
@@ -75,7 +74,7 @@ export default function ExplorePage() {
             address: s.address || s.locality || '',
             phone: s.phone || '',
             ownerName: s.ownerName || '',
-            verified: Boolean(s.verified ?? true),
+            verified: Boolean(s.verified),
             status: 'active',
             description: s.description || '',
             hours: s.workingHours || '',
@@ -160,33 +159,7 @@ export default function ExplorePage() {
 
       <main className="directory-page flex-1">
         <div className="premium-container">
-          <nav className="directory-breadcrumb">
-            <Link href="/">The neighbourhood</Link>
-            <ArrowRight size={11} />
-            <span>Discover Community</span>
-          </nav>
-
-          <div className="directory-intro">
-            <div>
-              <span className="eyebrow">THERE&apos;S SOMETHING GOOD AROUND HERE</span>
-              <h1>Explore Hyperlocal Needora</h1>
-              <p>
-                Discover verified local shops, store updates, and short reels shared directly by neighbourhood merchants.
-              </p>
-            </div>
-            <div className="hidden sm:flex items-center gap-3">
-              <Link
-                href="/locations"
-                className="inline-flex items-center gap-2 rounded-full border border-[#0B7268]/55 bg-[#062B2A] px-4 py-2.5 text-xs font-bold text-[#E3F1EC] hover:bg-[#0A3B39] transition"
-              >
-                <MapPin size={15} className="text-[#E3F1EC]" /> Open Live Google Map
-              </Link>
-              <span className="directory-stamp">
-                <Compass size={30} strokeWidth={1} />
-                <small>LOOK LOCAL.<br />FIND MORE.</small>
-              </span>
-            </div>
-          </div>
+          <div className="pt-10"><PageHead title="Explore" text="Local shops, their videos and their latest news." action={<Link href="/locations" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#CFDDD8] px-4 font-semibold hover:border-[#0B7268]"><MapPin size={18} className="text-[#0B7268]" /> See the map</Link>} /></div>
 
           {actionError && (
             <div role="alert" className="mb-5 rounded-xl bg-blue-50 border border-blue-200 px-4 py-3 text-xs font-semibold text-blue-800">
@@ -206,7 +179,7 @@ export default function ExplorePage() {
               aria-label="Search local shops, reels, and updates"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search verified shops, video reels, categories, or cities…"
+              placeholder="Search shops, videos or places"
             />
             <button type="submit">
               Find nearby <ArrowRight size={17} />
@@ -225,12 +198,12 @@ export default function ExplorePage() {
                 className={`${activeTab === tab ? 'active' : ''} cursor-pointer`}
               >
                 {tab === 'all'
-                  ? 'All Content'
+                  ? 'Everything'
                   : tab === 'businesses'
-                    ? 'Verified Merchants'
+                    ? 'Shops'
                     : tab === 'videos'
-                      ? 'Merchant Reels'
-                      : 'Local Updates'}
+                      ? 'Reels'
+                      : 'News'}
                 <span>
                   {tab === 'all'
                     ? filteredBusinesses.length + filteredVideos.length + posts.length
@@ -249,9 +222,9 @@ export default function ExplorePage() {
             <button
               type="button"
               onClick={() => setSelectedCategory('all')}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all border cursor-pointer ${
+              className={`min-h-10 px-4 rounded-full text-[15px] font-semibold whitespace-nowrap transition-all border cursor-pointer ${
                 selectedCategory === 'all'
-                  ? 'bg-[#062B2A] text-[#E3F1EC] border-[#062B2A]'
+                  ? 'bg-[#E3F1EC] text-[#095A54] border-[#0B7268]'
                   : 'bg-white text-[#2C4643] border-[#062B2A]/20 hover:border-[#0B7268] hover:bg-[#F5F8F6]'
               }`}
             >
@@ -262,9 +235,9 @@ export default function ExplorePage() {
                 key={c.id}
                 type="button"
                 onClick={() => setSelectedCategory(c.name)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all border cursor-pointer ${
+                className={`min-h-10 px-4 rounded-full text-[15px] font-semibold whitespace-nowrap transition-all border cursor-pointer ${
                   selectedCategory === c.name
-                    ? 'bg-[#062B2A] text-[#E3F1EC] border-[#062B2A]'
+                    ? 'bg-[#E3F1EC] text-[#095A54] border-[#0B7268]'
                     : 'bg-white text-[#2C4643] border-[#062B2A]/20 hover:border-[#0B7268] hover:bg-[#F5F8F6]'
                 }`}
               >
@@ -282,11 +255,11 @@ export default function ExplorePage() {
                   <div className="flex items-center gap-2.5">
                     <Store className="w-5 h-5 text-[#0B7268]" />
                     <h2 className="text-xl font-bold tracking-tight text-[#062B2A]">
-                      Verified Local Merchants ({filteredBusinesses.length})
+                      Shops
                     </h2>
                   </div>
                   <Link href="/profile/become-merchant" className="text-arrow">
-                    Add Your Business <ArrowRight size={13} />
+                    List your business <ArrowRight size={13} />
                   </Link>
                 </div>
 
@@ -299,13 +272,13 @@ export default function ExplorePage() {
                 ) : filteredBusinesses.length === 0 ? (
                   <div className="premium-empty">
                     <Store size={34} strokeWidth={1.2} />
-                    <h3>No registered businesses in this view yet</h3>
+                    <h3>No shops here yet</h3>
                     <p>
-                      Be the first local merchant listed in your neighbourhood or invite a store you love to join Needora with ₹0 commission.
+                      Try another category, or list your own business.
                     </p>
                     <div>
                       <Link href="/profile/become-merchant" className="premium-button">
-                        Register Business Free <ArrowRight size={15} />
+                        List your business <ArrowRight size={15} />
                       </Link>
                     </div>
                   </div>
@@ -344,7 +317,7 @@ export default function ExplorePage() {
                             </div>
                             <p>
                               {biz.description ||
-                                'Verified local partner ready to serve your neighbourhood.'}
+                                'Local business on Needora.'}
                             </p>
                             <div className="listing-bottom">
                               <span>
@@ -364,7 +337,7 @@ export default function ExplorePage() {
                                       category: biz.category,
                                     })
                                   }
-                                  className="px-3 py-1.5 rounded-md bg-gradient-to-r from-[#E3F1EC] to-[#0B7268] text-[#062B2A] text-[11px] font-bold hover:brightness-105 cursor-pointer"
+                                  className="min-h-10 px-4 rounded-lg bg-[#0B7268] text-white text-sm font-semibold hover:bg-[#095A54] cursor-pointer"
                                 >
                                   Enquire
                                 </button>
@@ -394,20 +367,20 @@ export default function ExplorePage() {
                   <div className="flex items-center gap-2.5">
                     <Video className="w-5 h-5 text-[#0B7268]" />
                     <h2 className="text-xl font-bold tracking-tight text-[#062B2A]">
-                      Merchant Video Reels ({filteredVideos.length})
+                      Reels
                     </h2>
                   </div>
                   <Link href="/videos" className="text-arrow">
-                    Full Video Player <ArrowRight size={13} />
+                    All reels <ArrowRight size={13} />
                   </Link>
                 </div>
 
                 {filteredVideos.length === 0 ? (
                   <div className="premium-empty">
                     <Video size={34} strokeWidth={1.2} />
-                    <h3>No merchant reels published yet</h3>
+                    <h3>No reels yet</h3>
                     <p>
-                      Merchants can share product showcases, workshop walkthroughs, and local offers for nearby customers.
+                      Videos from local shops will show up here.
                     </p>
                     <div>
                       <Link href="/videos" className="premium-button">
@@ -459,7 +432,7 @@ export default function ExplorePage() {
                   <div className="flex items-center gap-2.5">
                     <Sparkles className="w-5 h-5 text-[#0B7268]" />
                     <h2 className="text-xl font-bold tracking-tight text-[#062B2A]">
-                      Local Merchant Updates &amp; Posts ({posts.length})
+                      News from shops
                     </h2>
                   </div>
                   <Link href="/shops" className="text-arrow">
@@ -470,9 +443,9 @@ export default function ExplorePage() {
                 {posts.length === 0 ? (
                   <div className="premium-empty">
                     <Sparkles size={34} strokeWidth={1.2} />
-                    <h3>No merchant announcements yet</h3>
+                    <h3>No news yet</h3>
                     <p>
-                      Approved local stores and service partners share seasonal offers and fresh arrivals here for nearby residents.
+                      New arrivals and offers from shops will show up here.
                     </p>
                     <div>
                       <Link href="/shops" className="premium-button">
@@ -485,7 +458,7 @@ export default function ExplorePage() {
                     {posts.map((post) => {
                       const isLiked = post.likes.includes(currentUser?.id || 'guest_user');
                       return (
-                        <div key={post.id} className="nd-3d-card rounded-2xl p-5">
+                        <div key={post.id} className="rounded-2xl border border-[#DAE5E1] p-5">
                           <div className="mb-3">
                             <h4 className="font-bold text-[#062B2A] text-sm">{post.businessName}</h4>
                             <span className="text-[10px] text-[#546C68]">

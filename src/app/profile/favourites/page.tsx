@@ -13,8 +13,8 @@ export default function ProfileFavouritesPage() {
   return (
     <ProfileSubpageShell
       error={error} loading={loading}
-      title="Favourite Businesses & Technicians"
-      subtitle="Preferred verified merchants saved across Nidamanuru, Vijayawada & Ramavarapadu."
+      title="Favourite businesses"
+      subtitle="Shops and service providers you’ve marked as favourites."
     >
       <div className="space-y-3">
         {favs.map((f) => (

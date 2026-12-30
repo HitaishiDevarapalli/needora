@@ -3,8 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import { LOCAL_EVENTS } from '@/lib/catalog/taxonomy';
-import { Calendar, MapPin, Ticket, CheckCircle2 } from 'lucide-react';
+import PageHead from '@/components/ui/PageHead';
+import { Calendar, MapPin, CheckCircle2 } from 'lucide-react';
 
 export default function EventsPage() {
   const [claimedIds, setClaimedIds] = useState<Record<string, boolean>>({});
@@ -33,30 +33,20 @@ export default function EventsPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50/40">
+    <div className="min-h-screen flex flex-col bg-white text-[#0C2422]">
       <Header />
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 mb-8">
-          <span className="inline-flex items-center gap-2 text-xs font-bold text-brand-600 uppercase tracking-wider">
-            <Ticket className="w-4 h-4" /> Community Events &amp; Partner Offers
-          </span>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-navy-900 mt-1">
-            Local Events &amp; Exhibitions
-          </h1>
-          <p className="text-sm text-slate-600 mt-1">
-            Published community events and verified merchant offers managed directly by Needora partners and administrators.
-          </p>
-        </div>
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <PageHead title="Events" text="Fairs, exhibitions and community events near you." />
 
-        {error && <p role="alert" className="mb-4 text-blue-700">{error}</p>}
-        {!events.length && <p>No published events right now.</p>}
+        {error && <p role="alert" className="mb-4 text-[#546C68]">{error}</p>}
+        {!events.length && <p className="rounded-2xl bg-[#F5F8F6] px-6 py-12 text-center text-[#546C68]">No events right now. Please check again soon.</p>}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {events.map((evt) => {
             const claimed = !!claimedIds[evt.id];
             return (
               <div
                 key={evt.id}
-                className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs hover:shadow-card transition-all flex flex-col sm:flex-row"
+                className="bg-white rounded-2xl border border-[#DAE5E1] overflow-hidden shadow-2xs hover:shadow-card transition-all flex flex-col sm:flex-row"
               >
                 <div className="sm:w-48 h-48 sm:h-auto relative shrink-0 bg-slate-100">
                   <img
@@ -80,11 +70,11 @@ export default function EventsPage() {
                         {evt.offerTag}
                       </span>
                     )}
-                    <h2 className="text-base font-bold text-navy-900">{evt.title}</h2>
-                    <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                    <h2 className="text-lg font-bold text-navy-900">{evt.title}</h2>
+                    <p className="text-[15px] text-slate-600 mt-1 leading-relaxed">
                       {evt.description}
                     </p>
-                    <div className="mt-3 space-y-1 text-xs text-slate-500">
+                    <div className="mt-3 space-y-1 text-[15px] text-slate-500">
                       <div className="flex items-center gap-1.5">
                         <Calendar className="w-3.5 h-3.5 text-brand-500" />
                         <span>
@@ -101,20 +91,20 @@ export default function EventsPage() {
                   </div>
 
                   <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold text-blue-700">
+                    <span className="text-[11px] font-semibold text-[#546C68]">
                       {evt.passesLeft ? `${evt.passesLeft} passes available` : 'Open Entry'}
                     </span>
                     <button
                       type="button"
                       onClick={() => toggleClaim(evt.id)}
-                      className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 min-h-11 px-4 rounded-xl text-[15px] font-semibold transition-colors cursor-pointer ${
                         claimed
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-navy-900 hover:bg-brand-600 text-white'
+                          ? 'bg-[#E3F1EC] text-[#095A54]'
+                          : 'bg-[#0B7268] hover:bg-[#095A54] text-white'
                       }`}
                     >
                       {claimed && <CheckCircle2 className="w-3.5 h-3.5" />}
-                      <span>{claimed ? 'Interest sent' : 'Register Interest'}</span>
+                      <span>{claimed ? 'Interest sent' : 'I’m interested'}</span>
                     </button>
                   </div>
                 </div>

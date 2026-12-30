@@ -1,20 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+import { ArrowLeft, RefreshCw } from 'lucide-react';
 import NeedoraLogo from '@/components/NeedoraLogo';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Clock,
-  FileCheck2,
-  LogOut,
-  RefreshCw,
-  ShieldAlert,
-  ShieldCheck,
-  Store,
-  UserPlus,
-  Wrench,
-} from 'lucide-react';
 
 interface PartnerAccessGateProps {
   kind: 'retailer' | 'service';
@@ -28,185 +16,46 @@ interface PartnerAccessGateProps {
   onRefresh?: () => void;
 }
 
-export default function PartnerAccessGate({
-  kind,
-  mode = 'auth',
-  status = 'pending',
-  partnerName,
-  message,
-  signingOut,
-  onSignOut,
-  onOpenKyc,
-  onRefresh,
-}: PartnerAccessGateProps) {
-  const isRetailer = kind === 'retailer';
-  const isPending = mode === 'pending';
-  const normStatus = (status || 'pending').toLowerCase();
-  const isRejected = normStatus === 'rejected' || normStatus === 'suspended';
-  const Icon = isPending ? (isRejected ? ShieldAlert : Clock) : isRetailer ? Store : Wrench;
-  const title = isRetailer ? 'Retailer Partner' : 'Service Partner';
-  const loginHref = isRetailer ? '/login?next=/retailer' : '/login?next=/service-partner';
-  const registerHref = isRetailer ? '/partner/retailer' : '/partner/service';
+const button = 'flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-5 font-semibold';
+const main = `${button} bg-[#0B7268] text-white hover:bg-[#095A54]`;
+const second = `${button} border border-[#CFDDD8] bg-white text-[#0C2422] hover:border-[#0B7268]`;
 
-  const defaultMsg = isPending
-    ? isRejected
-      ? 'Your partner application needs attention before your dashboard can be unlocked. Review and update your KYC details below.'
-      : 'Your application is awaiting admin verification. Dashboard access unlocks automatically once approved.'
-    : isRetailer
-      ? 'Sign in with your approved retailer account or register your store to access the dashboard.'
-      : 'Sign in with your approved service partner account or register your profile to access the dashboard.';
+/** What a shop or service provider sees when their dashboard isn't open to them yet. */
+export default function PartnerAccessGate({ kind, mode = 'auth', status = 'pending', partnerName, message, signingOut, onSignOut, onOpenKyc, onRefresh }: PartnerAccessGateProps) {
+  const shop = kind === 'retailer';
+  const waiting = mode === 'pending';
+  const refused = ['rejected', 'suspended'].includes((status || 'pending').toLowerCase());
+  const title = !waiting ? (shop ? 'Shop dashboard' : 'Service dashboard') : refused ? 'Your application needs changes' : 'We’re checking your application';
+  const text = message || (!waiting
+    ? `Sign in with your ${shop ? 'shop' : 'service provider'} account, or register your business.`
+    : refused ? 'Update your details and documents, then send them again.' : 'Your dashboard opens as soon as our team approves it.');
 
   return (
-    <div className="min-h-[100dvh] w-full bg-[#F5F8F6] flex items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-[440px] rounded-3xl bg-white border border-[#062B2A]/12 shadow-[0_24px_60px_-28px_rgba(6,43,42,0.28)] overflow-hidden">
-        {/* Top accent strip */}
-        <div
-          className={`h-1.5 w-full ${
-            isPending && isRejected
-              ? 'bg-gradient-to-r from-blue-500 via-blue-500 to-blue-400'
-              : 'bg-gradient-to-r from-[#062B2A] via-[#0B7268] to-[#E3F1EC]'
-          }`}
-        />
-
-        <div className="p-6 sm:p-8 flex flex-col items-center text-center">
-          {/* Logo */}
-          <Link href="/" className="mb-6 inline-flex hover:opacity-90 transition">
-            <NeedoraLogo variant="horizontal" size="md" />
-          </Link>
-
-          {/* Square icon emblem */}
-          <div
-            className={`w-14 h-14 rounded-2xl border flex items-center justify-center mb-4 shadow-sm ${
-              isPending && isRejected
-                ? 'bg-blue-50 border-blue-200 text-blue-600'
-                : 'bg-[#F5F8F6] border-[#0B7268]/25 text-[#062B2A]'
-            }`}
-          >
-            <Icon className="w-6 h-6" />
-          </div>
-
-          <span
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider mb-2.5 ${
-              isPending
-                ? isRejected
-                  ? 'bg-blue-50 text-blue-700'
-                  : 'bg-blue-50 text-blue-800 border border-blue-200/70'
-                : 'bg-[#F5F8F6] text-[#095A54]'
-            }`}
-          >
-            <ShieldCheck className="w-3 h-3" />
-            {isPending ? `Status: ${normStatus.replace(/_/g, ' ')}` : 'Partner Workspace'}
-          </span>
-
-          <h1 className="font-serif text-2xl font-semibold text-[#2C4643] tracking-tight">
-            {isPending
-              ? isRejected
-                ? 'Verification Required'
-                : 'Pending Admin Approval'
-              : `${title} Dashboard`}
-          </h1>
-
-          {isPending && partnerName && (
-            <p className="mt-1 text-xs font-semibold text-[#095A54]">{partnerName}</p>
-          )}
-
-          <p className="mt-2 text-sm leading-relaxed text-[#546C68] max-w-[340px]">
-            {message || defaultMsg}
-          </p>
-
-          {/* Primary square 2-tile action grid */}
-          {isPending ? (
-            <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-3 mt-7">
-              <button
-                type="button"
-                onClick={onOpenKyc}
-                className="group flex flex-col items-center justify-center gap-2 rounded-2xl bg-[#062B2A] hover:bg-[#062B2A] text-white p-4 min-h-[112px] text-center shadow-[0_12px_24px_-12px_rgba(6,43,42,0.55)] transition-all hover:-translate-y-0.5 cursor-pointer"
-              >
-                <span className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
-                  <FileCheck2 className="w-4 h-4" />
-                </span>
-                <span className="text-xs font-bold leading-snug">
-                  View / Update
-                  <br />
-                  KYC Details
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={onRefresh}
-                className="group flex flex-col items-center justify-center gap-2 rounded-2xl bg-[#F5F8F6] hover:bg-[#E3F1EC] text-[#062B2A] border border-[#0B7268]/35 p-4 min-h-[112px] text-center transition-all hover:-translate-y-0.5 cursor-pointer"
-              >
-                <span className="w-9 h-9 rounded-xl bg-[#062B2A]/10 flex items-center justify-center text-[#062B2A]">
-                  <RefreshCw className="w-4 h-4 transition-transform group-hover:rotate-45" />
-                </span>
-                <span className="text-xs font-bold leading-snug">
-                  Refresh
-                  <br />
-                  Approval Status
-                </span>
-              </button>
-            </div>
+    <div className="flex min-h-dvh flex-col bg-white text-[#0C2422]">
+      <header className="flex min-h-16 items-center justify-between border-b border-[#DAE5E1] px-4 sm:px-8">
+        <Link href="/" aria-label="Needora home"><NeedoraLogo variant="horizontal" size="md" /></Link>
+        <Link href="/" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-[#0B7268]"><ArrowLeft className="h-4 w-4" /> Home</Link>
+      </header>
+      <main className="mx-auto w-full max-w-md px-4 pb-16 pt-14 sm:pt-24">
+        <h1 className="text-[28px] font-bold leading-tight tracking-tight">{title}</h1>
+        {waiting && partnerName && <p className="mt-1 font-semibold">{partnerName}</p>}
+        <p className="mt-2 text-[#546C68]">{text}</p>
+        <div className="mt-7 space-y-3">
+          {waiting ? (
+            <>
+              <button type="button" onClick={onOpenKyc} className={main}>{refused ? 'Update my details' : 'See my details'}</button>
+              <button type="button" onClick={onRefresh} className={second}><RefreshCw className="h-4 w-4" /> Check again</button>
+            </>
           ) : (
-            <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-3 mt-7">
-              <Link
-                href={loginHref}
-                className="group flex flex-col items-center justify-center gap-2 rounded-2xl bg-[#062B2A] hover:bg-[#062B2A] text-white p-4 min-h-[112px] text-center shadow-[0_12px_24px_-12px_rgba(6,43,42,0.55)] transition-all hover:-translate-y-0.5"
-              >
-                <span className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
-                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
-                </span>
-                <span className="text-xs font-bold leading-snug">
-                  Sign in to
-                  <br />
-                  Dashboard
-                </span>
-              </Link>
-
-              <Link
-                href={registerHref}
-                className="group flex flex-col items-center justify-center gap-2 rounded-2xl bg-[#F5F8F6] hover:bg-[#E3F1EC] text-[#062B2A] border border-[#0B7268]/35 p-4 min-h-[112px] text-center transition-all hover:-translate-y-0.5"
-              >
-                <span className="w-9 h-9 rounded-xl bg-[#062B2A]/10 flex items-center justify-center text-[#062B2A]">
-                  <UserPlus className="w-4 h-4" />
-                </span>
-                <span className="text-xs font-bold leading-snug">
-                  New Partner
-                  <br />
-                  Register / KYC
-                </span>
-              </Link>
-            </div>
+            <>
+              <Link href={`/login?next=${shop ? '/retailer' : '/service-partner'}`} className={main}>Sign in</Link>
+              <Link href={shop ? '/partner/retailer' : '/partner/service'} className={second}>Register your business</Link>
+              {onRefresh && <button type="button" onClick={onRefresh} className={`${button} text-[#0B7268] hover:underline`}><RefreshCw className="h-4 w-4" /> Try again</button>}
+            </>
           )}
-
-          {!isPending && onRefresh && (
-            <button type="button" onClick={onRefresh} className="mt-4 inline-flex min-h-11 items-center gap-2 px-3 text-sm font-semibold text-[#0B7268] hover:underline">
-              <RefreshCw className="h-4 w-4" /> Try again
-            </button>
-          )}
-
-          {/* Subtle footer actions */}
-          <div className="w-full mt-6 pt-5 border-t border-[#062B2A]/10 flex items-center justify-between gap-3">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#546C68] hover:text-[#062B2A] transition"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              Back to Home
-            </Link>
-
-            <button
-              type="button"
-              onClick={onSignOut}
-              disabled={signingOut}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-700 disabled:opacity-60 cursor-pointer transition"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              {signingOut ? 'Signing out...' : 'Sign out'}
-            </button>
-          </div>
         </div>
-      </div>
+        <button type="button" onClick={onSignOut} disabled={signingOut} className="mt-6 min-h-11 font-semibold text-[#B42318] hover:underline disabled:opacity-60">{signingOut ? 'Signing out…' : 'Sign out'}</button>
+      </main>
     </div>
   );
 }

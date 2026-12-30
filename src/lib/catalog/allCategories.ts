@@ -154,7 +154,7 @@ export function buildAllNeedoraCategories(
       slug: sc.slug,
       icon: 'Wrench',
       categoryType: 'service',
-      description: `Book background-checked local ${sc.name.toLowerCase()} experts with transparent pricing.`,
+      description: `Find local ${sc.name.toLowerCase()} professionals and ask for a price.`,
       subcategories: [],
     });
   }

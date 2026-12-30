@@ -3,12 +3,10 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import {
-  ArrowLeft,
   Heart,
   MessageCircle,
   Share2,
   Bookmark,
-  PlusCircle,
   Send,
   X,
   Volume2,
@@ -198,15 +196,15 @@ export default function VideosPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#062B2A] text-[#F5F8F6] flex flex-col font-sans">
+    <div className="min-h-screen bg-white text-[#0C2422] flex flex-col font-sans">
       <div className="text-[#0C2422]">
         <Header />
       </div>
       {actionError && (
-        <div role="alert" className="bg-[#0A3B39] border-b border-white/15 px-4 py-3 text-sm text-[#F5F8F6] flex flex-wrap items-center justify-center gap-3">
+        <div role="alert" className="border-b border-[#DAE5E1] bg-[#F5F8F6] px-4 py-3 text-sm flex flex-wrap items-center justify-center gap-3">
           <span>{actionError}</span>
           {needsSignIn && (
-            <Link href="/login?next=%2Fvideos" className="underline font-bold text-[#1FB592] hover:text-white">
+            <Link href="/login?next=%2Fvideos" className="underline font-bold text-[#0B7268]">
               Sign in now →
             </Link>
           )}
@@ -218,23 +216,16 @@ export default function VideosPage() {
         </div>
       )}
 
-      <main className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 relative bg-[#062B2A]">
+      <main className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 relative">
         {/* Top Back Navigation */}
-        <div className="w-full max-w-lg flex items-center justify-between py-2 mb-2">
-          <Link href="/explore" className="text-xs font-semibold text-slate-300 hover:text-white flex items-center gap-1.5 transition-colors">
-            <ArrowLeft className="w-4 h-4" /> Back to Explore
-          </Link>
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-white">Needora Reels</span>
-          </div>
-        </div>
+        <h1 className="mb-4 w-full max-w-lg pt-3 text-[28px] font-bold tracking-tight">Reels</h1>
 
         {/* Separate Product Reels & Service Reels Feed Switcher */}
         <div className="w-full max-w-lg flex items-center gap-2 mb-3">
           {([
-            { id: 'all', label: 'All Reels' },
-            { id: 'product', label: 'Product Reels' },
-            { id: 'service', label: 'Service Reels' },
+            { id: 'all', label: 'All' },
+            { id: 'product', label: 'Products' },
+            { id: 'service', label: 'Services' },
           ] as const).map((feed) => (
             <button
               key={feed.id}
@@ -243,10 +234,10 @@ export default function VideosPage() {
                 setReelFeed(feed.id);
                 setCurrentIndex(0);
               }}
-              className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
+              className={`flex-1 min-h-11 px-3 rounded-xl text-[15px] font-semibold transition-all cursor-pointer border ${
                 reelFeed === feed.id
                   ? 'bg-[#0B7268] text-white border-[#0B7268] shadow-sm'
-                  : 'bg-[#0A3B39] text-slate-200 border-white/15 hover:border-[#0B7268]'
+                  : 'bg-white border-[#CFDDD8] hover:border-[#0B7268]'
               }`}
             >
               {feed.label}
@@ -264,10 +255,10 @@ export default function VideosPage() {
                 setSelectedCategory(cat);
                 setCurrentIndex(0);
               }}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+              className={`min-h-10 px-4 rounded-full border text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
                 selectedCategory === cat
-                  ? 'bg-[#0B7268] text-white shadow-sm'
-                  : 'bg-[#0A3B39] hover:bg-white/10 text-slate-200 border border-white/15'
+                  ? 'border-[#0B7268] bg-[#E3F1EC] text-[#095A54]'
+                  : 'border-[#CFDDD8] bg-white hover:border-[#0B7268]'
               }`}
             >
               {cat}
@@ -277,21 +268,18 @@ export default function VideosPage() {
 
         {/* Empty State */}
         {filteredVideos.length === 0 ? (
-          <div className="bg-[#0A3B39] border border-white/15 rounded-3xl p-10 max-w-md w-full text-center my-12 shadow-xl">
-            <div className="w-16 h-16 rounded-2xl bg-[#0B7268]/15 text-[#1FB592] flex items-center justify-center mx-auto mb-4 border border-[#0B7268]/30">
-              <PlusCircle className="w-8 h-8" />
-            </div>
-            <h2 className="font-display text-xl font-bold text-white mb-2">
+          <div className="my-8 w-full max-w-lg rounded-2xl bg-[#F5F8F6] px-6 py-12 text-center">
+            <h2 className="mb-1 text-lg font-bold">
               No {reelFeed !== 'all' ? `${reelFeed} ` : ''}{selectedCategory !== 'All' ? selectedCategory : ''} reels yet
             </h2>
-            <p className="text-xs text-slate-300 mb-6 leading-relaxed">
-              Verified local retailers and service partners stream approved product walkthroughs and service showcases directly from our media database.
+            <p className="mb-5 text-[#546C68]">
+              Videos from local shops and service providers will show up here.
             </p>
             <Link
               href={reelFeed === 'service' ? '/services' : '/shops'}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#0B7268] hover:bg-[#095A54] text-white text-sm font-bold rounded-full transition-all"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#0B7268] hover:bg-[#095A54] text-white font-semibold rounded-xl"
             >
-              {reelFeed === 'service' ? 'Browse Services' : 'Browse Local Shops'}
+              {reelFeed === 'service' ? 'Find a service' : 'Browse shops'}
             </Link>
           </div>
         ) : (

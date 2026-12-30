@@ -23,8 +23,8 @@ export default function ProfileSavedPage() {
   return (
     <ProfileSubpageShell
       error={error} loading={loading}
-      title="Saved Items"
-      subtitle="Manage your saved products, services and community content."
+      title="Saved items"
+      subtitle="Products, services and posts you’ve saved."
     >
       <div className="flex flex-wrap gap-2 mb-5">
         {(['all', 'product', 'service', 'reel'] as const).map((t) => (

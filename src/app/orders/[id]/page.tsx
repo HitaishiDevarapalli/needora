@@ -5,8 +5,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import PayOrdersButton from '@/components/PayOrdersButton';
 import ReviewForm from '@/components/ReviewForm';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
+import AccountShell, { StatusTag, Trouble } from '@/components/app/AccountShell';
 
 interface OrderDetail {
   id:string;paymentMethod:string;orderNumber: string; orderStatus: string; paymentStatus: string; totalInr: number;
@@ -41,17 +40,13 @@ export default function OrderTrackingDetailPage() {
   }, [id]);
 
   return (
-    <div className="premium-site min-h-screen text-[#062B2A] flex flex-col">
-      <Header />
-      <main className="mx-auto w-full max-w-4xl flex-1 space-y-5 px-4 py-10">
-        <Link href="/orders" className="text-xs font-semibold text-[#0B7268] hover:underline">← Back to my orders</Link>
-        {error && <p role="alert" className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-blue-800">{error}</p>}
+    <AccountShell title={order ? `Order ${order.orderNumber}` : 'Order'} back="/orders">
+        {error && <Trouble>{error}</Trouble>}
         {loading && <p className="text-[#546C68]">Loading order…</p>}
         {order && (
-          <article className="nd-3d-surface space-y-6 rounded-3xl p-7">
+          <article className="space-y-6">
             <header>
-              <h1 className="text-2xl font-extrabold text-[#062B2A]">{order.orderNumber}</h1>
-              <p className="mt-2 capitalize text-sm font-semibold text-[#0B7268]">{order.orderStatus.replaceAll('_', ' ')} · Payment {order.paymentStatus.replaceAll('_', ' ')}</p>
+              <p className="flex flex-wrap items-center gap-2"><StatusTag status={order.orderStatus} /> <span className="text-[#546C68]">Payment {order.paymentStatus.replaceAll('_', ' ')}</span></p>
               <p className="mt-2 text-sm text-[#546C68]">{order.deliveryAddress}, {order.city}</p>
             </header>
             {order.items.map(item => (
@@ -75,8 +70,6 @@ export default function OrderTrackingDetailPage() {
             </section>
           </article>
         )}
-      </main>
-      <Footer />
-    </div>
+    </AccountShell>
   );
 }

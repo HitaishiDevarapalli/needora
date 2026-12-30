@@ -10,6 +10,7 @@ import './home.css';
 import { CmsProvider } from '@/context/CmsContext';
 import { LanguageProvider } from '@/context/LanguageContext';
 import PrivacyAnalytics from '@/components/PrivacyAnalytics';
+import CustomerTabs from '@/components/app/CustomerTabs';
 import LocationPermissionPrompt from '@/components/LocationPermissionPrompt';
 
 /* Anek is one family drawn for all three of Needora's languages. The Telugu and
@@ -57,6 +58,8 @@ export const metadata: Metadata = {
   },
   description:
     'Discover trusted local businesses, products and services near you. Search in English, Telugu or Hindi, or ask Dora, Needora’s discovery assistant.',
+  applicationName: 'Needora',
+  appleWebApp: { capable: true, title: 'Needora', statusBarStyle: 'default' },
   openGraph: {
     type: 'website',
     siteName: 'Needora',
@@ -88,6 +91,7 @@ export default function RootLayout({
             <AuthLinkHandler />
             <LocationPermissionPrompt />
             {children}
+            <CustomerTabs />
             <DoraAIWidget />
             <PrivacyAnalytics />
           </CmsProvider>

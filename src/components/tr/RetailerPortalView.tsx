@@ -310,7 +310,6 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
           title={NAV_TABS.find((t) => t.key === tab)?.label || 'Retailer Workspace'}
           subtitle="Manage your branches, live inventory, 9:16 merchant reels, POS referral flows, and zero-commission leads."
           badgeText={`${activePlan.toUpperCase()} Plan`}
-          icon={<Store className="h-5 w-5" />}
         />
 
         {syncState.banner && (

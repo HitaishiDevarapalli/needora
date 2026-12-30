@@ -54,18 +54,18 @@ export default function ProfileHelpPage() {
   return (
     <ProfileSubpageShell
       error={error} loading={loading}
-      title="Help & Support Tickets"
-      subtitle="Submit and track support tickets across open → in_review → resolved → closed lifecycle."
+      title="Help and support"
+      subtitle="Tell us what’s wrong and follow our reply here."
     >
-      <form onSubmit={createTicket} className="rounded-2xl border border-[#BFD0CB] bg-[#F5F8F6] p-5 space-y-3 mb-6">
-        <h3 className="text-sm font-bold text-[#0A3B39]">Raise a New Support Ticket</h3>
+      <form onSubmit={createTicket} className="mb-9 max-w-xl space-y-4">
+        <h2 className="text-lg font-bold">Send us a message</h2>
         {successMsg && (
-          <p className="rounded-lg bg-[#E6E9EF] border border-[#C8CEDA] px-3.5 py-2 text-xs font-semibold text-[#062B2A]">
+          <p className="rounded-lg bg-[#E3F1EC] border border-[#CFDDD8] px-3.5 py-2 text-[15px] font-semibold text-[#062B2A]">
             {successMsg}
           </p>
         )}
         <label className="block space-y-1">
-          <span className="text-xs font-semibold text-[#062B2A]">Select Issue Type *</span>
+          <span className="text-[15px] font-semibold">What is it about?</span>
           <select
             value={issueType}
             onChange={(e) => {
@@ -73,7 +73,7 @@ export default function ProfileHelpPage() {
               if (error) clearError();
               if (successMsg) setSuccessMsg('');
             }}
-            className="w-full rounded-xl border border-[#BFD0CB] bg-white px-3.5 py-2.5 text-sm text-[#0A3B39] outline-none focus:border-[#062B2A]"
+            className="w-full rounded-xl border border-[#CFDDD8] bg-white px-3.5 py-3 text-base text-[#0A3B39] outline-none focus:border-[#0B7268]"
           >
             {ISSUE_OPTIONS.map((opt) => (
               <option key={opt} value={opt}>
@@ -92,8 +92,9 @@ export default function ProfileHelpPage() {
             if (error) clearError();
             if (successMsg) setSuccessMsg('');
           }}
-          placeholder="Short issue title (optional — or leave blank to use selected issue)"
-          className="w-full rounded-xl border border-[#BFD0CB] bg-white px-3.5 py-2.5 text-sm text-[#0A3B39] outline-none focus:border-[#062B2A]"
+          placeholder="Title (optional)"
+          aria-label="Title (optional)"
+          className="w-full rounded-xl border border-[#CFDDD8] bg-white px-3.5 py-3 text-base text-[#0A3B39] outline-none focus:border-[#0B7268]"
         />
         <textarea
           rows={3}
@@ -106,42 +107,43 @@ export default function ProfileHelpPage() {
             if (error) clearError();
             if (successMsg) setSuccessMsg('');
           }}
-          placeholder="Provide complete details so Needora Admin can assist…"
-          className="w-full rounded-xl border border-[#BFD0CB] bg-white px-3.5 py-2.5 text-sm text-[#0A3B39] outline-none focus:border-[#062B2A]"
+          placeholder="Tell us what happened"
+          aria-label="Tell us what happened"
+          className="w-full rounded-xl border border-[#CFDDD8] bg-white px-3.5 py-3 text-base text-[#0A3B39] outline-none focus:border-[#0B7268]"
         />
         <button
           type="submit"
           disabled={submitting}
-          className="rounded-xl bg-[#062B2A] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#062B2A] disabled:opacity-60 transition"
+          className="min-h-11 rounded-xl bg-[#0B7268] px-6 font-semibold text-white hover:bg-[#095A54] disabled:opacity-60"
         >
-          {submitting ? 'Submitting Ticket…' : 'Submit Support Ticket'}
+          {submitting ? 'Sending…' : 'Send message'}
         </button>
       </form>
 
       <div className="space-y-3">
         {!loading && tickets.length === 0 && (
-          <div className="rounded-xl border border-dashed border-[#BFD0CB] bg-[#F5F8F6] p-6 text-center text-xs text-[#546C68]">
-            No support tickets raised yet. Submit a ticket above if you need assistance.
+          <div className="text-[#546C68]">
+            You haven’t sent us any messages yet.
           </div>
         )}
         {tickets.map((t) => {
           const note = t.admin_resolution_notes || t.resolution;
           return (
-            <div key={t.id} className="rounded-xl border border-[#BFD0CB] bg-white p-4">
+            <div key={t.id} className="rounded-xl border border-[#CFDDD8] bg-white p-4">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-xs font-bold text-[#546C68]">
+                <span className="font-mono text-[15px] font-bold text-[#546C68]">
                   #{t.id.slice(0, 8)}
                   {t.created_at ? ` · ${new Date(t.created_at).toLocaleDateString('en-IN')}` : ''}
                 </span>
-                <span className="rounded-full bg-[#E6E9EF] px-2.5 py-0.5 text-[11px] font-bold uppercase text-[#062B2A]">
+                <span className="rounded-full bg-[#E3F1EC] px-2.5 py-0.5 text-sm font-semibold capitalize text-[#062B2A]">
                   {t.status}
                 </span>
               </div>
               <p className="mt-1 font-bold text-[#0A3B39]">{t.subject}</p>
-              <p className="mt-1 text-xs text-[#546C68] whitespace-pre-line">{t.description}</p>
+              <p className="mt-1 text-[15px] text-[#546C68] whitespace-pre-line">{t.description}</p>
               {note && (
-                <p className="mt-2 rounded-lg bg-[#E6E9EF] px-3 py-2 text-xs text-[#062B2A]">
-                  Admin Note: {note}
+                <p className="mt-2 rounded-lg bg-[#E3F1EC] px-3 py-2 text-[15px] text-[#062B2A]">
+                  Our reply: {note}
                 </p>
               )}
             </div>

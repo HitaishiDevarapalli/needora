@@ -1,7 +1,6 @@
 'use client';
 
 import React, { Suspense, useCallback, useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import ShopOrders from '@/components/orders/ShopOrders';
 import OwnerReels from '@/components/OwnerReels';
@@ -9,7 +8,8 @@ import OwnerProfile from '@/components/OwnerProfile';
 import OwnerCatalog from '@/components/OwnerCatalog';
 import OwnerEnquiries from '@/components/OwnerEnquiries';
 import OfflineCustomerRecords from '@/components/OfflineCustomerRecords';
-import NeedoraLogo from '@/components/NeedoraLogo';
+import StatRow from '@/components/app/StatRow';
+import PartnerShell, { type PartnerSection } from '@/components/app/PartnerShell';
 import PartnerAccessGate from '@/components/PartnerAccessGate';
 import { usePartnerNavigation } from '@/hooks/usePartnerNavigation';
 import type { RetailerTab } from '@/lib/partner-navigation';
@@ -19,32 +19,10 @@ import DashboardBanner from '@/components/ui/DashboardBanner';
 import AiStorefrontThreeSteps from '@/components/AiStorefrontThreeSteps';
 import { STOREFRONT_TEMPLATES, type PublishedAiStorefront } from '@/lib/storefrontTemplates';
 import {
-  KpiStatCard,
   StatusBadge,
   ConfirmActionDialog,
 } from '@/components/admin/AdminUiPrimitives';
-import {
-  LayoutDashboard,
-  ShoppingBag,
-  Store,
-  MapPin,
-  Package,
-  Plus,
-  Clapperboard,
-  MessageSquare,
-  Bell,
-  ShieldCheck,
-  ArrowRightLeft,
-  Loader2,
-  Trash2,
-  CheckCircle2,
-  XCircle,
-  Eye,
-  Heart,
-  Users,
-  LogOut,
-  Sparkles,
-} from 'lucide-react';
+import { LayoutDashboard, ShoppingBag, Store, MapPin, Package, Clapperboard, MessageSquare, ShieldCheck, Loader2, Users, Sparkles } from 'lucide-react';
 import { performClientSignOut } from '@/lib/auth/clientSignOut';
 import { PRODUCT_CATEGORIES } from '@/lib/catalog/taxonomy';
 
@@ -283,7 +261,7 @@ function RetailerPartnerDashboard() {
   if (loading || (!authError && !data?.shop)) {
     return (
       <div className="premium-site min-h-screen bg-white flex items-center justify-center text-xs text-[#062B2A] font-semibold gap-2">
-        <Loader2 className="w-4 h-4 animate-spin text-[#062B2A]" /> Loading Retailer Partner Dashboard...
+        <Loader2 className="w-4 h-4 animate-spin text-[#062B2A]" /> Loading your dashboard…
       </div>
     );
   }
@@ -318,111 +296,34 @@ function RetailerPartnerDashboard() {
   }
 
   const stats = data?.stats || {};
-  const countsMap: Partial<Record<RetailerTab, number>> = {
-    orders: stats.ordersCount || 0,
-    enquiries: stats.customerEnquiries || 0,
-  };
-  const sidebarItems: { id: RetailerTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-    { id: 'overview', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'storefront-builder', label: '3-Step Storefront', icon: Sparkles },
-    { id: 'orders', label: 'Orders', icon: ShoppingBag },
-    { id: 'offline-customers', label: 'Offline Customer Info', icon: Users },
-    { id: 'shop-profile', label: 'Shop Profile & Hours', icon: Store },
-    { id: 'shop-location', label: 'Shop Location (Maps)', icon: MapPin },
-    { id: 'products', label: 'Product Management', icon: Package },
-    { id: 'reels', label: 'Shop & Product Reels', icon: Clapperboard },
-    { id: 'enquiries', label: 'Customer Enquiries', icon: MessageSquare },
-    { id: 'kyc', label: 'Verification & Agreement', icon: ShieldCheck },
+  const sections: PartnerSection<RetailerTab>[] = [
+    { id: 'overview', label: 'Dashboard', short: 'Home', icon: LayoutDashboard },
+    { id: 'orders', label: 'Orders', short: 'Orders', icon: ShoppingBag, count: stats.ordersCount || 0 },
+    { id: 'products', label: 'Products', short: 'Products', icon: Package },
+    { id: 'enquiries', label: 'Enquiries', short: 'Enquiries', icon: MessageSquare, count: stats.customerEnquiries || 0 },
+    { id: 'offline-customers', label: 'Walk-in customers', icon: Users },
+    { id: 'shop-profile', label: 'Shop details and hours', icon: Store },
+    { id: 'shop-location', label: 'Shop location', icon: MapPin },
+    { id: 'storefront-builder', label: 'Storefront page', icon: Sparkles },
+    { id: 'reels', label: 'Reels', icon: Clapperboard },
+    { id: 'kyc', label: 'Documents and agreement', icon: ShieldCheck },
   ];
 
   return (
-    <div className="premium-site min-h-screen bg-white text-[#062B2A] flex flex-col lg:flex-row">
-      {toast && (
-        <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-[#062B2A] text-white text-xs font-semibold shadow-2xl">
-          {toast}
-        </div>
-      )}
-
-      {/* Retailer Left Sidebar — horizontal scrollable bar on mobile/tablet, fixed sidebar on laptop/desktop */}
-      <aside className="nd-3d-sidebar w-full lg:w-64 lg:min-h-screen lg:sticky lg:top-0 flex flex-col justify-between shrink-0 text-[#062B2A] border-b lg:border-b-0">
-        <div>
-          <div className="h-14 lg:h-16 px-4 border-b border-[rgba(6,43,42,0.16)] flex items-center justify-between gap-2">
-            <Link href="/">
-              <NeedoraLogo variant="horizontal" size="sm" />
-            </Link>
-            <span className="px-2 py-0.5 rounded-md bg-[#F5F8F6] text-[#062B2A] text-[10px] font-bold tracking-wider shrink-0">
-              RETAILER
-            </span>
-          </div>
-          <nav className="nd-partner-nav p-2.5 lg:p-3 flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-x-visible">
-            {sidebarItems.map((item) => {
-              const Icon = item.icon;
-              const active = tab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setTab(item.id)}
-                  aria-pressed={active}
-                  className={`shrink-0 lg:shrink lg:w-full flex items-center justify-between gap-2 px-3 py-2 lg:py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer transition-all ${
-                    active
-                      ? 'bg-[#062B2A] text-white shadow-sm'
-                      : 'text-[#062B2A] hover:bg-[#F5F8F6] hover:text-[#062B2A]'
-                  }`}
-                >
-                  <span className="flex items-center gap-2">
-                    <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-[#062B2A]'}`} />
-                    <span>{item.label}</span>
-                  </span>
-                  {Number(countsMap[item.id] || 0) > 0 && (
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums ${
-                        active ? 'bg-white/20 text-white' : 'bg-[#F5F8F6] text-[#062B2A]'
-                      }`}
-                    >
-                      {countsMap[item.id]}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-
-        <div className="p-2.5 lg:p-3 border-t border-[rgba(6,43,42,0.16)] flex flex-wrap lg:flex-col gap-2">
-          <Link
-            href="/"
-            className="flex-1 lg:flex-none lg:w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-[#062B2A]/25 bg-[#F5F8F6] text-xs font-semibold text-[#062B2A] hover:bg-[#062B2A] hover:text-white transition whitespace-nowrap"
-          >
-            <span>Back to Storefront</span>
-          </Link>
-          <Link
-            href="/profile"
-            className="flex-1 lg:flex-none lg:w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-[#062B2A] bg-white text-xs font-semibold text-[#062B2A] hover:bg-[#062B2A] hover:text-white transition whitespace-nowrap"
-          >
-            <ArrowRightLeft className="w-3.5 h-3.5 shrink-0" />
-            <span>Switch to Customer</span>
-          </Link>
-          <button
-            type="button"
-            onClick={() => void handleSignOut()}
-            disabled={signingOut}
-            className="flex-1 lg:flex-none lg:w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-blue-200 bg-blue-50 text-xs font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-60 cursor-pointer transition whitespace-nowrap"
-          >
-            <LogOut className="w-3.5 h-3.5 shrink-0" />
-            <span>{signingOut ? 'Signing out...' : 'Sign out'}</span>
-          </button>
-        </div>
-      </aside>
-
-      {/* Main Content */}
-      <main className="nd-perspective flex-1 min-w-0 p-4 sm:p-8 max-w-6xl w-full mx-auto space-y-6">
+    <PartnerShell
+      kind="Shop"
+      name={data.shop.name || 'Your shop'}
+      sections={sections}
+      current={tab}
+      onChoose={setTab}
+      signingOut={signingOut}
+      onSignOut={() => void handleSignOut()}
+      toast={toast}
+    >
         <DashboardBanner
           eyebrow={data?.shop?.verified ? 'Approved shop' : 'Registered shop'}
           title={data?.shop?.name || 'Retailer Partner Portal'}
-          subtitle="Manage incoming orders, offline walk-in POS records, catalog products, 9:16 reels, and customer enquiries."
-          badgeText={data?.shop?.kycStatus || 'pending'}
-          icon={<Store className="w-6 h-6" />}
+          subtitle="Your orders, products and customer enquiries in one place."
           rightSlot={
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge status={data?.shop?.status || 'active'} />
@@ -448,16 +349,16 @@ function RetailerPartnerDashboard() {
         )}
 
         {tab === 'overview' && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <KpiStatCard label="Total Shop Views" value={stats.shopViews || 0} icon={Eye} tone="navy" />
-            <KpiStatCard label="Product Listings" value={stats.productListings || 0} icon={Package} tone="orange" onClick={() => setTab('products')} />
-            <KpiStatCard label="Orders Received" value={stats.ordersCount || 0} icon={ShoppingBag} tone="emerald" onClick={() => setTab('orders')} />
-            <KpiStatCard label="Customer Enquiries" value={stats.customerEnquiries || 0} icon={MessageSquare} tone="sky" onClick={() => setTab('enquiries')} />
-            <KpiStatCard label="Total Product Views" value={stats.productViews || 0} icon={Eye} tone="navy" />
-            <KpiStatCard label="Total Reel Views" value={stats.reelViews || 0} icon={Clapperboard} tone="orange" onClick={() => setTab('reels')} />
-            <KpiStatCard label="Saved / Favourited" value={stats.savedCount || 0} icon={Heart} tone="sky" />
-            <KpiStatCard label="Notifications" value={(data?.notifications || []).length} icon={Bell} tone="emerald" />
-          </div>
+          <StatRow stats={[
+            { label: 'Orders', value: stats.ordersCount || 0, onOpen: () => setTab('orders') },
+            { label: 'Enquiries', value: stats.customerEnquiries || 0, onOpen: () => setTab('enquiries') },
+            { label: 'Products', value: stats.productListings || 0, onOpen: () => setTab('products') },
+            { label: 'Notifications', value: (data?.notifications || []).length },
+            { label: 'Shop page views', value: stats.shopViews || 0 },
+            { label: 'Product views', value: stats.productViews || 0 },
+            { label: 'Reel views', value: stats.reelViews || 0, onOpen: () => setTab('reels') },
+            { label: 'Times saved', value: stats.savedCount || 0 },
+          ]} />
         )}
 
         {tab === 'storefront-builder' && (
@@ -483,9 +384,9 @@ function RetailerPartnerDashboard() {
         {tab === 'orders' && <ShopOrders orders={data?.orders || []} onChanged={() => loadData(true)} />}
 
         {tab === 'shop-profile' && (
-          <div className="nd-3d-surface rounded-2xl p-6 space-y-4 text-xs">
+          <div className="overflow-x-auto rounded-2xl border border-[#DAE5E1] bg-white p-5 sm:p-6 space-y-4 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-serif text-lg font-semibold text-[#062B2A]">Shop Profile &amp; Business Images</h2>
+              <h2 className="text-lg font-bold">Shop Profile &amp; Business Images</h2>
               <button
                 type="button"
                 onClick={() => setTab('storefront-builder')}
@@ -587,8 +488,8 @@ function RetailerPartnerDashboard() {
         )}
 
         {tab === 'shop-location' && (
-          <div className="nd-3d-surface rounded-2xl p-6 space-y-4 text-xs">
-            <h2 className="font-serif text-lg font-semibold text-[#062B2A]">Shop OpenStreetMap Location</h2>
+          <div className="overflow-x-auto rounded-2xl border border-[#DAE5E1] bg-white p-5 sm:p-6 space-y-4 text-[15px]">
+            <h2 className="text-lg font-bold">Shop OpenStreetMap Location</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <input type="text" placeholder="Address" value={locForm.address} onChange={(e) => setLocForm({ ...locForm, address: e.target.value })} className="sm:col-span-2 px-3 py-2.5 rounded-xl border border-[#062B2A]/20 bg-white text-[#2C4643]" />
               <input type="text" placeholder="City" value={locForm.city} onChange={(e) => setLocForm({ ...locForm, city: e.target.value })} className="px-3 py-2.5 rounded-xl border border-[#062B2A]/20 bg-white text-[#2C4643]" />
@@ -619,7 +520,6 @@ function RetailerPartnerDashboard() {
         {tab === 'enquiries' && data?.shop?.id && <OwnerEnquiries merchantId={data.shop.id}/>}
 
         {tab === 'kyc' && <OwnerProfile kind="retailer"/>}
-      </main>
 
       <ConfirmActionDialog
         open={Boolean(confirmDeleteId)}
@@ -631,6 +531,6 @@ function RetailerPartnerDashboard() {
           setConfirmDeleteId(null);
         }}
       />
-    </div>
+    </PartnerShell>
   );
 }

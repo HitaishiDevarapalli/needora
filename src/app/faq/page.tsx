@@ -1,63 +1,34 @@
-'use client';
-
-import React, { useState } from 'react';
-import { ChevronDown, HelpCircle } from 'lucide-react';
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { ChevronDown } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import PageHead from '@/components/ui/PageHead';
+
+export const metadata: Metadata = { title: 'Questions and answers', description: 'Answers to common questions about using Needora.' };
 
 const FAQS = [
-  {
-    q: 'How does Needora verify local shops and service providers?',
-    a: 'Every Retailer Partner and Service Technician submits government ID, Trade License / GST details, and verified workshop GPS coordinates reviewed in our Admin KYC portal.',
-  },
-  {
-    q: 'Can I both order online and pick up items directly from local stores?',
-    a: 'Yes! You can checkout online via UPI/Card/COD on participating stores OR send a WhatsApp store reservation and pay in-person at the shop counter.',
-  },
-  {
-    q: 'What are Needora Local Reels?',
-    a: 'Short vertical videos filmed directly by local stores and technicians so you can inspect real products in stock or completed home service quality before booking.',
-  },
-  {
-    q: 'How do I become a Retailer Partner or Service Partner?',
-    a: 'Register from your Profile or Sign Up menu as a Retailer Partner or Service Provider and complete KYC + 2FA protection.',
-  },
+  { q: 'How does Needora check shops and service providers?', a: 'Businesses send us identity and business documents when they register. Our team reviews them before the business is approved.' },
+  { q: 'Can I order online and also collect from a shop?', a: 'Yes. You can order online from shops that offer it, or reserve on WhatsApp and pay at the counter.' },
+  { q: 'What are Reels?', a: 'Short videos made by local shops and service providers, so you can see a product or finished job before you buy or book.' },
+  { q: 'How do I list my business?', a: 'Choose “List your business” at the top of the page. Registration takes three steps.' },
 ];
 
 export default function FaqPage() {
-  const [openIdx, setOpenIdx] = useState(0);
-
   return (
-    <div className="min-h-screen bg-white flex flex-col">
+    <div className="flex min-h-screen flex-col bg-white text-[#0C2422]">
       <Header />
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-12">
-        <div className="text-center mb-8">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E3F1EC] px-3 py-1 text-xs font-bold text-[#062B2A]">
-            <HelpCircle className="h-3.5 w-3.5 text-[#0B7268]" /> Needora Help Center
-          </span>
-          <h1 className="mt-3 font-display text-3xl font-extrabold text-[#062B2A]">
-            Frequently Asked Questions
-          </h1>
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 md:py-14">
+        <PageHead title="Questions and answers" />
+        <div className="divide-y divide-[#DAE5E1] border-y border-[#DAE5E1]">
+          {FAQS.map(({ q, a }, index) => (
+            <details key={q} open={index === 0} className="group">
+              <summary className="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-4 py-3 text-[17px] font-semibold [&::-webkit-details-marker]:hidden">{q}<ChevronDown className="h-5 w-5 shrink-0 text-[#546C68] transition-transform group-open:rotate-180" aria-hidden="true" /></summary>
+              <p className="pb-5 pr-9 leading-relaxed text-[#546C68]">{a}</p>
+            </details>
+          ))}
         </div>
-
-        <div className="space-y-3">
-          {FAQS.map((f, i) => {
-            const open = openIdx === i;
-            return (
-              <div key={f.q} className="rounded-2xl border border-[#BFD0CB] bg-white overflow-hidden">
-                <button
-                  type="button"
-                  onClick={() => setOpenIdx(open ? -1 : i)}
-                  className="w-full flex items-center justify-between px-6 py-4 text-left font-bold text-sm text-[#062B2A]"
-                >
-                  <span>{f.q}</span>
-                  <ChevronDown className={`h-4 w-4 text-[#0B7268] transition-transform ${open ? 'rotate-180' : ''}`} />
-                </button>
-                {open && <p className="px-6 pb-5 text-xs text-[#546C68] leading-relaxed">{f.a}</p>}
-              </div>
-            );
-          })}
-        </div>
+        <p className="mt-7 text-[#546C68]">Still need help? <Link href="/help" className="font-semibold text-[#0B7268] hover:underline">Send us a message</Link></p>
       </main>
       <Footer />
     </div>

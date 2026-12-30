@@ -24,8 +24,8 @@ export default function ProfileFeedbackPage() {
   return (
     <ProfileSubpageShell
       error={error}
-      title="Platform Feedback & Review"
-      subtitle="Share your experience, report a bug, or request a feature."
+      title="Give feedback"
+      subtitle="Tell us what works, what doesn’t and what’s missing."
     >
       <form onSubmit={submit} className="max-w-lg space-y-4">
         <div>

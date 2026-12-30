@@ -15,6 +15,7 @@ import TrendingProducts from './home/TrendingProducts';
 import HomeReels from './home/HomeReels';
 import PopularServices from './home/PopularServices';
 import HowItWorks from './home/HowItWorks';
+import InstallButton from './app/InstallButton';
 import HomeQuestions from './home/HomeQuestions';
 import MerchantInvite from './home/MerchantInvite';
 import BusinessCard, { type Business } from './home/BusinessCard';
@@ -134,6 +135,14 @@ export default function PremiumHome() {
         {enabled('trending_offers') && <PublishedPromotions />}
         <PublishedAiStorefronts />
         <HowItWorks />
+        <section className={`${styles.inner} ${styles.app}`} aria-labelledby="app-title">
+          <img src="/app/icon-192.png" alt="" width={72} height={72} loading="lazy" />
+          <div>
+            <h2 id="app-title">Get the Needora app</h2>
+            <p>Free, on Android, iPhone and computers.</p>
+          </div>
+          <InstallButton />
+        </section>
         <HomeQuestions />
         {enabled('become_partner') && <MerchantInvite />}
       </main>

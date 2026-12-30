@@ -202,8 +202,8 @@ export default function ProfileAddressesPage() {
     <ProfileSubpageShell
       error={error || loadError}
       loading={loading}
-      title="Saved Service & Pickup Addresses"
-      subtitle="Manage your delivery and service addresses across Nidamanuru, Vijayawada & Ramavarapadu."
+      title="Addresses"
+      subtitle="Where shops deliver and service providers visit."
     >
       <div className="space-y-3 mb-8">
         {addresses.map((a) => (

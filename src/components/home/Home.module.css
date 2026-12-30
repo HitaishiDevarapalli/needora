@@ -69,6 +69,12 @@
 .photoCards span { display: block; margin-top: 10px; font-weight: 600; }
 .photoCards a:hover span { color: var(--nd-electric); }
 
+/* ---------- App ---------- */
+.app { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 22px; padding: clamp(20px, 2.6vw, 32px); border: 1px solid var(--nd-border); border-radius: 16px; }
+.app > div { flex: 1 1 220px; }
+.app h2 { font-size: 1.5rem; font-weight: 650; }
+.app p { color: var(--nd-muted); }
+
 /* ---------- Questions ---------- */
 .questions { max-width: 820px; }
 .questions h2 { margin-bottom: 22px; }

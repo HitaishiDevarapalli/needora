@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Bell, ChevronDown, ExternalLink, LogOut, Menu, RefreshCw, Search, X } from 'lucide-react';
+import TabBar from '@/components/app/TabBar';
 import NeedoraLogo from '@/components/NeedoraLogo';
 import { ADMIN_NAV, canOpenPage, type AdminPage } from '@/lib/admin/nav';
 import { ADMIN_ROLE_LABELS, canAccessModule, type AdminRoleKey } from '@/lib/admin/rbac';
@@ -23,6 +24,9 @@ interface Props {
   children: React.ReactNode;
 }
 
+/** The pages an admin needs most on a phone. Everything else is one tap away under Menu. */
+const PHONE_TABS: [AdminModuleSlug, string][] = [['dashboard', 'Home'], ['merchant-verification', 'Shops'], ['service-applications', 'Services'], ['orders', 'Orders']];
+
 /** Groups that are long or rarely needed start closed; the one you are in is always open. */
 const START_CLOSED = ['Catalogue', 'Website', 'Dora and system'];
 
@@ -42,17 +46,17 @@ function PageMenu({ page, admin, waiting, onOpen, autoFocus = false }: Pick<Prop
     <>
       <label className="relative mx-4 mb-3 block">
         <span className="sr-only">Find a page</span>
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9DBBB4]" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#546C68]" />
         <input
           type="search"
           autoFocus={autoFocus}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Find a page"
-          className="min-h-10 w-full rounded-lg border border-white/15 bg-white/[0.07] pl-9 pr-3 text-base text-white placeholder:text-[#9DBBB4] focus:border-[#45A493] focus:outline-none focus:ring-2 focus:ring-[#45A493]/40 sm:text-sm"
+          className="min-h-10 w-full rounded-lg border border-[#CFDDD8] bg-white pl-9 pr-3 text-base placeholder:text-[#546C68] focus:border-[#0B7268] focus:outline-none focus:ring-2 focus:ring-[#0B7268]/25 sm:text-sm"
         />
       </label>
-      <nav aria-label="Admin pages" className="min-h-0 flex-1 overflow-y-auto px-3 pb-6 [scrollbar-color:#2C5E59_transparent] [scrollbar-width:thin]">
+      <nav aria-label="Admin pages" className="min-h-0 flex-1 overflow-y-auto px-3 pb-6 [scrollbar-color:#CFDDD8_transparent] [scrollbar-width:thin]">
         {ADMIN_NAV.map(({ group, pages }) => {
           const list = pages.filter(
             (item) => canOpenPage(admin.role, item) && (!wanted || `${item.label} ${group}`.toLowerCase().includes(wanted))
@@ -67,7 +71,7 @@ function PageMenu({ page, admin, waiting, onOpen, autoFocus = false }: Pick<Prop
                   type="button"
                   aria-expanded={open}
                   onClick={() => setClosed((now) => (now.includes(group) ? now.filter((name) => name !== group) : [...now, group]))}
-                  className="flex min-h-9 w-full items-center gap-2 rounded-lg px-3 text-left text-sm font-medium text-[#9DBBB4] hover:text-white"
+                  className="flex min-h-9 w-full items-center gap-2 rounded-lg px-3 text-left text-sm font-medium text-[#546C68] hover:text-[#0C2422]"
                 >
                   <span className="flex-1">{group}</span>
                   {!open && inside > 0 && <Count value={inside} />}
@@ -86,10 +90,10 @@ function PageMenu({ page, admin, waiting, onOpen, autoFocus = false }: Pick<Prop
                           aria-current={current ? 'page' : undefined}
                           onClick={(event) => follow(event, item.slug)}
                           className={`flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-semibold transition-colors ${
-                            current ? 'bg-white text-[#062B2A]' : 'text-[#DCEAE6] hover:bg-white/10 hover:text-white'
+                            current ? 'bg-[#E3F1EC] text-[#095A54]' : 'text-[#0C2422] hover:bg-[#F5F8F6]'
                           }`}
                         >
-                          <item.icon className={`h-[18px] w-[18px] shrink-0 ${current ? 'text-[#0B7268]' : 'text-[#9DBBB4]'}`} />
+                          <item.icon className={`h-[18px] w-[18px] shrink-0 ${current ? 'text-[#0B7268]' : 'text-[#546C68]'}`} />
                           <span className="min-w-0 flex-1">{item.label}</span>
                           {count > 0 && <Count value={count} />}
                         </a>
@@ -139,14 +143,20 @@ export default function AdminShell({ page, admin, waiting, unread, updatedAt, re
 
   const brand = (
     <Link href="/admin/dashboard" className="flex items-baseline gap-2" onClick={(event) => { event.preventDefault(); open('dashboard'); }}>
-      <NeedoraLogo dark /> <span className="text-sm font-semibold text-[#9DBBB4]">Admin</span>
+      <NeedoraLogo /> <span className="text-sm font-semibold text-[#546C68]">Admin</span>
     </Link>
   );
+  const every = ADMIN_NAV.flatMap((group) => group.pages);
+  const tabs = PHONE_TABS.flatMap(([slug, label]) => {
+    const item = every.find((entry) => entry.slug === slug);
+    if (!item || !canOpenPage(admin.role, item)) return [];
+    return [{ label, icon: item.icon, current: page.slug === slug, count: item.waiting ? waiting[item.waiting] : 0, onSelect: () => open(slug) }];
+  });
   const iconButton = 'relative grid h-11 w-11 shrink-0 place-items-center rounded-lg text-[#2C4643] hover:bg-[#E3F1EC]';
 
   return (
-    <div className="min-h-dvh bg-[#F5F8F6] text-[#0C2422] lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-dvh flex-col bg-[#062B2A] lg:flex">
+    <div className="min-h-dvh bg-white text-[#0C2422] lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
+      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-[#DAE5E1] bg-white lg:flex">
         <div className="px-5 pb-5 pt-6">{brand}</div>
         <PageMenu page={page} admin={admin} waiting={waiting} onOpen={open} />
       </aside>
@@ -155,12 +165,12 @@ export default function AdminShell({ page, admin, waiting, unread, updatedAt, re
         ref={drawer}
         aria-label="Admin menu"
         onMouseDown={(event) => { if (event.target === drawer.current) drawer.current?.close(); }}
-        className="m-0 h-dvh max-h-none w-[min(320px,88vw)] max-w-none bg-[#062B2A] p-0 backdrop:bg-[#062B2A]/60 lg:hidden"
+        className="m-0 h-dvh max-h-none w-[min(320px,88vw)] max-w-none bg-white p-0 backdrop:bg-[#062B2A]/60 lg:hidden"
       >
         <div className="flex h-full flex-col">
           <div className="flex items-center justify-between py-3 pl-5 pr-2">
             {brand}
-            <button type="button" aria-label="Close menu" onClick={() => drawer.current?.close()} className="grid h-11 w-11 place-items-center rounded-lg text-white hover:bg-white/10"><X className="h-5 w-5" /></button>
+            <button type="button" aria-label="Close menu" onClick={() => drawer.current?.close()} className="grid h-11 w-11 place-items-center rounded-lg hover:bg-[#F5F8F6]"><X className="h-5 w-5" /></button>
           </div>
           <PageMenu page={page} admin={admin} waiting={waiting} onOpen={open} />
         </div>
@@ -197,6 +207,7 @@ export default function AdminShell({ page, admin, waiting, unread, updatedAt, re
         </header>
         <main className="mx-auto w-full max-w-[1400px] px-3 py-5 sm:px-6 sm:py-7">{children}</main>
       </div>
+      <TabBar label="Admin tabs" tabs={[...tabs, { label: 'Menu', icon: Menu, current: !tabs.some((tab) => tab.current), onSelect: () => drawer.current?.showModal() }]} />
     </div>
   );
 }

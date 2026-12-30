@@ -608,3 +608,40 @@ body:has(dialog:modal) {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------- Phone app: bottom tabs, sheet and messages ---------- */
+.app-tabs { display: none; }
+.app-toast { position: fixed; z-index: 60; right: 20px; bottom: 20px; max-width: calc(100vw - 40px); padding: 12px 18px; border-radius: 12px; background: #062b2a; color: #fff; font-size: 15px; font-weight: 600; box-shadow: 0 10px 28px rgba(6, 43, 42, .28); }
+.app-sheet { position: fixed; inset: auto 0 0; width: 100%; max-width: none; max-height: 85dvh; margin: 0; padding: 0 0 env(safe-area-inset-bottom); border-radius: 20px 20px 0 0; background: #fff; color: #0c2422; }
+.app-sheet::backdrop { background: rgba(6, 43, 42, .5); }
+@media (max-width: 1023px) {
+  .app-tabs { position: fixed; z-index: 40; inset: auto 0 0; display: flex; padding: 0 4px env(safe-area-inset-bottom); border-top: 1px solid #dae5e1; background: #fff; }
+  .app-tabs > * { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 60px; color: #546c68; font-size: 12px; font-weight: 600; }
+  .app-tabs [aria-current] { color: #0b7268; }
+  .app-tab-icon { position: relative; }
+  .app-tab-icon b { position: absolute; top: -6px; left: 13px; min-width: 18px; padding: 0 5px; border-radius: 9px; background: #0b7268; color: #fff; font-size: 11px; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; }
+  body:has(.app-tabs) { padding-bottom: calc(61px + env(safe-area-inset-bottom)); }
+  body:has(.app-tabs) .dora-launch { bottom: calc(75px + env(safe-area-inset-bottom)); }
+  .app-toast { right: 16px; left: 16px; bottom: calc(76px + env(safe-area-inset-bottom)); text-align: center; }
+}
+
+/* ---------- Customer account menu ---------- */
+.account-nav > div { margin-top: 22px; }
+.account-nav p { padding: 0 12px 4px; color: #546c68; font-size: 14px; font-weight: 600; }
+.account-nav > a, .account-nav > div > a, .account-nav button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 12px; border-radius: 10px; font-size: 15.5px; font-weight: 600; text-align: left; }
+.account-nav > a:hover, .account-nav > div > a:hover { background: #f5f8f6; }
+.account-nav [aria-current] { background: #e3f1ec !important; color: #095a54; }
+.account-nav svg { flex: none; width: 20px; height: 20px; color: #546c68; }
+.account-nav [aria-current] svg { color: #0b7268; }
+.account-nav .account-go { display: none; margin-left: auto; }
+.account-nav button { color: #b42318; }
+.account-nav button svg { color: currentColor; }
+.account-nav ul { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; padding-inline: 12px; color: #546c68; font-size: 14px; }
+.account-nav ul a:hover { color: #0b7268; text-decoration: underline; }
+@media (max-width: 1023px) {
+  .account-nav .account-home { display: none; }
+  .account-nav p { padding-inline: 0; }
+  .account-nav > div > a, .account-nav button { min-height: 54px; padding-inline: 0; border-bottom: 1px solid #e6eeeb; border-radius: 0; font-size: 16px; }
+  .account-nav .account-go { display: block; }
+  .account-nav ul { padding-inline: 0; gap: 12px 20px; }
+}
