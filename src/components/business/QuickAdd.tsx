@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Camera, FileSpreadsheet, ListChecks, Loader2, Mic, Plus, Square, Trash2 } from 'lucide-react';
+import ItemPicture from './ItemPicture';
 import { useDoraVoice } from '@/hooks/useDoraVoice';
 import { MAX_ITEMS, itemsFromRows, parseCsv, parseXlsx, readItems, type ListItem } from '@/lib/catalog/itemList';
 import { sameCategory } from '@/lib/catalog/subcategories';
 import { READY_LISTS } from '@/lib/catalog/readyLists';
 
 type Way = 'ready' | 'photo' | 'speak' | 'file';
-interface Row { key: number; name: string; price: string }
+interface Row { key: number; name: string; price: string; image?: string }
 
 const WAYS: { id: Way; icon: typeof Mic; title: string; about: string }[] = [
   { id: 'ready', icon: ListChecks, title: 'Ready list', about: 'Tick what you sell' },
@@ -44,6 +45,7 @@ export default function QuickAdd({ shopCategory, categories, onSaved }: { shopCa
   const category = pickedCategory || categories.find((name) => name.toLowerCase() === shopCategory.toLowerCase()) || categories.find((name) => sameCategory(shopCategory, name)) || '';
   const [busy, setBusy] = useState('');
   const [problem, setProblem] = useState('');
+  const [uploads, setUploads] = useState(0);
   const nextKey = useRef(1);
   const voice = useDoraVoice(language);
 
@@ -101,7 +103,7 @@ export default function QuickAdd({ shopCategory, categories, onSaved }: { shopCa
     try {
       const response = await fetch('/api/sync/retailer', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'create_products', payload: { items: rows.map((row) => ({ name: row.name.trim(), price: Number(row.price), category })) } }),
+        body: JSON.stringify({ action: 'create_products', payload: { items: rows.map((row) => ({ name: row.name.trim(), price: Number(row.price), category, image: row.image })) } }),
       });
       const body = await response.json();
       if (!response.ok) throw new Error(body.error);
@@ -213,16 +215,20 @@ export default function QuickAdd({ shopCategory, categories, onSaved }: { shopCa
               </select>
             </label>
           </div>
-          <ul className="mt-4 divide-y divide-[#E6EEEB]">
+          <p className="mt-3 text-[15px] text-[#546C68]">Tap Photo to add a picture of each item. You can also add pictures later.</p>
+          <ul className="mt-3 divide-y divide-[#E6EEEB]">
             {rows.map((row) => {
               const change = (values: Partial<Row>) => setRows((now) => now.map((item) => (item.key === row.key ? { ...item, ...values } : item)));
               return (
                 <li key={row.key} className="flex items-center gap-2 py-2">
-                  <input aria-label="Item name" value={row.name} maxLength={150} onChange={(event) => change({ name: event.target.value })} className={`${field} min-w-0 flex-1`} />
-                  <span className="relative w-24 shrink-0 sm:w-32">
+                  <ItemPicture url={row.image} name={row.name} onPicture={(image) => change({ image })} onProblem={setProblem} onBusy={(on) => setUploads((now) => now + (on ? 1 : -1))} />
+                  <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:flex-row sm:gap-2">
+                  <input aria-label="Item name" value={row.name} maxLength={150} onChange={(event) => change({ name: event.target.value })} className={`${field} w-full min-w-0 sm:flex-1`} />
+                  <span className="relative w-28 shrink-0 sm:w-32">
                     <span aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-[#546C68]">₹</span>
                     <input aria-label={`Price of ${row.name}`} inputMode="decimal" placeholder="Price" value={row.price} onChange={(event) => change({ price: event.target.value.replace(/[^\d.]/g, '') })} className={`${field} w-full !pl-7 ${row.price ? '' : 'border-[#B42318]'}`} />
                   </span>
+                  </div>
                   <button type="button" aria-label={`Remove ${row.name}`} onClick={() => setRows((now) => now.filter((item) => item.key !== row.key))} className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-[#546C68] hover:bg-[#F5F8F6] hover:text-[#B42318]"><Trash2 className="h-5 w-5" /></button>
                 </li>
               );
@@ -230,8 +236,8 @@ export default function QuickAdd({ shopCategory, categories, onSaved }: { shopCa
           </ul>
           <button type="button" onClick={() => setRows((now) => [...now, { key: nextKey.current++, name: '', price: '' }])} className="mt-2 inline-flex min-h-11 items-center gap-2 font-semibold text-[#0B7268]"><Plus className="h-5 w-5" /> Add a line</button>
           <div className="mt-3 flex flex-wrap items-center gap-4 border-t border-[#E6EEEB] pt-4">
-            <button type="button" disabled={Boolean(busy) || missing > 0 || !category} onClick={() => void save()} className="min-h-12 rounded-xl bg-[#0B7268] px-6 font-semibold text-white hover:bg-[#095A54] disabled:opacity-50">Add {rows.length} {rows.length === 1 ? 'item' : 'items'} to my shop</button>
-            <p className="text-[15px] text-[#546C68]">{missing ? `${missing} ${missing === 1 ? 'line needs' : 'lines need'} a name and price.` : !category ? 'Choose a category.' : 'Customers will see these straight away.'}</p>
+            <button type="button" disabled={Boolean(busy) || uploads > 0 || missing > 0 || !category} onClick={() => void save()} className="min-h-12 rounded-xl bg-[#0B7268] px-6 font-semibold text-white hover:bg-[#095A54] disabled:opacity-50">Add {rows.length} {rows.length === 1 ? 'item' : 'items'} to my shop</button>
+            <p className="text-[15px] text-[#546C68]">{uploads > 0 ? 'Uploading pictures…' : missing ? `${missing} ${missing === 1 ? 'line needs' : 'lines need'} a name and price.` : !category ? 'Choose a category.' : 'Customers will see these straight away.'}</p>
           </div>
         </div>
       )}
