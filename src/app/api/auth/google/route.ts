@@ -2,7 +2,8 @@ import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { accountDestination, safeReturnPath } from '@/lib/auth/navigation';
+import { portalOf } from '@/lib/auth/portal';
+import { safeReturnPath } from '@/lib/auth/navigation';
 import { finishAdminGoogle } from '@/lib/auth/finish-admin-google';
 import { POST as establishSession } from '../session/route';
 
@@ -69,10 +70,10 @@ export async function POST(request: Request) {
     if (!session.access_token || !session.refresh_token || !session.provider_token) return fail('Missing Google identity. Please try again.',401);
     if (flow.data.admin) return finishAdminGoogle(session);
     const result = await establishSession(new Request(request.url,{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({accessToken:session.access_token,refreshToken:session.refresh_token})}));
+      body:JSON.stringify({accessToken:session.access_token,refreshToken:session.refresh_token,loginBoard:portalOf(flow.data.next||'/')})}));
     const data = await result.json();
     if (!result.ok) return fail(data.error || 'Sign-in failed.',result.status);
-    const next = safeReturnPath(flow.data.next,data.session ? accountDestination(data.session) : '/profile');
+    const next = safeReturnPath(flow.data.next,data.redirectTo || '/');
     const redirectTo = data.mfaRequired ? '/admin/mfa/verify?next='+encodeURIComponent(next) : next;
     return NextResponse.json({redirectTo},{headers:{'Cache-Control':'no-store'}});
   } catch { return fail('We could not complete Google sign-in. Please try again.',503); }

@@ -1,5 +1,6 @@
 'use client';
 
+import GoldBadge from '@/components/GoldBadge';
 import { cleanSlug } from '@/lib/urls';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -225,7 +226,7 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
               ? <img src={record.logoImage || business.coverImage} alt="" className={styles.face} />
               : <span className={styles.face} aria-hidden="true">{business.name.slice(0, 1).toUpperCase()}</span>}
             <div className={styles.who}>
-              <h1>{business.name} {business.verified && <BadgeCheck className={styles.tick} role="img" aria-label="Verified" />}</h1>
+              <h1>{business.name} {business.verified && <BadgeCheck className={styles.tick} role="img" aria-label="Verified" />} {business.goldBadge && <GoldBadge />}</h1>
               {business.category && <p className={styles.kind}>{business.category}</p>}
             </div>
             <ul className={styles.counts}>
@@ -277,9 +278,10 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
               {items.map((item) => (
                 <Link key={item.id} href={item.href}>
                   {item.image ? <img loading="lazy" decoding="async" src={item.image} alt="" /> : <span className={styles.noProduct}>{service && <Wrench aria-hidden="true" />}</span>}
+                  {!item.available && <span className="sold-out">Out of stock</span>}
                   <h3>{item.name}</h3>
                   {item.price > 0 && <p className={styles.price}>{rupees(item.price)}{item.was > item.price && <del>{rupees(item.was)}</del>}{service && <small> inspection fee</small>}</p>}
-                  {!item.available && <p className={styles.out}>Not available now</p>}
+                  
                 </Link>
               ))}
             </div>

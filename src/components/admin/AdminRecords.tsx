@@ -129,7 +129,7 @@ export default function AdminRecords({ resource, type = 'product', data, ask, sa
       status, edit,
     ],
     services: [
-      { key: 'name', label: 'Service', sort: (row) => row.service_name, render: (row) => <Cell image={row.image_paths?.[0]?.startsWith?.('http') ? row.image_paths[0] : null} title={row.service_name} detail={row.category} /> },
+      { key: 'name', label: 'Service', sort: (row) => row.service_name, render: (row) => <Cell image={row.image_paths?.[0]?.startsWith?.('http') ? row.image_paths[0] : null} title={row.service_name} detail={joined(row.category, row.sub_category)} /> },
       { key: 'by', label: 'Service partner', render: (row) => partner(row.provider_id) },
       { key: 'price', label: 'Price', align: 'right', sort: (row) => Number(row.price_inr), render: (row) => <span className="font-semibold tabular-nums">{money(row.price_inr)}</span> },
       { key: 'status', label: 'Status', render: (row) => <Status value={row.is_active || row.moderation_status !== 'published' ? row.moderation_status : 'archived'} /> },

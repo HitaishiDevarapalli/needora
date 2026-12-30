@@ -96,7 +96,7 @@ export async function POST(req: NextRequest) {
   }
   try {
     if(['create_product','update_product'].includes(String(action))){
-      const schema=z.object({id:z.string().uuid().optional(),product_name:z.string().trim().min(2).max(150).optional(),brand:z.string().max(100).optional(),category:z.string().trim().min(2).max(150).optional(),description:z.string().max(5000).optional(),base_price:z.number().finite().nonnegative().optional(),mrp:z.number().finite().nonnegative().optional(),stock_qty:z.number().int().nonnegative().nullable().optional(),image_paths:z.array(z.string().max(2000)).max(10).optional(),is_available:z.boolean().optional()});
+      const schema=z.object({id:z.string().uuid().optional(),product_name:z.string().trim().min(2).max(150).optional(),brand:z.string().max(100).optional(),category:z.string().trim().min(2).max(150).optional(),sub_category:z.string().trim().max(40).optional(),description:z.string().max(5000).optional(),base_price:z.number().finite().nonnegative().optional(),mrp:z.number().finite().nonnegative().optional(),stock_qty:z.number().int().nonnegative().nullable().optional(),image_paths:z.array(z.string().max(2000)).max(10).optional(),is_available:z.boolean().optional()});
       if(!schema.safeParse(payload).success)return NextResponse.json({error:'Check the listing name, category, prices, stock and images.'},{status:400});
     }
     switch (action) {
@@ -113,13 +113,14 @@ export async function POST(req: NextRequest) {
             product_name: String(payload.product_name || '').trim(),
             brand: String(payload.brand || 'Generic').trim(),
             category: String(payload.category || 'Electronics').trim(),
+            sub_category: String(payload.sub_category || '').trim() || null,
             description: String(payload.description || '').trim(),
             image_paths:Array.isArray(payload.image_paths)?payload.image_paths:[],
             base_price: price,
             stock_qty: payload.stock_qty == null ? null : Number(payload.stock_qty),
             mrp,
-            is_available: true,
-            in_stock: true,
+            is_available: payload.stock_qty !== 0,
+            in_stock: payload.stock_qty !== 0,
             is_active: true,
             moderation_status: 'published',
           })
@@ -135,15 +136,21 @@ export async function POST(req: NextRequest) {
         if (payload.product_name !== undefined) patch.product_name = String(payload.product_name).trim();
         if (payload.description !== undefined) patch.description = String(payload.description);
         if(payload.category!==undefined)patch.category=payload.category;
+        if(payload.sub_category!==undefined)patch.sub_category=String(payload.sub_category).trim()||null;
         if(payload.brand!==undefined)patch.brand=payload.brand;
         if(payload.mrp!==undefined)patch.mrp=payload.mrp;
         if(Array.isArray(payload.image_paths))patch.image_paths=payload.image_paths;
-        if(['product_name','description','category','brand','image_paths'].some(key=>payload[key]!==undefined))patch.moderation_status='published';
-        if (payload.stock_qty !== undefined) {patch.stock_qty=payload.stock_qty===null?null:Number(payload.stock_qty);patch.in_stock=payload.stock_qty===null||Number(payload.stock_qty)>0;}
+        if(['product_name','description','category','sub_category','brand','image_paths'].some(key=>payload[key]!==undefined))patch.moderation_status='published';
+        if (payload.stock_qty !== undefined) {patch.stock_qty=payload.stock_qty===null?null:Number(payload.stock_qty);patch.in_stock=patch.is_available=payload.stock_qty===null||Number(payload.stock_qty)>0;}
         if (payload.base_price !== undefined) patch.base_price = Number(payload.base_price);
         if (payload.is_available !== undefined) {
           patch.is_available = Boolean(payload.is_available);
           patch.in_stock = Boolean(payload.is_available);
+          // Back in stock without a count: a count left at 0 would still refuse every order.
+          if (payload.is_available && payload.stock_qty === undefined) {
+            const { data: current } = await supabase.from('products').select('stock_qty').eq('id', id).eq('retailer_id', targetRetailerId).maybeSingle();
+            if (current?.stock_qty === 0) patch.stock_qty = null;
+          }
         }
         const { data, error } = await supabase
           .from('products')

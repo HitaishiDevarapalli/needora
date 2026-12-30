@@ -131,7 +131,32 @@ const familyOf = (category: string) => {
   return slug ? FAMILIES.find((family) => family.slugs.includes(NAMES[slug] || slug)) : undefined;
 };
 
-export const subcategoriesOf = (category: string): Subcategory[] => familyOf(category)?.subs || [];
+/** An admin's version of one subcategory. `words` are extra search words, separated by commas. */
+export interface SavedSubcategory { slug: string; name: string; icon: string; words: string; active: boolean }
+/** Keyed by categoryKey. A category that is not here uses the built-in list. */
+export type SavedSubcategories = Record<string, SavedSubcategory[]>;
+
+/** Categories in one family share one list. */
+export const categoryKey = (category: string) => familyOf(category)?.slugs[0] || slugOf(category);
+export const subcategorySlug = slugOf;
+export const isBuiltIn = (category: string, slug: string) => Boolean(familyOf(category)?.subs.some((row) => row.slug === slug));
+
+/** The whole list for the admin, hidden ones included. */
+export const savedListOf = (category: string, saved: SavedSubcategories): SavedSubcategory[] =>
+  saved[categoryKey(category)] || (familyOf(category)?.subs || []).map(({ slug, name, icon }) => ({ slug, name, icon, words: '', active: true }));
+
+const escaped = (word: string) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+export function subcategoriesOf(category: string, saved: SavedSubcategories = {}): Subcategory[] {
+  const builtIn = familyOf(category)?.subs || [];
+  const list = saved[categoryKey(category)];
+  if (!list) return builtIn;
+  return list.filter((row) => row.active).map((row) => {
+    const original = builtIn.find((item) => item.slug === row.slug);
+    // "Sherwanis" also finds "sherwani".
+    const words = [...row.words.split(','), ...(original ? [] : [row.name.replace(/s$/i, '')])].map((word) => word.trim()).filter(Boolean).map(escaped);
+    return { slug: row.slug, name: row.name, icon: row.icon, words: new RegExp([original?.words.source, words.length ? `\\b(?:${words.join('|')})` : ''].filter(Boolean).join('|'), 'i') };
+  });
+}
 
 /** "Beauty & Salon" and "Beauty & Spa" are one category to a customer, and an electrician is a home service. */
 export function sameCategory(chosen: string, listed: string) {

@@ -1,3 +1,4 @@
+import { loadGold } from '@/lib/supabase/goldBadge';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
@@ -18,7 +19,7 @@ async function serviceBusiness(database: NonNullable<ReturnType<typeof getSupaba
   if (services.error) return NextResponse.json({ error: 'Unable to load business records.' }, { status: 503 });
   return NextResponse.json({ business: {
     id: provider.id, slug: provider.slug, kind: 'service', name: provider.provider_name, followersCount: 0, description: provider.description,
-    verified: true, logo: publicAssetUrl('user-avatars', provider.profile_image_url), coverImage: null, category: provider.primary_category ? { name: provider.primary_category } : null,
+    verified: true, goldBadge: (await loadGold(database, provider.id)).has(provider.id), logo: publicAssetUrl('user-avatars', provider.profile_image_url), coverImage: null, category: provider.primary_category ? { name: provider.primary_category } : null,
     workingHours: provider.working_hours, areas: provider.service_localities || [], businessHours: null, temporarilyClosed: false,
     branches: [{ id: provider.id, address: '', city: provider.city, phone: provider.contact_phone, hours: [] }],
     products: [],
@@ -92,7 +93,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (products.error || branches.error || categories.error || followers.error) return NextResponse.json({ error: 'Unable to load business records.' }, { status: 503 });
   const row = profile.data;
   return NextResponse.json({ business: {
-    id: row.id, slug: row.slug, name: row.business_name, followersCount: followers.count || 0, description: row.description, verified: true,
+    id: row.id, slug: row.slug, name: row.business_name, followersCount: followers.count || 0, description: row.description, verified: true, goldBadge: Boolean(row.is_gold),
     logo: row.logo_url, coverImage: row.cover_image_url, category: categories.data,
     businessHours: row.business_hours || null,
     temporarilyClosed: Boolean(row.temporarily_closed),

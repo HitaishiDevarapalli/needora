@@ -1,5 +1,6 @@
 'use client';
 
+import { portalOf } from '@/lib/auth/portal';
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -384,7 +385,7 @@ export default function PartnerRegistration({ kind }: { kind: Kind }) {
             <MediaUpload purpose="kyc" label={form.document ? 'Replace the document' : shop ? 'Upload the document' : 'Upload Aadhaar, PAN or a trade certificate'} onUploaded={({ storageKey }) => { setProblem(''); change({ document: storageKey }); }} />
             <Note error={errors.document} />
             {form.document && (
-              <a href={`/api/media/document?path=${encodeURIComponent(form.document)}`} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-2 text-[14px] font-semibold text-[#0B7268] underline">
+              <a href={`/api/media/document?portal=${portalOf(window.location.pathname)}&path=${encodeURIComponent(form.document)}`} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-2 text-[14px] font-semibold text-[#0B7268] underline">
                 <CheckCircle2 className="h-4 w-4" /> Check the document you added
               </a>
             )}

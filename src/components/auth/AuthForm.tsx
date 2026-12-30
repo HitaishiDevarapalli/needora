@@ -6,7 +6,8 @@ import AuthShell from './AuthShell';
 import MobileSignIn from './MobileSignIn';
 import {mobileCodesAvailable} from '@/components/register/VerifyMobile';
 import {getSupabaseBrowserClient} from '@/lib/supabase/browser';
-import {accountDestination,safeReturnPath} from '@/lib/auth/navigation';
+import {portalHome,portalOf} from '@/lib/auth/portal';
+import {safeReturnPath} from '@/lib/auth/navigation';
 import {clearCachedAccount} from '@/lib/storage';
 import {isValidPersonName} from '@/lib/trValidation';
 import {getPasswordRequirements,getPasswordStrength,isStrongPassword,PASSWORD_REQUIREMENTS} from '@/lib/auth/validation';
@@ -15,7 +16,7 @@ export default function AuthForm({mode='login',adminOnly=false,embedded=false,on
  const[email,setEmail]=useState('');const[password,setPassword]=useState('');const[name,setName]=useState('');const[show,setShow]=useState(false);const[remember,setRemember]=useState(true);const[busy,setBusy]=useState(false);const[error,setError]=useState('');const[accountExists,setAccountExists]=useState(false);const[waiting,setWaiting]=useState(false);const[notice,setNotice]=useState('');const[next,setNext]=useState('');const[codes,setCodes]=useState(false);const[byMobile,setByMobile]=useState(false);
  const passwordRequirements=getPasswordRequirements(password);const passwordStrength=getPasswordStrength(password);
  const nameValid=isValidPersonName(name);
- useEffect(()=>{try{const params=new URLSearchParams(window.location.search);const q=params.get('email');if(q)setEmail(q);setNext(safeReturnPath(params.get('next'),''));if(params.get('denied')==='admin')setNotice('The account you’re using isn’t an admin account. Sign in with your admin email to open this page. That replaces the account signed in on this browser.');if(params.get('registered')==='1')setNotice('Account created! Please sign in with your email and password.');}catch{}},[]);
+ useEffect(()=>{try{const params=new URLSearchParams(window.location.search);const q=params.get('email');if(q)setEmail(q);setNext(safeReturnPath(params.get('next'),''));if(params.get('denied')==='admin')setNotice('The account you’re using isn’t an admin account. Sign in with your admin email to open this page.');if(params.get('registered')==='1')setNotice('Account created! Please sign in with your email and password.');}catch{}},[]);
  // Mobile comes first when Needora can text codes, unless a link already named an email or an admin page.
  useEffect(()=>{if(adminOnly||mode==='forgot')return;const params=new URLSearchParams(window.location.search);if(/^\/admin(\/|\?|$)/.test(params.get('next')||''))return;let live=true;void mobileCodesAvailable().then(on=>{if(!live||!on)return;setCodes(true);if(!params.get('email')&&params.get('registered')!=='1')setByMobile(true);});return()=>{live=false;};},[adminOnly,mode]);
  const getLoginBoard=()=>{if(adminOnly)return 'admin' as const;try{const n=new URL(window.location.href).searchParams.get('next')||'';if(n.startsWith('/admin'))return 'admin' as const;if(n.startsWith('/retailer')||n.startsWith('/partner/retailer'))return 'retailer' as const;if(n.startsWith('/service-partner')||n.startsWith('/provider')||n.startsWith('/partner/service'))return 'service' as const;}catch{}return undefined;};
@@ -23,7 +24,7 @@ export default function AuthForm({mode='login',adminOnly=false,embedded=false,on
  const partner=adminOnly?null:/^\/(partner\/)?retailer(\/|\?|$)/.test(next)?{sign:'RETAILER SIGN IN',about:'Sign in to manage your shop, products, orders and enquiries.',prompt:'New shop?',action:'Register your shop',start:'/partner/retailer',join:'First your account. Next you’ll add your shop and KYC document.'}:/^\/(service-partner|provider|partner\/service)/.test(next)?{sign:'SERVICE PARTNER SIGN IN',about:'Sign in to manage your services, bookings and leads.',prompt:'New here?',action:'Register your service',start:'/partner/service',join:'First your account. Next you’ll add your service and KYC document.'}:null;
  const admin=adminOnly||(mode==='login'&&/^\/admin(\/|\?|$)/.test(next));
  const withNext=(path:string,to:string)=>to?path+'?next='+encodeURIComponent(to):path;
- const finish=(session:any,redirectTo?:string)=>{clearCachedAccount();window.dispatchEvent(new Event('needora_auth_update'));if(onAuthenticated){onAuthenticated(session);return;}const rawNext=new URL(window.location.href).searchParams.get('next');const next=rawNext&&rawNext!=='/'&&rawNext!=='/customer'&&rawNext!=='/profile'?rawNext:null;const resolvedFallback=redirectTo||accountDestination(session);window.location.assign(adminOnly?'/admin':safeReturnPath(next,resolvedFallback));};
+ const finish=(session:any,redirectTo?:string)=>{clearCachedAccount();window.dispatchEvent(new Event('needora_auth_update'));if(onAuthenticated){onAuthenticated(session);return;}const rawNext=new URL(window.location.href).searchParams.get('next');const next=rawNext&&rawNext!=='/'&&rawNext!=='/customer'&&rawNext!=='/profile'?rawNext:null;const resolvedFallback=redirectTo||portalHome(portalOf(window.location.pathname+window.location.search));window.location.assign(adminOnly?'/admin':safeReturnPath(next,resolvedFallback));};
  useEffect(()=>{
   if(!waiting||mode==='forgot')return;
   let disposed=false;
@@ -79,6 +80,7 @@ export default function AuthForm({mode='login',adminOnly=false,embedded=false,on
   {waiting?mode==='forgot'?<Link className="auth-text-link" href="/login">Back to sign in <ArrowRight size={15}/></Link>:<div className="auth-waiting-actions"><button disabled={busy} onClick={()=>void resend()}>Resend confirmation</button><button onClick={()=>{setWaiting(false);setError('');}}>Change email</button></div>:<p className="auth-switch">{mode==='signup'?'Already have an account?':mode==='forgot'?'Remember your password?':admin?'Not an admin?':partner?partner.prompt:'New around here?'} <Link href={mode==='signup'||mode==='forgot'?withNext('/login',next):admin?'/':withNext('/signup',partner?partner.start:next)}>{mode==='signup'||mode==='forgot'?'Sign in':admin?'Go to the website':partner?partner.action:'Create an account'} <ArrowUpRight size={14}/></Link></p>}
   {codes&&!waiting&&<button type="button" className="auth-by-mobile" onClick={()=>{setError('');setByMobile(true);}}>Use mobile number instead</button>}
   {mode==='signup'&&!waiting&&<p className="auth-legal">By creating an account, you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.</p>}
+  {mode==='login'&&!waiting&&!admin&&!embedded&&<p className="auth-switch">{partner?<Link href="/login">Customer sign in</Link>:<><Link href="/login?next=/retailer">Shop sign in</Link> <span aria-hidden="true">·</span> <Link href="/login?next=/service-partner">Service partner sign in</Link></>}</p>}
   <div className="auth-security"><ShieldCheck size={14}/> Your password is stored encrypted</div>
  </div>;
  return embedded?content:<AuthShell>{content}</AuthShell>;

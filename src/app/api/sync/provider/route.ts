@@ -154,10 +154,13 @@ export async function POST(req: NextRequest) {
           is_active: true,
           moderation_status: 'published',
         };
-        const query = payload.id
-          ? supabase.from('services').update(record).eq('id', String(payload.id)).eq('provider_id', targetProviderId)
-          : supabase.from('services').insert(record);
-        const { data, error } = await query.select().single();
+        const write = (values: Record<string, unknown>) => (payload.id
+          ? supabase.from('services').update(values).eq('id', String(payload.id)).eq('provider_id', targetProviderId)
+          : supabase.from('services').insert(values)).select().single();
+        const type = payload.sub_category === undefined ? {} : { sub_category: String(payload.sub_category).trim().slice(0, 40) || null };
+        let { data, error } = await write({ ...record, ...type });
+        // Before the latest SQL has run there is nowhere to keep the subcategory; the service still saves.
+        if (error && /sub_category/.test(error.message)) ({ data, error } = await write(record));
         if (error) return NextResponse.json({ error: error.message }, { status: 400 });
         return NextResponse.json({ ok: true, service: data });
       }

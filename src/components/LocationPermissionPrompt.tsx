@@ -5,9 +5,12 @@ import { usePathname } from 'next/navigation';
 import { Loader2, LocateFixed, MapPin, X } from 'lucide-react';
 import { shareVisitorArea } from '@/lib/shareLocation';
 
-const LATER_KEY = 'needora_location_later_v1';
+/** Kept for this visit only, so every new visit asks again. */
+const LATER_KEY = 'needora_location_later_v2';
+/** Someone who blocked it in the browser is reminded how to turn it on, but not at every visit. */
+const BLOCKED_KEY = 'needora_location_blocked_v1';
 const SESSION_KEY = 'needora_geo_prompted_v1';
-const ASK_AGAIN_MS = 3 * 24 * 60 * 60 * 1000;
+const REMIND_MS = 3 * 24 * 60 * 60 * 1000;
 // Customers are asked while they browse, not while they sign in, register or work in a dashboard.
 // The location page asks by itself.
 const QUIET = /^\/(admin|auth|login|signup|partner|retailer|service-partner|provider|merchant|security-check|locations|sell)(\/|$)/;
@@ -16,6 +19,7 @@ export default function LocationPermissionPrompt() {
   const quiet = QUIET.test(usePathname() || '');
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [blocked, setBlocked] = useState(false);
   const [error, setError] = useState('');
   const allowButton = useRef<HTMLButtonElement>(null);
 
@@ -23,12 +27,14 @@ export default function LocationPermissionPrompt() {
     if (quiet || !('geolocation' in navigator)) return;
     let timer = 0;
     let live = true;
-    const ask = () => {
+    const ask = (isBlocked = false) => {
       try {
-        if (Date.now() - Number(localStorage.getItem(LATER_KEY) || 0) < ASK_AGAIN_MS) return;
+        if (sessionStorage.getItem(LATER_KEY)) return;
+        if (isBlocked && Date.now() - Number(localStorage.getItem(BLOCKED_KEY) || 0) < REMIND_MS) return;
       } catch {
         return;
       }
+      setBlocked(isBlocked);
       timer = window.setTimeout(() => setOpen(true), 1200);
     };
     const refresh = () => {
@@ -46,7 +52,7 @@ export default function LocationPermissionPrompt() {
         .then(({ state }) => {
           if (!live) return;
           if (state === 'granted') refresh();
-          else if (state === 'prompt') ask();
+          else ask(state === 'denied');
         })
         .catch(() => live && ask());
     } else ask();
@@ -58,7 +64,8 @@ export default function LocationPermissionPrompt() {
 
   const later = () => {
     try {
-      localStorage.setItem(LATER_KEY, String(Date.now()));
+      sessionStorage.setItem(LATER_KEY, '1');
+      if (blocked) localStorage.setItem(BLOCKED_KEY, String(Date.now()));
     } catch {
       // It will ask again next visit.
     }
@@ -82,7 +89,8 @@ export default function LocationPermissionPrompt() {
       setOpen(false);
     } catch (problem) {
       const denied = (problem as GeolocationPositionError)?.code === 1;
-      setError(denied ? 'Location is blocked for Needora in this browser. Choose your area instead.' : 'We couldn’t find your location just now. Try again, or choose your area.');
+      if (denied) setBlocked(true);
+      else setError('We couldn’t find your location just now. Try again, or choose your area.');
     } finally {
       setBusy(false);
     }
@@ -110,15 +118,15 @@ export default function LocationPermissionPrompt() {
         <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#E3F1EC] text-[#0B7268]">
           <MapPin className="h-7 w-7" />
         </span>
-        <h2 id="location-ask-title" className="mt-5 text-xl font-bold text-[#0C2422]">Allow Needora to use your location?</h2>
+        <h2 id="location-ask-title" className="mt-5 text-xl font-bold text-[#0C2422]">{blocked ? 'Location is turned off for Needora' : 'Allow Needora to use your location?'}</h2>
         <p id="location-ask-about" className="mt-2 text-[15px] leading-relaxed text-[#546C68]">
-          We’ll show the shops and services closest to you first.
+          {blocked ? 'To turn it on, open the site settings next to the web address, set Location to Allow, then press Try again.' : 'We’ll show the shops and services closest to you first.'}
         </p>
         {error && <p role="alert" className="mt-4 rounded-xl bg-[#FEF2F2] px-4 py-3 text-sm font-medium text-[#991B1B]">{error}</p>}
         <div className="mt-6 grid gap-2">
           <button ref={allowButton} type="button" onClick={() => void allow()} disabled={busy} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#0B7268] px-5 text-[15px] font-bold text-white hover:bg-[#095A54]">
             {busy ? <Loader2 className="h-[18px] w-[18px] animate-spin" /> : <LocateFixed className="h-[18px] w-[18px]" />}
-            {busy ? 'Finding you…' : 'Allow location'}
+            {busy ? 'Finding you…' : blocked ? 'Try again' : 'Allow location'}
           </button>
           <button type="button" onClick={choose} className="min-h-12 rounded-xl border border-[#DAE5E1] px-5 text-[15px] font-semibold text-[#0C2422] hover:bg-[#F5F8F6]">
             Choose my area

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import {CheckCircle2,Loader2,ArrowRight,Link2Off} from 'lucide-react';
 import AuthShell from '@/components/auth/AuthShell';
 import {getSupabaseBrowserClient} from '@/lib/supabase/browser';
-import {accountDestination,safeReturnPath} from '@/lib/auth/navigation';
+import {safeReturnPath} from '@/lib/auth/navigation';
 export default function AuthCallbackPage(){
  const[error,setError]=useState('');const[complete,setComplete]=useState(false);const started=useRef(false);
  useEffect(()=>{if(started.current)return;started.current=true;
@@ -43,7 +43,7 @@ export default function AuthCallbackPage(){
     if(data.mfaRequired){const next=type==='recovery'||type==='invite'?'/auth/reset-password':safeReturnPath(url.searchParams.get('next'),'/');window.location.replace('/auth/mfa-verify?next='+encodeURIComponent(next));return;}
     if(!data.authenticated||!data.session)throw new Error('Unable to establish your account session.');
     setComplete(true);
-    const destination=type==='recovery'||type==='invite'?'/auth/reset-password':safeReturnPath(url.searchParams.get('next'),accountDestination(data.session));
+    const destination=type==='recovery'||type==='invite'?'/auth/reset-password':safeReturnPath(url.searchParams.get('next'),data.redirectTo||'/');
     window.location.replace(destination);
    }catch(error){window.history.replaceState(null,'','/auth/callback');setError(error instanceof Error?error.message:'Unable to confirm your account.');}
   })();

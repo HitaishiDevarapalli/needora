@@ -1,5 +1,3 @@
-import type { UnifiedUserSession } from '@/lib/rbac';
-
 export function safeReturnPath(value: string | null | undefined, fallback = '/') {
   if (
     !value ||
@@ -13,17 +11,4 @@ export function safeReturnPath(value: string | null | undefined, fallback = '/')
     return fallback;
   }
   return value;
-}
-
-export function accountDestination(session: UnifiedUserSession) {
-  if (
-    session.roles.some((role) =>
-      ['admin', 'super_admin', 'content_manager', 'moderator', 'verification_manager'].includes(role)
-    )
-  ) {
-    return '/admin';
-  }
-  if (session.retailerStatus !== 'none') return '/retailer';
-  if (session.serviceStatus !== 'none') return '/service-partner';
-  return '/';
 }

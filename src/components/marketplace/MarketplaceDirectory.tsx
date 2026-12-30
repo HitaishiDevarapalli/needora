@@ -1,4 +1,5 @@
 "use client";
+import { useSubcategories } from '@/hooks/useSubcategories';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -181,7 +182,8 @@ export default function MarketplaceDirectory({
   };
 
   const chosenName = data.categories.find((row) => row.slug === category)?.name || category;
-  const types = useMemo(() => subcategoriesOf(chosenName), [chosenName]);
+  const { saved } = useSubcategories();
+  const types = useMemo(() => subcategoriesOf(chosenName, saved), [chosenName, saved]);
   const chosenType = types.find((row) => row.slug === type);
   const chooseCategory = (name: string) => {
     setCategory(name);
@@ -213,7 +215,8 @@ export default function MarketplaceDirectory({
         itemCategory.includes(selectedCategory) ||
         (itemCategory !== '' && selectedCategory.includes(itemCategory)) ||
         sameCategory(selectedCategory, itemCategory);
-      const typeOk = !chosenType || chosenType.words.test(text);
+      const chose = (row: any) => String(row.subcategory || '').toLowerCase() === chosenType?.name.toLowerCase();
+      const typeOk = !chosenType || chosenType.words.test(text) || chose(item) || data.products.some((row) => row.shopId === item.id && chose(row));
       const cityOk = !city || location.includes(city.trim().toLowerCase());
       const goldOk = !goldBadgeOnly || Boolean(item.verified || item.goldBadge);
       const maxBudget = Number(maxPriceFilter);

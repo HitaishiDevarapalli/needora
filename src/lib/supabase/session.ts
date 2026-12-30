@@ -1,10 +1,22 @@
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import type { Session, User } from '@supabase/supabase-js';
 import { createSupabaseAuthClient, getSupabaseServiceClient } from './server';
 import type { UnifiedUserSession, PlatformRole } from '@/lib/rbac';
+import { PORTAL_HEADER, asPortal, portalCookie, type Portal } from '@/lib/auth/portal';
 
 const ACCESS_COOKIE = 'needora_supabase_access';
 const REFRESH_COOKIE = 'needora_supabase_refresh';
+
+const PERSISTENCE_COOKIE = 'needora_auth_persistence';
+
+/** Which sign-in this request uses. The proxy sets the header; elsewhere it is the customer's. */
+export async function currentPortal(): Promise<Portal> {
+  return asPortal((await headers()).get(PORTAL_HEADER));
+}
+async function cookieNames(portal?: Portal) {
+  const chosen = portal || (await currentPortal());
+  return { access: portalCookie(ACCESS_COOKIE, chosen), refresh: portalCookie(REFRESH_COOKIE, chosen), persistence: portalCookie(PERSISTENCE_COOKIE, chosen) };
+}
 
 const IDENTITY_CACHE_TTL_MS = 15_000;
 const identityCache = new Map<string, { user: User; expiresAt: number }>();
@@ -15,19 +27,21 @@ function clearServerCaches(token?: string, userId?: string) {
   if (userId) profileCache.delete(userId);
 }
 
-export async function saveSupabaseSession(session: Session, rememberMe?: boolean) {
+export async function saveSupabaseSession(session: Session, rememberMe?: boolean, portal?: Portal) {
+  const names = await cookieNames(portal);
   clearServerCaches(session.access_token, session.user?.id);
   const store = await cookies();
   const options = { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax' as const, path: '/' };
-  const persistent = rememberMe ?? (store.get('needora_auth_persistence')?.value !== 'session');
-  store.set('needora_auth_persistence', persistent ? 'persistent' : 'session', { ...options, ...(persistent ? { maxAge: 60 * 60 * 24 * 30 } : {}) });
-  store.set(ACCESS_COOKIE, session.access_token, { ...options, ...(persistent ? { maxAge: session.expires_in } : {}) });
-  store.set(REFRESH_COOKIE, session.refresh_token, { ...options, ...(persistent ? { maxAge: 60 * 60 * 24 * 30 } : {}) });
+  const persistent = rememberMe ?? (store.get(names.persistence)?.value !== 'session');
+  store.set(names.persistence, persistent ? 'persistent' : 'session', { ...options, ...(persistent ? { maxAge: 60 * 60 * 24 * 30 } : {}) });
+  store.set(names.access, session.access_token, { ...options, ...(persistent ? { maxAge: session.expires_in } : {}) });
+  store.set(names.refresh, session.refresh_token, { ...options, ...(persistent ? { maxAge: 60 * 60 * 24 * 30 } : {}) });
 }
 
 export async function clearSupabaseSession() {
+  const names = await cookieNames();
   const store = await cookies();
-  const token = store.get(ACCESS_COOKIE)?.value;
+  const token = store.get(names.access)?.value;
   let userId: string | undefined;
   try {
     const identity = await getSupabaseIdentity();
@@ -38,12 +52,12 @@ export async function clearSupabaseSession() {
   clearServerCaches(token, userId);
   const client = await getSupabaseUserClient();
   if (client) await client.auth.signOut({ scope: 'local' });
-  store.delete(ACCESS_COOKIE);
-  store.delete(REFRESH_COOKIE);
+  store.delete(names.access);
+  store.delete(names.refresh);
   store.delete('needora_user_session');
   store.delete('needora_admin_session');
   store.delete('needora_active_role');
-  store.delete('needora_auth_persistence');
+  store.delete(names.persistence);
 }
 
 export function isAdminMfaVerified(user: User, verifiedToken: string) {
@@ -70,23 +84,23 @@ export function isMfaComplete(user: User, verifiedToken: string) {
 }
 
 export async function getFullyAuthenticatedIdentity() {
+  const names = await cookieNames();
   const user = await getSupabaseIdentity();
   const store = await cookies();
-  const token = store.get(ACCESS_COOKIE)?.value;
+  const token = store.get(names.access)?.value;
   if (!user || !token) return null;
-  const activeRole = store.get('needora_active_role')?.value || '';
-  if (['admin', 'super_admin'].includes(activeRole)) {
-    return isAdminMfaVerified(user, token) ? user : null;
-  }
+  // The admin portal always needs the authenticator code.
+  if ((await currentPortal()) === 'admin' && !isAdminMfaVerified(user, token)) return null;
   return user;
 }
 
 export async function getSupabaseUserClient() {
+  const names = await cookieNames();
   const client = createSupabaseAuthClient();
   if (!client) return null;
   const store = await cookies();
-  const accessToken = store.get(ACCESS_COOKIE)?.value;
-  const refreshToken = store.get(REFRESH_COOKIE)?.value;
+  const accessToken = store.get(names.access)?.value;
+  const refreshToken = store.get(names.refresh)?.value;
   if (!accessToken || !refreshToken) return null;
   const { data, error } = await client.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
   if (error || !data.session) return null;
@@ -95,10 +109,11 @@ export async function getSupabaseUserClient() {
 }
 
 export async function getSupabaseIdentity(): Promise<User | null> {
+  const names = await cookieNames();
   const client = createSupabaseAuthClient();
   if (!client) return null;
   const store = await cookies();
-  const accessToken = store.get(ACCESS_COOKIE)?.value;
+  const accessToken = store.get(names.access)?.value;
   if (accessToken) {
     const key = accessToken.slice(-32);
     const cached = identityCache.get(key);
@@ -112,7 +127,7 @@ export async function getSupabaseIdentity(): Promise<User | null> {
       return data.user;
     }
   }
-  const refreshToken = store.get(REFRESH_COOKIE)?.value;
+  const refreshToken = store.get(names.refresh)?.value;
   if (!refreshToken) return null;
   const { data, error } = await client.auth.refreshSession({ refresh_token: refreshToken });
   if (error || !data.session) return null;
@@ -171,8 +186,9 @@ export async function resolveSupabaseUser(user: User): Promise<UnifiedUserSessio
 
 /** The signed-in browser's own tokens, for the few calls Supabase only accepts from the person themselves. */
 export async function readSessionTokens() {
+  const names = await cookieNames();
   const store = await cookies();
-  const access_token = store.get(ACCESS_COOKIE)?.value;
-  const refresh_token = store.get(REFRESH_COOKIE)?.value;
+  const access_token = store.get(names.access)?.value;
+  const refresh_token = store.get(names.refresh)?.value;
   return access_token && refresh_token ? { access_token, refresh_token } : null;
 }

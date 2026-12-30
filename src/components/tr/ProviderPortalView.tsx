@@ -228,7 +228,7 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
         </div>
 
         <div className="mt-6 pt-4 border-t border-[#E3F1EC]/20 text-xs space-y-2">
-          <Link href="/auth/mfa-verify" className="flex items-center gap-1.5 text-[#E3F1EC] hover:underline">
+          <Link href="/auth/mfa-verify?next=/service-partner" className="flex items-center gap-1.5 text-[#E3F1EC] hover:underline">
             <ShieldCheck className="h-4 w-4" /> TOTP AAL2 Active
           </Link>
           <Link href="/locations" className="block text-[#BFD0CB] hover:text-white">

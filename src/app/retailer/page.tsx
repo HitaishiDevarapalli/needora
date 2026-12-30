@@ -56,7 +56,7 @@ function RetailerPartnerDashboard() {
 
   const handleSignOut = async () => {
     setSigningOut(true);
-    await performClientSignOut('/login');
+    await performClientSignOut('/login?next=/retailer');
   };
 
   const [shopForm, setShopForm] = useState({
@@ -322,6 +322,7 @@ function RetailerPartnerDashboard() {
     >
         <DashboardBanner
           eyebrow={data?.shop?.verified ? 'Approved shop' : 'Registered shop'}
+          gold={Boolean(data?.shop?.goldBadge)}
           title={data?.shop?.name || 'Retailer Partner Portal'}
           subtitle="Your orders, products and customer enquiries in one place."
           rightSlot={

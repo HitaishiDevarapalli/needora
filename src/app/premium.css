@@ -446,3 +446,8 @@
  .directory-search {min-height:56px}
  .directory-search button[type=submit] {font-size:0}
 }
+
+/* Shown over a product photo; the photo behind it fades. */
+.sold-out {position:absolute;z-index:1;left:0;right:0;top:0;display:grid;place-items:center;aspect-ratio:1;background:rgba(255,255,255,.55);color:#fff;font-size:0;pointer-events:none}
+.sold-out::before {content:'Out of stock';padding:8px 14px;border-radius:8px;background:#B42318;font-size:14px;font-weight:700;line-height:1}
+.listing-image .sold-out {bottom:0;aspect-ratio:auto}

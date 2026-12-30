@@ -61,7 +61,7 @@ export default function ProductDetails({initialProduct}:{initialProduct:Record<s
                 {product.originalPrice > product.price && <del>₹{Number(product.originalPrice).toLocaleString('en-IN')}</del>}
               </p>
             )}
-            {!available && <p className={styles.out}>Not available now</p>}
+            {!available && <p className={styles.out}>Out of stock</p>}
             <div className={styles.actions}>
               <button type="button" disabled={adding || !available} onClick={() => void add()} className={`${styles.btn} ${styles.primary}`}>
                 <ShoppingBag aria-hidden="true" /> {adding ? 'Adding…' : 'Add to cart'}

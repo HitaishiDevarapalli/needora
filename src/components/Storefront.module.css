@@ -118,3 +118,5 @@
   .actions .btn { padding: 0 8px; font-size: 14px; }
   .actions .primary { grid-column: 1 / -1; }
 }
+
+.products a { position: relative; }

@@ -1,5 +1,6 @@
 'use client';
 
+import GoldBadge from '@/components/GoldBadge';
 import { cleanSlug } from '@/lib/urls';
 import Link from 'next/link';
 import { MessageCircle, Package, Send } from 'lucide-react';
@@ -33,11 +34,12 @@ export default function TrendingProducts({ products, onEnquire }: { products: Re
               <Link href={href} className={styles.productPhoto} tabIndex={-1} aria-hidden="true">
                 {p.image ? <img src={p.image} alt="" loading="lazy" /> : <Package className={styles.noPhoto} strokeWidth={1.3} />}
                 {off > 0 && <span className={styles.off}>{off}% off</span>}
+                {p.availabilityStatus !== 'available' && <span className="sold-out">Out of stock</span>}
                 {p.sample && <span className={styles.sample}>Sample</span>}
               </Link>
               {!p.sample && <SaveHeart kind="product" id={p.id} name={p.name} />}
               <h3><Link href={href}>{p.name}</Link></h3>
-              <p className={styles.productShop}>{p.shopName}</p>
+              <p className={styles.productShop}>{p.shopName} {p.goldBadge && <GoldBadge className="ml-1" />}</p>
               <p className={styles.price}>
                 {price > 0 ? rupees.format(price) : 'Ask for price'}
                 {off > 0 && <s>{rupees.format(mrp)}</s>}

@@ -1,4 +1,5 @@
 "use client";
+import { portalOf } from '@/lib/auth/portal';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import MediaUpload from './MediaUpload';
@@ -274,7 +275,7 @@ export default function OwnerProfile({ kind }: { kind: 'retailer' | 'provider' }
               className="self-end text-xs underline"
               target="_blank"
               rel="noreferrer"
-              href={'/api/media/document?path=' + encodeURIComponent(form.document)}
+              href={'/api/media/document?portal=' + portalOf(window.location.pathname) + '&path=' + encodeURIComponent(form.document)}
             >
               Open your private document
             </a>

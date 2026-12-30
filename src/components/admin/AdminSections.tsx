@@ -224,10 +224,10 @@ function Products({ data, loading, admin, run }: SectionProps) {
       search={(row) => [row.name, row.brand, row.retailerName, row.category].join(' ')}
       exportAs={{ name: 'needora-products', fields: { Product: (row) => row.name, Brand: (row) => row.brand, Shop: (row) => row.retailerName, Category: (row) => row.category, Price: (row) => row.price, Stock: (row) => row.stockQuantity, Status: (row) => row.listingStatus } }}
       columns={[
-        { key: 'name', label: 'Product', sort: (row) => row.name, render: (row) => <Cell image={row.images?.[0]?.media?.url} title={group(row.listingStatus) === 'live' ? <Link href={`/products/${cleanSlug(row.slug || row.id)}`} target="_blank" className="hover:underline">{row.name}</Link> : row.name} detail={joined(row.brand, row.category)} /> },
+        { key: 'name', label: 'Product', sort: (row) => row.name, render: (row) => <Cell image={row.images?.[0]?.media?.url} title={group(row.listingStatus) === 'live' ? <Link href={`/products/${cleanSlug(row.slug || row.id)}`} target="_blank" className="hover:underline">{row.name}</Link> : row.name} detail={joined(row.brand, row.category, row.subcategory)} /> },
         { key: 'shop', label: 'Shop', sort: (row) => row.retailerName || '', render: (row) => row.retailerName || 'Shop removed' },
         { key: 'price', label: 'Price', align: 'right', sort: (row) => row.price, render: (row) => <span className="font-semibold tabular-nums">{money(row.price)}</span> },
-        { key: 'stock', label: 'Stock', align: 'right', sort: (row) => row.stockQuantity || 0, render: (row) => row.availabilityStatus === 'available' ? `${row.stockQuantity ?? 'In stock'}` : 'Out of stock' },
+        { key: 'stock', label: 'Stock', align: 'right', sort: (row) => row.stockQuantity || 0, render: (row) => row.availabilityStatus === 'available' ? `${row.stockQuantity ?? 'In stock'}` : <Status value="out_of_stock" /> },
         { key: 'status', label: 'Status', render: (row) => <Status value={row.listingStatus} /> },
         { key: 'actions', label: '', align: 'right', render: (row) => allowed && (
           <span className="inline-flex gap-2">
@@ -730,6 +730,7 @@ function Notifications({ data, loading, admin, run, refresh }: SectionProps) {
 
 const CHANGED: Record<string, string> = {
   moderate_kyc: 'Reviewed an application', toggle_business_verify: 'Changed a partner’s approval', reject_partner_application: 'Rejected an application',
+  update_subcategories: 'Changed the subcategories', set_gold_badge: 'Changed a gold badge',
   update_business_status: 'Changed a shop’s status', update_provider_status: 'Changed a service partner’s status', toggle_user_status: 'Changed a customer’s status',
   delete_user: 'Deleted a customer', update_product_status: 'Changed a product listing', moderate_reel: 'Reviewed a reel', create_event: 'Added an event',
   toggle_event_status: 'Changed an event', delete_event: 'Deleted an event', resolve_report: 'Closed a report', resolve_support_ticket: 'Updated a support ticket',

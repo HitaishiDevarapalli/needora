@@ -1,5 +1,4 @@
-import { cookies } from 'next/headers';
-import { getSupabaseIdentity, isAdminMfaVerified, resolveSupabaseUser } from '@/lib/supabase/session';
+import { getSupabaseIdentity, isAdminMfaVerified, readSessionTokens, resolveSupabaseUser } from '@/lib/supabase/session';
 import { AdminRoleKey } from '@/lib/admin/rbac';
 
 export interface AdminSessionPayload {
@@ -12,7 +11,7 @@ export interface AdminSessionPayload {
 
 export async function getServerAdminSession(): Promise<AdminSessionPayload | null> {
   const identity = await getSupabaseIdentity();
-  const token = (await cookies()).get('needora_supabase_access')?.value || '';
+  const token = (await readSessionTokens())?.access_token || '';
   if (!identity || !token || !isAdminMfaVerified(identity, token)) {
     return null;
   }

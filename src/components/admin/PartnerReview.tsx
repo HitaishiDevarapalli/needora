@@ -1,5 +1,6 @@
 'use client';
 
+import GoldBadge from '@/components/GoldBadge';
 import { useState } from 'react';
 import { FileText } from 'lucide-react';
 import { Button, Cell, DataTable, Dialog, Facts, INPUT, Status, day, joined, plural, type RunAction } from '@/components/admin/kit';
@@ -51,6 +52,14 @@ export function PartnerDialog({ row, role, run, onClose }: { row: any; role: Adm
       destructive: !active,
     });
 
+  const setGold = (gold: boolean) =>
+    act('gold', 'set_gold_badge', row.id, { gold }, {
+      title: gold ? `Give ${name} the gold badge?` : `Remove the gold badge from ${name}?`,
+      description: gold ? 'Customers see a gold badge next to their name.' : 'The badge disappears from their page and listings.',
+      confirmLabel: gold ? 'Give gold badge' : 'Remove badge',
+      destructive: !gold,
+    });
+
   return (
     <Dialog
       wide
@@ -60,6 +69,7 @@ export function PartnerDialog({ row, role, run, onClose }: { row: any; role: Adm
         <>
           {canSuspend && status === 'verified' && <Button tone="danger" className="mr-auto" busy={busy === 'status'} onClick={() => void setActive(false)}>Suspend</Button>}
           {canSuspend && status === 'suspended' && <Button tone="primary" busy={busy === 'status'} onClick={() => void setActive(true)}>Bring back</Button>}
+          {status === 'verified' && canPerformAdminAction(role, 'set_gold_badge') && <Button disabled={Boolean(busy)} busy={busy === 'gold'} onClick={() => void setGold(!row.goldBadge)}>{row.goldBadge ? 'Remove gold badge' : 'Give gold badge'}</Button>}
           {canReview && status !== 'suspended' && (
             <Button tone="danger" disabled={!note.trim() || Boolean(busy)} busy={busy === 'reject'} onClick={() => void decide(false)}>
               {status === 'verified' ? 'Take back approval' : 'Reject'}
@@ -72,7 +82,7 @@ export function PartnerDialog({ row, role, run, onClose }: { row: any; role: Adm
       }
     >
       <div className="space-y-6">
-        <Status value={status} />
+        <div className="flex items-center gap-3"><Status value={status} />{row.goldBadge && <GoldBadge />}</div>
         {row.reviewNotes && status !== 'verified' && <p className="rounded-lg bg-[#FFF6E0] px-4 py-3 text-sm text-[#5C3D00]"><strong>Last note to them:</strong> {row.reviewNotes}</p>}
         <Facts
           items={[
@@ -135,7 +145,7 @@ export default function PartnerTable({ rows, loading, role, run, noun, empty, qu
           fields: { Name: nameOf, Owner: (row) => row.ownerName || row.contactPerson, Phone: (row) => row.ownerPhone || row.phone, Email: (row) => row.ownerEmail || row.email, Category: (row) => row.category, Address: (row) => joined(row.address, row.city, row.pincode), GSTIN: (row) => row.gstin, Status: (row) => row.reviewStatus, Applied: (row) => day(row.createdAt) },
         }}
         columns={[
-          { key: 'name', label: 'Name', sort: nameOf, render: (row) => <Cell title={nameOf(row)} detail={joined(row.ownerName || row.contactPerson, row.ownerPhone || row.phone)} /> },
+          { key: 'name', label: 'Name', sort: nameOf, render: (row) => <Cell title={row.goldBadge ? <span className="inline-flex flex-wrap items-center gap-2">{nameOf(row)} <GoldBadge /></span> : nameOf(row)} detail={joined(row.ownerName || row.contactPerson, row.ownerPhone || row.phone)} /> },
           { key: 'category', label: 'Category', render: (row) => row.partnerType ? joined(row.partnerType, row.category) : row.category },
           { key: 'city', label: 'City', sort: (row) => row.city || '', render: (row) => row.city },
           ...(queue ? [] : [{ key: 'size', label: 'Listed', render: (row: any) => row.productsCount === undefined ? plural(row.bookingsCount || 0, 'booking') : plural(row.productsCount, 'product') }]),

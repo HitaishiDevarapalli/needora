@@ -66,7 +66,7 @@ export async function GET(request: Request) {
   }));
   const privateDocument = (path: string | null) =>
     canAccessModule(session.role, 'kyc') && path && !/^https?:/i.test(path)
-      ? '/api/media/document?path=' + encodeURIComponent(path)
+      ? '/api/media/document?portal=admin&path=' + encodeURIComponent(path)
       : path && /^https?:/i.test(path)
         ? path
         : null;
@@ -75,14 +75,14 @@ export async function GET(request: Request) {
     ownerName: row.legal_name || customers.find(customer => customer.id === row.customer_id)?.name || '',
     ownerEmail: row.contact_email, ownerPhone: row.contact_phone, email: row.contact_email,
     address: row.address_line || '', locality: row.locality || '', category: row.primary_category, city: row.city, gstin: row.gstin,
-    verified: row.kyc_status === 'approved', status: row.is_active ? row.kyc_status === 'approved' ? 'active' : row.kyc_status : 'suspended',
+    goldBadge: Boolean(row.is_gold), verified: row.kyc_status === 'approved', status: row.is_active ? row.kyc_status === 'approved' ? 'active' : row.kyc_status : 'suspended',
     kycStatus: row.kyc_status, documentType: row.trade_license_number || 'Retailer KYC',
     kycDocumentPath: row.kyc_document_path || null,
     documentUrl: privateDocument(row.kyc_document_path), fileUrl: privateDocument(row.kyc_document_path),
     reviewStatus: row.kyc_status === 'approved' ? 'verified' : row.kyc_status, reviewNotes: row.kyc_rejection_reason, pincode: row.pincode,
     productsCount: countFor('products', 'retailer_id', row.id),
     enquiriesCount: countFor('customer_enquiries', 'target_merchant_id', row.id),
-    latitude: row.latitude, longitude: row.longitude, createdAt: row.created_at,
+    latitude: row.latitude, longitude: row.longitude, createdAt: row.created_at, updatedAt: row.updated_at,
   }));
   const providers = rows.service_provider_profiles.map(row => ({
     id: row.id, businessId: row.id, providerName: row.provider_name, businessName: row.provider_name,
@@ -91,7 +91,7 @@ export async function GET(request: Request) {
     address: row.workshop_address || row.locality || '',
     locality: row.locality || row.city || '',
     category: row.primary_category, city: row.city, phone: row.contact_phone, email: row.contact_email,
-    verified: row.approval_status === 'active', status: row.approval_status,
+    goldBadge: Boolean(row.is_gold), verified: row.approval_status === 'active', status: row.approval_status,
     kycStatus: row.approval_status, kycDocumentPath: row.kyc_document_path || null,
     documentUrl: privateDocument(row.kyc_document_path), fileUrl: privateDocument(row.kyc_document_path), documentType: 'Service partner KYC',
     ownerName: customers.find(customer => customer.id === row.customer_id)?.name || '', ownerPhone: row.contact_phone, ownerEmail: row.contact_email,
@@ -99,7 +99,7 @@ export async function GET(request: Request) {
     reviewNotes: row.review_notes, pincode: row.pincode, skills: row.skills || [],
     bookingsCount: countFor('service_appointments', 'provider_id', row.id),
     enquiriesCount: countFor('customer_enquiries', 'target_merchant_id', row.id),
-    latitude: row.latitude, longitude: row.longitude, createdAt: row.created_at,
+    latitude: row.latitude, longitude: row.longitude, createdAt: row.created_at, updatedAt: row.updated_at,
   }));
   const kycQueue = [
     ...rows.retailer_profiles.filter(row=>row.kyc_document_path).map(row=>({id:row.id,businessId:row.id,businessName:row.business_name,ownerName:row.legal_name||customers.find(customer=>customer.id===row.customer_id)?.name||'',gstin:row.gstin,fileUrl:privateDocument(row.kyc_document_path),documentType:row.trade_license_number||'Retailer KYC',ownerPhone:row.contact_phone,ownerEmail:row.contact_email,address:row.address_line,city:row.city,pincode:row.pincode,category:row.primary_category,partnerType:'Retailer',reviewStatus:row.kyc_status==='approved'?'verified':row.kyc_status,reviewNotes:row.kyc_rejection_reason,createdAt:row.created_at})),
@@ -194,8 +194,8 @@ export async function GET(request: Request) {
       pendingApprovals: pending.length,
     },
     customers, retailers, providers, shops: retailers, retailerApplications: retailers, serviceApplications: providers,
-    unavailable, services: rows.services.map(row => ({ id: row.id, name: row.service_name })),
-    products: rows.products.map(row => ({ ...mapProduct(row), category: row.category, price: Number(row.base_price),
+    unavailable, services: rows.services.map(row => ({ id: row.id, name: row.service_name, category: row.category, subcategory: row.sub_category || '', description: row.description || '', providerName: providerOf(row.provider_id), createdAt: row.created_at, updatedAt: row.updated_at })),
+    products: rows.products.map(row => ({ ...mapProduct(row), category: row.category, subcategory: row.sub_category || '', price: Number(row.base_price),
       listingStatus: row.moderation_status, retailerName: retailers.find(retailer => retailer.id === row.retailer_id)?.businessName })),
     categories: rows.categories.map(row => ({ id: row.id, name: row.name, slug: row.slug,
       categoryType: row.category_type, status: row.is_active ? 'active' : 'inactive' })),

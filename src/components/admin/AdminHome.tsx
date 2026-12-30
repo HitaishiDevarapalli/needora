@@ -94,6 +94,15 @@ export default function AdminHome({ data, loading, role, waiting, onOpen }: {
     ['Products', 'product-moderation', 'products', data?.kpis?.totalProducts, recent(data?.products)],
   ] as [string, AdminModuleSlug, AdminModuleId, number | undefined, number][]).filter((figure) => allowed(figure[2]));
 
+  // Newest first, whether a partner added the listing or changed it.
+  const changes = ([
+    ...(allowed('products') ? data?.products || [] : []).map((row: any) => ({ id: row.id, at: row.updatedAt || row.createdAt, isNew: row.updatedAt === row.createdAt, name: row.name, by: row.retailerName, slug: 'product-moderation', out: row.availabilityStatus === 'out_of_stock' })),
+    ...(allowed('services') ? data?.services || [] : []).map((row: any) => ({ id: row.id, at: row.updatedAt || row.createdAt, isNew: row.updatedAt === row.createdAt, name: row.name, by: row.providerName, slug: 'service-moderation' })),
+    ...(allowed('retailers') ? data?.retailers || [] : []).map((row: any) => ({ id: row.id, at: row.updatedAt || row.createdAt, isNew: row.updatedAt === row.createdAt, name: row.businessName, by: 'Shop details', slug: 'merchants' })),
+    ...(allowed('providers') ? data?.providers || [] : []).map((row: any) => ({ id: row.id, at: row.updatedAt || row.createdAt, isNew: row.updatedAt === row.createdAt, name: row.providerName, by: 'Service partner details', slug: 'service-partners' })),
+  ] as { id: string; at: string; isNew: boolean; name: string; by?: string; slug: AdminModuleSlug; out?: boolean }[])
+    .filter((row) => row.at).sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime()).slice(0, 8);
+
   if (loading) {
     return (
       <div role="status" aria-label="Loading" className="animate-pulse space-y-5">
@@ -144,6 +153,20 @@ export default function AdminHome({ data, loading, role, waiting, onOpen }: {
             {data.unavailable?.includes('website_visit_events')
               ? <p className="px-5 pb-10 pt-6 text-center text-sm text-[#546C68]">Visit counts aren’t available right now.</p>
               : <Visits daily={data.visitorAnalytics.daily || []} />}
+          </Panel>
+        )}
+        {changes.length > 0 && (
+          <Panel title="Latest changes from shops and services">
+            <ul className="pb-2">
+              {changes.map((row) => (
+                <li key={row.id} className="border-t border-[#E9F0ED]">
+                  <button type="button" onClick={() => onOpen(row.slug)} className="flex w-full items-center justify-between gap-4 px-5 py-3 text-left transition-colors hover:bg-[#F5F8F6]">
+                    <span className="min-w-0"><span className="block truncate font-semibold text-[#0C2422]">{row.name}</span><span className="block truncate text-sm text-[#546C68]">{row.by}</span></span>
+                    <span className="shrink-0 text-right text-sm text-[#546C68]"><span className="block">{row.isNew ? 'Added' : 'Changed'} {moment(row.at)}</span>{row.out && <Status value="out_of_stock" />}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           </Panel>
         )}
         {allowed('orders') && (

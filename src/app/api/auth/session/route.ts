@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
 import { z } from 'zod';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { createSupabaseAuthClient, getSupabaseServiceClient } from '@/lib/supabase/server';
-import { clearSupabaseSession, isAdminMfaVerified, resolveSupabaseUser, saveSupabaseSession } from '@/lib/supabase/session';
+import { asPortal, portalHome, type Portal } from '@/lib/auth/portal';
+import { clearSupabaseSession, currentPortal, isAdminMfaVerified, resolveSupabaseUser, saveSupabaseSession } from '@/lib/supabase/session';
 import { checkDatabaseConnection } from '@/lib/db';
 import { isValidPersonName } from '@/lib/trValidation';
 import { isStrongPassword } from '@/lib/auth/validation';
@@ -61,43 +61,6 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-
-    if (body?.mode === 'switch_role') {
-      const current = await getServerUnifiedSession();
-      if (!current) {
-        return NextResponse.json({ error: 'Sign in required.' }, { status: 401 });
-      }
-      const target = String(body.requestedRole || 'customer');
-      const allowed =
-        target === 'customer' ||
-        (target === 'retailer_partner' && current.retailerStatus !== 'none') ||
-        ((target === 'service_provider' || target === 'service_partner') && current.serviceStatus !== 'none') ||
-        (['admin', 'super_admin'].includes(target) &&
-          current.roles.some((r) => ['admin', 'super_admin', 'moderator', 'content_manager', 'verification_manager'].includes(r)));
-
-      if (!allowed) {
-        return NextResponse.json({ error: `Role "${target}" is not approved on this account.` }, { status: 403 });
-      }
-
-      const store = await cookies();
-      store.set('needora_active_role', target, {
-        httpOnly: true,
-        sameSite: 'lax',
-        secure: process.env.NODE_ENV === 'production',
-        path: '/',
-        maxAge: 60 * 60 * 24 * 7,
-      });
-
-      const redirectTo =
-        target === 'retailer_partner'
-          ? '/retailer'
-          : target === 'service_provider' || target === 'service_partner'
-            ? '/service-partner'
-            : ['admin', 'super_admin'].includes(target)
-              ? '/admin'
-              : '/customer';
-      return NextResponse.json({ authenticated: true, activeRole: target, redirectTo });
-    }
 
     let session;
     if (body.accessToken && body.refreshToken) {
@@ -226,47 +189,23 @@ export async function POST(request: Request) {
     const payload = await resolveSupabaseUser(user);
     if (!payload) return NextResponse.json({ error: 'Account is inactive or suspended.' }, { status: 403 });
 
-    const requestedBoard = ['customer', 'retailer', 'service', 'admin'].includes(String(body?.loginBoard || ''))
-      ? (String(body.loginBoard) as 'customer' | 'retailer' | 'service' | 'admin')
-      : null;
+    // The page being used decides, never the account: signing in as a customer opens nothing else.
+    const board: Portal = body?.loginBoard ? asPortal(body.loginBoard) : await currentPortal();
 
     const adminRoles = ['super_admin', 'admin', 'moderator', 'content_manager', 'verification_manager'];
     const isAdminUser = payload.roles.some((r) => adminRoles.includes(r));
     const hasRetailer = payload.retailerStatus !== 'none';
     const hasService = payload.serviceStatus !== 'none';
 
-    if (requestedBoard === 'admin' && !isAdminUser) {
+    if (board === 'admin' && !isAdminUser) {
       return NextResponse.json(
         { error: 'Your account does not have an active admin role.' },
         { status: 403 }
       );
     }
 
-    // Resolve actual role strictly from database records so Service Partners,
-    // Retailers, and Admins are never misrouted to the Customer Dashboard.
-    const board: 'customer' | 'retailer' | 'service' | 'admin' =
-      requestedBoard === 'admin' && isAdminUser
-        ? 'admin'
-        : requestedBoard === 'retailer' && hasRetailer
-          ? 'retailer'
-          : requestedBoard === 'service' && hasService
-            ? 'service'
-            : isAdminUser
-              ? 'admin'
-              : hasService && !hasRetailer
-                ? 'service'
-                : hasRetailer
-                  ? 'retailer'
-                  : 'customer';
-
     const activeRole =
-      board === 'retailer'
-        ? 'retailer_partner'
-        : board === 'service'
-          ? 'service_partner'
-          : board === 'admin'
-            ? 'admin'
-            : 'customer';
+      board === 'admin' ? 'admin' : board === 'retailer' && hasRetailer ? 'retailer_partner' : board === 'service' && hasService ? 'service_partner' : 'customer';
 
     // Map cleanly to user_roles DB CHECK constraint:
     // ('customer', 'retailer_partner', 'service_provider', 'admin', 'super_admin')
@@ -297,25 +236,10 @@ export async function POST(request: Request) {
       { onConflict: 'user_id,role' }
     );
 
-    const store = await cookies();
-    store.set('needora_active_role', activeRole, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-      path: '/',
-      maxAge: 60 * 60 * 24 * 7,
-    });
-
     const redirectTo =
-      board === 'retailer'
-        ? '/retailer'
-        : board === 'service'
-          ? '/service-partner'
-          : board === 'admin'
-            ? '/admin'
-            : '/';
+      board === 'retailer' && !hasRetailer ? '/partner/retailer' : board === 'service' && !hasService ? '/partner/service' : portalHome(board);
 
-    await saveSupabaseSession(session, typeof body.rememberMe === 'boolean' ? body.rememberMe : undefined);
+    await saveSupabaseSession(session, typeof body.rememberMe === 'boolean' ? body.rememberMe : undefined, board);
     if (board === 'admin' && !isAdminMfaVerified(user, session.access_token)) {
       const hasVerifiedTotp = Boolean(
         user.factors?.some((factor) => factor.factor_type === 'totp' && factor.status === 'verified')
@@ -333,7 +257,7 @@ export async function POST(request: Request) {
       activeRole,
       loginBoard: board,
       redirectTo,
-      session: payload,
+      session: board === 'admin' ? payload : { ...payload, roles: payload.roles.filter((role) => !adminRoles.includes(role)) },
     });
   } catch {
     return NextResponse.json({ error: 'Unable to establish your account session.' }, { status: 503 });
@@ -342,7 +266,5 @@ export async function POST(request: Request) {
 
 export async function DELETE() {
   await clearSupabaseSession();
-  const store = await cookies();
-  store.delete('needora_active_role');
   return NextResponse.json({ authenticated: false });
 }

@@ -15,6 +15,7 @@ import NearbyBusinesses from './home/NearbyBusinesses';
 import TrendingProducts from './home/TrendingProducts';
 import HomeReels from './home/HomeReels';
 import PopularServices from './home/PopularServices';
+import NeedoraRing from './home/NeedoraRing';
 import HowItWorks from './home/HowItWorks';
 import InstallButton from './app/InstallButton';
 import HomeQuestions from './home/HomeQuestions';
@@ -112,6 +113,7 @@ export default function PremiumHome() {
         )}
         {enabled('explore_categories') && <CategoryStreet />}
         <PopularServices />
+        <NeedoraRing />
         {enabled('trending_businesses') && (
           <>
             <NearbyBusinesses kind="shop" items={businesses} city={city} coords={coords} loading={loading} error={error} onRetry={() => void refresh()} onEnquire={enquire} />

@@ -16,7 +16,7 @@ export async function performClientSignOut(redirectTo = '/login'): Promise<void>
     // Continue clearing client auth state even if network request fails.
   }
   try {
-    await getSupabaseBrowserClient()?.auth.signOut();
+    await getSupabaseBrowserClient()?.auth.signOut({ scope: 'local' });
   } catch {
     // Ignore Supabase client cleanup errors.
   }

@@ -39,7 +39,7 @@ function ServicePartnerDashboard() {
 
   const handleSignOut = async () => {
     setSigningOut(true);
-    await performClientSignOut('/login');
+    await performClientSignOut('/login?next=/service-partner');
   };
 
   const loadData = useCallback(async () => {
@@ -187,6 +187,7 @@ function ServicePartnerDashboard() {
     >
         <DashboardBanner
           eyebrow={data?.profile?.verified ? 'Approved service provider' : 'Registered service provider'}
+          gold={Boolean(data?.profile?.goldBadge)}
           title={data?.profile?.name || 'Service Partner'}
           subtitle="Your bookings, services and customer enquiries in one place."
           rightSlot={<StatusBadge status={data?.profile?.status || 'pending'} />}

@@ -21,7 +21,7 @@ export async function finishAdminGoogle(session: Session) {
     const identity = user.identities?.find(item=>item.provider==='google' && String(item.identity_data?.sub)===String(profile.sub));
     if (!profile.sub || !identity || profile.email_verified !== true || String(profile.email).toLowerCase()!==user.email?.toLowerCase()) return NextResponse.json({error:'Google identity does not match this account.'},{status:403});
     if (!await preapprovedAdmin(user)) return NextResponse.json({error:'This Google account is not pre-approved for Needora Admin.'},{status:403});
-    await saveSupabaseSession(session, false);
+    await saveSupabaseSession(session, false, 'admin');
     await saveAdminGoogleProof(user.id,claims.session_id);
     const enrolled = user.factors?.some(f=>f.factor_type==='totp' && f.status==='verified');
     return NextResponse.json({authenticated:false,mfaRequired:true,enrollmentRequired:!enrolled,redirectTo:enrolled?'/admin/mfa/verify':'/admin/mfa/enroll'});

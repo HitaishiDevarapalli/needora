@@ -32,6 +32,7 @@ export interface StoredBusiness {
   ownerName: string;
   gstin?: string;
   verified: boolean;
+  goldBadge?: boolean;
   status: 'active' | 'pending' | 'suspended';
   description: string;
   hours: string;

@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { enforceApiGuard } from '@/lib/security/api-guard';
 import { CHECK_COOKIE, hasPass } from '@/lib/security/turnstile';
 
+import { PORTAL_HEADER, portalCookie, portalOf, portalOfApi, type Portal } from '@/lib/auth/portal';
+
 const ACCESS_COOKIE = 'needora_supabase_access';
 const REFRESH_COOKIE = 'needora_supabase_refresh';
 
@@ -51,8 +53,8 @@ interface RenewedSession {
 }
 
 /** Access lasts an hour. Renew it here so an open portal does not fall back to the sign-in page. */
-async function renewSession(req: NextRequest, supabaseUrl: string, publicKey: string): Promise<RenewedSession | null> {
-  const refreshToken = req.cookies.get(REFRESH_COOKIE)?.value;
+async function renewSession(req: NextRequest, supabaseUrl: string, publicKey: string, portal: Portal): Promise<RenewedSession | null> {
+  const refreshToken = req.cookies.get(portalCookie(REFRESH_COOKIE, portal))?.value;
   if (!refreshToken) return null;
   try {
     const response = await fetch(`${supabaseUrl}/auth/v1/token?grant_type=refresh_token`, {
@@ -70,7 +72,10 @@ async function renewSession(req: NextRequest, supabaseUrl: string, publicKey: st
 }
 
 export async function proxy(req: NextRequest) {
-  const { pathname } = req.nextUrl;
+  const { pathname, search, searchParams } = req.nextUrl;
+  // Replaces whatever the browser sent, so only this file decides which sign-in is used.
+  const portal = pathname.startsWith('/api/') ? portalOfApi(pathname, searchParams, req.headers.get('referer')) : portalOf(pathname + search);
+  req.headers.set(PORTAL_HEADER, portal);
 
   if (pathname.startsWith('/api/')) {
     const guarded = await enforceApiGuard(req);
@@ -78,7 +83,7 @@ export async function proxy(req: NextRequest) {
     if (req.method === 'POST' && CHECKED_APIS.includes(pathname) && !hasPass(req.cookies.get(CHECK_COOKIE)?.value)) {
       return NextResponse.json({ error: 'Reload this page and complete the security check first.', checkRequired: true }, { status: 403 });
     }
-    return NextResponse.next();
+    return NextResponse.next({ request: req });
   }
   if (CHECKED_PAGES.includes(pathname) && !hasPass(req.cookies.get(CHECK_COOKIE)?.value)) {
     return redirectTo(req, '/security-check', { next: pathname + req.nextUrl.search });
@@ -104,7 +109,7 @@ export async function proxy(req: NextRequest) {
     pathname === '/sell' ||
     pathname === '/partner'
   ) {
-    return NextResponse.next();
+    return NextResponse.next({ request: req });
   }
 
   // Fail closed on /admin routes when Supabase credentials are unconfigured.
@@ -112,27 +117,27 @@ export async function proxy(req: NextRequest) {
     if (pathname === '/admin' || pathname.startsWith('/admin/')) {
       return redirectTo(req, '/login', { next: pathname, reason: 'database_unconfigured' });
     }
-    return NextResponse.next();
+    return NextResponse.next({ request: req });
   }
 
-  let token = req.cookies.get(ACCESS_COOKIE)?.value;
+  let token = req.cookies.get(portalCookie(ACCESS_COOKIE, portal))?.value;
   const expiry = token ? decodeJwtPayload(token)?.exp : undefined;
   let renewed: RenewedSession | null = null;
   if (!token || (expiry && expiry * 1000 < Date.now())) {
-    renewed = await renewSession(req, supabaseUrl, publicKey);
+    renewed = await renewSession(req, supabaseUrl, publicKey, portal);
     if (renewed) {
       token = renewed.access_token;
       // The page being opened reads the new tokens straight away.
-      req.cookies.set(ACCESS_COOKIE, renewed.access_token);
-      req.cookies.set(REFRESH_COOKIE, renewed.refresh_token);
+      req.cookies.set(portalCookie(ACCESS_COOKIE, portal), renewed.access_token);
+      req.cookies.set(portalCookie(REFRESH_COOKIE, portal), renewed.refresh_token);
     }
   }
   const response = await guardPage(req, token, { supabaseUrl, publicKey, serviceKey });
   if (renewed) {
-    const persistent = req.cookies.get('needora_auth_persistence')?.value !== 'session';
+    const persistent = req.cookies.get(portalCookie('needora_auth_persistence', portal))?.value !== 'session';
     const options = { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax' as const, path: '/' };
-    response.cookies.set(ACCESS_COOKIE, renewed.access_token, { ...options, ...(persistent ? { maxAge: renewed.expires_in } : {}) });
-    response.cookies.set(REFRESH_COOKIE, renewed.refresh_token, { ...options, ...(persistent ? { maxAge: 60 * 60 * 24 * 30 } : {}) });
+    response.cookies.set(portalCookie(ACCESS_COOKIE, portal), renewed.access_token, { ...options, ...(persistent ? { maxAge: renewed.expires_in } : {}) });
+    response.cookies.set(portalCookie(REFRESH_COOKIE, portal), renewed.refresh_token, { ...options, ...(persistent ? { maxAge: 60 * 60 * 24 * 30 } : {}) });
   }
   return response;
 }
@@ -147,7 +152,7 @@ async function guardPage(
   const next = pathname + search;
   if (!token) {
     // The partner forms are for people joining. Their first step creates the account.
-    if (pathname === '/partner/retailer' || pathname === '/partner/service') return NextResponse.next();
+    if (pathname === '/partner/retailer' || pathname === '/partner/service') return NextResponse.next({ request: req });
     return redirectTo(req, '/login', { next });
   }
 

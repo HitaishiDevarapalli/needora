@@ -2,7 +2,7 @@ import {
   BadgePercent, Bell, Boxes, Building2, CalendarCheck, CalendarDays, ClipboardList, Clapperboard, CreditCard,
   FileSignature, Flag, GitMerge, Handshake, History, ImageIcon, LayoutDashboard, LayoutTemplate,
   LifeBuoy, MapPin, MessageSquareText, MessagesSquare, Package, Receipt, Repeat, ShieldCheck,
-  Shapes, ShoppingBag, Star, Store, Tags, User, UserCog, Users, Wrench,
+  Shapes, ShoppingBag, Star, Store, Tags, ListTree, User, UserCog, Users, Wrench,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 import type { AdminModuleSlug } from '@/lib/adminModules';
@@ -66,6 +66,7 @@ export const ADMIN_NAV: { group: string; pages: AdminPage[] }[] = [
       { slug: 'categories', module: 'product-categories', label: 'Product categories', icon: Tags },
       { slug: 'shop-categories', module: 'shop-categories', label: 'Shop categories', icon: Boxes },
       { slug: 'service-categories', module: 'service-categories', label: 'Service categories', icon: Shapes },
+      { slug: 'subcategories', module: 'product-categories', label: 'Subcategories', icon: ListTree },
     ],
   },
   {
@@ -91,7 +92,6 @@ export const ADMIN_NAV: { group: string; pages: AdminPage[] }[] = [
 const ALIASES: Partial<Record<AdminModuleSlug, AdminModuleSlug>> = {
   users: 'customers',
   'business-listings': 'merchants',
-  subcategories: 'categories',
   inventory: 'product-moderation',
   'video-moderation': 'reel-moderation',
   analytics: 'dashboard',
