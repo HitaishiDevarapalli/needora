@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { reconcilePayment } from '@/lib/payments';
+import { settleGold } from '@/lib/gold';
 import { settleEventPayment } from '@/lib/eventRegistration';
 import { after, NextRequest, NextResponse } from 'next/server';
 import { deliverPushes } from '@/lib/push';
@@ -18,8 +19,9 @@ const SUB_EVENT_STATUS_MAP: Record<string, string> = {
   'subscription.expired': 'expired',
 };
 
-/** Shop orders first; a payment that is not for one may be an event entry fee. */
+/** Gold badge months first; then shop orders; a payment that is for neither may be an event entry fee. */
 async function settle(paymentId: string) {
+  if ((await settleGold(paymentId)).status !== 'ignored') return;
   const result = await reconcilePayment(paymentId);
   if (result.status === 'ignored') await settleEventPayment(paymentId);
 }

@@ -55,7 +55,7 @@ export function PartnerDialog({ row, role, run, onClose }: { row: any; role: Adm
   const setGold = (gold: boolean) =>
     act('gold', 'set_gold_badge', row.id, { gold }, {
       title: gold ? `Give ${name} the gold badge?` : `Remove the gold badge from ${name}?`,
-      description: gold ? 'Customers see a gold badge next to their name.' : 'The badge disappears from their page and listings.',
+      description: gold ? 'Customers see a gold badge next to their name.' : 'The badge disappears from their page and listings, unless they have paid for it.',
       confirmLabel: gold ? 'Give gold badge' : 'Remove badge',
       destructive: !gold,
     });
@@ -69,7 +69,7 @@ export function PartnerDialog({ row, role, run, onClose }: { row: any; role: Adm
         <>
           {canSuspend && status === 'verified' && <Button tone="danger" className="mr-auto" busy={busy === 'status'} onClick={() => void setActive(false)}>Suspend</Button>}
           {canSuspend && status === 'suspended' && <Button tone="primary" busy={busy === 'status'} onClick={() => void setActive(true)}>Bring back</Button>}
-          {status === 'verified' && canPerformAdminAction(role, 'set_gold_badge') && <Button disabled={Boolean(busy)} busy={busy === 'gold'} onClick={() => void setGold(!row.goldBadge)}>{row.goldBadge ? 'Remove gold badge' : 'Give gold badge'}</Button>}
+          {status === 'verified' && canPerformAdminAction(role, 'set_gold_badge') && <Button disabled={Boolean(busy)} busy={busy === 'gold'} onClick={() => void setGold(!row.goldGiven)}>{row.goldGiven ? 'Remove gold badge' : 'Give gold badge'}</Button>}
           {canReview && status !== 'suspended' && (
             <Button tone="danger" disabled={!note.trim() || Boolean(busy)} busy={busy === 'reject'} onClick={() => void decide(false)}>
               {status === 'verified' ? 'Take back approval' : 'Reject'}
@@ -82,7 +82,7 @@ export function PartnerDialog({ row, role, run, onClose }: { row: any; role: Adm
       }
     >
       <div className="space-y-6">
-        <div className="flex items-center gap-3"><Status value={status} />{row.goldBadge && <GoldBadge />}</div>
+        <div className="flex items-center gap-3"><Status value={status} />{row.goldBadge && <GoldBadge />}{row.goldBadge && !row.goldGiven && <span className="text-sm text-[#546C68]">Paid for by the business</span>}</div>
         {row.reviewNotes && status !== 'verified' && <p className="rounded-lg bg-[#FFF6E0] px-4 py-3 text-sm text-[#5C3D00]"><strong>Last note to them:</strong> {row.reviewNotes}</p>}
         <Facts
           items={[

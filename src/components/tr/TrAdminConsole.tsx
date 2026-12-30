@@ -10,6 +10,7 @@ import AdminHome from '@/components/admin/AdminHome';
 import AdminSection from '@/components/admin/AdminSections';
 import AdminRecords, { type Ask, type Resource } from '@/components/admin/AdminRecords';
 import CampaignReview from '@/components/admin/CampaignReview';
+import GoldPrice from '@/components/admin/GoldPrice';
 import HomePageEditor from '@/components/admin/HomePageEditor';
 import { Button, Dialog, type RunAction } from '@/components/admin/kit';
 import { adminPage, canOpenPage } from '@/lib/admin/nav';
@@ -152,6 +153,7 @@ export default function TrAdminConsole({ activeSlug = 'dashboard' }: { activeSlu
         : page.slug === 'cms' ? <HomePageEditor ask={ask} say={say} />
           : page.slug === 'banners' ? <><AdminRecords resource="banners" data={data} ask={ask} say={say} /><CampaignReview ask={ask} say={say} /></>
             : page.slug === 'jobs' ? <AdminJobs ask={ask} say={say} />
+            : page.slug === 'subscriptions' ? <><GoldPrice say={say} /><AdminRecords resource="subscriptions" data={data} ask={ask} say={say} /></>
             : page.slug === 'subcategories' ? <AdminSubcategories data={data} ask={ask} say={say} />
             : records ? <AdminRecords key={page.slug} resource={records[0]} type={records[1]} data={data} ask={ask} say={say} />
               : <AdminSection key={page.slug} module={page.module} data={data} loading={loading} admin={admin} run={run} refresh={load} />}

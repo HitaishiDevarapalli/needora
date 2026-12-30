@@ -81,7 +81,7 @@ export async function POST(req: NextRequest) {
 
   const { data: sub } = await supabase
     .from('subscriptions')
-    .select('*, retailer:retailer_profiles(customer_id), provider:service_provider_profiles(customer_id)')
+    .select('*, plan:subscription_plans(price_inr), retailer:retailer_profiles(customer_id), provider:service_provider_profiles(customer_id)')
     .eq('id', body.subscriptionId)
     .maybeSingle();
 
@@ -121,6 +121,8 @@ export async function POST(req: NextRequest) {
   }
 
   if (!sub.razorpay_subscription_id) {
+    // A paid month is switched on and off by its payment, never by the owner.
+    if (Number((sub.plan as { price_inr?: number } | null)?.price_inr) !== 0) return NextResponse.json({ error: 'This plan can’t be changed here.' }, { status: 403 });
     const nextStatus = body.action === 'cancel' ? 'cancelled' : body.action === 'pause' ? 'paused' : 'active';
     const { data: updated } = await supabase
       .from('subscriptions')

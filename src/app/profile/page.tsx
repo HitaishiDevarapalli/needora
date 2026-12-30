@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { CalendarCheck, Camera, ChevronRight, MessageSquare, ShoppingBag, Store, Wrench } from 'lucide-react';
+import GoldBadge from '@/components/GoldBadge';
+import { Award, CalendarCheck, Camera, ChevronRight, MessageSquare, ShoppingBag, Store, Wrench } from 'lucide-react';
 import AccountShell, { AccountMenu, Nothing, StatusTag, Trouble, accountButton, accountButtonLight } from '@/components/app/AccountShell';
 import { getTrSession } from '@/lib/trClientStore';
 
@@ -51,11 +52,16 @@ async function loadActivity(): Promise<Activity> {
 
 export default function CustomerDashboard() {
   const [person, setPerson] = useState<Person | null>(null);
+  const [gold, setGold] = useState<{ any: boolean; ready: boolean }>({ any: false, ready: false });
   const [activity, setActivity] = useState<Activity | null>(null);
 
   useEffect(() => {
     let live = true;
     void loadPerson().then((value) => live && setPerson(value));
+    void read('/api/business/gold').then((body) => {
+      const mine: { given: boolean; until: string | null }[] = body?.businesses || [];
+      if (live && mine.length) setGold({ any: mine.some((row) => row.given || row.until), ready: true });
+    });
     void loadActivity().then((value) => live && setActivity(value));
     return () => { live = false; };
   }, []);
@@ -69,7 +75,7 @@ export default function CustomerDashboard() {
   return (
     <AccountShell
       back={null}
-      title={person?.name ? `Hello, ${person.name.split(' ')[0]}` : 'Your account'}
+      title={<>{person?.name ? `Hello, ${person.name.split(' ')[0]}` : 'Your account'}{gold.any && <GoldBadge className="ml-2" />}</>}
       subtitle={person?.contact || (person && !person.signedIn ? 'Sign in to see your orders, bookings and enquiries.' : undefined)}
       action={person && !person.signedIn ? <Link href="/login?next=/profile" className={accountButton}>Sign in</Link> : person ? (
         <Link href="/profile/edit" aria-label={person.photo ? 'Change your photo' : 'Add your photo'} className="grid h-16 w-16 place-items-center overflow-hidden rounded-full border border-[#CFDDD8] bg-[#E3F1EC] text-[#0B7268] hover:border-[#0B7268]">
@@ -80,6 +86,7 @@ export default function CustomerDashboard() {
       {person && (person.shop || person.service) && (
         <div className="mb-6 flex flex-wrap gap-3">
           <Link href="/business" className={accountButtonLight}><Store className="h-5 w-5 text-[#0B7268]" /> Business dashboard</Link>
+          {gold.ready && <Link href="/business?tab=gold" className={accountButtonLight}><Award className="h-5 w-5 text-[#0B7268]" /> {gold.any ? 'Your gold badge' : 'Get the gold badge'}</Link>}
         </div>
       )}
 

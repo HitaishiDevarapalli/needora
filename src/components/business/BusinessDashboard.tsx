@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { Fragment, useCallback, useEffect, useState, type ReactNode } from 'react';
 import {
-  Briefcase, CalendarCheck, Clapperboard, Download, Clock, FileSignature, LayoutDashboard, MapPin, Megaphone, MessageSquare, Package, ShieldCheck, ShoppingBag, Sparkles, Star, Store,
+  Award, Briefcase, CalendarCheck, Clapperboard, Download, Clock, FileSignature, LayoutDashboard, MapPin, Megaphone, MessageSquare, Package, ShieldCheck, ShoppingBag, Sparkles, Star, Store,
   ToggleRight, UserCog, Users, Wrench,
 } from 'lucide-react';
 import OwnerEnquiries from '@/components/OwnerEnquiries';
@@ -22,6 +22,7 @@ import { ANDROID_APPS } from '@/lib/apps';
 import { sameBusiness, type BusinessSummary, type Offers } from '@/lib/businessOffers';
 import type { BusinessTab } from '@/lib/partner-navigation';
 import BusinessSwitcher from './BusinessSwitcher';
+import GoldPlan, { GoldReminder } from './GoldPlan';
 import OfferSettings from './OfferSettings';
 import ServiceSections from './ServiceSections';
 import StorefrontEditor from './StorefrontEditor';
@@ -156,6 +157,7 @@ export default function BusinessDashboard() {
     serves && { id: 'agreements', label: 'Agreements', group: inServices, icon: FileSignature },
     open && { id: 'enquiries', label: 'Enquiries', short: 'Enquiries', group: inAll, icon: MessageSquare, count: enquiries },
     open && (sells || serves) && { id: 'storefront-builder', label: 'Storefront page', group: inAll, icon: Sparkles },
+    open && { id: 'gold', label: 'Gold badge', group: inAll, icon: Award },
     open && { id: 'reels', label: 'Reels', group: inAll, icon: Clapperboard },
     open && { id: 'jobs', label: 'Jobs', group: inAll, icon: Briefcase },
     open && (sells || serves) && { id: 'shop-location', label: 'Location', group: inAll, icon: MapPin },
@@ -233,6 +235,7 @@ export default function BusinessDashboard() {
         </div>
       ))}
 
+      {current === 'overview' && open && <GoldReminder onOpen={() => setTab('gold')} />}
       {current === 'overview' && sells && <section>{pair && <h2 className="mb-3 text-xl font-bold">Products</h2>}<StatRow stats={productStats} /></section>}
       {current === 'overview' && serves && <section>{pair && <h2 className="mb-3 text-xl font-bold">Services</h2>}<StatRow stats={serviceStatsRow} /></section>}
       {current === 'overview' && open && (
@@ -265,6 +268,7 @@ export default function BusinessDashboard() {
         </section>
       )}
       {current === 'overview' && !sells && !serves && <p className="text-[#546C68]">Both parts of your business are off. Open “What I offer” to turn one on.</p>}
+      {current === 'gold' && <GoldPlan onChanged={() => void load()} />}
       {current === 'offer' && <OfferSettings offers={offers} onChanged={(message) => { setToast(message); void load(); }} />}
       {current === 'enquiries' && both(shopData?.shop && <OwnerEnquiries merchantId={shopData.shop.id} />, serviceData?.profile && <OwnerEnquiries merchantId={serviceData.profile.id} />)}
       {current === 'shop-location' && (apart

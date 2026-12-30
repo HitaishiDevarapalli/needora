@@ -1,3 +1,4 @@
+import { loadGold } from '@/lib/supabase/goldBadge';
 import { ownHalf } from '@/lib/supabase/ownBusiness';
 import {renameTogether} from '@/lib/supabase/businessName';
 import {ownerNotifications} from '@/lib/supabase/ownerNotifications';
@@ -95,7 +96,7 @@ export async function GET(request: NextRequest) {
       websiteUrl: (profile as Record<string, any>).website_url || '',
       businessHours: (profile as Record<string, any>).business_hours || null,
       temporarilyClosed: Boolean((profile as Record<string, any>).temporarily_closed),
-      verified: profile.kyc_status === 'approved', goldBadge: Boolean(profile.is_gold), status: profile.is_active ? 'active' : 'suspended',
+      verified: profile.kyc_status === 'approved', goldBadge: (await loadGold(database, profile.id)).has(profile.id), status: profile.is_active ? 'active' : 'suspended',
       kycStatus: profile.kyc_status, reviewNote: profile.kyc_rejection_reason || null,
       branch: { address: profile.address_line, locality: profile.locality, city: profile.city, pincode: profile.pincode, latitude: profile.latitude, longitude: profile.longitude },
       documents: profile.kyc_document_path ? [{ fileUrl: profile.kyc_document_path, reviewStatus: profile.kyc_status }] : [],

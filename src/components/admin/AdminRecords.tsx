@@ -18,7 +18,7 @@ const NOUN: Record<Resource, string> = { categories: 'category', banners: 'banne
 const EMPTY: Record<Resource, string> = {
   categories: 'No categories yet. Add the first one.', banners: 'No banners yet. Add one, such as a festival sale, and it shows on the home page.', offers: 'No offers yet. Add the first one.',
   services: 'No services yet. Service partners add them from their dashboard.', reviews: 'Nothing here yet.', bookings: 'No service bookings yet.',
-  payments: 'No online payments yet.', subscriptions: 'No shop has subscribed yet.',
+  payments: 'No online payments yet.', subscriptions: 'No business has subscribed yet.',
 };
 const REVIEW_KINDS = [['service', 'Service reviews'], ['retailer', 'Shop reviews'], ['post_comment', 'Post comments'], ['reel_comment', 'Reel comments']];
 const slugOf = (name: string) => name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
@@ -187,10 +187,10 @@ export default function AdminRecords({ resource, type = 'product', data, ask, sa
       { key: 'status', label: 'Status', render: (row) => <Status value={row.status} /> },
     ],
     subscriptions: [
-      { key: 'shop', label: 'Shop', render: (row) => <Cell title={shop(row.retailer_id)} detail={row.razorpay_subscription_id} /> },
+      { key: 'shop', label: 'Business', render: (row) => <Cell title={row.retailer_id ? shop(row.retailer_id) : partner(row.provider_id)} detail={row.razorpay_subscription_id} /> },
       { key: 'from', label: 'Started', render: (row) => day(row.current_period_start || row.created_at) },
       { key: 'to', label: 'Renews or ends', render: (row) => day(row.current_period_end) || 'Not set' },
-      { key: 'status', label: 'Status', render: (row) => <Status value={row.status} /> },
+      { key: 'status', label: 'Status', render: (row) => <Status value={row.status === 'active' && row.current_period_end && new Date(row.current_period_end) < new Date() ? 'expired' : row.status} /> },
     ],
   };
   const exportFields: Partial<Record<Resource, Record<string, (row: any) => unknown>>> = {

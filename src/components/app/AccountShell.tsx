@@ -71,7 +71,7 @@ export function AccountMenu() {
 
 /** The frame around every customer account page. */
 export default function AccountShell({ title, subtitle, action, menu = true, back = '/profile', children }: {
-  title: string;
+  title: ReactNode;
   subtitle?: string;
   action?: ReactNode;
   menu?: boolean;

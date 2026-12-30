@@ -730,7 +730,7 @@ function Notifications({ data, loading, admin, run, refresh }: SectionProps) {
 
 const CHANGED: Record<string, string> = {
   moderate_kyc: 'Reviewed an application', toggle_business_verify: 'Changed a partner’s approval', reject_partner_application: 'Rejected an application',
-  moderate_job: 'Took down or put back a job', update_subcategories: 'Changed the subcategories', set_gold_badge: 'Changed a gold badge',
+  moderate_job: 'Took down or put back a job', update_subcategories: 'Changed the subcategories', set_gold_badge: 'Changed a gold badge', update_gold_price: 'Changed the gold badge price',
   update_business_status: 'Changed a shop’s status', update_provider_status: 'Changed a service partner’s status', toggle_user_status: 'Changed a customer’s status',
   delete_user: 'Deleted a customer', update_product_status: 'Changed a product listing', moderate_reel: 'Reviewed a reel', create_event: 'Added an event',
   toggle_event_status: 'Changed an event', delete_event: 'Deleted an event', resolve_report: 'Closed a report', resolve_support_ticket: 'Updated a support ticket',

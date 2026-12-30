@@ -1,2 +1,5 @@
-import RetailerRecords from '@/components/RetailerRecords';
-export default function Page() { return <RetailerRecords resource='subscription' />; }
+import { redirect } from 'next/navigation';
+
+export default function Page() {
+  redirect('/business?tab=gold');
+}

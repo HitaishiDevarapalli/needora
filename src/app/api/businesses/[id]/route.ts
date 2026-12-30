@@ -112,7 +112,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   if (profile.error) return NextResponse.json({ error: 'Unable to load business.' }, { status: 503 });
   if (!profile.data) return serviceBusiness(_request, database, isUuid ? 'id' : 'slug', id);
   const businessId = profile.data.id;
-  const [also, products, branches, categories, followers] = await Promise.all([
+  const [gold, also, products, branches, categories, followers] = await Promise.all([
+    loadGold(database, businessId),
     servicesOf(database, profile.data),
     database.from('products').select('*').eq('retailer_id', businessId).eq('is_active', true).in('moderation_status', ['approved', 'published']),
     database.from('retailer_branches').select('*').eq('retailer_id', businessId).eq('is_active', true),
@@ -122,7 +123,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   if (products.error || branches.error || categories.error || followers.error) return NextResponse.json({ error: 'Unable to load business records.' }, { status: 503 });
   const row = profile.data;
   return NextResponse.json({ business: {
-    id: row.id, slug: row.slug, name: row.business_name, followersCount: followers.count || 0, description: row.description, verified: true, goldBadge: Boolean(row.is_gold),
+    id: row.id, slug: row.slug, name: row.business_name, followersCount: followers.count || 0, description: row.description, verified: true, goldBadge: gold.has(row.id),
     logo: row.logo_url, coverImage: row.cover_image_url, category: categories.data,
     businessHours: row.business_hours || null,
     temporarilyClosed: Boolean(row.temporarily_closed),

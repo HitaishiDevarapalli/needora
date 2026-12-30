@@ -1,5 +1,5 @@
-import ProviderPortalView from '@/components/tr/ProviderPortalView';
+import { redirect } from 'next/navigation';
 
-export default function ProviderSubscriptionPage() {
-  return <ProviderPortalView initialTab="subscription" />;
+export default function Page() {
+  redirect('/business?tab=gold');
 }

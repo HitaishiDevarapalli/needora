@@ -1,7 +1,7 @@
 /** Every section of the business dashboard. Which ones show depends on what the business offers. */
 export const BUSINESS_TABS = [
   'overview', 'orders', 'appointments', 'products', 'services', 'enquiries', 'jobs', 'offer', 'offline-customers', 'availability', 'reviews',
-  'shop-profile', 'shop-location', 'storefront-builder', 'kyc', 'profile', 'agreements', 'reels',
+  'shop-profile', 'shop-location', 'storefront-builder', 'kyc', 'profile', 'agreements', 'gold', 'reels',
 ] as const;
 export type BusinessTab = typeof BUSINESS_TABS[number];
 
