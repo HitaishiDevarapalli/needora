@@ -2,7 +2,8 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { openedText, pageToOpen } from '@/lib/dora/openPage';
 import { ArrowUp, ChevronRight, History, MessageCircle, Mic, SquarePen, Trash2 } from 'lucide-react';
 import { Modal } from './ui/Controls';
 import { getStoredCity } from '@/lib/preferences';
@@ -52,6 +53,7 @@ interface DoraConversation {
 function isNonCustomerRoute(path: string | null): boolean {
   if (!path) return false;
   const blocked = [
+    '/business',
     '/retailer',
     '/service-partner',
     '/admin',
@@ -77,6 +79,7 @@ function makeWelcomeMessage(lang: 'en' | 'te' | 'hi'): DoraMessage {
 
 export default function DoraAIWidget() {
   const pathname = usePathname();
+  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [input, setInput] = useState('');
@@ -275,6 +278,19 @@ export default function DoraAIWidget() {
           : c
       )
     );
+
+    // "Open salon category" opens the page straight away instead of describing it.
+    const page = pageToOpen(text);
+    if (page) {
+      const reply: DoraMessage = { id: `msg-d-${crypto.randomUUID()}`, sender: 'dora_ai', text: openedText(language, page.name) };
+      setConversations((prev) => prev.map((c) => (c.id === activeConv.id ? { ...c, messages: [...c.messages, reply] } : c)));
+      // On a phone the chat covers the page, so it steps aside.
+      if (window.matchMedia('(max-width: 767px)').matches) setIsOpen(false);
+      // A directory that is already open only reads a new category when it loads.
+      if (page.href.split('?')[0] === window.location.pathname) window.location.assign(page.href);
+      else router.push(page.href);
+      return;
+    }
 
     setIsLoading(true);
     try {

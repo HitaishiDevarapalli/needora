@@ -1,0 +1,18 @@
+/* The two halves of the name come together, the pin lands between them, and the route is drawn. One pass is 2.6s. */
+.loader { display: grid; justify-items: center; gap: 18px; color: #0C2422; opacity: 0; animation: appear .3s ease-out .35s forwards; }
+.name { display: flex; align-items: flex-end; font-size: 44px; font-weight: 800; line-height: 1; letter-spacing: -.03em; }
+.left, .right, .pin, .route, .traveller { animation-duration: 2.6s; animation-iteration-count: infinite; animation-delay: .35s; animation-fill-mode: backwards; }
+.left { animation-name: left; }
+.right { animation-name: right; }
+.pin { width: 37px; height: 44px; margin: 0 1px -5px; animation-name: pin; transform-origin: 50% 92%; }
+.path { width: 190px; height: 16px; overflow: visible; }
+.route { stroke-dasharray: 100; animation-name: route; animation-timing-function: ease-in-out; }
+.traveller { animation-name: traveller; animation-timing-function: ease-in-out; }
+.text { margin: 0; font-size: 16px; font-weight: 600; color: #546C68; }
+@keyframes appear { to { opacity: 1; } }
+@keyframes left { 0% { transform: translateX(-26px); opacity: .25; } 26%, 90% { transform: none; opacity: 1; } 100% { transform: translateX(-26px); opacity: .25; } }
+@keyframes right { 0% { transform: translateX(26px); opacity: .25; } 26%, 90% { transform: none; opacity: 1; } 100% { transform: translateX(26px); opacity: .25; } }
+@keyframes pin { 0%, 12% { transform: translateY(-46px); opacity: 0; } 30% { transform: translateY(0) scale(1.06, .9); opacity: 1; } 38% { transform: translateY(-7px); } 46%, 90% { transform: none; opacity: 1; } 100% { transform: translateY(-46px); opacity: 0; } }
+@keyframes route { 0%, 32% { stroke-dashoffset: 100; } 78%, 92% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes traveller { 0%, 32% { transform: translateX(0); opacity: 0; } 36% { opacity: 1; } 78%, 92% { transform: translateX(178px); opacity: 1; } 100% { transform: translateX(178px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .left, .right, .pin, .route, .traveller { animation: none; } }

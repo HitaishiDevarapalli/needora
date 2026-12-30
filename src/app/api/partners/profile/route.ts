@@ -1,4 +1,5 @@
 import {requireOwnedVerification} from '@/lib/supabase/verification';
+import {renameTogether} from '@/lib/supabase/businessName';
 import {NextResponse} from 'next/server';import {z} from 'zod';
 import {getServerUnifiedSession} from '@/lib/auth/unifiedSession';import {getSupabaseServiceClient} from '@/lib/supabase/server';
 const kindSchema=z.enum(['retailer','provider']);
@@ -22,5 +23,5 @@ export async function PUT(request:Request){
  const common={description:body.description,contact_phone:body.phone,contact_email:body.email,primary_category:body.category,city:body.city,state:body.state,pincode:body.pincode,...(body.locality?{locality:body.locality}:{}),...(hasCoords?{latitude:body.latitude,longitude:body.longitude}:{}),...(body.document?{kyc_document_path:body.document}:{})};
  const patch=body.kind==='retailer'?{...common,business_name:body.name,address_line:body.address,logo_url:body.image,...(hasCoords?{location:`SRID=4326;POINT(${body.longitude} ${body.latitude})`}:{}),...(documentChanged&&current.data.kyc_status!=='suspended'?{kyc_status:'pending',kyc_rejection_reason:null}:{})}:{...common,provider_name:body.name,workshop_address:body.address,skills:body.skills,service_localities:body.areas,working_hours:body.workingHours,operating_radius_km:body.radius,profile_image_url:body.image,...(hasCoords?{workshop_location:`SRID=4326;POINT(${body.longitude} ${body.latitude})`}:{}),...(documentChanged&&current.data.approval_status!=='suspended'?{approval_status:'under_review',review_notes:null}:{})};
  const result=await db.from(table).update(patch).eq('customer_id',session.userId).select('id').single();
- if(result.error)return NextResponse.json({error:'Unable to save partner profile.'},{status:400});return NextResponse.json({success:true,message:documentChanged?'Saved. Verification document submitted for review.':'Profile saved.'});
+ if(result.error)return NextResponse.json({error:'Unable to save partner profile.'},{status:400});await renameTogether(db,session.userId,body.kind==='retailer'?'products':'services',body.kind==='retailer'?current.data.business_name:current.data.provider_name,body.name);return NextResponse.json({success:true,message:documentChanged?'Saved. Verification document submitted for review.':'Profile saved.'});
 }

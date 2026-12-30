@@ -1,5 +1,7 @@
 'use client';
 
+import PictureFit, { checkPicture, type UnfitPicture } from '@/components/PictureFit';
+import { shapeHint } from '@/lib/pictureShapes';
 import { uploadMedia } from '@/lib/uploadMedia';
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -117,23 +119,32 @@ export default function AiStorefrontThreeSteps({
   );
   const displayProducts = [...customProducts, ...partnerRealProducts].slice(0, 3);
 
-  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  // A picture of the wrong size waits here until the owner lets us fit it.
+  const [unfit, setUnfit] = useState<(UnfitPicture & { place: 'logo' | 'photo' }) | null>(null);
+  const choose = async (place: 'logo' | 'photo', e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
+    setUnfit(null);
+    const wrong = await checkPicture(file, 'square');
+    if (wrong) setUnfit({ ...wrong, place });
+    else await (place === 'logo' ? saveLogo : savePhoto)(file);
+  };
+  const fitBox = (place: 'logo' | 'photo') => unfit?.place === place && (
+    <div className="mt-4"><PictureFit item={unfit} shape="square" busy={uploadingLogo || uploadingPhoto} onFitted={(file) => void (place === 'logo' ? saveLogo : savePhoto)(file)} onCancel={() => { setUnfit(null); (place === 'logo' ? logoInputRef : photoInputRef).current?.click(); }} /></div>
+  );
+
+  const saveLogo = async (file: File) => {
     setUploadingLogo(true);
     const url = await uploadMediaOrDataUrl(file, Boolean(partnerStore));
-    if (url) setCustomLogoUrl(url);
+    if (url) { setCustomLogoUrl(url); setUnfit(null); }
     else setPublishNotice({ type: 'error', text: 'That image couldn’t be uploaded. Use a JPG, PNG or WebP under 10 MB.' });
     setUploadingLogo(false);
-    e.target.value = '';
   };
 
-  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const savePhoto = async (file: File) => {
     if (!(Number(itemPrice.replace(/[^0-9.]/g, '')) > 0)) {
       setPublishNotice({ type: 'error', text: 'Enter the item’s price before adding its photo.' });
-      e.target.value = '';
       return;
     }
     setUploadingPhoto(true);
@@ -148,9 +159,9 @@ export default function AiStorefrontThreeSteps({
       ]);
       setItemTitle('');
       setItemPrice('');
+      setUnfit(null);
     } else setPublishNotice({ type: 'error', text: 'That photo couldn’t be uploaded. Use a JPG, PNG or WebP under 10 MB.' });
     setUploadingPhoto(false);
-    e.target.value = '';
   };
 
   const handleRemoveProduct = (idx: number) => {
@@ -357,11 +368,13 @@ export default function AiStorefrontThreeSteps({
                   ref={logoInputRef}
                   type="file"
                   accept="image/*"
-                  onChange={handleLogoUpload}
+                  onChange={(event) => void choose('logo', event)}
                   className="hidden"
                   aria-label="Upload store logo"
                 />
               </div>
+              <p className="mt-3 text-xs text-[#546C68]">Logo: {shapeHint('square')}</p>
+              {fitBox('logo')}
             </div>
 
             {/* STEP 2: Upload Your Own Photos (Zero Stock Photos) */}
@@ -377,6 +390,7 @@ export default function AiStorefrontThreeSteps({
                   <p className="text-xs text-[#546C68]">
                     No stock images added — upload only your own product photos if needed.
                   </p>
+                  <p className="text-xs text-[#546C68]">{shapeHint('square')}</p>
                   <div className="grid grid-cols-2 gap-2">
                     <input
                       type="text"
@@ -415,7 +429,7 @@ export default function AiStorefrontThreeSteps({
                     ref={photoInputRef}
                     type="file"
                     accept="image/*"
-                    onChange={handlePhotoUpload}
+                    onChange={(event) => void choose('photo', event)}
                     className="hidden"
                     aria-label="Upload product photo"
                   />
@@ -456,6 +470,7 @@ export default function AiStorefrontThreeSteps({
                   </button>
                 </div>
               </div>
+              {fitBox('photo')}
             </div>
 
             {/* STEP 3: Short Description & Website */}

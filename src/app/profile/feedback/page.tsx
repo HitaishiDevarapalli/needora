@@ -35,6 +35,8 @@ export default function ProfileFeedbackPage() {
               <button
                 key={s}
                 type="button"
+                aria-label={`${s} ${s === 1 ? 'star' : 'stars'}`}
+                aria-pressed={rating === s}
                 onClick={() => setRating(s)}
                 className={`rounded-xl border p-2.5 transition ${
                   rating >= s ? 'border-blue-300 bg-blue-50 text-blue-500' : 'border-slate-200 text-slate-300'
@@ -49,6 +51,7 @@ export default function ProfileFeedbackPage() {
         <div>
           <label className="block text-xs font-bold uppercase text-slate-500">Category</label>
           <select
+            aria-label="Category"
             value={feedbackType}
             onChange={(e) => setFeedbackType(e.target.value as typeof feedbackType)}
             className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-navy-900"
@@ -63,6 +66,7 @@ export default function ProfileFeedbackPage() {
         <div>
           <label className="block text-xs font-bold uppercase text-slate-500">Comments</label>
           <textarea
+            aria-label="Comments"
             rows={4}
             required
             value={text}

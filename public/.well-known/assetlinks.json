@@ -17,6 +17,18 @@
     ],
     "target": {
       "namespace": "android_app",
+      "package_name": "in.needora.business",
+      "sha256_cert_fingerprints": [
+        "62:4D:7E:3B:3A:D8:2D:48:35:FC:82:D4:EF:7E:23:F0:C8:4A:9D:32:6D:04:3F:AB:64:34:BB:72:DF:5C:44:55"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
       "package_name": "in.needora.shop",
       "sha256_cert_fingerprints": [
         "62:4D:7E:3B:3A:D8:2D:48:35:FC:82:D4:EF:7E:23:F0:C8:4A:9D:32:6D:04:3F:AB:64:34:BB:72:DF:5C:44:55"

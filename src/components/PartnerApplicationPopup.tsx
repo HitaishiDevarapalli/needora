@@ -140,7 +140,7 @@ export default function PartnerApplicationPopup({
   if (!open) return null;
 
   const isAccepted = ['approved', 'active', 'accepted'].includes((status || '').toLowerCase());
-  const dashboardHref = partnerKind === 'retailer' ? '/retailer' : '/service-partner';
+  const dashboardHref = '/business';
 
   return (
     <div

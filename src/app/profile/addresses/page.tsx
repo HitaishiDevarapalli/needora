@@ -294,6 +294,7 @@ export default function ProfileAddressesPage() {
 
         <div className="grid gap-3 sm:grid-cols-3">
           <select
+            aria-label="Type of address"
             value={label}
             onChange={(e) => setLabel(e.target.value as 'Home' | 'Work' | 'Other')}
             className="rounded-xl border border-[#BFD0CB] bg-white px-3 py-2.5 text-sm text-[#0A3B39]"
@@ -303,6 +304,7 @@ export default function ProfileAddressesPage() {
             <option value="Other">Other</option>
           </select>
           <select
+            aria-label="State"
             value={stateName}
             onChange={(e) => setStateName(e.target.value as AllowedState)}
             className="rounded-xl border border-[#BFD0CB] bg-white px-3 py-2.5 text-sm text-[#0A3B39]"

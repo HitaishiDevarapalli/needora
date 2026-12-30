@@ -1,3 +1,4 @@
+import {renameTogether} from '@/lib/supabase/businessName';
 import {ownerNotifications} from '@/lib/supabase/ownerNotifications';
 import { NextRequest, NextResponse } from 'next/server';
 import { GET as loadRetailer, POST as mutateRetailer } from '@/app/api/sync/retailer/route';
@@ -76,10 +77,13 @@ export async function GET(request: NextRequest) {
   const data = await response.json();
   if (!response.ok) return NextResponse.json(data, { status: response.status });
   const profile = data.profile;
-  let notifications;try{notifications=profile?await ownerNotifications(profile.customer_id):[];}catch{return NextResponse.json({error:'Unable to load partner notifications.'},{status:503});}
-  const orders = database && profile
-    ? await database.from('orders').select('*, items:order_items(*), history:order_status_logs(*)').eq('retailer_id', profile.id).order('created_at', { ascending: false }).limit(50)
-    : { data: [], error: null };
+  const [notifications, orders] = await Promise.all([
+    profile ? ownerNotifications(profile.customer_id).catch(() => null) : [],
+    profile
+      ? database.from('orders').select('*, items:order_items(*), history:order_status_logs(*)').eq('retailer_id', profile.id).order('created_at', { ascending: false }).limit(50)
+      : { data: [], error: null },
+  ]);
+  if (!notifications) return NextResponse.json({error:'Unable to load partner notifications.'},{status:503});
   if (orders.error) return NextResponse.json({ error: 'Unable to load orders.' }, { status: 503 });
   return NextResponse.json({
     dbConnected: data.dbConnected,
@@ -157,6 +161,7 @@ export async function POST(request: NextRequest) {
       delete combinedUpdate.website_url;
     }
     result = await database.from('retailer_profiles').update(combinedUpdate).eq('id', profile.id);
+    if (!result.error) await renameTogether(database, profile.customer_id, 'products', profile.business_name, String(baseUpdate.business_name));
   } else if (body.action === 'update_shop_location') {
     const latitude = Number(payload.latitude ?? profile.latitude);
     const longitude = Number(payload.longitude ?? profile.longitude);

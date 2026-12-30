@@ -1,29 +1,33 @@
 import Link from 'next/link';
-import { ArrowRight, Store, Wrench } from 'lucide-react';
+import { ArrowRight, Package, Store, Wrench } from 'lucide-react';
 import ProfileSubpageShell from '@/components/tr/ProfileSubpageShell';
 
 const choices = [
   {
     href: '/partner/retailer',
-    icon: Store,
-    title: 'I run a shop',
-    text: 'Grocery, electronics, pharmacy, clothing and other stores. Show your products, prices and offers.',
-    action: 'Register my shop',
+    icon: Package,
+    title: 'I sell products',
+    text: 'Kirana, electronics, pharmacy, clothing and other shops. Your dashboard shows orders, products and stock.',
   },
   {
     href: '/partner/service',
     icon: Wrench,
-    title: 'I offer a service',
-    text: 'Electricians, plumbers, AC repair, salons, cleaning and more. Get enquiries from people near you.',
-    action: 'Register my service',
+    title: 'I offer services',
+    text: 'Electricians, plumbers, cleaning, AC repair and more. Your dashboard shows bookings, services and working hours.',
+  },
+  {
+    href: '/partner/retailer?also=services',
+    icon: Store,
+    title: 'I do both',
+    text: 'Salons, repair shops and others that sell products and also take bookings. Everything stays in one dashboard.',
   },
 ];
 
 export default function BecomeMerchantPage() {
   return (
-    <ProfileSubpageShell title="List your business" subtitle="Choose what you do. Registration takes three short steps.">
-      <div className="grid gap-5 md:grid-cols-2">
-        {choices.map(({ href, icon: Icon, title, text, action }) => (
+    <ProfileSubpageShell title="List your business" subtitle="What do you offer? You can change this later.">
+      <div className="grid gap-5 md:grid-cols-3">
+        {choices.map(({ href, icon: Icon, title, text }) => (
           <Link
             key={href}
             href={href}
@@ -35,7 +39,7 @@ export default function BecomeMerchantPage() {
             <h2 className="mt-4 text-lg font-bold text-[#0C2422]">{title}</h2>
             <p className="mt-1.5 flex-1 text-sm leading-relaxed text-[#546C68]">{text}</p>
             <span className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#0B7268]">
-              {action}
+              Register
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </span>
           </Link>

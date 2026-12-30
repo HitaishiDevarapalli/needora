@@ -27,7 +27,7 @@ interface Props<T extends string> {
   children: ReactNode;
 }
 
-/** The frame around the shop and service dashboards: a side menu on computers, bottom tabs on phones. */
+/** The frame around the business dashboard: a side menu on computers, bottom tabs on phones. */
 export default function PartnerShell<T extends string>({ kind, name, sections, current, onChoose, signingOut, onSignOut, toast, children }: Props<T>) {
   const menu = useRef<HTMLDialogElement>(null);
   const choose = (id: T) => {

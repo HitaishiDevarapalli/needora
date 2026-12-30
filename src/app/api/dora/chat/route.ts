@@ -710,16 +710,18 @@ export async function POST(request: NextRequest) {
       wrapper_status: wrapperStatus,
       error_message: providerError,
     });
-    try {
-      await db.from('customer_searches').insert({
+    {
+      // Supabase returns its errors instead of throwing, so a failed record must be looked for.
+      const saved = await db.from('customer_searches').insert({
         customer_id: identity?.userId || null,
         search_query: body.message,
         search_mode: mode === 'services' ? 'services' : 'products',
-        search_city: city || 'All neighbourhoods',
+        // The table needs a place: the customer's own when they shared it, otherwise the middle of Vijayawada.
+        // Rounded to about a kilometre, so nobody's exact home is kept.
+        search_location: `SRID=4326;POINT(${(body.longitude ?? 80.648).toFixed(2)} ${(body.latitude ?? 16.5062).toFixed(2)})`,
         result_count: results.length,
       });
-    } catch {
-      // Non-fatal analytics insert
+      if (saved.error) console.error('Search was not recorded:', saved.error.message);
     }
   }
 

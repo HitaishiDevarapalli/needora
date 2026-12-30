@@ -14,7 +14,7 @@ const TABS = [
 ];
 
 /** Dashboards bring their own tabs; forms and payment keep the whole screen. */
-const NO_TABS = /^\/(admin|retailer|service-partner|provider|merchant|partner|login|signup|auth|security-check|welcome|checkout|dora)(\/|$)/;
+const NO_TABS = /^\/(admin|business|retailer|service-partner|provider|merchant|partner|login|signup|auth|security-check|welcome|checkout|dora)(\/|$)/;
 
 export default function CustomerTabs() {
   const pathname = usePathname() || '/';

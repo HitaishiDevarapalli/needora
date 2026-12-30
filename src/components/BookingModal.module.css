@@ -1,0 +1,45 @@
+.back { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(6, 43, 42, .55); }
+.box { display: flex; flex-direction: column; width: 100%; max-width: 480px; max-height: calc(100dvh - 32px); overflow: hidden; border-radius: 20px; background: #fff; color: #0C2422; box-shadow: 0 24px 60px rgba(6, 43, 42, .28); }
+.head { display: flex; align-items: center; gap: 12px; padding: 18px 14px 18px 20px; background: #0B7268; color: #fff; }
+.pic { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 14px; background: #E3F1EC; color: #095A54; font-weight: 700; object-fit: cover; }
+.head div { flex: 1; min-width: 0; }
+.head h2 { margin: 0; color: #fff; font-size: 18px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.head p { margin: 2px 0 0; color: #E3F1EC; font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+.close { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: #fff; cursor: pointer; }
+.close:hover { background: rgba(255, 255, 255, .14); }
+.form { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.fields { display: grid; gap: 14px; padding: 20px; overflow-y: auto; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.field { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: #2C4643; min-width: 0; }
+.field input, .field textarea { width: 100%; min-height: 48px; padding: 11px 13px; border: 1px solid #CFDDD8; border-radius: 12px; background: #fff; color: #0C2422; font: inherit; font-size: 16px; font-weight: 400; outline: none; }
+.field textarea { min-height: 92px; resize: vertical; }
+.field input:focus, .field textarea:focus { border-color: #0B7268; box-shadow: 0 0 0 3px #E3F1EC; }
+.field input::placeholder, .field textarea::placeholder { color: #6A817C; }
+.times { margin: 0; padding: 0; border: 0; min-width: 0; }
+.times legend { padding: 0 0 6px; font-size: 13px; font-weight: 600; color: #2C4643; }
+.times div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.times label { position: relative; display: block; cursor: pointer; }
+.times input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.times span { display: grid; place-items: center; min-height: 44px; padding: 6px 10px; border: 1px solid #CFDDD8; border-radius: 12px; font-size: 13px; font-weight: 600; color: #2C4643; text-align: center; }
+.times input:checked + span { border-color: #0B7268; background: #E3F1EC; color: #095A54; }
+.times input:focus-visible + span { outline: 2px solid #0B7268; outline-offset: 2px; }
+.foot { padding: 14px 20px 18px; border-top: 1px solid #DAE5E1; background: #fff; }
+.send { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 50px; padding: 10px 16px; border: 0; border-radius: 12px; background: #0B7268; color: #fff; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.send:hover { background: #095A54; }
+.send:disabled { opacity: .65; cursor: default; }
+.note { margin: 10px 0 0; color: #546C68; font-size: 13px; text-align: center; }
+.error { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: #FEF3F2; color: #B42318; font-size: 14px; font-weight: 600; }
+.done { padding: 26px 22px 22px; overflow-y: auto; text-align: center; }
+.done > svg { color: #0B7268; margin: 0 auto 10px; }
+.done h3 { margin: 0 0 6px; color: #0C2422; font-size: 20px; font-weight: 700; }
+.done > p { margin: 0 0 16px; color: #546C68; font-size: 15px; line-height: 1.5; }
+.done dl { display: grid; gap: 10px; margin: 0 0 18px; padding: 14px 16px; border-radius: 14px; background: #F5F8F6; text-align: left; font-size: 14px; }
+.done dl div { display: flex; justify-content: space-between; gap: 14px; }
+.done dt { color: #546C68; }
+.done dd { margin: 0; color: #0C2422; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+@media (max-width: 520px) {
+  .back { align-items: flex-end; padding: 0; }
+  .box { max-width: none; max-height: 94dvh; border-radius: 20px 20px 0 0; }
+  .two { grid-template-columns: 1fr; }
+  .foot { padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+}

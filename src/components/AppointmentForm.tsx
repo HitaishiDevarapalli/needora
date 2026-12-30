@@ -224,7 +224,7 @@ export default function AppointmentForm({
       {loading && <p role="status" className={styles.kind}>Loading service…</p>}
       {provider && <p className={styles.kind}>{[provider.provider_name, provider.city].filter(Boolean).join(' · ')}</p>}
       {service?.price_inr > 0 && (
-        <p className={styles.bigPrice}>₹{Number(service?.price_inr).toLocaleString('en-IN')} <span className="text-base font-medium text-[#546C68]">inspection fee, paid to the provider</span></p>
+        <p className={styles.bigPrice}>₹{Number(service?.price_inr).toLocaleString('en-IN')} <span className="text-base font-medium text-[#546C68]">starting price, paid to the provider</span></p>
       )}
       {service?.description && <p className={`${styles.text} mt-5`}>{service.description}</p>}
       {provider && (

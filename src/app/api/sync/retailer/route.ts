@@ -130,6 +130,27 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ ok: true, product: data });
       }
 
+      // Many small items at once: a kirana shop's list from a photo, voice, a file or the ready list.
+      case 'create_products': {
+        const parsed = z.object({ items: z.array(z.object({
+          name: z.string().trim().min(2).max(150), price: z.number().finite().positive().max(1000000), category: z.string().trim().min(2).max(150),
+        })).min(1).max(200) }).safeParse(payload);
+        if (!parsed.success) return NextResponse.json({ error: 'Every item needs a name and a price.' }, { status: 400 });
+        const mine = await supabase.from('products').select('product_name').eq('retailer_id', targetRetailerId).eq('is_active', true);
+        if (mine.error) return NextResponse.json({ error: 'Unable to check your products. Please try again.' }, { status: 503 });
+        const plain = (name: string) => name.toLowerCase().replace(/\s+/g, ' ').trim();
+        const taken = new Set((mine.data || []).map((row) => plain(row.product_name)));
+        const fresh = parsed.data.items.filter((item) => !taken.has(plain(item.name)) && Boolean(taken.add(plain(item.name))));
+        if (fresh.length) {
+          const { error } = await supabase.from('products').insert(fresh.map((item) => ({
+            retailer_id: targetRetailerId, product_name: item.name, brand: 'Generic', category: item.category, description: '', image_paths: [],
+            base_price: item.price, mrp: item.price, stock_qty: null, is_available: true, in_stock: true, is_active: true, moderation_status: 'published',
+          })));
+          if (error) return NextResponse.json({ error: 'Unable to save these items. Please try again.' }, { status: 400 });
+        }
+        return NextResponse.json({ ok: true, added: fresh.length, skipped: parsed.data.items.length - fresh.length });
+      }
+
       case 'update_product': {
         const id = String(payload.id || '');
         const patch: Record<string, unknown> = {};

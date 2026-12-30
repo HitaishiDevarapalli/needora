@@ -101,12 +101,13 @@ export async function GET(request: NextRequest) {
   const data = await response.json();
   if (!response.ok) return NextResponse.json(data, { status: response.status });
   const profile = data.profile;
-  let notifications;try{notifications=profile?await ownerNotifications(profile.customer_id):[];}catch{return NextResponse.json({error:'Unable to load partner notifications.'},{status:503});}
-  const [agreements, reels, custEnquiries] = database && profile ? await Promise.all([
+  const [notifications, agreements, reels, custEnquiries] = profile ? await Promise.all([
+    ownerNotifications(profile.customer_id).catch(() => null),
     database.from('service_matching_agreements').select('*').eq('provider_id', profile.id),
     database.from('product_reels').select('*').eq('provider_id', profile.id).order('created_at', { ascending: false }),
     database.from('customer_enquiries').select('*, customer:customers(full_name,mobile_number)').eq('target_merchant_id', profile.id).order('created_at', { ascending: false }).limit(50),
-  ]) : [{ data: [], error: null }, { data: [], error: null }, { data: [], error: null }];
+  ]) : [[], { data: [], error: null }, { data: [], error: null }, { data: [], error: null }];
+  if (!notifications) return NextResponse.json({ error: 'Unable to load partner notifications.' }, { status: 503 });
   if (agreements.error || reels.error || custEnquiries.error) return NextResponse.json({ error: 'Unable to load service records.' }, { status: 503 });
   const reviews = data.reviews || [];
   const appointments = data.appointments || [];

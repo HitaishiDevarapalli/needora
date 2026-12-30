@@ -47,7 +47,7 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
   const [isFollowing, setIsFollowing] = useState(false);
   const [enquiryModalOpen, setEnquiryModalOpen] = useState(false);
   const [openReel, setOpenReel] = useState('');
-  const [tab, setTab] = useState<'items' | 'reels' | 'reviews' | 'about'>('items');
+  const [tab, setTab] = useState<'items' | 'services' | 'reels' | 'reviews' | 'about'>('items');
   const [copied, setCopied] = useState(false);
   const [notice, setNotice] = useState<{ text: string; enquiry?: boolean } | null>(null);
 
@@ -170,16 +170,21 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
     logoImage?: string;
     kind?: 'service';
     workingHours?: string;
+    /** Set when a shop also offers services under the same name. */
+    providerId?: string;
     areas?: string[];
     services?: { id: string; slug?: string; name: string; price: number | null; image?: string | null }[];
   };
   const service = record.kind === 'service';
-  const items = service
-    ? (record.services || []).map((row) => ({ id: row.id, href: '/services/' + cleanSlug(row.slug || row.id), name: row.name, price: Number(row.price), was: 0, image: row.image, available: true }))
-    : (record.products || []).map((row) => ({
+  const serviceItems = (record.services || []).map((row) => ({ id: row.id, href: '/services/' + cleanSlug(row.slug || row.id), name: row.name, price: Number(row.price), was: 0, image: row.image, available: true }));
+  const productItems = (record.products || []).map((row) => ({
         id: row.id, href: '/products/' + cleanSlug(row.slug || row.id), name: row.name, price: Number(row.indicativePrice), was: Number(row.originalPrice),
         image: row.images?.[0]?.media?.url, available: !row.availabilityStatus || row.availabilityStatus === 'available',
       }));
+  // A salon can sell products and take bookings: each gets its own tab. Everyone else sees only theirs.
+  const sells = !service && (productItems.length > 0 || !serviceItems.length);
+  const serves = service || serviceItems.length > 0;
+  const items = tab === 'services' || !sells ? serviceItems : productItems;
   // Some addresses already end with the city.
   const address = [business.address, business.address.includes(business.city) ? '' : business.city].filter(Boolean).join(', ');
   const phoneDigits = (business.phone || '').replace(/[^0-9]/g, '').slice(-10);
@@ -195,7 +200,8 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
   const todayHours = record.temporarilyClosed ? 'Temporarily closed' : week.find((row) => row.day === today)?.text;
   const hoursLine = service ? record.workingHours : todayHours && (record.temporarilyClosed ? todayHours : `Today: ${todayHours}`);
   const tabs = [
-    { id: 'items', label: service ? 'Services' : 'Products', icon: service ? Wrench : Grid3x3 },
+    ...(sells ? [{ id: 'items', label: 'Products', icon: Grid3x3 } as const] : []),
+    ...(serves ? [{ id: sells ? 'services' : 'items', label: 'Services', icon: Wrench } as const] : []),
     { id: 'reels', label: 'Reels', icon: Clapperboard },
     { id: 'reviews', label: 'Reviews', icon: Star },
     { id: 'about', label: 'About', icon: Info },
@@ -230,7 +236,8 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
               {business.category && <p className={styles.kind}>{business.category}</p>}
             </div>
             <ul className={styles.counts}>
-              <li><strong>{items.length}</strong> {service ? 'services' : 'products'}</li>
+              {sells && <li><strong>{productItems.length}</strong> products</li>}
+              {serves && <li><strong>{serviceItems.length}</strong> services</li>}
               <li><strong>{reels.length}</strong> reels</li>
               {!service && <li><strong>{business.followersCount}</strong> {business.followersCount === 1 ? 'follower' : 'followers'}</li>}
             </ul>
@@ -273,23 +280,24 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
         </div>
 
         <div id="shop-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className={styles.panel}>
-          {tab === 'items' && (items.length ? (
+          {(tab === 'items' || tab === 'services') && (items.length ? (
             <div className={styles.products}>
               {items.map((item) => (
                 <Link key={item.id} href={item.href}>
-                  {item.image ? <img loading="lazy" decoding="async" src={item.image} alt="" /> : <span className={styles.noProduct}>{service && <Wrench aria-hidden="true" />}</span>}
+                  {item.image ? <img loading="lazy" decoding="async" src={item.image} alt="" /> : <span className={styles.noProduct}>{items === serviceItems && <Wrench aria-hidden="true" />}</span>}
                   {!item.available && <span className="sold-out">Out of stock</span>}
                   <h3>{item.name}</h3>
-                  {item.price > 0 && <p className={styles.price}>{rupees(item.price)}{item.was > item.price && <del>{rupees(item.was)}</del>}{service && <small> inspection fee</small>}</p>}
+                  {item.price > 0 && <p className={styles.price}>{rupees(item.price)}{item.was > item.price && <del>{rupees(item.was)}</del>}{items === serviceItems && <small> starting price</small>}</p>}
                   
                 </Link>
               ))}
             </div>
-          ) : <p className={styles.none}>No {service ? 'services' : 'products'} listed yet.</p>)}
+          ) : <p className={styles.none}>No {items === serviceItems ? 'services' : 'products'} listed yet.</p>)}
 
           {tab === 'reels' && (reels.length ? <ReelGrid reels={reels} tight onOpen={setOpenReel} /> : <p className={styles.none}>No reels yet.</p>)}
 
           {tab === 'reviews' && <ListingReviews kind={service ? 'provider' : 'retailer'} entityId={business.id} />}
+          {tab === 'reviews' && record.providerId && <div className="mt-10"><h2>Service reviews</h2><ListingReviews kind="provider" entityId={record.providerId} /></div>}
 
           {tab === 'about' && (
             <div className={styles.two}>

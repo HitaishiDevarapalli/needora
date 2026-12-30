@@ -1,29 +1,27 @@
-export const RETAILER_TABS = ['overview', 'storefront-builder', 'orders', 'offline-customers', 'shop-profile', 'shop-location', 'products', 'reels', 'enquiries', 'jobs', 'kyc'] as const;
-export const SERVICE_TABS = ['overview', 'profile', 'agreements', 'reels', 'reviews', 'services', 'appointments', 'availability', 'enquiries', 'jobs'] as const;
+/** Every section of the business dashboard. Which ones show depends on what the business offers. */
+export const BUSINESS_TABS = [
+  'overview', 'orders', 'appointments', 'products', 'services', 'enquiries', 'jobs', 'offer', 'offline-customers', 'availability', 'reviews',
+  'shop-profile', 'shop-location', 'storefront-builder', 'kyc', 'profile', 'agreements', 'reels',
+] as const;
+export type BusinessTab = typeof BUSINESS_TABS[number];
 
-/** Other words people use in a dashboard address, such as /retailer/settings. */
-const OTHER_NAMES: Record<'retailer' | 'service-partner', Record<string, string>> = {
-  retailer: { leads: 'enquiries', settings: 'shop-profile', profile: 'shop-profile', location: 'shop-location', storefront: 'storefront-builder', customers: 'offline-customers', order: 'orders', product: 'products' },
+/** Other words people use in a dashboard address, such as /business/settings. */
+const OTHER_NAMES: Record<'retailer' | 'service-partner', Record<string, BusinessTab>> = {
+  retailer: { leads: 'enquiries', settings: 'shop-profile', profile: 'shop-profile', location: 'shop-location', storefront: 'storefront-builder', customers: 'offline-customers', order: 'orders', product: 'products', bookings: 'appointments' },
   'service-partner': { bookings: 'appointments', leads: 'appointments', settings: 'profile', kyc: 'profile' },
 };
 
-export type PartnerRole = 'retailer' | 'service-partner';
-export type RetailerTab = typeof RETAILER_TABS[number];
-export type ServiceTab = typeof SERVICE_TABS[number];
-export type PartnerTab<R extends PartnerRole> = R extends 'retailer' ? RetailerTab : ServiceTab;
-
-export function parsePartnerTab<R extends PartnerRole>(role: R, value: string | null): PartnerTab<R> {
-  const tabs: readonly string[] = role === 'retailer' ? RETAILER_TABS : SERVICE_TABS;
-  return (value && tabs.includes(value) ? value : 'overview') as PartnerTab<R>;
+export function parseBusinessTab(value: string | null | undefined): BusinessTab {
+  return (BUSINESS_TABS as readonly string[]).includes(value || '') ? (value as BusinessTab) : 'overview';
 }
 
-/** Where /retailer/<section> goes: the dashboard, open on that section. */
-export function partnerSectionHref(role: PartnerRole, section: string) {
-  return partnerTabHref(role, parsePartnerTab(role, OTHER_NAMES[role][section] || section));
+export function businessTabHref(tab: BusinessTab): string {
+  return `/business${tab === 'overview' ? '' : '?tab=' + encodeURIComponent(tab)}`;
 }
 
-export function partnerTabHref<R extends PartnerRole>(role: R, tab: PartnerTab<R>): string {
-  return `/${role}${tab === 'overview' ? '' : '?tab=' + encodeURIComponent(tab)}`;
+/** Where /business/<section>, or an older /retailer or /service-partner address, goes. */
+export function businessSectionHref(section: string | undefined, from: 'retailer' | 'service-partner' = 'retailer') {
+  return businessTabHref(parseBusinessTab((section && OTHER_NAMES[from][section]) || section));
 }
 
 // Match the order transition rules enforced by needora_update_order in Supabase.

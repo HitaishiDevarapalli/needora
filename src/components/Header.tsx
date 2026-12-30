@@ -239,13 +239,11 @@ export default function Header({
     window.location.assign('/');
   };
 
-  // Only for an email that owns a shop or service. Ordinary customers see neither.
-  const workspaces = [
-    { href: '/retailer', name: 'Shop', status: session?.retailerStatus, icon: Store },
-    { href: '/service-partner', name: 'Service', status: session?.serviceStatus, icon: Wrench },
-  ]
-    .filter(({ status }) => status && status !== 'none')
-    .map(({ name, status, ...rest }) => ({ ...rest, label: `${name} ${status === 'pending' || status === 'rejected' ? 'application' : 'dashboard'}` }));
+  // Only for an email that owns a business. Ordinary customers don't see it.
+  const halves = [session?.retailerStatus, session?.serviceStatus].filter((status) => status && status !== 'none');
+  const workspaces = halves.length
+    ? [{ href: '/business', label: halves.every((status) => status === 'pending' || status === 'rejected') ? 'Business application' : 'Business dashboard', icon: Store }]
+    : [];
 
   const nav = [
     ['Shops', '/shops'],

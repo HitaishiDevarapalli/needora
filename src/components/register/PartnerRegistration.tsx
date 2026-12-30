@@ -3,7 +3,7 @@
 import { portalOf } from '@/lib/auth/portal';
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Briefcase, Building2, CheckCircle2, Clock, FileText, Hash, Loader2, MapPin, Store, Wrench } from 'lucide-react';
 import MediaUpload from '@/components/MediaUpload';
 import { ApplicationStatusTimeline } from '@/components/PartnerApplicationPopup';
@@ -57,8 +57,10 @@ const readDocument = (saved: string) => {
 
 export default function PartnerRegistration({ kind }: { kind: Kind }) {
   const shop = kind === 'retailer';
-  const path = shop ? '/partner/retailer' : '/partner/service';
-  const dashboard = shop ? '/retailer' : '/service-partner';
+  // Someone who offers both fills in the shop form, plus the one thing it doesn't ask.
+  const both = useSearchParams().get('also') === 'services' && shop;
+  const path = shop ? `/partner/retailer${both ? '?also=services' : ''}` : '/partner/service';
+  const dashboard = '/business';
   const categories = shop ? SHOP_CATEGORIES : SERVICE_CATEGORIES;
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
@@ -75,6 +77,7 @@ export default function PartnerRegistration({ kind }: { kind: Kind }) {
   const [errors, setErrors] = useState<Errors>({});
   const [problem, setProblem] = useState<React.ReactNode>('');
   const [sending, setSending] = useState(false);
+  const [service, setService] = useState('');
 
   const change = (values: Partial<Form>) => {
     setEdited(true);
@@ -252,7 +255,7 @@ export default function PartnerRegistration({ kind }: { kind: Kind }) {
           window.location.assign('/security-check?next=' + encodeURIComponent(path));
           return;
         }
-        if (response.status === 401) return fail(<>Your session has ended. <Link href={`/login?next=${path}`} className="underline">Sign in again</Link>; what you typed is kept in this tab.</>);
+        if (response.status === 401) return fail(<>Your session has ended. <Link href={`/login?next=${encodeURIComponent(path)}`} className="underline">Sign in again</Link>; what you typed is kept in this tab.</>);
         const fields: Errors = {};
         for (const issue of (body?.issues || []) as { path?: string[]; message: string }[]) {
           const name = issue.path?.[0] || '';
@@ -260,6 +263,10 @@ export default function PartnerRegistration({ kind }: { kind: Kind }) {
           if (key) fields[key] ??= issue.message;
         }
         return fail(body?.error || 'The application could not be sent. Please try again.', fields);
+      }
+      // The shop is saved by now. If this part fails it can be turned on later, in the dashboard.
+      if (both && service) {
+        await fetch('/api/business/offer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'services', on: true, category: service }) }).catch(() => null);
       }
       saveAutofillDetails({
         name: form.ownerName, phone: form.phone, email: form.email, address: form.address, locality: form.locality,
@@ -286,7 +293,7 @@ export default function PartnerRegistration({ kind }: { kind: Kind }) {
   const accountErrors: AccountErrors = { name: errors.ownerName, email: errors.email, phone: errors.phone };
 
   return (
-    <RegisterShell step={step} onBack={back} signedIn={!ready || Boolean(userId)} signInHref={`/login?next=${path}`}>
+    <RegisterShell step={step} onBack={back} signedIn={!ready || Boolean(userId)} signInHref={`/login?next=${encodeURIComponent(path)}`}>
       {!ready ? (
         <p role="status" className="flex items-center justify-center gap-2 py-20 text-[15px] text-[#546C68]"><Loader2 className="h-5 w-5 animate-spin" /> Getting your details…</p>
       ) : step === 1 ? (
@@ -336,6 +343,12 @@ export default function PartnerRegistration({ kind }: { kind: Kind }) {
             </fieldset>
           )}
           {form.categories.includes('Other') && <TextField label={shop ? 'What do you sell?' : 'What service do you offer?'} icon={Briefcase} required minLength={2} maxLength={100} placeholder={shop ? 'For example, pet supplies' : 'For example, CCTV repair'} {...bind('otherCategory')} />}
+          {both && (
+            <SelectField label="Main service you offer" icon={Wrench} name="service" required value={service} onChange={(event) => setService(event.target.value)} hint="You can add all your services later.">
+              <option value="" disabled>Select service</option>
+              {SERVICE_CATEGORIES.map((item) => <option key={item.id}>{item.name}</option>)}
+            </SelectField>
+          )}
           <AreaField label={shop ? 'About the shop' : 'About your work'} required minLength={5} maxLength={5000} placeholder={shop ? 'What you sell and what customers come to you for' : 'Your experience and the jobs you take on'} {...bind('description')} />
           {!shop && (
             <>

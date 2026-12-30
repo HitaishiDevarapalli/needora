@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { ChevronRight, ShieldCheck, Store, User, Wrench } from 'lucide-react';
+import { Download } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import InstallButton from '@/components/app/InstallButton';
@@ -16,11 +15,9 @@ const STEPS = [
   { title: 'Computer', steps: ['Open Needora in Chrome or Edge.', 'Click the install icon at the right of the address bar.', 'Click “Install”.'] },
 ];
 
-const DASHBOARDS = [
-  { href: '/profile', icon: User, title: 'Customers', text: 'Orders, bookings, enquiries and saved places' },
-  { href: '/retailer', icon: Store, title: 'Shops', text: 'Orders, products and customer enquiries' },
-  { href: '/service-partner', icon: Wrench, title: 'Service providers', text: 'Bookings, services and working hours' },
-  { href: '/admin', icon: ShieldCheck, title: 'Needora team', text: 'Applications, orders and support' },
+const APPS = [
+  { file: '/apps/needora.apk', icon: '/apps/needora.png', title: 'Needora', text: 'For customers: find shops, book services and track orders' },
+  { file: '/apps/needora-business.apk', icon: '/apps/needora-business.png', title: 'Needora Business', text: 'For shops and services: orders, bookings, products and enquiries' },
 ];
 
 export default function GetAppPage() {
@@ -33,6 +30,20 @@ export default function GetAppPage() {
           <p className="mt-2 max-w-xl text-base text-[#546C68] md:text-lg">Opens from your home screen, full screen, like any other app. It’s free.</p>
         </div>
         <div className="mt-7"><InstallButton stepsHref="#steps" /></div>
+
+        <section className="mt-14" aria-labelledby="apps-title">
+          <h2 id="apps-title" className="text-2xl font-bold tracking-tight">Android apps</h2>
+          <p className="mt-1 text-[#546C68]">For Android 7 or newer. Open the downloaded file and allow the install if your phone asks.</p>
+          <ul className="mt-5 divide-y divide-[#E6EEEB] border-y border-[#E6EEEB]">
+            {APPS.map(({ file, icon, title, text }) => (
+              <li key={file} className="flex flex-wrap items-center gap-4 py-4">
+                <img src={icon} alt="" width={56} height={56} className="h-14 w-14 shrink-0 rounded-2xl border border-[#DAE5E1]" />
+                <span className="min-w-0 flex-1"><span className="block font-semibold">{title}</span><span className="block text-[15px] text-[#546C68]">{text}</span></span>
+                <a href={file} download className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#CFDDD8] px-4 font-semibold hover:border-[#0B7268] hover:text-[#0B7268]"><Download className="h-5 w-5" aria-hidden="true" /> Download</a>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         <section id="steps" className="mt-14 scroll-mt-24" aria-labelledby="steps-title">
           <h2 id="steps-title" className="text-2xl font-bold tracking-tight">How to install</h2>
@@ -48,21 +59,6 @@ export default function GetAppPage() {
           </div>
         </section>
 
-        <section className="mt-14" aria-labelledby="dashboards-title">
-          <h2 id="dashboards-title" className="text-2xl font-bold tracking-tight">One app for everyone</h2>
-          <p className="mt-1 text-[#546C68]">Sign in and open your own dashboard.</p>
-          <ul className="mt-5 divide-y divide-[#E6EEEB] border-y border-[#E6EEEB]">
-            {DASHBOARDS.map(({ href, icon: Icon, title, text }) => (
-              <li key={href}>
-                <Link href={href} prefetch={false} className="flex min-h-[76px] items-center gap-4 py-3 hover:text-[#0B7268]">
-                  <Icon className="h-6 w-6 shrink-0 text-[#0B7268]" strokeWidth={1.6} aria-hidden="true" />
-                  <span className="flex-1"><span className="block font-semibold">{title}</span><span className="block text-[15px] text-[#546C68]">{text}</span></span>
-                  <ChevronRight className="h-5 w-5 text-[#546C68]" aria-hidden="true" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
       </main>
       <Footer />
     </div>

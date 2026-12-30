@@ -5,7 +5,6 @@ import { ArrowLeft, RefreshCw } from 'lucide-react';
 import NeedoraLogo from '@/components/NeedoraLogo';
 
 interface PartnerAccessGateProps {
-  kind: 'retailer' | 'service';
   mode?: 'auth' | 'pending';
   status?: string;
   partnerName?: string;
@@ -20,14 +19,13 @@ const button = 'flex min-h-12 w-full items-center justify-center gap-2 rounded-x
 const main = `${button} bg-[#0B7268] text-white hover:bg-[#095A54]`;
 const second = `${button} border border-[#CFDDD8] bg-white text-[#0C2422] hover:border-[#0B7268]`;
 
-/** What a shop or service provider sees when their dashboard isn't open to them yet. */
-export default function PartnerAccessGate({ kind, mode = 'auth', status = 'pending', partnerName, message, signingOut, onSignOut, onOpenKyc, onRefresh }: PartnerAccessGateProps) {
-  const shop = kind === 'retailer';
+/** What a business sees when their dashboard isn't open to them yet. */
+export default function PartnerAccessGate({ mode = 'auth', status = 'pending', partnerName, message, signingOut, onSignOut, onOpenKyc, onRefresh }: PartnerAccessGateProps) {
   const waiting = mode === 'pending';
   const refused = ['rejected', 'suspended'].includes((status || 'pending').toLowerCase());
-  const title = !waiting ? (shop ? 'Shop dashboard' : 'Service dashboard') : refused ? 'Your application needs changes' : 'We’re checking your application';
+  const title = !waiting ? 'Business dashboard' : refused ? 'Your application needs changes' : 'We’re checking your application';
   const text = message || (!waiting
-    ? `Sign in with your ${shop ? 'shop' : 'service provider'} account, or register your business.`
+    ? 'Sign in with your business account, or register your business.'
     : refused ? 'Update your details and documents, then send them again.' : 'Your dashboard opens as soon as our team approves it.');
 
   return (
@@ -48,8 +46,8 @@ export default function PartnerAccessGate({ kind, mode = 'auth', status = 'pendi
             </>
           ) : (
             <>
-              <Link href={`/login?next=${shop ? '/retailer' : '/service-partner'}`} className={main}>Sign in</Link>
-              <Link href={shop ? '/partner/retailer' : '/partner/service'} className={second}>Register your business</Link>
+              <Link href="/login?next=/business" className={main}>Sign in</Link>
+              <Link href="/sell" className={second}>Register your business</Link>
               {onRefresh && <button type="button" onClick={onRefresh} className={`${button} text-[#0B7268] hover:underline`}><RefreshCw className="h-4 w-4" /> Try again</button>}
             </>
           )}

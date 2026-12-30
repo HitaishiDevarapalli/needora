@@ -141,8 +141,8 @@ export async function POST(req: NextRequest) {
 
       case 'upsert_rate_card': {
         const fee = Number(payload.price_inr);
-        if (!Number.isFinite(fee) || fee < 100 || fee > 5000) {
-          return NextResponse.json({ error: 'Starting inspection fee must be between ₹100 and ₹5,000.' }, { status: 400 });
+        if (!Number.isFinite(fee) || fee < 1 || fee > 100000) {
+          return NextResponse.json({ error: 'Enter a starting price between ₹1 and ₹1,00,000.' }, { status: 400 });
         }
         const record = {
           provider_id: targetProviderId,

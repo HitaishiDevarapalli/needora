@@ -22,8 +22,7 @@ export default function manifest(): MetadataRoute.Manifest {
     shortcuts: [
       { name: 'Find a service', url: '/services' },
       { name: 'My account', url: '/profile' },
-      { name: 'Shop dashboard', url: '/retailer' },
-      { name: 'Service dashboard', url: '/service-partner' },
+      { name: 'Business dashboard', url: '/business' },
     ],
   };
 }

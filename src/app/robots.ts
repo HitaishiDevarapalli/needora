@@ -24,7 +24,7 @@ export default function robots(): MetadataRoute.Robots {
           '/contact',
           '/faq',
         ],
-        disallow: ['/admin/', '/retailer/', '/provider/', '/service-partner/', '/api/', '/auth/', '/checkout', '/enquiries', '/dashboard/', '/profile'],
+        disallow: ['/admin/', '/business', '/retailer/', '/provider/', '/service-partner/', '/api/', '/auth/', '/checkout', '/enquiries', '/dashboard/', '/profile'],
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,

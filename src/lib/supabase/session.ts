@@ -22,6 +22,9 @@ const IDENTITY_CACHE_TTL_MS = 15_000;
 const identityCache = new Map<string, { user: User; expiresAt: number }>();
 const profileCache = new Map<string, { session: UnifiedUserSession; expiresAt: number }>();
 
+/** After a business is added, turned on or off, the next request reads it afresh. */
+export const forgetProfile = (userId: string) => clearServerCaches(undefined, userId);
+
 function clearServerCaches(token?: string, userId?: string) {
   if (token) identityCache.delete(token.slice(-32));
   if (userId) profileCache.delete(userId);

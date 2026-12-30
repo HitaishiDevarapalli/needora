@@ -394,7 +394,7 @@ function Events({ data, loading, admin, run }: SectionProps) {
             {field('endDate', 'Ends', 'datetime-local', false)}
             {field('category', 'Category')}
             <label><span className={LABEL}>Entry fee for each person <span className="font-normal text-[#546C68]">(₹, leave empty if free)</span></span><input type="number" min={0} max={100000} step={1} inputMode="numeric" value={form.price} onChange={(event) => setForm({ ...form, price: event.target.value })} className={INPUT} /></label>
-            <div><MediaUpload label="Picture" onUploaded={({ url }) => setForm((now) => now && { ...now, bannerUrl: url })} onCleared={() => setForm((now) => now && { ...now, bannerUrl: '' })} /></div>
+            <div><MediaUpload label="Picture" shape="photo" onUploaded={({ url }) => setForm((now) => now && { ...now, bannerUrl: url })} onCleared={() => setForm((now) => now && { ...now, bannerUrl: '' })} /></div>
             <label className="sm:col-span-2"><span className={LABEL}>About it</span><textarea required rows={4} maxLength={3000} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} className={INPUT} /></label>
             <div className="flex justify-end gap-2 sm:col-span-2">
               <Button type="submit" value="draft" disabled={Boolean(busy)} busy={busy === 'draft'}>Save as draft</Button>

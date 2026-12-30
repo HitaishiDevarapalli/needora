@@ -281,6 +281,8 @@ export const config = {
     '/provider/:path*',
     '/service-partner',
     '/service-partner/:path*',
+    '/business',
+    '/business/:path*',
     '/merchant',
     '/merchant/:path*',
     '/orders/:path*',

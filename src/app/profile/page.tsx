@@ -74,8 +74,7 @@ export default function CustomerDashboard() {
     >
       {person && (person.shop || person.service) && (
         <div className="mb-6 flex flex-wrap gap-3">
-          {person.shop && <Link href="/retailer" className={accountButtonLight}><Store className="h-5 w-5 text-[#0B7268]" /> Shop dashboard</Link>}
-          {person.service && <Link href="/service-partner" className={accountButtonLight}><Wrench className="h-5 w-5 text-[#0B7268]" /> Service dashboard</Link>}
+          <Link href="/business" className={accountButtonLight}><Store className="h-5 w-5 text-[#0B7268]" /> Business dashboard</Link>
         </div>
       )}
 

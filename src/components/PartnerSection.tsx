@@ -47,10 +47,10 @@ export default function PartnerSection() {
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
               <Link
-                href="/retailer"
+                href="/business"
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-navy-900 text-xs font-semibold"
               >
-                <span>Retailer Dashboard</span>
+                <span>Business dashboard</span>
               </Link>
             </div>
           </div>
@@ -84,10 +84,10 @@ export default function PartnerSection() {
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
               <Link
-                href="/service-partner"
+                href="/business"
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-navy-900 text-xs font-semibold"
               >
-                <span>Service Dashboard</span>
+                <span>Business dashboard</span>
               </Link>
             </div>
           </div>

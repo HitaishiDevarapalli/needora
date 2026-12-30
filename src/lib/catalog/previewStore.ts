@@ -288,7 +288,7 @@ export function createPreviewEnquiry(input: {
     id: randomUUID(),
     enquiryRef: `ENQ-${Math.floor(10000 + Math.random() * 89999)}`,
     date: now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
-    preferredTime: input.preferredTime || 'Immediate Callback (Within 15 mins)',
+    preferredTime: input.preferredTime || 'As soon as possible',
     businessId: input.businessId,
     businessName,
     businessPhone: phone,

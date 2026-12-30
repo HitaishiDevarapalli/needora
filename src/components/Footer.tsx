@@ -11,7 +11,7 @@ const mapUrl = 'https://www.openstreetmap.org/search?query=Nidamanuru%2C%20Vijay
 
 const COLUMNS: Array<{ title: string; links: Array<[string, string]> }> = [
   { title: 'Company', links: [['About Needora', '/about'], ['How it works', '/how-it-works'], ['Get the app', '/get-app'], ['News', '/news'], ['Blog', '/blog'], ['Events', '/events']] },
-  { title: 'For businesses', links: [['Register your business', '/sell'], ['Advertise', '/advertise'], ['Shop dashboard', '/retailer'], ['Service dashboard', '/service-partner']] },
+  { title: 'For businesses', links: [['Register your business', '/sell'], ['Advertise', '/advertise'], ['Business dashboard', '/business']] },
   { title: 'Support', links: [['Help centre', '/help'], ['Questions and answers', '/faq'], ['Contact us', '/contact'], ['My enquiries', '/enquiries'], ['Post a requirement', '/create'], ['Find jobs', '/jobs']] },
   { title: 'Policies', links: [['Privacy', '/privacy'], ['Terms', '/terms'], ['Refunds', '/refund-policy']] },
 ];

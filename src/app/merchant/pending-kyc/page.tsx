@@ -76,7 +76,7 @@ export default function PendingKycPage() {
           const isApproved = row.status === 'approved' || row.status === 'active';
           const isRejected = row.status === 'rejected' || row.status === 'requires_reupload';
           const editHref = row.kind === 'retailer' ? '/partner/retailer' : '/partner/service';
-          const dashHref = row.kind === 'retailer' ? '/retailer' : '/service-partner';
+          const dashHref = '/business';
 
           return (
             <div

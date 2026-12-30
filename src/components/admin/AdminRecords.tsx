@@ -233,7 +233,7 @@ export default function AdminRecords({ resource, type = 'product', data, ask, sa
                 {text('headline', 'Headline', { wide: true })}{text('subtext', 'Text under it', { optional: true, wide: true })}
                 {text('cta_label', 'Button text', { optional: true })}{text('cta_href', 'Button opens', { optional: true, hint: 'A page on Needora, such as /products.' })}
                 <div className="space-y-3 sm:col-span-2">
-                  <MediaUpload label="Picture" onUploaded={({ url: image }) => set({ image_url: image })} />
+                  <MediaUpload label="Picture" shape="banner" onUploaded={({ url: image }) => set({ image_url: image })} />
                   {form.image_url && <img src={form.image_url} alt="The banner’s picture" className="h-36 w-full rounded-lg object-cover" />}
                 </div>
               </>

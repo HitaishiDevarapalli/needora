@@ -2,6 +2,8 @@
 
 import { useId, useState } from 'react';
 import { uploadMedia, type UploadPurpose } from '@/lib/uploadMedia';
+import PictureFit, { checkPicture, type UnfitPicture } from '@/components/PictureFit';
+import { shapeHint, type PictureShape } from '@/lib/pictureShapes';
 import { CheckCircle2, FileText, ImageIcon, Loader2, ShieldCheck, UploadCloud, XCircle } from 'lucide-react';
 
 interface MediaUploadProps {
@@ -9,6 +11,8 @@ interface MediaUploadProps {
   onUploaded: (value: { url: string; storageKey: string }) => void;
   onCleared?: () => void;
   label?: string;
+  /** The frame this picture is shown in. Documents have none. */
+  shape?: PictureShape;
 }
 
 export default function MediaUpload({
@@ -16,12 +20,14 @@ export default function MediaUpload({
   onUploaded,
   onCleared,
   label,
+  shape = 'square',
 }: MediaUploadProps) {
   const inputId = useId();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
   const [fileName, setFileName] = useState('');
+  const [unfit, setUnfit] = useState<UnfitPicture | null>(null);
 
   const upload = async (file: File) => {
     setBusy(true);
@@ -31,11 +37,21 @@ export default function MediaUpload({
     try {
       onUploaded(await uploadMedia(file, purpose));
       setSuccess(true);
+      setUnfit(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to upload file.');
     } finally {
       setBusy(false);
     }
+  };
+
+  const choose = async (file: File) => {
+    setError('');
+    setSuccess(false);
+    setUnfit(null);
+    const wrong = purpose === 'kyc' ? null : await checkPicture(file, shape);
+    if (wrong) setUnfit(wrong);
+    else void upload(file);
   };
 
   const title = label || (purpose === 'kyc' ? 'Private verification document' : 'Upload image');
@@ -60,7 +76,7 @@ export default function MediaUpload({
         className={`flex items-center justify-between gap-3 rounded-xl border border-dashed px-3.5 py-2.5 text-xs transition cursor-pointer focus-within:ring-2 focus-within:ring-[#0B7268]/40 ${
           busy
             ? 'border-[#062B2A]/40 bg-[#F5F8F6] opacity-80'
-            : error
+            : error || unfit
               ? 'border-[#DC2626] bg-[#FEF2F2]'
               : success
                 ? 'border-[#0B7268] bg-[#E3F1EC]'
@@ -74,7 +90,7 @@ export default function MediaUpload({
           accept={accept}
           onChange={(event) => {
             const file = event.target.files?.[0];
-            if (file) void upload(file);
+            if (file) void choose(file);
             event.currentTarget.value = '';
           }}
           className="sr-only"
@@ -102,7 +118,7 @@ export default function MediaUpload({
                   : 'Choose file to upload'}
             </div>
             <div className="text-[11px] text-[#546C68]">
-              {purpose === 'kyc' ? 'PDF, JPG, PNG, WebP · up to 10 MB' : 'JPG, PNG, WebP · up to 10 MB'}
+              {purpose === 'kyc' ? 'PDF, JPG, PNG, WebP · up to 10 MB' : shapeHint(shape)}
             </div>
           </div>
         </div>
@@ -111,6 +127,8 @@ export default function MediaUpload({
           {success ? 'Replace' : 'Browse'}
         </span>
       </label>
+
+      {unfit && <PictureFit item={unfit} shape={shape} busy={busy} onFitted={(file) => void upload(file)} onCancel={() => { setUnfit(null); document.getElementById(inputId)?.click(); }} />}
 
       {success && (
         <div role="status" className="flex items-center justify-between gap-2 text-[11px] font-medium text-[#062B2A]">

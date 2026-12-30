@@ -1,4 +1,5 @@
 import { loadGold } from '@/lib/supabase/goldBadge';
+import { sameBusiness } from '@/lib/businessOffers';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
@@ -10,10 +11,34 @@ import { directoryUnavailable, previewCatalogAllowed } from '@/lib/catalog/previ
 
 export const dynamic = 'force-dynamic';
 
+type Database = NonNullable<ReturnType<typeof getSupabaseServiceClient>>;
+const mapService = (row: Record<string, any>) => ({ id: row.id, slug: row.slug, name: row.service_name, price: Number(row.price_inr) || null, image: publicAssetUrl('product-images', row.image_paths?.[0]) });
+
+/** The services of a shop that also offers them under the same name. */
+async function servicesOf(database: Database, ownerId: string, shopName: string) {
+  const provider = await database.from('service_provider_profiles').select('id, provider_name, working_hours').eq('customer_id', ownerId)
+    .eq('is_active', true).eq('approval_status', 'active').maybeSingle();
+  if (!provider.data || !sameBusiness(shopName, provider.data.provider_name)) return null;
+  const rows = await database.from('services').select('*').eq('provider_id', provider.data.id).eq('is_active', true)
+    .in('moderation_status', ['approved', 'published']).order('created_at', { ascending: false });
+  return { providerId: provider.data.id as string, workingHours: provider.data.working_hours as string | null, services: (rows.data || []).map(mapService) };
+}
+
+/** The shop page a service provider shares, when both halves are one business. */
+async function shopOf(database: Database, providerId: string) {
+  const provider = await database.from('service_provider_profiles').select('customer_id, provider_name').eq('id', providerId).maybeSingle();
+  if (!provider.data) return null;
+  const shop = await database.from('retailer_profiles').select('id, business_name').eq('customer_id', provider.data.customer_id)
+    .eq('is_active', true).eq('kyc_status', 'approved').maybeSingle();
+  return shop.data && sameBusiness(shop.data.business_name, provider.data.provider_name) ? (shop.data.id as string) : null;
+}
+
 /** A service provider has the same kind of page as a shop, with services in place of products. */
-async function serviceBusiness(database: NonNullable<ReturnType<typeof getSupabaseServiceClient>>, column: 'id' | 'slug', value: string) {
+async function serviceBusiness(request: Request, database: Database, column: 'id' | 'slug', value: string): Promise<Response> {
   const provider = await loadPublicListing('provider', value);
   if (!provider || provider[column] !== value) return NextResponse.json({ error: 'Business not found.' }, { status: 404 });
+  const shopId = await shopOf(database, provider.id);
+  if (shopId) return GET(request, { params: Promise.resolve({ id: shopId }) });
   const services = await database.from('services').select('*').eq('provider_id', provider.id).eq('is_active', true)
     .in('moderation_status', ['approved', 'published']).order('created_at', { ascending: false });
   if (services.error) return NextResponse.json({ error: 'Unable to load business records.' }, { status: 503 });
@@ -23,12 +48,12 @@ async function serviceBusiness(database: NonNullable<ReturnType<typeof getSupaba
     workingHours: provider.working_hours, areas: provider.service_localities || [], businessHours: null, temporarilyClosed: false,
     branches: [{ id: provider.id, address: '', city: provider.city, phone: provider.contact_phone, hours: [] }],
     products: [],
-    services: services.data.map(row => ({ id: row.id, slug: row.slug, name: row.service_name, price: Number(row.price_inr) || null, image: publicAssetUrl('product-images', row.image_paths?.[0]) })),
+    services: services.data.map(mapService),
     offers: [], reviews: [], posts: [],
   } });
 }
 
-export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }): Promise<Response> {
   const { id } = await params;
   const isUuid = z.string().uuid().safeParse(id).success;
   const isSlug = !isUuid && id.length <= 180 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id);
@@ -82,9 +107,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     .eq('kyc_status', 'approved')
     .maybeSingle();
   if (profile.error) return NextResponse.json({ error: 'Unable to load business.' }, { status: 503 });
-  if (!profile.data) return serviceBusiness(database, isUuid ? 'id' : 'slug', id);
+  if (!profile.data) return serviceBusiness(_request, database, isUuid ? 'id' : 'slug', id);
   const businessId = profile.data.id;
-  const [products, branches, categories, followers] = await Promise.all([
+  const [also, products, branches, categories, followers] = await Promise.all([
+    servicesOf(database, profile.data.customer_id, profile.data.business_name),
     database.from('products').select('*').eq('retailer_id', businessId).eq('is_active', true).in('moderation_status', ['approved', 'published']),
     database.from('retailer_branches').select('*').eq('retailer_id', businessId).eq('is_active', true),
     database.from('categories').select('id, name, slug').eq('name', profile.data.primary_category).maybeSingle(),
@@ -101,7 +127,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       pincode: row.pincode, latitude: row.latitude, longitude: row.longitude, hours: [] },
       ...branches.data.map(branch => ({ id: branch.id, name: branch.branch_name, address: branch.address_line,
         city: branch.city, phone: branch.contact_phone, latitude: branch.latitude, longitude: branch.longitude, hours: [] }))],
-    products: products.data.map(mapProduct), services: [], offers: [], reviews: [], posts: [],
+    products: products.data.map(mapProduct), services: also?.services || [], providerId: also?.providerId, workingHours: also?.workingHours, offers: [], reviews: [], posts: [],
   } });
 }
 

@@ -205,7 +205,7 @@ export async function POST(request: Request) {
     }
 
     const activeRole =
-      board === 'admin' ? 'admin' : board === 'retailer' && hasRetailer ? 'retailer_partner' : board === 'service' && hasService ? 'service_partner' : 'customer';
+      board === 'admin' ? 'admin' : board === 'customer' ? 'customer' : hasRetailer ? 'retailer_partner' : hasService ? 'service_partner' : 'customer';
 
     // Map cleanly to user_roles DB CHECK constraint:
     // ('customer', 'retailer_partner', 'service_provider', 'admin', 'super_admin')
@@ -214,12 +214,10 @@ export async function POST(request: Request) {
         ? payload.roles.includes('super_admin')
           ? 'super_admin'
           : 'admin'
-        : board === 'retailer'
+        : board === 'retailer' || board === 'service'
           ? payload.retailerStatus === 'approved'
             ? 'retailer_partner'
-            : 'customer'
-          : board === 'service'
-            ? payload.serviceStatus === 'approved'
+            : payload.serviceStatus === 'approved'
               ? 'service_provider'
               : 'customer'
             : 'customer';
@@ -237,7 +235,7 @@ export async function POST(request: Request) {
     );
 
     const redirectTo =
-      board === 'retailer' && !hasRetailer ? '/partner/retailer' : board === 'service' && !hasService ? '/partner/service' : portalHome(board);
+      (board === 'retailer' || board === 'service') && !hasRetailer && !hasService ? '/sell' : portalHome(board);
 
     await saveSupabaseSession(session, typeof body.rememberMe === 'boolean' ? body.rememberMe : undefined, board);
     if (board === 'admin' && !isAdminMfaVerified(user, session.access_token)) {
