@@ -8,6 +8,7 @@ import {
 import OwnerEnquiries from '@/components/OwnerEnquiries';
 import OwnerJobs from '@/components/jobs/OwnerJobs';
 import NeedoraLoader from '@/components/NeedoraLoader';
+import OwnerProfile from '@/components/OwnerProfile';
 import OwnerReels from '@/components/OwnerReels';
 import PartnerAccessGate from '@/components/PartnerAccessGate';
 import PartnerShell, { type PartnerSection } from '@/components/app/PartnerShell';
@@ -112,7 +113,6 @@ export default function BusinessDashboard() {
   const shopStats = shopData?.stats || {};
   const serviceStats = serviceData?.stats || {};
   const enquiries = (sells ? shopStats.customerEnquiries || 0 : 0) + (serves ? serviceStats.serviceEnquiries || 0 : 0);
-  const known = (state: string) => state !== 'none';
   const sections = ([
     { id: 'overview', label: 'Dashboard', short: 'Home', icon: LayoutDashboard },
     sells && { id: 'orders', label: 'Orders', short: 'Orders', icon: ShoppingBag, count: shopStats.ordersCount || 0 },
@@ -126,15 +126,15 @@ export default function BusinessDashboard() {
     serves && { id: 'availability', label: 'Working hours', icon: Clock },
     serves && { id: 'reviews', label: 'Reviews', icon: Star },
     sells && { id: 'shop-profile', label: 'Shop details and hours', icon: Store },
-    sells && { id: 'shop-location', label: 'Shop location', icon: MapPin },
+    serves && { id: 'profile', label: 'Service details', icon: UserCog },
+    open && (sells || serves) && { id: 'shop-location', label: 'Location', icon: MapPin },
     sells && { id: 'storefront-builder', label: 'Storefront page', icon: Sparkles },
-    known(products.state) && { id: 'kyc', label: known(services.state) ? 'Shop documents' : 'Documents and agreement', icon: ShieldCheck },
-    known(services.state) && { id: 'profile', label: known(products.state) ? 'Service details' : 'Profile and documents', icon: UserCog },
+    { id: 'kyc', label: 'Documents', icon: ShieldCheck },
     serves && { id: 'agreements', label: 'Agreements', icon: FileSignature },
     open && { id: 'reels', label: 'Reels', icon: Clapperboard },
   ] as (PartnerSection<BusinessTab> | false)[]).filter((section): section is PartnerSection<BusinessTab> => Boolean(section));
   // An old link can name a section this business doesn't have.
-  const current = sections.some((section) => section.id === tab) ? tab : 'overview';
+  const current = sections.some((section) => section.id === tab) ? tab : tab === 'profile' ? 'kyc' : 'overview';
 
   const name = (sells || !serves ? products.name || services.name : services.name) || 'Your business';
   const apart = sells && serves && !sameBusiness(products.name, services.name);
@@ -170,7 +170,7 @@ export default function BusinessDashboard() {
             <strong>{offers[kind].state === 'waiting' ? `We’re checking your ${kind}.` : `Your ${kind} need a change.`}</strong>{' '}
             <span className="text-[#546C68]">{offers[kind].note || 'You can add them as soon as our team approves.'}</span>
           </p>
-          <button type="button" onClick={() => setTab(kind === 'products' ? 'kyc' : 'profile')} className="min-h-11 rounded-xl border border-[#CFDDD8] bg-white px-4 font-semibold hover:border-[#0B7268]">See details</button>
+          <button type="button" onClick={() => setTab('kyc')} className="min-h-11 rounded-xl border border-[#CFDDD8] bg-white px-4 font-semibold hover:border-[#0B7268]">See details</button>
         </div>
       ))}
 
@@ -178,12 +178,22 @@ export default function BusinessDashboard() {
       {current === 'overview' && !sells && !serves && <p className="text-[#546C68]">Both parts of your business are off. Open “What I offer” to turn one on.</p>}
       {current === 'offer' && <OfferSettings offers={offers} onChanged={(message) => { setToast(message); void load(); }} />}
       {current === 'enquiries' && both(shopData?.shop && <OwnerEnquiries merchantId={shopData.shop.id} />, serviceData?.profile && <OwnerEnquiries merchantId={serviceData.profile.id} />)}
+      {current === 'shop-location' && (apart
+        ? both(<OwnerProfile kind="retailer" part="location" />, <OwnerProfile kind="provider" part="location" />)
+        : <OwnerProfile kind={sells ? 'retailer' : 'provider'} part="location" shared={sells && serves} />)}
+      {current === 'kyc' && (
+        <div className="space-y-10">
+          {/* A half still being checked can be corrected here in full. */}
+          {products.state !== 'none' && <OwnerProfile kind="retailer" part={sells ? 'documents' : 'all'} heading={services.state === 'none' ? undefined : 'Products'} />}
+          {services.state !== 'none' && <OwnerProfile kind="provider" part={serves ? 'documents' : 'all'} heading={products.state === 'none' ? undefined : 'Services'} />}
+        </div>
+      )}
       {current === 'jobs' && both(<OwnerJobs portal="retailer" />, <OwnerJobs portal="service" />)}
 
       {current === 'reels' && <OwnerReels sells={sells} serves={serves} />}
 
-      {shopData?.shop && (sells || current === 'kyc') && <ShopSections tab={current} setTab={setTab} data={shopData} reload={load} showToast={setToast} />}
-      {serviceData?.profile && (serves || current === 'profile') && <ServiceSections tab={current} data={serviceData} reload={load} showToast={setToast} />}
+      {shopData?.shop && sells && <ShopSections tab={current} setTab={setTab} data={shopData} reload={load} showToast={setToast} />}
+      {serviceData?.profile && serves && <ServiceSections tab={current} data={serviceData} reload={load} showToast={setToast} />}
     </PartnerShell>
   );
 }

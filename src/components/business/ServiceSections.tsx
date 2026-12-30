@@ -22,7 +22,7 @@ export default function ServiceSections({ tab, data, reload, showToast }: Omit<S
 
   return (
     <>
-        {tab === 'profile' && <OwnerProfile kind="provider"/>}
+        {tab === 'profile' && <OwnerProfile kind="provider" part="details" />}
 
         {tab === 'agreements' && (
           <div className="overflow-x-auto rounded-2xl border border-[#DAE5E1] bg-white p-5 sm:p-6 space-y-3 text-[15px]">

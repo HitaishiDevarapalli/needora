@@ -6,7 +6,6 @@ import OwnerProfile from '@/components/OwnerProfile';
 import OwnerCatalog from '@/components/OwnerCatalog';
 import OfflineCustomerRecords from '@/components/OfflineCustomerRecords';
 import type { BusinessTab } from '@/lib/partner-navigation';
-import GoogleMapsView from '@/components/maps/GoogleMapsView';
 import MediaUpload from '@/components/MediaUpload';
 import AiStorefrontThreeSteps from '@/components/AiStorefrontThreeSteps';
 import { STOREFRONT_THEME, type PublishedAiStorefront } from '@/lib/storefrontTemplates';
@@ -42,7 +41,6 @@ export default function ShopSections({ tab, setTab, data, reload, showToast }: S
     websiteUrl: '',
     templateId: STOREFRONT_THEME.id,
   });
-  const [locForm, setLocForm] = useState({ address: '', locality: '', city: 'Nidamanuru', latitude: 16.4326, longitude: 80.6542 });
   const [businessHours, setBusinessHours] = useState<BusinessHours>(DEFAULT_BUSINESS_HOURS);
   const [temporarilyClosed, setTemporarilyClosed] = useState(false);
 
@@ -63,15 +61,6 @@ export default function ShopSections({ tab, setTab, data, reload, showToast }: S
       .then((published) => {
         if (!live) return;
         fill((published?.storefronts as PublishedAiStorefront[] | undefined)?.find((row) => row.retailerId === shop.id));
-        if (shop.branch) {
-          setLocForm({
-            address: shop.branch.address || '',
-            locality: shop.branch.locality || '',
-            city: shop.branch.city || 'Nidamanuru',
-            latitude: shop.branch.latitude ?? 16.4326,
-            longitude: shop.branch.longitude ?? 80.6542,
-          });
-        }
         if (shop.businessHours && typeof shop.businessHours === 'object') setBusinessHours({ ...DEFAULT_BUSINESS_HOURS, ...shop.businessHours });
         setTemporarilyClosed(Boolean(shop.temporarilyClosed));
       });
@@ -320,36 +309,12 @@ export default function ShopSections({ tab, setTab, data, reload, showToast }: S
           </div>
         )}
 
-        {tab === 'shop-location' && (
-          <div className="overflow-x-auto rounded-2xl border border-[#DAE5E1] bg-white p-5 sm:p-6 space-y-4 text-[15px]">
-            <h2 className="text-lg font-bold">Shop OpenStreetMap Location</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <input type="text" placeholder="Address" value={locForm.address} onChange={(e) => setLocForm({ ...locForm, address: e.target.value })} className="sm:col-span-2 px-3 py-2.5 rounded-xl border border-[#062B2A]/20 bg-white text-[#2C4643]" />
-              <input type="text" placeholder="City" value={locForm.city} onChange={(e) => setLocForm({ ...locForm, city: e.target.value })} className="px-3 py-2.5 rounded-xl border border-[#062B2A]/20 bg-white text-[#2C4643]" />
-            </div>
-            <GoogleMapsView
-              mode="picker"
-              heightClass="h-72"
-              selectedLocation={locForm}
-              onLocationChange={(loc) => setLocForm((prev) => ({ ...prev, ...loc }))}
-              onConfirmSave={(loc) => {
-                const updated = { ...locForm, ...loc };
-                setLocForm(updated);
-                return runAction('update_shop_location', data?.shop?.id, updated);
-              }}
-            />
-            <button type="button" onClick={() => runAction('update_shop_location', data?.shop?.id, locForm)} className="nd-3d-gold-btn px-5 py-2.5 rounded-xl font-bold cursor-pointer">
-              Save Coordinates to Storefront Map
-            </button>
-          </div>
-        )}
+        {tab === 'shop-profile' && <OwnerProfile kind="retailer" part="contact" />}
 
         {tab === 'offline-customers' && <OfflineCustomerRecords />}
 
         {tab === 'products' && <OwnerCatalog kind="product"/>}
 
-
-        {tab === 'kyc' && <OwnerProfile kind="retailer"/>}
     </>
   );
 }
