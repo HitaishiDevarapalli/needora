@@ -86,7 +86,7 @@ export async function GET(request: Request) {
     });
   }
   if(new URL(request.url).searchParams.get('preview')==='1'){
-    const select='id,product_id,retailer_id,provider_id,caption,video_storage_path,thumbnail_storage_path,created_at,retailer:retailer_profiles(business_name,is_active,kyc_status),provider:service_provider_profiles(provider_name,is_active,approval_status)';
+    const select='id,product_id,retailer_id,provider_id,caption,video_storage_path,thumbnail_storage_path,created_at,retailer:retailer_profiles(business_name,primary_category,is_active,kyc_status),provider:service_provider_profiles(provider_name,primary_category,is_active,approval_status)';
     const reelQuery=()=>database.from('product_reels').select(select).eq('is_active',true).in('moderation_status',['approved','published']).order('created_at',{ascending:false}).limit(20);
     const [products,shops,services]=await Promise.all([
       reelQuery().not('product_id','is',null).not('retailer_id','is',null),
@@ -95,11 +95,11 @@ export async function GET(request: Request) {
     ]);
     if(products.error||shops.error||services.error)return NextResponse.json({error:'Unable to load reels.'},{status:503});
     const visible=(result:{data:unknown[]|null})=>(result.data||[]).filter(isVisibleReelPreview);
-    const rows=[...visible(products).slice(0,4),...visible(shops).slice(0,4),...visible(services).slice(0,4)]
+    const rows=[...visible(products).slice(0,8),...visible(shops).slice(0,8),...visible(services).slice(0,8)]
       .sort((a,b)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime());
     return NextResponse.json({data:rows.map((row:Record<string,any>)=>({
       id:row.id,title:row.caption.split('\n')[0],merchantName:row.retailer?.business_name||row.provider?.provider_name,
-      merchantId:row.retailer_id||row.provider_id,productId:row.product_id||null,reelType:row.provider?'service':row.product_id?'product':'shop',
+      merchantId:row.retailer_id||row.provider_id,category:row.retailer?.primary_category||row.provider?.primary_category||'',productId:row.product_id||null,reelType:row.provider?'service':row.product_id?'product':'shop',
       videoUrl:publicAssetUrl('reels-videos',row.video_storage_path),thumbnailUrl:publicAssetUrl('product-images',row.thumbnail_storage_path),
     }))});
   }

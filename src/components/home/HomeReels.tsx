@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import NeedoraReelCarousel from '../NeedoraReelCarousel';
+import { rankReels, readTaste } from '@/lib/reelTaste';
 import { useOnScreen, useReducedMotion } from './hooks';
 import type { EnquiryTarget } from './EnquiryDialog';
 import ReelStage, { type Reel } from './ReelStage';
@@ -18,7 +19,7 @@ export default function HomeReels({ onEnquire }: { onEnquire: (t: EnquiryTarget)
     let live = true;
     fetch('/api/videos?preview=1', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : { data: [] }))
-      .then((body) => live && setReels(body.previewMode ? [] : body.data || []))
+      .then((body) => live && setReels(body.previewMode ? [] : rankReels(body.data || [], readTaste())))
       .catch(() => live && setReels([]));
     return () => {
       live = false;

@@ -15,12 +15,10 @@ import NearbyBusinesses from './home/NearbyBusinesses';
 import TrendingProducts from './home/TrendingProducts';
 import HomeReels from './home/HomeReels';
 import PopularServices from './home/PopularServices';
-import NeedoraRing from './home/NeedoraRing';
+import PinWindow from './home/PinWindow';
 import NeedoraGlobe from './home/NeedoraGlobe';
 import HowItWorks from './home/HowItWorks';
-import InstallButton from './app/InstallButton';
 import HomeQuestions from './home/HomeQuestions';
-import MerchantInvite from './home/MerchantInvite';
 import BusinessCard, { type Business } from './home/BusinessCard';
 import EnquiryDialog, { type EnquiryTarget } from './home/EnquiryDialog';
 import { distanceKm, readCoords, useCity, type Coords } from './home/hooks';
@@ -114,7 +112,7 @@ export default function PremiumHome() {
         )}
         {enabled('explore_categories') && <CategoryStreet />}
         <PopularServices />
-        <NeedoraRing />
+        <PinWindow />
         {enabled('trending_businesses') && (
           <>
             <NearbyBusinesses kind="shop" items={businesses} city={city} coords={coords} loading={loading} error={error} onRetry={() => void refresh()} onEnquire={enquire} />
@@ -140,15 +138,7 @@ export default function PremiumHome() {
         <PublishedAiStorefronts />
         <NeedoraGlobe />
         <HowItWorks />
-        <section className={`${styles.inner} ${styles.app}`} aria-labelledby="app-title">
-          <div>
-            <h2 id="app-title">Get the Needora app</h2>
-            <p>Free. Download the Android file (APK), or add Needora to an iPhone or computer.</p>
-          </div>
-          <InstallButton />
-        </section>
         <HomeQuestions />
-        {enabled('become_partner') && <MerchantInvite />}
       </main>
       <Footer liquid />
       {enquiry && <EnquiryDialog target={enquiry} city={city} onClose={() => setEnquiry(null)} />}

@@ -14,7 +14,6 @@ const SECTIONS: [string, string, string][] = [
   ['featured_products', 'Products', 'Newest products in stock'],
   ['local_reels', 'Reels', 'Short videos from shops and service partners'],
   ['trending_offers', 'Offers', 'Offers that are running now'],
-  ['become_partner', 'Join as a partner', 'Invitation for shops and service partners'],
 ];
 
 export default function HomePageEditor({ ask, say }: { ask: Ask; say: Say }) {

@@ -16,7 +16,7 @@ export default function NeedoraGlobe() {
     if (!target) return;
     let gone = false;
     let end: (() => void) | null = null;
-    const watcher = new IntersectionObserver(async ([entry]) => {
+    const watcher = new IntersectionObserver(async (entries) => { const entry = entries[entries.length - 1];
       if (!entry.isIntersecting) return;
       watcher.disconnect();
       try {

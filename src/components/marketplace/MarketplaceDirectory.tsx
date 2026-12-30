@@ -18,6 +18,7 @@ import {
   Clock,
   Sparkles,
 } from 'lucide-react';
+import { noteTaste, topicsIn } from '@/lib/reelTaste';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import GoogleMapsView, { type MapMarkerItem } from '@/components/maps/GoogleMapsView';
@@ -107,6 +108,14 @@ export default function MarketplaceDirectory({
       controller.abort();
     };
   }, [query, active]);
+
+  // Looking for salons here brings more salon reels too.
+  useEffect(() => {
+    const looking = query || category;
+    if (looking.trim().length < 2) return;
+    const timer = setTimeout(() => noteTaste(topicsIn(looking), 3), 1500);
+    return () => clearTimeout(timer);
+  }, [query, category]);
 
   useEffect(() => {
     if (viewMode === 'list') return;

@@ -1,11 +1,12 @@
 'use client';
 
 import { reelPath, signInPath } from '@/lib/urls';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Bookmark, ChevronDown, ChevronUp, Heart, MessageCircle, Play, Send, Volume2, VolumeX, X } from 'lucide-react';
 import BookingModal from '@/components/BookingModal';
 import { getClientAuthSession } from '@/lib/auth/clientSessionCache';
+import { noteTaste, topicsOf } from '@/lib/reelTaste';
 import { addVideoComment, getCurrentUser, noteSaved, toggleVideoLike, type StoredVideo } from '@/lib/storage';
 import { isClip } from './reels';
 import styles from './ReelViewer.module.css';
@@ -30,7 +31,10 @@ export default function ReelViewer({ reels: given, startId, onClose }: { reels: 
   const bar = useRef<HTMLElement>(null);
   const lastTap = useRef(-1000);
   const singleTap = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const reel = reels[index];
+  // After the last reel comes the first again. Each lap is added just before it is needed.
+  const [laps, setLaps] = useState(given.length > 1 ? 2 : 1);
+  const slides = useMemo(() => Array.from({ length: laps }, () => reels).flat(), [laps, reels]);
+  const reel = slides[index];
 
   useEffect(() => {
     setSaved(getCurrentUser()?.savedReels || []);
@@ -55,9 +59,14 @@ export default function ReelViewer({ reels: given, startId, onClose }: { reels: 
     setComments(false);
     const url = new URL(window.location.href);
     if (/^\/(reels|videos)$/.test(url.pathname)) {
-      url.searchParams.set('reel', reels[index].id);
+      url.searchParams.set('reel', slides[index].id);
       window.history.replaceState(window.history.state, '', url);
     }
+    if (reels.length > 1 && index >= slides.length - 2) setLaps((now) => now + 1);
+    // Watching for a few seconds says more than scrolling past.
+    const topics = topicsOf(slides[index]);
+    const timers = [3000, 9000].map((wait) => setTimeout(() => { if (!document.hidden) noteTaste(topics, 1); }, wait));
+    return () => timers.forEach(clearTimeout);
     // Only a new reel changes the address, not a new like on it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index]);
@@ -66,13 +75,13 @@ export default function ReelViewer({ reels: given, startId, onClose }: { reels: 
     const keys = (event: KeyboardEvent) => {
       if ((event.target as HTMLElement).closest('input, textarea, select') || enquiry) return;
       if (event.key === 'Escape') { if (comments) setComments(false); else onClose(); }
-      else if (event.key === 'ArrowDown') { event.preventDefault(); go(Math.min(index + 1, reels.length - 1)); }
+      else if (event.key === 'ArrowDown') { event.preventDefault(); go(Math.min(index + 1, slides.length - 1)); }
       else if (event.key === 'ArrowUp') { event.preventDefault(); go(Math.max(index - 1, 0)); }
       else if (event.key === 'm') setMuted((now) => !now);
     };
     window.addEventListener('keydown', keys);
     return () => window.removeEventListener('keydown', keys);
-  }, [comments, enquiry, go, index, onClose, reels.length]);
+  }, [comments, enquiry, go, index, onClose, slides.length]);
 
   useEffect(() => {
     if (!message) return;
@@ -89,6 +98,7 @@ export default function ReelViewer({ reels: given, startId, onClose }: { reels: 
     try {
       const liked = await toggleVideoLike(row.id, userId);
       const mine = userId || 'me';
+      if (liked) noteTaste(topicsOf(row), 3);
       setReels((all) => all.map((item) => (item.id === row.id ? { ...item, likes: liked ? [...new Set([...item.likes, mine])] : item.likes.filter((id) => id !== mine) } : item)));
     } catch (error) {
       failed(error, 'Your like could not be saved.');
@@ -100,6 +110,7 @@ export default function ReelViewer({ reels: given, startId, onClose }: { reels: 
     if (response?.status === 401) return setMessage({ text: 'Sign in to save reels.', signIn: true });
     if (!response?.ok) return setMessage({ text: 'This reel could not be saved.' });
     noteSaved('savedReels', row.id, next);
+    if (next) noteTaste(topicsOf(row), 3);
     setSaved((all) => (next ? [...all, row.id] : all.filter((id) => id !== row.id)));
     setMessage({ text: next ? 'Saved to your account' : 'Removed from saved' });
   };
@@ -153,14 +164,14 @@ export default function ReelViewer({ reels: given, startId, onClose }: { reels: 
         onScroll={(event) => {
           const box = event.currentTarget;
           const at = Math.round(box.scrollTop / box.clientHeight);
-          if (at !== index && reels[at]) setIndex(at);
+          if (at !== index && slides[at]) setIndex(at);
         }}
       >
-        {reels.map((row, at) => {
+        {slides.map((row, at) => {
           const active = at === index;
           const mine = row.likes.includes(userId || 'me');
           return (
-            <section key={row.id} className={styles.slide} aria-label={row.title} inert={!active}>
+            <section key={at} className={styles.slide} aria-label={row.title} inert={!active}>
               <div className={styles.frame}>
                 {/* Only the reel on screen is downloaded; its neighbours show their cover. */}
                 {isClip(row.videoUrl) && active
@@ -175,7 +186,7 @@ export default function ReelViewer({ reels: given, startId, onClose }: { reels: 
                   </button>
                   <div className={styles.links}>
                     <Link href={`/shops/${row.merchantId}`}>{row.reelType === 'service' ? 'View services' : 'View shop'}</Link>
-                    <button type="button" onClick={() => setEnquiry(row)}>Send enquiry</button>
+                    <button type="button" onClick={() => { noteTaste(topicsOf(row), 4); setEnquiry(row); }}>Send enquiry</button>
                   </div>
                 </div>
                 {active && isClip(row.videoUrl) && <div className={styles.progress} aria-hidden="true"><i ref={bar} style={{ transform: 'scaleX(0)' }} /></div>}
@@ -194,7 +205,7 @@ export default function ReelViewer({ reels: given, startId, onClose }: { reels: 
       {!comments && (
         <div className={styles.steps}>
           <button type="button" aria-label="Previous reel" disabled={index === 0} onClick={() => go(index - 1)}><ChevronUp /></button>
-          <button type="button" aria-label="Next reel" disabled={index === reels.length - 1} onClick={() => go(index + 1)}><ChevronDown /></button>
+          <button type="button" aria-label="Next reel" disabled={index === slides.length - 1} onClick={() => go(index + 1)}><ChevronDown /></button>
         </div>
       )}
       {comments && (

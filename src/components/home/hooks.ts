@@ -25,7 +25,9 @@ export function useOnScreen<T extends Element>(rootMargin = '0px') {
   useEffect(() => {
     if (!ref.current) return;
     const observer = new IntersectionObserver(
-      ([entry]) => {
+      (entries) => {
+        // After a quick scroll several arrive together, and only the last one is still true.
+        const entry = entries[entries.length - 1];
         setVisible(entry.isIntersecting);
         if (entry.isIntersecting) setSeen(true);
       },

@@ -215,7 +215,7 @@ export default function LiquidCursor() {
       end = still.matches || !near || !canvas.current ? null : startLiquid(canvas.current);
     };
     // Nothing is set up until the green area is close to being seen.
-    const watcher = new IntersectionObserver(([entry]) => {
+    const watcher = new IntersectionObserver((entries) => { const entry = entries[entries.length - 1];
       if (!entry.isIntersecting) return;
       near = true;
       watcher.disconnect();

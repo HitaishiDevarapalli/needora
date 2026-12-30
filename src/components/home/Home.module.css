@@ -3,7 +3,7 @@
 .section { padding-block: clamp(44px, 4.6vw, 72px); }
 .section + .section { padding-top: 0; }
 .heading { display: flex; align-items: end; justify-content: space-between; gap: 16px 32px; margin-bottom: clamp(22px, 2.6vw, 38px); }
-.heading h2, .merchant h2 { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); font-weight: 650; font-stretch: 100%; line-height: 1.15; letter-spacing: -.012em; text-wrap: balance; }
+.heading h2 { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); font-weight: 650; font-stretch: 100%; line-height: 1.15; letter-spacing: -.012em; text-wrap: balance; }
 .heading p { margin-top: 10px; max-width: 56ch; color: var(--nd-muted); font-size: 1.0625rem; line-height: 1.5; }
 .heading > a, .more { flex: none; font-weight: 600; color: var(--nd-deep-indigo); text-decoration: underline; text-decoration-color: rgba(11, 114, 104, .3); text-underline-offset: 6px; text-decoration-thickness: 2px; }
 .heading > a:hover, .more:hover { text-decoration-color: currentColor; }
@@ -87,10 +87,6 @@
 .photoCards a:hover span { color: var(--nd-electric); }
 
 /* ---------- App ---------- */
-.app { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 22px; padding: clamp(20px, 2.6vw, 32px); border: 1px solid var(--nd-border); border-radius: 16px; }
-.app > div { flex: 1 1 220px; }
-.app h2 { font-size: 1.5rem; font-weight: 650; }
-.app p { color: var(--nd-muted); }
 
 /* ---------- Questions ---------- */
 
@@ -150,25 +146,8 @@
 .reels { padding-block: clamp(56px, 6vw, 92px); background: var(--nd-pearl); overflow: hidden; }
 
 /* ---------- How it works ---------- */
-.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px clamp(28px, 4vw, 64px); }
-.steps li { padding-top: 22px; border-top: 1px solid var(--nd-border); }
-.steps svg { color: var(--nd-electric); }
-.steps h3 { margin-top: 14px; font-size: 1.1875rem; font-weight: 650; }
-.steps p { margin-top: 6px; max-width: 40ch; color: var(--nd-muted); line-height: 1.5; }
 
 /* ---------- Merchants ---------- */
-.merchant { padding-block: clamp(48px, 5vw, 80px); background: var(--nd-pearl); }
-.merchantGrid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 88px); align-items: center; }
-.merchant h2 + p { margin-top: 12px; max-width: 44ch; font-size: 1.0625rem; line-height: 1.5; color: var(--nd-ink-secondary); }
-.merchantActions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
-.merchantActions > * { display: inline-flex; align-items: center; min-height: 48px; padding-inline: 20px; border: 1px solid #cfddd8; border-radius: 12px; background: #fff; font-weight: 650; }
-.merchantActions > *:hover { border-color: var(--nd-electric); }
-.merchantActions > a { border-color: var(--nd-electric); background: var(--nd-electric); color: #fff; }
-.merchantActions > a:hover { background: var(--nd-deep-indigo); }
-.merchant ul { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 28px; margin-top: 34px; }
-.merchant li { display: flex; align-items: start; gap: 10px; line-height: 1.4; }
-.merchant li svg { flex: none; margin-top: 1px; color: var(--nd-electric); }
-.merchantGrid > img { width: 100%; height: clamp(300px, 34vw, 440px); object-fit: cover; object-position: 50% 58%; border-radius: 16px; }
 
 /* ---------- Enquiry dialog ---------- */
 .dialog { width: min(520px, calc(100vw - 24px)); }
@@ -186,7 +165,6 @@
 
 @media (max-width: 1180px) { .tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 @media (max-width: 999px) {
-  .merchantGrid { grid-template-columns: 1fr; }
   .photoCards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 720px) {
@@ -211,12 +189,9 @@
   .businessGrid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(80vw, 300px); gap: 16px; margin-inline: -16px; padding: 0 16px 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 16px; scrollbar-width: none; }
   .business { scroll-snap-align: start; }
   .map { height: 420px !important; }
-  .steps { grid-template-columns: 1fr; gap: 24px; }
   .photoCards { gap: 16px 12px; }
   .photoCards span { font-size: 15px; line-height: 1.25; }
-  .merchant ul { gap: 14px 18px; }
 }
-@media (max-width: 420px) { .merchant ul { grid-template-columns: 1fr; } }
 
 /* The title that types itself. */
 .hero .typed { display: grid; width: 100%; }

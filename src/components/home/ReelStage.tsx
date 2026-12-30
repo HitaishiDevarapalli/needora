@@ -11,6 +11,7 @@ import styles from './ReelStage.module.css';
 export interface Reel {
   id: string;
   title: string;
+  category?: string;
   productId?: string | null;
   merchantId?: string;
   merchantName?: string;
@@ -57,12 +58,13 @@ function Card({ reel, away, hidden, playing, onChoose }: { reel: Reel; away: num
   );
 }
 
-/** Reels side by side, biggest in the middle. A reel is never shown twice at once: with only a few, the row is shorter. */
+/** Reels side by side, biggest in the middle, going round without an end. */
 export default function ReelStage({ reels, visible, reduced, onEnquire }: { reels: Reel[]; visible: boolean; reduced: boolean; onEnquire: (target: EnquiryTarget) => void }) {
   const router = useRouter();
   // Opens on a reel that has a picture ready.
   const [at, setAt] = useState(() => Math.max(0, reels.findIndex((reel) => reel.thumbnailUrl)));
-  const sides = Math.floor((reels.length - 1) / 2);
+  // One or two reels would sit next to themselves, so they don't fill the row.
+  const sides = reels.length > 2 ? SIDE : Math.floor((reels.length - 1) / 2);
   const [held, setHeld] = useState(false);
   const [cart, setCart] = useState<{ id: string; state: 'busy' | 'added' | 'failed' } | null>(null);
   const swipe = useRef<{ x: number; moved: boolean } | null>(null);
@@ -72,7 +74,7 @@ export default function ReelStage({ reels, visible, reduced, onEnquire }: { reel
 
   useEffect(() => {
     if (!moving) return;
-    const timer = setInterval(() => { if (!document.hidden) setAt((now) => now + 1); }, 3600);
+    const timer = setInterval(() => { if (!document.hidden) setAt((now) => now + 1); }, 2800);
     return () => clearInterval(timer);
   }, [moving, at]);
 

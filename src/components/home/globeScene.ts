@@ -352,7 +352,7 @@ export function startGlobe(canvas: HTMLCanvasElement, photos: HTMLImageElement, 
     if (!still && onScreen && !drag) speed = limit(speed + moved * 0.0042);
   };
   const lost = () => { stop(); onLost(); };
-  const watcher = new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; if (onScreen) start(); }, { rootMargin: '0px 0px -12% 0px' });
+  const watcher = new IntersectionObserver((entries) => { const entry = entries[entries.length - 1]; onScreen = entry.isIntersecting; if (onScreen) start(); }, { rootMargin: '0px 0px -12% 0px' });
   const resized = new ResizeObserver(measure);
   const listen = { pointerdown: down, pointermove: move, pointerup: up, pointercancel: up, pointerleave: leave } as const;
   (Object.keys(listen) as (keyof typeof listen)[]).forEach((name) => canvas.addEventListener(name, listen[name]));
