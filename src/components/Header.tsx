@@ -239,6 +239,14 @@ export default function Header({
     window.location.assign('/');
   };
 
+  // Only for an email that owns a shop or service. Ordinary customers see neither.
+  const workspaces = [
+    { href: '/retailer', name: 'Shop', status: session?.retailerStatus, icon: Store },
+    { href: '/service-partner', name: 'Service', status: session?.serviceStatus, icon: Wrench },
+  ]
+    .filter(({ status }) => status && status !== 'none')
+    .map(({ name, status, ...rest }) => ({ ...rest, label: `${name} ${status === 'pending' || status === 'rejected' ? 'application' : 'dashboard'}` }));
+
   const nav = [
     ['Shops', '/shops'],
     ['Products', '/products'],
@@ -334,21 +342,11 @@ export default function Header({
                     <Link href="/orders">
                       <ShoppingBag size={16} /> {t('nav.orders', 'Orders & bookings')}
                     </Link>
-                    {session.retailerStatus !== 'none' && (
-                      <Link href="/retailer">
-                        <Store size={16} /> Retailer workspace
+                    {workspaces.map(({ href, label, icon: Icon }) => (
+                      <Link key={href} href={href}>
+                        <Icon size={16} /> {label}
                       </Link>
-                    )}
-                    {session.serviceStatus !== 'none' && (
-                      <Link href="/service-partner">
-                        <Wrench size={16} /> Service workspace
-                      </Link>
-                    )}
-                    {(session.retailerStatus === 'none' || session.serviceStatus === 'none') && (
-                      <Link href="/sell">
-                        <Store size={16} /> {t('nav.forBusinesses', 'Become a Partner')}
-                      </Link>
-                    )}
+                    ))}
                     {session.roles.some((role) =>
                       ['admin', 'super_admin', 'content_manager', 'moderator', 'verification_manager'].includes(role)
                     ) && (
@@ -416,19 +414,14 @@ export default function Header({
             <button onClick={()=>{setMenu(false); window.dispatchEvent(new CustomEvent("needora_open_dora"))}}>Ask Dora AI</button>
             {session && (
               <Link href="/profile" onClick={() => setMenu(false)}>
-                Customer Dashboard <ArrowUpRight size={18} />
+                Your account <ArrowUpRight size={18} />
               </Link>
             )}
-            {session?.roles?.includes('retailer_partner') && (
-              <Link href="/retailer" onClick={() => setMenu(false)}>
-                Retailer Dashboard <ArrowUpRight size={18} />
+            {workspaces.map(({ href, label }) => (
+              <Link key={href} href={href} onClick={() => setMenu(false)}>
+                {label} <ArrowUpRight size={18} />
               </Link>
-            )}
-            {session?.roles?.includes('service_partner') && (
-              <Link href="/service-partner" onClick={() => setMenu(false)}>
-                Service Partner Dashboard <ArrowUpRight size={18} />
-              </Link>
-            )}
+            ))}
             {session?.roles?.some((role) =>
               ['admin', 'super_admin', 'content_manager', 'moderator', 'verification_manager'].includes(role)
             ) && (
