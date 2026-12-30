@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import LiquidCursor from './LiquidCursor';
 import styles from './NeedoraGlobe.module.css';
 
 /** Local shops and services as one connected globe. It loads only when someone scrolls near it. */
@@ -33,6 +34,7 @@ export default function NeedoraGlobe() {
 
   return (
     <section className={styles.section} aria-labelledby="globe-title">
+      <LiquidCursor />
       <div className={styles.inner}>
         <div className={styles.globe} data-plain={plain || undefined}>
           <canvas ref={canvas} role="img" aria-label="A globe of photos of local shops, food, products and home services, joined by lines. Drag to turn it." />

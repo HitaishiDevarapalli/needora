@@ -1,9 +1,9 @@
-.footer { overflow: hidden; background: #fff; color: #E3F1EC; }
-.wave { display: block; width: 100%; height: clamp(150px, 21vw, 420px); margin-bottom: -1px; }
+.footer { position: relative; isolation: isolate; overflow: hidden; background: linear-gradient(#fff 12px, #0B7268 12px, #0B7268 45%, #095A54); color: #E3F1EC; }
+.wave { position: relative; display: block; width: 100%; height: clamp(150px, 21vw, 420px); margin-bottom: -1px; }
 .wave path { vector-effect: non-scaling-stroke; }
 .lines, .inside { fill: none; stroke: #0B7268; stroke-width: 1; stroke-opacity: .5; }
 .inside { stroke: #fff; stroke-opacity: .2; }
-.ground { background: linear-gradient(#0B7268, #095A54); }
+.ground { position: relative; }
 .inner { width: min(100% - 48px, 1260px); margin-inline: auto; padding-block: clamp(20px, 2vw, 32px) 96px; }
 .top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 36px 64px; padding-bottom: 44px; border-bottom: 1px solid rgba(255, 255, 255, .22); }
 .top address { display: grid; gap: 4px; margin-top: 20px; font-style: normal; }

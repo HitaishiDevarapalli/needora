@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Check, Instagram, Loader2, Mail, MapPin } from 'lucide-react';
 import FooterWave from './FooterWave';
+import LiquidCursor from './home/LiquidCursor';
 import NeedoraLogo from './NeedoraLogo';
 import { HOME_CATEGORIES } from './home/categories';
 import styles from './Footer.module.css';
@@ -17,7 +18,7 @@ const COLUMNS: Array<{ title: string; links: Array<[string, string]> }> = [
   { title: 'Policies', links: [['Privacy', '/privacy'], ['Terms', '/terms'], ['Refunds', '/refund-policy']] },
 ];
 
-export default function Footer() {
+export default function Footer({ liquid = false }: { /** Liquid that follows the cursor; only the home page has it. */ liquid?: boolean }) {
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -46,6 +47,7 @@ export default function Footer() {
 
   return (
     <footer className={styles.footer}>
+      {liquid && <LiquidCursor />}
       <FooterWave />
       <div className={styles.ground}>
       <div className={styles.inner}>

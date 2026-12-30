@@ -150,7 +150,7 @@ export default function PremiumHome() {
         <HomeQuestions />
         {enabled('become_partner') && <MerchantInvite />}
       </main>
-      <Footer />
+      <Footer liquid />
       {enquiry && <EnquiryDialog target={enquiry} city={city} onClose={() => setEnquiry(null)} />}
     </div>
   );

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { MapPin, MessageCircle } from 'lucide-react';
 import { openDora } from '@/components/ui/Controls';
 import { useOnScreen, useReducedMotion } from './hooks';
+import LiquidCursor from './LiquidCursor';
 import styles from './HomeQuestions.module.css';
 
 const QUESTIONS = [
@@ -46,6 +47,7 @@ export default function HomeQuestions() {
         </ul>
       </div>
       <div className={styles.answer} data-pose={pose}>
+        <LiquidCursor />
         <span className={styles.dora} aria-hidden="true">
           <span className="dora-film" data-play={pose === 'think' ? 'sitthink' : pose === 'talk' ? 'sittalk' : 'sitwave'} />
         </span>

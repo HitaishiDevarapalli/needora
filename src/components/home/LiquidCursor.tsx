@@ -202,20 +202,28 @@ function startLiquid(canvas: HTMLCanvasElement) {
   };
 }
 
-/** Teal liquid that follows the pointer or a finger across the home page's green area, then settles. */
+/** Teal liquid that follows the pointer or a finger across the green area it is placed in, then settles. */
 export default function LiquidCursor() {
   const canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
     let end: (() => void) | null = null;
+    let near = false;
     const change = () => {
       end?.();
-      end = still.matches || !canvas.current ? null : startLiquid(canvas.current);
+      end = still.matches || !near || !canvas.current ? null : startLiquid(canvas.current);
     };
-    change();
+    // Nothing is set up until the green area is close to being seen.
+    const watcher = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      near = true;
+      watcher.disconnect();
+      change();
+    }, { rootMargin: '200px 0px' });
+    if (canvas.current) watcher.observe(canvas.current);
     still.addEventListener('change', change);
-    return () => { still.removeEventListener('change', change); end?.(); };
+    return () => { watcher.disconnect(); still.removeEventListener('change', change); end?.(); };
   }, []);
 
   return <canvas ref={canvas} className={styles.liquid} aria-hidden="true" />;
