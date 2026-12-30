@@ -1,6 +1,6 @@
 .dora-launch {position:fixed;right:24px;bottom:22px;z-index:45;border:0;background:none;padding:0;color:#F5F8F6;cursor:pointer}
 /* The robot is drawn before the pill, so the pill hides it. */
-.dora-pill {position:relative;display:flex;align-items:center;gap:10px;min-height:50px;padding:7px 20px 7px 16px;border-radius:999px;background:#0B7268;box-shadow:0 6px 18px rgba(6,43,42,.2);transition:background-color .18s}
+.dora-pill {position:relative;display:flex;align-items:center;gap:10px;min-height:50px;padding:7px 20px 7px 16px;border-radius:999px;background:#0B7268;box-shadow:0 0 0 2px rgba(255,255,255,.75),0 6px 18px rgba(6,43,42,.2);transition:background-color .18s}
 .dora-launch:hover .dora-pill {background:#095A54}
 .dora-launch strong {font-size:15px}
 .dora-stage {--size:96px;position:absolute;left:-14px;right:-14px;bottom:25px;height:150px;overflow:hidden;pointer-events:none}

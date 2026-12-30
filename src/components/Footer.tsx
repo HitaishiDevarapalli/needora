@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Check, Instagram, Loader2, Mail, MapPin } from 'lucide-react';
+import FooterWave from './FooterWave';
 import NeedoraLogo from './NeedoraLogo';
 import { HOME_CATEGORIES } from './home/categories';
 import styles from './Footer.module.css';
@@ -45,10 +46,12 @@ export default function Footer() {
 
   return (
     <footer className={styles.footer}>
+      <FooterWave />
+      <div className={styles.ground}>
       <div className={styles.inner}>
         <div className={styles.top}>
           <div>
-            <Link href="/" aria-label="Needora home"><NeedoraLogo size="lg" /></Link>
+            <Link href="/" aria-label="Needora home"><NeedoraLogo size="lg" dark /></Link>
             <address>
               <a href="mailto:support@needora.in"><Mail size={17} /> support@needora.in</a>
               <a href={mapUrl} target="_blank" rel="noreferrer"><MapPin size={17} /> Nidamanuru, Vijayawada, Andhra Pradesh</a>
@@ -83,6 +86,7 @@ export default function Footer() {
           ))}
         </div>
         <p className={styles.legal}>© {new Date().getFullYear()} Needora</p>
+      </div>
       </div>
     </footer>
   );
