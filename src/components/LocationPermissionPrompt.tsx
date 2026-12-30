@@ -1,181 +1,130 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { Loader2, LocateFixed, MapPin, X } from 'lucide-react';
-import { setStoredCity } from '@/lib/preferences';
+import { shareVisitorArea } from '@/lib/shareLocation';
 
-const PROMPT_KEY = 'needora_location_prompt_seen_v1';
+const LATER_KEY = 'needora_location_later_v1';
+const SESSION_KEY = 'needora_geo_prompted_v1';
+const ASK_AGAIN_MS = 3 * 24 * 60 * 60 * 1000;
+// Customers are asked while they browse, not while they sign in, register or work in a dashboard.
+const QUIET = /^\/(admin|auth|login|signup|partner|retailer|service-partner|provider|merchant|security-check|profile\/become-merchant)(\/|$)/;
 
 export default function LocationPermissionPrompt() {
+  const quiet = QUIET.test(usePathname() || '');
   const [open, setOpen] = useState(false);
-  const [detecting, setDetecting] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const allowButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    try {
-      if (localStorage.getItem(PROMPT_KEY) === 'granted' || sessionStorage.getItem(PROMPT_KEY) === 'dismissed') {
+    if (quiet || !('geolocation' in navigator)) return;
+    let timer = 0;
+    let live = true;
+    const ask = () => {
+      try {
+        if (Date.now() - Number(localStorage.getItem(LATER_KEY) || 0) < ASK_AGAIN_MS) return;
+      } catch {
         return;
       }
-    } catch {
-      return;
-    }
-
-    // If browser already granted geolocation permission, skip nagging popup
-    if ('permissions' in navigator && typeof navigator.permissions.query === 'function') {
+      timer = window.setTimeout(() => setOpen(true), 1200);
+    };
+    const refresh = () => {
+      try {
+        if (sessionStorage.getItem(SESSION_KEY)) return;
+        sessionStorage.setItem(SESSION_KEY, '1');
+      } catch {
+        // Ask the browser again when storage is blocked; permission was already given.
+      }
+      void shareVisitorArea().catch(() => undefined);
+    };
+    if (navigator.permissions?.query) {
       navigator.permissions
-        .query({ name: 'geolocation' as PermissionName })
-        .then((status) => {
-          if (status.state === 'granted') {
-            try {
-              localStorage.setItem(PROMPT_KEY, 'granted');
-            } catch {}
-            return;
-          }
-          const timer = window.setTimeout(() => setOpen(true), 1200);
-          return () => window.clearTimeout(timer);
+        .query({ name: 'geolocation' })
+        .then(({ state }) => {
+          if (!live) return;
+          if (state === 'granted') refresh();
+          else if (state === 'prompt') ask();
         })
-        .catch(() => {
-          window.setTimeout(() => setOpen(true), 1200);
-        });
-      return;
-    }
+        .catch(() => live && ask());
+    } else ask();
+    return () => {
+      live = false;
+      window.clearTimeout(timer);
+    };
+  }, [quiet]);
 
-    const timer = window.setTimeout(() => setOpen(true), 1200);
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  const dismiss = () => {
+  const later = () => {
     try {
-      sessionStorage.setItem(PROMPT_KEY, 'dismissed');
-    } catch {}
+      localStorage.setItem(LATER_KEY, String(Date.now()));
+    } catch {
+      // It will ask again next visit.
+    }
     setOpen(false);
   };
 
-  const allowAndDetect = () => {
-    if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
-      setError('Location services are not available in this browser.');
-      return;
-    }
-    setDetecting(true);
+  useEffect(() => {
+    if (!open) return;
+    allowButton.current?.focus();
+    const close = (event: KeyboardEvent) => event.key === 'Escape' && later();
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [open]);
+
+  const allow = async () => {
+    setBusy(true);
     setError('');
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const { latitude, longitude } = pos.coords;
-        try {
-          const res = await fetch(
-            `/api/maps/geocode?lat=${encodeURIComponent(String(latitude))}&lng=${encodeURIComponent(String(longitude))}`,
-            { cache: 'no-store' }
-          );
-          if (res.ok) {
-            const data = await res.json();
-            const label =
-              data?.result?.locality ||
-              data?.result?.city ||
-              data?.results?.[0]?.locality ||
-              data?.results?.[0]?.city ||
-              data?.results?.[0]?.formattedAddress;
-            if (label && typeof label === 'string') {
-              setStoredCity(label);
-            }
-          }
-        } catch {
-          // Keep current city label if reverse geocode fails
-        }
-        try {
-          localStorage.setItem(PROMPT_KEY, 'granted');
-        } catch {}
-        window.dispatchEvent(new Event('needora_city_change'));
-        setDetecting(false);
-        setOpen(false);
-      },
-      (err) => {
-        setDetecting(false);
-        if (err.code === err.PERMISSION_DENIED) {
-          setError('Location permission denied. You can choose your locality in the header anytime.');
-        } else {
-          setError('Could not detect your location right now. Please select a locality manually.');
-        }
-      },
-      { enableHighAccuracy: false, timeout: 8000, maximumAge: 120000 }
-    );
+    try {
+      await shareVisitorArea();
+      sessionStorage.setItem(SESSION_KEY, '1');
+      setOpen(false);
+    } catch (problem) {
+      const denied = (problem as GeolocationPositionError)?.code === 1;
+      setError(denied ? 'Location is blocked for Needora in this browser. Choose your area instead.' : 'We couldn’t find your location just now. Try again, or choose your area.');
+    } finally {
+      setBusy(false);
+    }
   };
 
-  if (!open) return null;
+  const choose = () => {
+    later();
+    window.dispatchEvent(new Event('needora_open_location'));
+  };
 
+  if (!open || quiet) return null;
   return (
-    <div
-      role="dialog"
-      aria-modal="false"
-      aria-labelledby="needora-loc-prompt-title"
-      className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 z-[95] flex justify-center sm:justify-end pointer-events-none"
-    >
-      <div className="pointer-events-auto w-full max-w-[360px] rounded-3xl bg-white border border-[#062B2A]/15 shadow-[0_24px_60px_-24px_rgba(6,43,42,0.35)] overflow-hidden">
-        <div className="h-1 w-full bg-gradient-to-r from-[#062B2A] via-[#0B7268] to-[#E3F1EC]" />
-        <div className="p-5 space-y-4">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <span className="w-10 h-10 rounded-2xl bg-[#F5F8F6] border border-[#0B7268]/30 flex items-center justify-center text-[#062B2A] shrink-0">
-                <MapPin className="w-5 h-5" />
-              </span>
-              <div>
-                <h2
-                  id="needora-loc-prompt-title"
-                  className="font-serif text-base font-bold text-[#2C4643]"
-                >
-                  Detect my location
-                </h2>
-                <p className="text-xs leading-relaxed text-[#546C68] mt-0.5">
-                  Allow while visiting to find nearby verified shops, products &amp; home experts.
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={dismiss}
-              aria-label="Close location prompt"
-              className="p-1 rounded-full text-[#546C68] hover:bg-[#F5F8F6] hover:text-[#062B2A] cursor-pointer transition"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-
-          {error && (
-            <p className="text-[11px] font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-xl px-3 py-2">
-              {error}
-            </p>
-          )}
-
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={allowAndDetect}
-              disabled={detecting}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#062B2A] hover:bg-[#062B2A] text-white px-4 py-2.5 text-xs font-bold shadow-sm disabled:opacity-60 cursor-pointer transition"
-            >
-              {detecting ? (
-                <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  Detecting…
-                </>
-              ) : (
-                <>
-                  <LocateFixed className="w-3.5 h-3.5" />
-                  Allow while visiting
-                </>
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={dismiss}
-              disabled={detecting}
-              className="rounded-xl border border-[#062B2A]/20 bg-[#F5F8F6]/70 hover:bg-[#F5F8F6] text-[#062B2A] px-3.5 py-2.5 text-xs font-semibold cursor-pointer transition"
-            >
-              Not now
-            </button>
-          </div>
+    <div className="fixed inset-0 z-[95] grid place-items-center bg-[#062B2A]/30 p-4" onClick={later}>
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="location-ask-title"
+        aria-describedby="location-ask-about"
+        onClick={(event) => event.stopPropagation()}
+        className="relative w-full max-w-[400px] rounded-3xl bg-white px-6 pb-6 pt-8 text-center shadow-[0_28px_64px_-20px_rgba(6,43,42,0.4)]"
+      >
+        <button type="button" onClick={later} aria-label="Close" className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full text-[#546C68] hover:bg-[#F5F8F6]">
+          <X className="h-5 w-5" />
+        </button>
+        <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#E3F1EC] text-[#0B7268]">
+          <MapPin className="h-7 w-7" />
+        </span>
+        <h2 id="location-ask-title" className="mt-5 text-xl font-bold text-[#0C2422]">Allow Needora to use your location?</h2>
+        <p id="location-ask-about" className="mt-2 text-[15px] leading-relaxed text-[#546C68]">
+          We’ll show the shops and services closest to you first.
+        </p>
+        {error && <p role="alert" className="mt-4 rounded-xl bg-[#FEF2F2] px-4 py-3 text-sm font-medium text-[#991B1B]">{error}</p>}
+        <div className="mt-6 grid gap-2">
+          <button ref={allowButton} type="button" onClick={() => void allow()} disabled={busy} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#0B7268] px-5 text-[15px] font-bold text-white hover:bg-[#095A54]">
+            {busy ? <Loader2 className="h-[18px] w-[18px] animate-spin" /> : <LocateFixed className="h-[18px] w-[18px]" />}
+            {busy ? 'Finding you…' : 'Allow location'}
+          </button>
+          <button type="button" onClick={choose} className="min-h-12 rounded-xl border border-[#DAE5E1] px-5 text-[15px] font-semibold text-[#0C2422] hover:bg-[#F5F8F6]">
+            Choose my area
+          </button>
+          <button type="button" onClick={later} className="min-h-11 text-sm font-semibold text-[#546C68] hover:text-[#0C2422]">Not now</button>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

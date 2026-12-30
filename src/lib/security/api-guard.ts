@@ -12,6 +12,7 @@ export function apiRatePolicy(path: string, method: string) {
   if (path === '/api/voice/transcribe') return { bucket: 'voice', limit: 6, seconds: 60 };
   if (method === 'GET') return null;
   if (path === '/api/auth/register' || path === '/api/auth/resend') return { bucket: 'auth-email', limit: 10, seconds: 600 };
+  if (path === '/api/auth/otp') return { bucket: 'auth-otp', limit: 12, seconds: 600 }; // Every code is a paid text message.
   if (path.startsWith('/api/auth/') || path === '/api/admin/auth') return { bucket: 'auth', limit: 60, seconds: 60 };
   if (path === '/api/newsletter') return { bucket: 'newsletter', limit: 10, seconds: 3600 };
   return { bucket: 'writes', limit: 120, seconds: 60 };

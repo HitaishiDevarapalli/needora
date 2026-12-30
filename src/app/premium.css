@@ -441,3 +441,47 @@
  .auth-page.auth-fullbleed .auth-security {display:none}
  .auth-password-strength ul {font-size:9px}
 }
+
+/* Sign-in: a white page with one centred card. */
+.auth-page.auth-fullbleed {display:block;overflow:visible;background:#fff}
+.auth-page.auth-fullbleed::before,.auth-page.auth-fullbleed::after {content:none}
+.auth-page.auth-fullbleed .auth-form-side,.auth-page.auth-fullbleed:has(.auth-signup) .auth-form-side {display:grid;grid-template-columns:auto auto;grid-template-rows:auto 1fr;align-items:center;justify-content:space-between;justify-items:center;width:100%;min-height:100svh;padding:14px clamp(16px,4vw,48px) 48px;background:#fff}
+.auth-page.auth-fullbleed :is(.auth-mobile-brand,.auth-back) {margin:0;min-height:48px;display:inline-flex;align-items:center;font-size:15px}
+.auth-page.auth-fullbleed .auth-form-content,.auth-page.auth-fullbleed:has(.auth-signup) .auth-form-content {grid-column:1/-1;width:100%;max-width:480px;margin:32px auto}
+.auth-page.auth-fullbleed .auth-form-inner {padding:clamp(22px,5vw,40px);border-color:#DAE5E1;border-radius:20px;background:#fff;box-shadow:0 2px 10px rgba(6,43,42,.06)}
+.auth-page.auth-fullbleed .auth-form-inner>.eyebrow {display:none}
+.auth-page.auth-fullbleed .auth-form-inner>h1 {margin:0 0 8px;font-size:26px;letter-spacing:-.018em;font-weight:700;text-align:center}
+.auth-page.auth-fullbleed .auth-form-inner>.auth-description {margin-bottom:24px;font-size:15px;line-height:1.5;text-align:center}
+.auth-page.auth-fullbleed .auth-fields {gap:18px}
+.auth-page.auth-fullbleed .auth-fields>label {font-size:14px;font-weight:600}
+.auth-page.auth-fullbleed .auth-fields input:not([type=checkbox]) {min-height:52px;padding:12px 16px;border-color:#CFDDD8;border-radius:12px;background:#fff;font-size:16px}
+.auth-page.auth-fullbleed .auth-submit {min-height:52px;border-radius:12px;background:#0B7268;box-shadow:none;font-size:16px}
+.auth-page.auth-fullbleed .auth-submit:hover {background:#095A54;filter:none}
+.auth-page.auth-fullbleed :is(.auth-form-meta,.auth-switch,.auth-by-mobile) {font-size:14px}
+.auth-page.auth-fullbleed .auth-legal {font-size:13px}
+.auth-page.auth-fullbleed .auth-password-strength ul {font-size:13px}
+.auth-page.auth-fullbleed .auth-form-inner h1.auth-mobile-title {margin:0;font-size:26px;letter-spacing:-.018em;font-weight:700}
+.auth-by-mobile {display:block;width:100%;min-height:44px;margin-top:8px;color:#0B7268;font-weight:600}
+
+/* Directory pages: white, centred search, then categories. */
+.directory-page {background:#fff}
+.directory-breadcrumb {font-size:13px}
+.directory-intro {display:block;padding:20px 0 28px;text-align:center}
+.directory-intro h1 {font-size:clamp(30px,4vw,48px);letter-spacing:-.024em;font-weight:700;line-height:1.1}
+.directory-intro p {max-width:none;margin-inline:auto;font-size:16px}
+.directory-search-wrap {position:relative;max-width:860px;margin-inline:auto}
+.directory-search {min-height:64px;border-color:#CFDDD8;border-radius:16px;box-shadow:0 18px 40px -24px rgba(6,43,42,.35)}
+.directory-search input {font-size:16px}
+.directory-search button {font-size:15px;font-weight:700}
+.directory-chips {display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:22px}
+.directory-chips button {min-height:42px;padding-inline:16px;border:1px solid var(--nd-border);border-radius:999px;background:#fff;font-size:14px;font-weight:600}
+.directory-chips button:hover {border-color:var(--nd-electric)}
+.directory-chips button[aria-pressed=true] {border-color:var(--nd-electric);background:var(--nd-lavender);color:var(--nd-deep-indigo)}
+.directory-chips .directory-chips-more {border-color:transparent;color:var(--nd-electric);text-decoration:underline;text-underline-offset:4px}
+.directory-filters.open {background:#fff}
+@media(max-width:760px) {
+ .directory-chips {flex-wrap:nowrap;justify-content:flex-start;margin-inline:-4vw;padding-inline:4vw;overflow-x:auto;scrollbar-width:none}
+ .directory-chips button {flex:none}
+ .directory-search {min-height:56px}
+ .directory-search button[type=submit] {font-size:0}
+}

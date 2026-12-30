@@ -3,7 +3,7 @@ import Footer from '@/components/Footer';
 
 export default function RefundPolicyPage() {
   return (
-    <div className="min-h-screen bg-[#F5F8F6] flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col">
       <Header />
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-12">
         <div className="rounded-3xl border border-[#BFD0CB] bg-white p-8 space-y-5">

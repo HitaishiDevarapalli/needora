@@ -15,12 +15,11 @@ import TrendingProducts from './home/TrendingProducts';
 import HomeReels from './home/HomeReels';
 import MeetDora from './home/MeetDora';
 import HowItWorks from './home/HowItWorks';
+import HomeQuestions from './home/HomeQuestions';
 import MerchantInvite from './home/MerchantInvite';
 import BusinessCard, { type Business } from './home/BusinessCard';
 import EnquiryDialog, { type EnquiryTarget } from './home/EnquiryDialog';
-import { matchCategory } from './home/categories';
 import { distanceKm, readCoords, useCity, type Coords } from './home/hooks';
-import type { BuildingKind } from './home/three/neighbourhoodKit';
 import styles from './home/Home.module.css';
 
 export default function PremiumHome() {
@@ -89,15 +88,6 @@ export default function PremiumHome() {
     );
   }, [data.shops, data.services, offers, coords]);
 
-  const counts = useMemo(() => {
-    const total: Partial<Record<BuildingKind, number>> = {};
-    for (const b of businesses) {
-      const kind = b.sample ? null : matchCategory(b.category)?.kind;
-      if (kind) total[kind] = (total[kind] || 0) + 1;
-    }
-    return total;
-  }, [businesses]);
-
   const sponsored = businesses.filter((b) => b.sponsored).slice(0, 4);
   const sample = businesses.some((b) => b.sample);
   const enabled = (key: string) => cms.sections.find((s) => s.key === key)?.enabled !== false;
@@ -112,7 +102,7 @@ export default function PremiumHome() {
       )}
       <Header />
       <main>
-        <HomeHero counts={counts} headline={cms.home?.headline} description={cms.home?.description} />
+        <HomeHero headline={cms.home?.headline} description={cms.home?.description} />
         {sample && (
           <p className={styles.sampleNote} role="note">
             Preview build: no database is connected, so the listings below are samples, not real businesses.
@@ -120,7 +110,10 @@ export default function PremiumHome() {
         )}
         {enabled('explore_categories') && <CategoryStreet />}
         {enabled('trending_businesses') && (
-          <NearbyBusinesses items={businesses} city={city} coords={coords} loading={loading} error={error} onRetry={() => void refresh()} onEnquire={enquire} />
+          <>
+            <NearbyBusinesses kind="shop" items={businesses} city={city} coords={coords} loading={loading} error={error} onRetry={() => void refresh()} onEnquire={enquire} />
+            <NearbyBusinesses kind="service" items={businesses} city={city} coords={coords} loading={loading} error={error} onRetry={() => void refresh()} onEnquire={enquire} />
+          </>
         )}
         {enabled('featured_products') && <TrendingProducts products={data.products} onEnquire={setEnquiry} />}
         {enabled('local_reels') && <HomeReels onEnquire={setEnquiry} />}
@@ -141,6 +134,7 @@ export default function PremiumHome() {
         {enabled('trending_offers') && <PublishedPromotions />}
         <PublishedAiStorefronts />
         <HowItWorks />
+        <HomeQuestions />
         {enabled('become_partner') && <MerchantInvite />}
       </main>
       <Footer />

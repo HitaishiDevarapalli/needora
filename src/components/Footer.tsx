@@ -48,7 +48,7 @@ export default function Footer() {
       <div className={styles.inner}>
         <div className={styles.top}>
           <div>
-            <Link href="/" aria-label="Needora home"><NeedoraLogo size="lg" dark /></Link>
+            <Link href="/" aria-label="Needora home"><NeedoraLogo size="lg" /></Link>
             <address>
               <a href="mailto:support@needora.in"><Mail size={17} /> support@needora.in</a>
               <a href={mapUrl} target="_blank" rel="noreferrer"><MapPin size={17} /> Nidamanuru, Vijayawada, Andhra Pradesh</a>

@@ -25,6 +25,9 @@ import ListingCard, { ListingKind } from './ListingCard';
 import { useMarketplace } from './useMarketplace';
 
 type Kind = ListingKind | 'all';
+/* Category buttons shown before "All categories" is pressed: about two rows. */
+const CHIP_LIMIT = 12;
+
 const titles = {
   all: 'Find your kind of local.',
   shops: 'Small shops. Big discoveries.',
@@ -61,6 +64,7 @@ export default function MarketplaceDirectory({
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [remoteSuggestions, setRemoteSuggestions] = useState<string[]>([]);
   const [searchFocused, setSearchFocused] = useState(false);
+  const [allChips, setAllChips] = useState(false);
   const searchBoxRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -264,6 +268,9 @@ export default function MarketplaceDirectory({
     });
     return scoped.length ? scoped : data.categories;
   }, [data, active]);
+  const shownCategories = visibleCategories.filter(
+    (item, index) => allChips || index < CHIP_LIMIT || item.name.toLowerCase() === category.toLowerCase(),
+  );
 
   const persistSearch = (term: string) => {
     const trimmed = term.trim();
@@ -316,7 +323,6 @@ export default function MarketplaceDirectory({
 
           <div className="directory-intro">
             <div>
-              <span className="eyebrow">LOCAL DISCOVERY</span>
               <h1>{title || titles[kind]}</h1>
               <p>
                 {kind === 'services'
@@ -336,7 +342,7 @@ export default function MarketplaceDirectory({
             </span>
           </div>
 
-          <div ref={searchBoxRef} className="relative">
+          <div ref={searchBoxRef} className="directory-search-wrap">
             <form className="directory-search" onSubmit={submit}>
               <Search size={20} className="text-[#0B7268]" />
               <input
@@ -417,6 +423,21 @@ export default function MarketplaceDirectory({
               </div>
             )}
           </div>
+
+          {kind !== 'all' && visibleCategories.length > 0 && (
+            <div className="directory-chips" role="group" aria-label="Choose a category">
+              {[{ id: 'every', name: '' }, ...shownCategories].map((item) => (
+                <button key={item.id} type="button" aria-pressed={category.toLowerCase() === item.name.toLowerCase()} onClick={() => setCategory(item.name)}>
+                  {item.name || 'All'}
+                </button>
+              ))}
+              {visibleCategories.length > CHIP_LIMIT && (
+                <button type="button" className="directory-chips-more" aria-expanded={allChips} onClick={() => setAllChips(!allChips)}>
+                  {allChips ? 'Show fewer' : `All ${visibleCategories.length} categories`}
+                </button>
+              )}
+            </div>
+          )}
 
           {kind === 'all' && (
             <div className="editorial-tabs directory-tabs" role="tablist" aria-label="Listing types">

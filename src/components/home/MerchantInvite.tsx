@@ -24,7 +24,7 @@ export default function MerchantInvite() {
     <section className={styles.merchant} aria-labelledby="merchant-title">
       <div className={`${styles.inner} ${styles.merchantGrid}`}>
         <div>
-          <h2 id="merchant-title">Your shop belongs on this hill</h2>
+          <h2 id="merchant-title">List your shop or service</h2>
           <p>People nearby are already looking for what you sell. Listing is free.</p>
           <div className={styles.merchantActions}>
             <Link href="/profile/become-merchant">Register your business</Link>

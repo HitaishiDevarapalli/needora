@@ -168,3 +168,11 @@ export async function resolveSupabaseUser(user: User): Promise<UnifiedUserSessio
   profileCache.set(user.id, { session: resolved, expiresAt: Date.now() + IDENTITY_CACHE_TTL_MS });
   return resolved;
 }
+
+/** The signed-in browser's own tokens, for the few calls Supabase only accepts from the person themselves. */
+export async function readSessionTokens() {
+  const store = await cookies();
+  const access_token = store.get(ACCESS_COOKIE)?.value;
+  const refresh_token = store.get(REFRESH_COOKIE)?.value;
+  return access_token && refresh_token ? { access_token, refresh_token } : null;
+}

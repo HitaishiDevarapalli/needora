@@ -342,12 +342,6 @@
 .desktop-navigation {font-size:15px}
 .header-main {min-height:72px}
 .desktop-navigation a {padding-block:24px}
-.premium-header.home-header {background:#062B2A;color:#fff;border-bottom-color:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-.home-header :is(.header-icon,.header-location,.header-location strong,.header-account) {color:#fff}
-.home-header :is(.desktop-navigation a:hover,.header-location>svg:first-child) {color:var(--nd-marigold)}
-.home-header :is(.header-icon,.header-list-business):hover {background:rgba(255,255,255,.12);color:#fff}
-.home-header .header-sign-in {background:var(--nd-marigold);color:#2B1C00}
-.home-header .header-sign-in:hover:not(:disabled) {background:#FFC657;color:#2B1C00}
 @media(max-width:1180px){.header-list-business{display:none}}
 @media(max-width:1000px){.header-main{min-height:64px}}
 .home-header .premium-container {width:min(100% - 48px,1260px)}

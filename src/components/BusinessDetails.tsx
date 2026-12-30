@@ -169,7 +169,7 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
 
   if (!business) {
     return (
-      <div className="premium-site min-h-screen bg-[#F5F8F6] text-[#062B2A] flex flex-col">
+      <div className="premium-site min-h-screen bg-white text-[#062B2A] flex flex-col">
         <Header />
         {error && <p role="alert" className="bg-blue-50 border-b border-blue-200 p-4 text-sm text-blue-800">{error}</p>}
         <div className="flex-1 flex items-center justify-center p-8">
@@ -252,7 +252,7 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
   const cleanPhoneDigits = (business.phone || '').replace(/[^0-9]/g, '').slice(-10);
 
   return (
-    <div className="premium-site min-h-screen bg-[#F5F8F6] text-[#062B2A] flex flex-col">
+    <div className="premium-site min-h-screen bg-white text-[#062B2A] flex flex-col">
       <Header />
 
       {error && (

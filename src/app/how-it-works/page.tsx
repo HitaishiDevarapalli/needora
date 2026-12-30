@@ -42,7 +42,7 @@ const STEPS = [
 
 export default function HowItWorksPage() {
   return (
-    <div className="min-h-screen bg-[#F5F8F6] flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col">
       <Header />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-12">
         <RevealOnScroll>

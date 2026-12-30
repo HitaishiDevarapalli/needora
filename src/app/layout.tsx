@@ -10,7 +10,7 @@ import './home.css';
 import { CmsProvider } from '@/context/CmsContext';
 import { LanguageProvider } from '@/context/LanguageContext';
 import PrivacyAnalytics from '@/components/PrivacyAnalytics';
-import AutoLocationPrompt from '@/components/AutoLocationPrompt';
+import LocationPermissionPrompt from '@/components/LocationPermissionPrompt';
 
 /* Anek is one family drawn for all three of Needora's languages. The Telugu and
    Devanagari files are only downloaded when a page contains those scripts. */
@@ -46,7 +46,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#062B2A',
+  themeColor: '#FFFFFF',
 };
 
 export const metadata: Metadata = {
@@ -82,11 +82,11 @@ export default function RootLayout({
       className={`scroll-smooth ${anek.variable} ${anekTelugu.variable} ${anekDevanagari.variable}`}
       data-scroll-behavior="smooth"
     >
-      <body className="min-h-screen bg-[#F5F8F6] font-sans text-[#0C2422] antialiased selection:bg-[#0B7268] selection:text-white">
+      <body className="min-h-screen bg-white font-sans text-[#0C2422] antialiased selection:bg-[#0B7268] selection:text-white">
         <LanguageProvider>
           <CmsProvider>
             <AuthLinkHandler />
-            <AutoLocationPrompt />
+            <LocationPermissionPrompt />
             {children}
             <DoraAIWidget />
             <PrivacyAnalytics />

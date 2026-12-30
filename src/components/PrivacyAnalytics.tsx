@@ -9,7 +9,10 @@ const SESSION_KEY = 'needora_analytics_session_v1';
 export default function PrivacyAnalytics() {
   const [visible, setVisible] = useState(false);
   // The admin portal is staff at work, not a visit to count.
-  const staff = /^\/admin(\/|$)/.test(usePathname() || '');
+  const pathname = usePathname() || '';
+  const staff = /^\/admin(\/|$)/.test(pathname);
+  // Asking here would cover the form someone is filling in.
+  const filling = /^\/(login|signup|partner|auth|security-check)(\/|$)/.test(pathname);
 
   useEffect(() => {
     try {
@@ -74,7 +77,7 @@ export default function PrivacyAnalytics() {
     setVisible(false);
   };
 
-  if (!visible || staff) return null;
+  if (!visible || staff || filling) return null;
 
   return (
     <aside

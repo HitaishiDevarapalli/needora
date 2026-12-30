@@ -28,7 +28,7 @@ export default function FaqPage() {
   const [openIdx, setOpenIdx] = useState(0);
 
   return (
-    <div className="min-h-screen bg-[#F5F8F6] flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col">
       <Header />
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-12">
         <div className="text-center mb-8">

@@ -11,14 +11,18 @@ const MapView = dynamic(() => import('../maps/GoogleMapsView'), { ssr: false, lo
 
 const FILTERS = [
   { id: 'all', label: 'All', test: () => true },
-  { id: 'shops', label: 'Shops', test: (b: Business) => b.kind === 'shop' },
-  { id: 'services', label: 'Services', test: (b: Business) => b.kind === 'service' },
   { id: 'open', label: 'Open now', test: (b: Business) => Boolean(b.openState?.open) },
   { id: 'rated', label: 'Rated 4 and up', test: (b: Business) => (b.rating || 0) >= 4 },
   { id: 'offers', label: 'With offers', test: (b: Business) => Boolean(b.offer) },
 ];
 
-export default function NearbyBusinesses({ items, city, coords, loading, error, onRetry, onEnquire }: {
+const WORDS = {
+  shop: { title: 'Shops', none: 'No shops listed yet', about: 'Approved shops will appear here as they join.', art: 'local', all: '/shops', join: '/partner/retailer' },
+  service: { title: 'Local services', none: 'No services listed yet', about: 'Approved electricians, plumbers, technicians and more will appear here as they join.', art: 'home', all: '/services', join: '/partner/service' },
+};
+
+export default function NearbyBusinesses({ kind, items: everyone, city, coords, loading, error, onRetry, onEnquire }: {
+  kind: Business['kind'];
   items: Business[];
   city: string;
   coords: { latitude: number; longitude: number } | null;
@@ -27,6 +31,9 @@ export default function NearbyBusinesses({ items, city, coords, loading, error, 
   onRetry: () => void;
   onEnquire: (item: Business) => void;
 }) {
+  const words = WORDS[kind];
+  const titleId = `nearby-${kind}`;
+  const items = useMemo(() => everyone.filter((b) => b.kind === kind), [everyone, kind]);
   const [view, setView] = useState<'list' | 'map'>('list');
   const [filter, setFilter] = useState(FILTERS[0]);
   const area = city.split(',')[0].trim();
@@ -41,10 +48,10 @@ export default function NearbyBusinesses({ items, city, coords, loading, error, 
     .map((b) => ({ id: b.id, name: b.name, type: b.kind, category: b.category, city: b.place, latitude: b.latitude!, longitude: b.longitude!, distanceKm: b.distance ?? undefined, verified: b.verified, rating: b.rating ?? undefined, href: b.href }));
 
   return (
-    <section className={styles.section} aria-labelledby="nearby-title">
+    <section className={styles.section} aria-labelledby={titleId}>
       <div className={styles.heading}>
         <div>
-          <h2 id="nearby-title">{local.length || !items.length ? `Open doors in ${area}` : 'Open doors across Needora'}</h2>
+          <h2 id={titleId}>{local.length || !items.length ? `${words.title} in ${area}` : `${words.title} on Needora`}</h2>
           {!local.length && items.length > 0 && <p>Nothing is listed in {area} yet, so here is everyone we have.</p>}
         </div>
         <div className={styles.segment} role="radiogroup" aria-label="View">
@@ -71,10 +78,10 @@ export default function NearbyBusinesses({ items, city, coords, loading, error, 
         </div>
       ) : !items.length ? (
         <div className={styles.empty}>
-          <img src="/images/categories/local.webp" alt="" width={180} height={180} loading="lazy" />
-          <h3>No businesses listed yet</h3>
-          <p>Approved shops and services will appear here as they join.</p>
-          <Link className="nd-button" href="/profile/become-merchant">Be the first to list</Link>
+          <img src={`/images/categories/${words.art}.webp`} alt="" width={180} height={180} loading="lazy" />
+          <h3>{words.none}</h3>
+          <p>{words.about}</p>
+          <Link className="nd-button" href={words.join}>Be the first to list</Link>
         </div>
       ) : view === 'map' ? (
         markers.length ? (
@@ -87,7 +94,7 @@ export default function NearbyBusinesses({ items, city, coords, loading, error, 
           <div className={styles.businessGrid}>
             {rows.slice(0, 8).map((item) => <BusinessCard key={`${item.kind}-${item.id}`} item={item} onEnquire={onEnquire} />)}
           </div>
-          <Link className={styles.more} href="/explore">See everyone nearby</Link>
+          <Link className={styles.more} href={words.all}>View all {words.title.toLowerCase()}</Link>
         </>
       )}
     </section>

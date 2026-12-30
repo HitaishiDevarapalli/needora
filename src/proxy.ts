@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { enforceApiGuard } from '@/lib/security/api-guard';
+import { CHECK_COOKIE, hasPass } from '@/lib/security/turnstile';
 
 const ACCESS_COOKIE = 'needora_supabase_access';
 const REFRESH_COOKIE = 'needora_supabase_refresh';
@@ -12,6 +13,10 @@ interface EdgeAuthEntry {
   hasProvider: boolean;
   expiresAt: number;
 }
+
+// Where bots do harm: new accounts, text messages and partner applications.
+const CHECKED_PAGES = ['/signup', '/partner/retailer', '/partner/service'];
+const CHECKED_APIS = ['/api/auth/register', '/api/auth/otp', '/api/partners/apply'];
 
 const EDGE_CACHE_TTL_MS = 20_000;
 const edgeAuthCache = new Map<string, EdgeAuthEntry>();
@@ -69,7 +74,14 @@ export async function proxy(req: NextRequest) {
 
   if (pathname.startsWith('/api/')) {
     const guarded = await enforceApiGuard(req);
-    return guarded ?? NextResponse.next();
+    if (guarded) return guarded;
+    if (req.method === 'POST' && CHECKED_APIS.includes(pathname) && !hasPass(req.cookies.get(CHECK_COOKIE)?.value)) {
+      return NextResponse.json({ error: 'Reload this page and complete the security check first.', checkRequired: true }, { status: 403 });
+    }
+    return NextResponse.next();
+  }
+  if (CHECKED_PAGES.includes(pathname) && !hasPass(req.cookies.get(CHECK_COOKIE)?.value)) {
+    return redirectTo(req, '/security-check', { next: pathname + req.nextUrl.search });
   }
 
   const supabaseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').trim();
@@ -134,9 +146,9 @@ async function guardPage(
   // The whole address, so /retailer?tab=orders still opens the orders after signing in.
   const next = pathname + search;
   if (!token) {
-    // The partner forms are for people joining, so they start by creating an account (with a link to sign in).
-    const joining = pathname === '/partner/retailer' || pathname === '/partner/service';
-    return redirectTo(req, joining ? '/signup' : '/login', { next });
+    // The partner forms are for people joining. Their first step creates the account.
+    if (pathname === '/partner/retailer' || pathname === '/partner/service') return NextResponse.next();
+    return redirectTo(req, '/login', { next });
   }
 
   const claims = decodeJwtPayload(token);
@@ -258,6 +270,7 @@ export const config = {
     '/retailer',
     '/retailer/:path*',
     '/partner/:path*',
+    '/signup',
     '/provider',
     '/provider/dashboard',
     '/provider/:path*',

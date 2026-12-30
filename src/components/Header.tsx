@@ -6,6 +6,7 @@ import { MapPin, ChevronDown, ArrowUpRight, ArrowRight, Search, ShoppingBag, Men
 import NeedoraLogo from '@/components/NeedoraLogo';
 import PlacesAutocompleteInput, { type PlaceSelection } from '@/components/maps/PlacesAutocompleteInput';
 import { checkResponseForMapsQuota } from '@/components/maps/MapsQuotaBanner';
+import { rememberCoords } from '@/lib/shareLocation';
 import { DEFAULT_CITY, getStoredCity, setStoredCity } from '@/lib/preferences';
 import { clearCachedAccount, loadAccount } from '@/lib/storage';
 import { getClientAuthSession, getSnapshotSession, invalidateClientSessionCache } from '@/lib/auth/clientSessionCache';
@@ -192,6 +193,7 @@ export default function Header({
     setDetecting(true);
     navigator.geolocation.getCurrentPosition(
       async (position) => {
+        rememberCoords(position.coords.latitude, position.coords.longitude);
         try {
           const response = await fetch(`/api/maps/geocode?lat=${position.coords.latitude}&lng=${position.coords.longitude}`);
           const data = await response.json().catch(() => ({}));
@@ -252,7 +254,7 @@ export default function Header({
       <header className={`premium-header${isHome ? ' home-header' : ''}`}>
         <div className="premium-container header-main">
           <Link href="/" aria-label="Needora home" className="brand-link">
-            <NeedoraLogo size="lg" dark={isHome} />
+            <NeedoraLogo size="lg" />
           </Link>
             <button className="header-location" onClick={() => setLocation(true)} aria-haspopup="dialog">
               <MapPin size={16} className="shrink-0" />
