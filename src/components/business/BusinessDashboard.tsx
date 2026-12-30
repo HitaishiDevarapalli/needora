@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import {
-  Briefcase, CalendarCheck, Clapperboard, Clock, FileSignature, LayoutDashboard, MapPin, MessageSquare, Package, ShieldCheck, ShoppingBag, Sparkles, Star, Store,
+  Briefcase, CalendarCheck, Clapperboard, Download, Clock, FileSignature, LayoutDashboard, MapPin, MessageSquare, Package, ShieldCheck, ShoppingBag, Sparkles, Star, Store,
   ToggleRight, UserCog, Users, Wrench,
 } from 'lucide-react';
 import OwnerEnquiries from '@/components/OwnerEnquiries';
@@ -17,6 +17,7 @@ import DashboardBanner from '@/components/ui/DashboardBanner';
 import { useBusinessNavigation } from '@/hooks/useBusinessNavigation';
 import { performClientSignOut } from '@/lib/auth/clientSignOut';
 import { openBusinessFromAddress, openBusinessId } from '@/lib/chooseBusiness';
+import { ANDROID_APPS } from '@/lib/apps';
 import { sameBusiness, type BusinessSummary, type Offers } from '@/lib/businessOffers';
 import type { BusinessTab } from '@/lib/partner-navigation';
 import BusinessSwitcher from './BusinessSwitcher';
@@ -140,6 +141,8 @@ export default function BusinessDashboard() {
     sells && { id: 'products', label: 'Products', short: 'Products', icon: Package },
     serves && { id: 'services', label: 'Services', short: 'Services', icon: Wrench },
     open && { id: 'enquiries', label: 'Enquiries', short: 'Enquiries', icon: MessageSquare, count: enquiries },
+    sells && { id: 'storefront-builder', label: 'Storefront page', icon: Sparkles },
+    open && { id: 'reels', label: 'Reels', icon: Clapperboard },
     open && { id: 'jobs', label: 'Jobs', icon: Briefcase },
     { id: 'offer', label: 'What I offer', icon: ToggleRight },
     sells && { id: 'offline-customers', label: 'Walk-in customers', icon: Users },
@@ -148,10 +151,8 @@ export default function BusinessDashboard() {
     sells && { id: 'shop-profile', label: 'Shop details and hours', icon: Store },
     serves && { id: 'profile', label: 'Service details', icon: UserCog },
     open && (sells || serves) && { id: 'shop-location', label: 'Location', icon: MapPin },
-    sells && { id: 'storefront-builder', label: 'Storefront page', icon: Sparkles },
     { id: 'kyc', label: 'Documents', icon: ShieldCheck },
     serves && { id: 'agreements', label: 'Agreements', icon: FileSignature },
-    open && { id: 'reels', label: 'Reels', icon: Clapperboard },
   ] as (PartnerSection<BusinessTab> | false)[]).filter((section): section is PartnerSection<BusinessTab> => Boolean(section));
   // An old link can name a section this business doesn't have.
   const current = sections.some((section) => section.id === tab) ? tab : tab === 'profile' ? 'kyc' : 'overview';
@@ -195,6 +196,25 @@ export default function BusinessDashboard() {
       ))}
 
       {current === 'overview' && stats.length > 0 && <StatRow stats={stats} />}
+      {current === 'overview' && open && (
+        <section>
+          <h2 className="mb-3 text-xl font-bold">Manage your business</h2>
+          <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
+            {sections.filter((section) => !section.short && section.id !== 'overview').map(({ id, label, icon: Icon }) => (
+              <li key={id}>
+                <button type="button" onClick={() => { setTab(id); window.scrollTo(0, 0); }} className="flex h-full min-h-16 w-full items-center gap-3 rounded-2xl border border-[#DAE5E1] p-3 text-left text-[15px] font-semibold leading-snug hover:border-[#0B7268] hover:bg-[#F5F8F6] sm:p-4">
+                  <Icon className="h-5 w-5 shrink-0 text-[#0B7268]" /> {label}
+                </button>
+              </li>
+            ))}
+            <li>
+              <a href={ANDROID_APPS.business.file} download={ANDROID_APPS.business.name} className="flex h-full min-h-16 items-center gap-3 rounded-2xl border border-[#DAE5E1] p-3 text-[15px] font-semibold leading-snug hover:border-[#0B7268] hover:bg-[#F5F8F6] sm:p-4">
+                <Download className="h-5 w-5 shrink-0 text-[#0B7268]" /> Business app for Android
+              </a>
+            </li>
+          </ul>
+        </section>
+      )}
       {current === 'overview' && !sells && !serves && <p className="text-[#546C68]">Both parts of your business are off. Open “What I offer” to turn one on.</p>}
       {current === 'offer' && <OfferSettings offers={offers} onChanged={(message) => { setToast(message); void load(); }} />}
       {current === 'enquiries' && both(shopData?.shop && <OwnerEnquiries merchantId={shopData.shop.id} />, serviceData?.profile && <OwnerEnquiries merchantId={serviceData.profile.id} />)}

@@ -460,7 +460,7 @@ export default function MarketplaceDirectory({
 
           <div className="directory-toolbar">
             <div className="flex flex-wrap items-center gap-3">
-              <span>
+              <span className="directory-count">
                 {loading
                   ? 'Loading…'
                   : `${rows.length} ${rows.length === 1 ? 'result' : 'results'}`}
@@ -477,7 +477,7 @@ export default function MarketplaceDirectory({
                 role="switch"
                 aria-checked={goldBadgeOnly}
                 onClick={toggleGoldBadge}
-                className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold tracking-wide transition-all cursor-pointer border ${
+                className={`directory-verified inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold tracking-wide transition-all cursor-pointer border ${
                   goldBadgeOnly
                     ? 'border-[#0B7268] bg-gradient-to-r from-[#E3F1EC] via-[#E3F1EC] to-[#1FB592]/20 text-[#0C2422] shadow-sm'
                     : 'border-[#DAE5E1] bg-white text-[#095A54] hover:border-[#0B7268] hover:bg-[#F5F8F6]'
@@ -495,7 +495,7 @@ export default function MarketplaceDirectory({
               </button>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex rounded-full border border-[#DAE5E1] bg-white p-0.5">
+              <div className="directory-view inline-flex rounded-full border border-[#DAE5E1] bg-white p-0.5">
                 <button
                   type="button"
                   onClick={() => setViewMode('list')}

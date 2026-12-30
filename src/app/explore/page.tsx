@@ -8,6 +8,7 @@ import {
   Search,
   MapPin,
   Store,
+  Play,
   Video,
   Heart,
   MessageCircle,
@@ -390,37 +391,22 @@ export default function ExplorePage() {
                     </div>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-                    {filteredVideos.map((vid) => (
-                      <Link
-                        key={vid.id}
-                        href={reelPath(vid)}
-                        className="bg-[#062B2A] rounded-2xl overflow-hidden relative aspect-[9/16] max-h-[420px] shadow-xl flex flex-col justify-end border border-[#0B7268]/35 group"
-                      >
-                        {vid.videoUrl && !/\.(jpg|jpeg|png|webp)$/i.test(vid.videoUrl) ? (
-                          <video
-                            src={vid.videoUrl}
-                            poster={vid.thumbnailUrl || undefined}
-                            className="absolute inset-0 w-full h-full object-cover"
-                            controls
-                            playsInline
-                          />
-                        ) : (
-                          <img
-                            src={vid.thumbnailUrl || vid.videoUrl || '/images/catalog/electronics-daikin-ac.webp'}
-                            alt={vid.title}
-                            className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          />
-                        )}
-                        <div className="relative z-10 p-3.5 bg-gradient-to-t from-[#062B2A]/95 via-[#062B2A]/45 to-transparent pointer-events-none">
-                          <span className="text-[10px] font-bold text-[#062B2A] bg-[#E3F1EC] px-2 py-0.5 rounded">
-                            {vid.merchantName || 'Needora Partner'}
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+                    {filteredVideos.map((vid) => {
+                      const clip = vid.videoUrl && !/\.(jpg|jpeg|png|webp)$/i.test(vid.videoUrl);
+                      return (
+                        <Link key={vid.id} href={reelPath(vid)} className="group block min-w-0">
+                          <span className="relative block aspect-[9/16] overflow-hidden rounded-2xl bg-[#062B2A]">
+                            {clip && !vid.thumbnailUrl
+                              ? <video src={`${vid.videoUrl}#t=0.1`} preload="metadata" muted playsInline tabIndex={-1} className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
+                              : <img src={vid.thumbnailUrl || vid.videoUrl || '/images/catalog/electronics-daikin-ac.webp'} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />}
+                            {clip && <span className="absolute left-1/2 top-1/2 grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-[#062B2A]/60 text-white"><Play className="h-5 w-5 translate-x-px" fill="currentColor" /></span>}
                           </span>
-                          <h4 className="text-white text-xs font-bold truncate mt-1">{vid.title}</h4>
-                          <p className="text-[#D2D9E8] text-[11px] truncate">{vid.caption}</p>
-                        </div>
-                      </Link>
-                    ))}
+                          <span className="mt-2 block truncate text-[15px] font-semibold text-[#0C2422]">{vid.title}</span>
+                          <span className="block truncate text-sm text-[#546C68]">{vid.merchantName || 'Local business'}</span>
+                        </Link>
+                      );
+                    })}
                   </div>
                 )}
               </section>

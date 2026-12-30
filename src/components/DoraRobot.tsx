@@ -51,9 +51,16 @@ export default function DoraRobot() {
     const timer = setInterval(next, STEPS[step][1]);
     return () => clearInterval(timer);
   }, [step, still]);
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    const check = () => setAway(window.scrollY > 160);
+    check();
+    window.addEventListener('scroll', check, { passive: true });
+    return () => window.removeEventListener('scroll', check);
+  }, []);
   const [pose, side] = (still ? 'wave-right' : STEPS[step][0]).split('-');
   return (
-    <span className="dora-stage" data-pose={pose} data-side={side} data-still={still || undefined} aria-hidden="true">
+    <span className="dora-stage" data-pose={pose} data-side={side} data-still={still || undefined} data-away={away || undefined} aria-hidden="true">
       <span className="dora-track">
         <Dora3D play={pose === 'walk' ? 'walk' : pose === 'wave' ? 'wave' : 'idle'} />
       </span>

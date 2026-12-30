@@ -141,7 +141,7 @@ export default function PremiumHome() {
         <section className={`${styles.inner} ${styles.app}`} aria-labelledby="app-title">
           <div>
             <h2 id="app-title">Get the Needora app</h2>
-            <p>Free, on Android, iPhone and computers.</p>
+            <p>Free. Download the Android file (APK), or add Needora to an iPhone or computer.</p>
           </div>
           <InstallButton />
         </section>

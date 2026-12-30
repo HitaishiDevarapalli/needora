@@ -165,7 +165,7 @@ export default function ReelViewer({ reels: given, startId, onClose }: { reels: 
                 {/* Only the reel on screen is downloaded; its neighbours show their cover. */}
                 {isClip(row.videoUrl) && active
                   ? <Clip src={row.videoUrl} poster={row.thumbnailUrl} muted={muted} paused={paused || Boolean(enquiry)} onProgress={showProgress} />
-                  : Math.abs(at - index) < 3 && (row.thumbnailUrl || !isClip(row.videoUrl)) && <img src={row.thumbnailUrl || row.videoUrl} alt="" className={styles.media} />}
+                  : Math.abs(at - index) < 3 && (row.thumbnailUrl || !isClip(row.videoUrl)) && <img src={row.thumbnailUrl || row.videoUrl} alt="" className={styles.media} onLoad={(event) => fit(event.currentTarget, event.currentTarget.naturalWidth, event.currentTarget.naturalHeight)} />}
                 <button type="button" className={styles.tap} onClick={(event) => tap(row, event.timeStamp)} aria-label={paused ? 'Play' : 'Pause'}>{active && paused && isClip(row.videoUrl) && <Play fill="currentColor" />}</button>
                 {active && burst > 0 && <Heart key={burst} className={styles.heart} aria-hidden="true" />}
                 <div className={styles.about}>
@@ -201,9 +201,9 @@ export default function ReelViewer({ reels: given, startId, onClose }: { reels: 
         <aside className={styles.comments} aria-label="Comments">
           <header><h2>Comments{reel.comments.length > 0 && ` (${reel.comments.length})`}</h2><button type="button" onClick={() => setComments(false)} aria-label="Close comments"><X size={21} /></button></header>
           <ul>
-            {!reel.comments.length && <li>No comments yet.</li>}
+            {!reel.comments.length && <li className={styles.none}>No comments yet. Be the first to write one.</li>}
             {reel.comments.map((row) => (
-              <li key={row.id}><strong>{row.userName}<small>{new Date(row.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</small></strong>{row.text}</li>
+              <li key={row.id}><i aria-hidden="true">{row.userName?.trim().slice(0, 1).toUpperCase() || 'N'}</i><strong>{row.userName}<small>{new Date(row.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</small></strong><span>{row.text}</span></li>
             ))}
           </ul>
           <form onSubmit={comment}>
@@ -231,6 +231,9 @@ export default function ReelViewer({ reels: given, startId, onClose }: { reels: 
   );
 }
 
+/** A square or wide picture is shown whole. Only one close to a phone's shape fills the screen. */
+const fit = (media: HTMLElement, width: number, height: number) => media.classList.toggle(styles.wide, height > 0 && width / height > 0.7);
+
 function Clip({ src, poster, muted, paused, onProgress }: { src: string; poster?: string; muted: boolean; paused: boolean; onProgress: (part: number) => void }) {
   const video = useRef<HTMLVideoElement>(null);
   useEffect(() => {
@@ -247,6 +250,7 @@ function Clip({ src, poster, muted, paused, onProgress }: { src: string; poster?
       autoPlay
       loop
       playsInline
+      onLoadedMetadata={(event) => fit(event.currentTarget, event.currentTarget.videoWidth, event.currentTarget.videoHeight)}
       onTimeUpdate={(event) => {
         const { currentTime, duration } = event.currentTarget;
         if (duration) onProgress(currentTime / duration);

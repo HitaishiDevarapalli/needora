@@ -1,8 +1,8 @@
 'use client';
 
-import { useRef, type ComponentType, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import Link from 'next/link';
-import { ExternalLink, LogOut, Menu, User, X } from 'lucide-react';
+import { ChevronDown, ExternalLink, LogOut, Menu, User, X } from 'lucide-react';
 import NeedoraLogo from '@/components/NeedoraLogo';
 import TabBar from './TabBar';
 
@@ -38,11 +38,28 @@ export default function PartnerShell<T extends string>({ kind, name, sections, c
     window.scrollTo(0, 0);
   };
   const tabs = sections.filter((section) => section.short).slice(0, 4);
-  const row = 'flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-[15px] font-semibold transition-colors';
+  const row = 'flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-[15px] font-semibold transition-colors lg:min-h-[38px]';
+  const rest = 'flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg px-1 text-sm font-semibold';
+
+  // On a short screen some sections sit below the edge. Say so, instead of cutting the list off silently.
+  const side = useRef<HTMLElement>(null);
+  const [below, setBelow] = useState(false);
+  useEffect(() => {
+    const nav = side.current?.querySelector('nav');
+    if (!nav) return;
+    const check = () => setBelow(nav.scrollHeight - nav.scrollTop - nav.clientHeight > 12);
+    const open = nav.querySelector<HTMLElement>('[aria-current]');
+    if (open && (open.offsetTop < nav.scrollTop || open.offsetTop + open.offsetHeight > nav.scrollTop + nav.clientHeight)) nav.scrollTop = open.offsetTop - nav.clientHeight / 2;
+    check();
+    nav.addEventListener('scroll', check, { passive: true });
+    const size = new ResizeObserver(check);
+    size.observe(nav);
+    return () => { nav.removeEventListener('scroll', check); size.disconnect(); };
+  }, [current, sections.length]);
 
   const list = (
     <>
-      <nav aria-label={`${kind} dashboard`} className="min-h-0 flex-1 space-y-0.5 overflow-y-auto p-3">
+      <nav aria-label={`${kind} dashboard`} className="relative min-h-0 flex-1 space-y-0.5 overflow-y-auto p-3 [scrollbar-color:#B9CBC5_transparent] [scrollbar-width:thin]">
         {sections.map(({ id, label, icon: Icon, count }) => (
           <button key={id} type="button" onClick={() => choose(id)} aria-current={current === id ? 'page' : undefined}
             className={`${row} ${current === id ? 'bg-[#E3F1EC] text-[#095A54]' : 'text-[#2C4643] hover:bg-[#F5F8F6]'}`}>
@@ -52,11 +69,17 @@ export default function PartnerShell<T extends string>({ kind, name, sections, c
           </button>
         ))}
       </nav>
-      <div className="space-y-0.5 border-t border-[#DAE5E1] p-3 text-[#2C4643]">
-        <Link href="/" className={`${row} hover:bg-[#F5F8F6]`}><ExternalLink className="h-5 w-5" /> View Needora</Link>
-        <Link href="/profile" className={`${row} hover:bg-[#F5F8F6]`}><User className="h-5 w-5" /> My customer account</Link>
-        <button type="button" onClick={onSignOut} disabled={signingOut} className={`${row} text-[#B42318] hover:bg-[#FEF3F2] disabled:opacity-60`}>
-          <LogOut className="h-5 w-5" /> {signingOut ? 'Signing out…' : 'Sign out'}
+      <div className="relative flex border-t border-[#DAE5E1] p-2 text-[#2C4643]">
+        {below && (
+          <button type="button" onClick={() => side.current?.querySelector('nav')?.scrollBy({ top: 240, behavior: 'smooth' })}
+            className="absolute inset-x-0 bottom-full hidden min-h-11 items-end justify-center gap-1 bg-gradient-to-t from-white via-white to-transparent pb-1.5 text-sm font-semibold text-[#0B7268] lg:flex">
+            More below <ChevronDown className="h-4 w-4" />
+          </button>
+        )}
+        <Link href="/" className={`${rest} hover:bg-[#F5F8F6]`}><ExternalLink className="h-4 w-4 shrink-0" /> Website</Link>
+        <Link href="/profile" className={`${rest} hover:bg-[#F5F8F6]`}><User className="h-4 w-4 shrink-0" /> Account</Link>
+        <button type="button" onClick={onSignOut} disabled={signingOut} className={`${rest} text-[#B42318] hover:bg-[#FEF3F2] disabled:opacity-60`}>
+          <LogOut className="h-4 w-4 shrink-0" /> {signingOut ? 'Wait…' : 'Sign out'}
         </button>
       </div>
     </>
@@ -65,7 +88,7 @@ export default function PartnerShell<T extends string>({ kind, name, sections, c
   return (
     <div className="premium-site min-h-dvh bg-white text-[#0C2422] lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
       {toast && <div role="status" className="app-toast">{toast}</div>}
-      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-[#DAE5E1] lg:flex">
+      <aside ref={side} className="sticky top-0 hidden h-dvh flex-col border-r border-[#DAE5E1] lg:flex">
         <div className="px-6 pb-3 pt-6">
           <Link href="/" className="inline-block"><NeedoraLogo variant="horizontal" size="sm" /></Link>
           <p className="mt-1 text-sm text-[#546C68]">{kind} dashboard</p>

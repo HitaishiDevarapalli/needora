@@ -149,8 +149,8 @@ export default function ShopSections({ tab, setTab, data, reload, showToast }: S
           ...payload.addedProducts,
           ...(data?.products || []).slice(0, 3).map((p: any) => ({
             name: p.name || p.product_name || 'Product',
-            price: `₹${Number(p.sellingPrice ?? p.base_price ?? 0).toLocaleString('en-IN')}`,
-            image: p.imageUrl || p.image_url || undefined,
+            price: `₹${Number(p.sellingPrice ?? p.indicativePrice ?? 0).toLocaleString('en-IN')}`,
+            image: p.images?.[0]?.media?.url || undefined,
           })),
         ].slice(0, 6),
         publishedAt: new Date().toISOString(),
@@ -191,8 +191,8 @@ export default function ShopSections({ tab, setTab, data, reload, showToast }: S
               templateId: shopForm.templateId || STOREFRONT_THEME.id,
               products: (data?.products || []).slice(0, 3).map((p: any) => ({
                 name: p.name || p.product_name || 'Product',
-                price: `₹${Number(p.sellingPrice ?? p.base_price ?? 0).toLocaleString('en-IN')}`,
-                image: p.imageUrl || p.image_url || undefined,
+                price: `₹${Number(p.sellingPrice ?? p.indicativePrice ?? 0).toLocaleString('en-IN')}`,
+                image: p.images?.[0]?.media?.url || undefined,
               })),
               saving: savingStorefront,
               onPublishStorefront: publishStorefront,

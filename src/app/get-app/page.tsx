@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Download } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { ANDROID_APPS } from '@/lib/apps';
 import InstallButton from '@/components/app/InstallButton';
 
 export const metadata: Metadata = {
@@ -16,8 +17,8 @@ const STEPS = [
 ];
 
 const APPS = [
-  { file: '/apps/needora.apk', icon: '/apps/needora.png', title: 'Needora', text: 'For customers: find shops, book services and track orders' },
-  { file: '/apps/needora-business.apk', icon: '/apps/needora-business.png', title: 'Needora Business', text: 'For shops and services: orders, bookings, products and enquiries' },
+  { ...ANDROID_APPS.customer, icon: '/apps/needora.png', title: 'Needora', text: 'For customers: find shops, book services and track orders' },
+  { ...ANDROID_APPS.business, icon: '/apps/needora-business.png', title: 'Needora Business', text: 'For shops and services: orders, bookings, products and enquiries' },
 ];
 
 export default function GetAppPage() {
@@ -35,11 +36,11 @@ export default function GetAppPage() {
           <h2 id="apps-title" className="text-2xl font-bold tracking-tight">Android apps</h2>
           <p className="mt-1 text-[#546C68]">For Android 7 or newer. Open the downloaded file and allow the install if your phone asks.</p>
           <ul className="mt-5 divide-y divide-[#E6EEEB] border-y border-[#E6EEEB]">
-            {APPS.map(({ file, icon, title, text }) => (
-              <li key={file} className="flex flex-wrap items-center gap-4 py-4">
+            {APPS.map(({ file, name, icon, title, text }) => (
+              <li key={file} className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4">
                 <img src={icon} alt="" width={56} height={56} className="h-14 w-14 shrink-0 rounded-2xl border border-[#DAE5E1]" />
-                <span className="min-w-0 flex-1"><span className="block font-semibold">{title}</span><span className="block text-[15px] text-[#546C68]">{text}</span></span>
-                <a href={file} download className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#CFDDD8] px-4 font-semibold hover:border-[#0B7268] hover:text-[#0B7268]"><Download className="h-5 w-5" aria-hidden="true" /> Download</a>
+                <span className="min-w-0 flex-1 basis-[calc(100%-72px)] sm:basis-0"><span className="block font-semibold">{title}</span><span className="block text-[15px] text-[#546C68]">{text}</span></span>
+                <a href={file} download={name} className="ml-[72px] inline-flex min-h-11 sm:ml-0 items-center gap-2 rounded-xl border border-[#CFDDD8] px-4 font-semibold hover:border-[#0B7268] hover:text-[#0B7268]"><Download className="h-5 w-5" aria-hidden="true" /> Download APK</a>
               </li>
             ))}
           </ul>

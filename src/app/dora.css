@@ -98,6 +98,8 @@
 .dora-ask button[type=submit]:disabled {background:#E6EEEB;color:#8FA8A3}
 @media(max-width:600px) {
  .dora-launch {bottom:18px;right:16px}
+ /* Once the page is scrolled the robot goes behind its button, so it never covers a card. */
+ .dora-stage[data-away] .dora-robot {transform:translateY(110%)!important}
  .nd-dialog.dora-chat {inset:auto 0 0 0;width:100%;max-width:100%;height:min(88dvh,720px);max-height:88dvh;border-width:1px 0 0;border-radius:16px 16px 0 0;z-index:60}
  .dora-ask input {font-size:16px}
 }

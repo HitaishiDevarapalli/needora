@@ -6,6 +6,7 @@
 .slide { position: relative; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; display: flex; justify-content: center; align-items: center; gap: 18px; }
 .frame { position: relative; height: calc(100% - 48px); aspect-ratio: 9 / 16; max-width: 100%; border-radius: 14px; overflow: hidden; background: #0A2E2C; }
 .media { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wide { object-fit: contain; }
 .tap { position: absolute; inset: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; color: #fff; }
 .tap svg { width: 64px; height: 64px; opacity: .85; filter: drop-shadow(0 2px 8px #0006); }
 .heart { position: absolute; left: 50%; top: 45%; width: 96px; height: 96px; margin: -48px; fill: #fff; pointer-events: none; animation: pop .8s ease-out forwards; }
@@ -39,7 +40,9 @@
 .comments h2 { margin: 0; font-size: 17px; font-weight: 700; }
 .comments header button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; cursor: pointer; }
 .comments ul { flex: 1; overflow-y: auto; list-style: none; margin: 0; padding: 8px 20px; }
-.comments li { padding: 10px 0; font-size: 15px; line-height: 1.45; }
+.comments li { display: grid; grid-template-columns: 36px 1fr; gap: 0 12px; padding: 10px 0; overflow-wrap: anywhere; font-size: 15px; line-height: 1.45; }
+.comments li i { grid-row: 1 / 3; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #E3F1EC; color: #095A54; font-style: normal; font-weight: 700; }
+.comments .none { display: block; padding: 28px 0; text-align: center; color: #546C68; }
 .comments li strong { display: block; font-size: 14px; }
 .comments li strong small { margin-left: 8px; font-weight: 400; color: #546C68; }
 .comments form { display: flex; gap: 6px; padding: 10px 14px max(10px, env(safe-area-inset-bottom)); border-top: 1px solid #DAE5E1; }
@@ -55,5 +58,9 @@
   .steps { display: none; }
   .withComments .feed { padding-right: 0; }
   .corner { top: max(10px, env(safe-area-inset-top)); }
-  .comments { left: 0; right: 0; top: 35%; bottom: 0; width: auto; border-radius: 16px 16px 0 0; }
+  .comments { left: 0; right: 0; top: auto; bottom: 0; width: auto; height: 55%; border-radius: 16px 16px 0 0; }
+  /* The reel moves up, so it can still be watched above the comments. */
+  .withComments .media { height: 45%; object-fit: contain; }
+  .withComments .tap { bottom: 55%; }
+  .withComments :is(.about, .rail, .progress) { visibility: hidden; }
 }

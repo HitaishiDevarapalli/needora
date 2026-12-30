@@ -2,8 +2,9 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Bell, ChevronDown, ExternalLink, LogOut, Menu, RefreshCw, Search, X } from 'lucide-react';
+import { Bell, ChevronDown, Download, ExternalLink, LogOut, Menu, RefreshCw, Search, X } from 'lucide-react';
 import TabBar from '@/components/app/TabBar';
+import { ANDROID_APPS } from '@/lib/apps';
 import NeedoraLogo from '@/components/NeedoraLogo';
 import { ADMIN_NAV, canOpenPage, type AdminPage } from '@/lib/admin/nav';
 import { ADMIN_ROLE_LABELS, canAccessModule, type AdminRoleKey } from '@/lib/admin/rbac';
@@ -201,6 +202,7 @@ export default function AdminShell({ page, admin, waiting, unread, updatedAt, re
             <div className="absolute right-0 top-full z-40 mt-2 w-64 rounded-xl border border-[#DAE5E1] bg-white p-2 shadow-[0_18px_40px_-20px_rgba(6,43,42,0.35)]">
               <p className="px-3 py-2 text-sm"><span className="block font-bold text-[#0C2422]">{admin.name}</span><span className="block text-[#546C68] [overflow-wrap:anywhere]">{admin.email}</span><span className="block text-[#546C68]">{ADMIN_ROLE_LABELS[admin.role]}</span></p>
               <button type="button" onClick={() => open('profile')} className="flex min-h-10 w-full items-center rounded-lg px-3 text-sm font-semibold text-[#2C4643] hover:bg-[#F5F8F6]">My profile</button>
+              <a href={ANDROID_APPS.admin.file} download={ANDROID_APPS.admin.name} className="flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-sm font-semibold text-[#2C4643] hover:bg-[#F5F8F6]"><Download className="h-4 w-4" /> Admin app for Android</a>
               <button type="button" onClick={onSignOut} className="flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-sm font-semibold text-[#B42318] hover:bg-[#FEF3F2]"><LogOut className="h-4 w-4" /> Sign out</button>
             </div>
           </details>

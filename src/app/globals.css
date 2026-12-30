@@ -147,6 +147,12 @@ button:disabled {
   opacity: 0.56;
 }
 
+/* Some phones keep a strip free for the page's scroll bar, which leaves a gap beside the header. */
+@media (hover: none) and (pointer: coarse) {
+  html { scrollbar-width: none; }
+  html::-webkit-scrollbar { display: none; }
+}
+
 .no-scrollbar {
   scrollbar-width: none;
 }
