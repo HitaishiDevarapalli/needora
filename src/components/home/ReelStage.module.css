@@ -1,7 +1,17 @@
 /* The middle reel is the biggest; the others step down and run off both edges. */
 .stage { --w: clamp(215px, 19vw, 340px); --gap: 8px; position: relative; height: calc(var(--w) * 1.52); overflow: hidden; touch-action: pan-y; }
-.card { position: absolute; left: 50%; top: 0; width: var(--w); height: 100%; margin-left: calc(var(--w) / -2); overflow: hidden; border-radius: 6px; background: #0a3b39; color: #fff; transform: translateX(calc(var(--w) * var(--x) + var(--gap) * var(--d))) scale(var(--s)); transition: transform .9s cubic-bezier(.65, 0, .35, 1); -webkit-user-drag: none; }
+.card { position: absolute; left: 50%; top: 0; width: var(--w); height: 100%; margin-left: calc(var(--w) / -2); overflow: hidden; border-radius: 6px; background: #0a3b39; color: #fff; transform: translateX(calc(var(--w) * var(--x) + var(--gap) * var(--d))) scale(var(--s)); transition: transform .9s cubic-bezier(.65, 0, .35, 1), opacity .5s, visibility 0s; -webkit-user-drag: none; }
 .card :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.card[data-hidden] { opacity: 0; visibility: hidden; transition-delay: 0s, 0s, .5s; }
+.card video { opacity: 0; transition: opacity .4s; }
+.card video[data-ready] { opacity: 1; }
+.cover { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; background: linear-gradient(160deg, #12897c, #0b7268 45%, #095a54); text-align: center; }
+.cover svg { width: 46px; height: 46px; stroke-width: 1.5; }
+.cover b { max-width: 100%; overflow-wrap: anywhere; font-size: 1.375rem; font-weight: 700; line-height: 1.2; }
+.waiting { display: flex; justify-content: center; align-items: center; gap: 8px; height: calc(clamp(215px, 19vw, 340px) * 1.52); margin-bottom: 170px; overflow: hidden; }
+.waiting i { flex: none; width: calc(clamp(215px, 19vw, 340px) * .86); height: 86%; border-radius: 6px; background: #dfeae6; animation: wait 1.1s ease-in-out infinite alternate; }
+.waiting i:nth-child(2) { width: clamp(215px, 19vw, 340px); height: 100%; }
+@keyframes wait { to { opacity: .55; } }
 .card > svg { position: absolute; right: 14px; top: 14px; width: 22px; height: 22px; fill: currentColor; filter: drop-shadow(0 1px 4px #04262599); }
 .card:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
 .about { display: flex; flex-direction: column; align-items: center; width: min(100% - 32px, 620px); margin: 24px auto 0; text-align: center; }
@@ -12,4 +22,4 @@
 .actions > *:hover { border-color: var(--nd-electric); }
 .actions > a:first-child { border-color: #0b7268; background: #0b7268; color: #fff; }
 .actions > a:first-child:hover { background: #095a54; }
-@media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .card, .card video { transition: none; } .waiting i { animation: none; } }

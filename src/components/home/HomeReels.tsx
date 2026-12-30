@@ -7,6 +7,7 @@ import { useOnScreen, useReducedMotion } from './hooks';
 import type { EnquiryTarget } from './EnquiryDialog';
 import ReelStage, { type Reel } from './ReelStage';
 import styles from './Home.module.css';
+import stage from './ReelStage.module.css';
 
 export default function HomeReels({ onEnquire }: { onEnquire: (t: EnquiryTarget) => void }) {
   const { ref, visible, seen } = useOnScreen<HTMLElement>('200px');
@@ -30,14 +31,14 @@ export default function HomeReels({ onEnquire }: { onEnquire: (t: EnquiryTarget)
         <div className={styles.heading}>
           <div>
             <h2 id="reels-title">Needora Reels</h2>
-            <p>{reels?.length ? 'See the shop, the work and the people before you go.' : 'Sample clips for now. Reels from local businesses will appear here as they’re posted.'}</p>
+            <p>{!reels || reels.length ? 'See the shop, the work and the people before you go.' : 'Sample clips for now. Reels from local businesses will appear here as they’re posted.'}</p>
           </div>
           <Link href="/reels">Watch full screen</Link>
         </div>
       </div>
       {reels && reels.length > 0 && <ReelStage reels={reels} visible={visible} reduced={reduced} onEnquire={onEnquire} />}
       {reels && !reels.length && <NeedoraReelCarousel />}
-      {!reels && <div className={styles.reelsWaiting} />}
+      {!reels && <div className={stage.waiting} aria-hidden="true"><i /><i /><i /></div>}
     </section>
   );
 }

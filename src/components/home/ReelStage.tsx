@@ -32,9 +32,10 @@ const middle = (away: number) => {
 // Some listings posted a photo as their reel.
 const clipOf = (reel: Reel) => (reel.videoUrl && !/\.(jpe?g|png|webp|avif)$/i.test(reel.videoUrl) ? reel.videoUrl : undefined);
 
-function Card({ reel, away, playing, onChoose }: { reel: Reel; away: number; playing: boolean; onChoose: () => void }) {
+function Card({ reel, away, hidden, playing, onChoose }: { reel: Reel; away: number; hidden: boolean; playing: boolean; onChoose: () => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const clip = clipOf(reel);
+  const [ready, setReady] = useState(false);
   useEffect(() => {
     if (playing) void video.current?.play().catch(() => undefined);
     else video.current?.pause();
@@ -42,22 +43,26 @@ function Card({ reel, away, playing, onChoose }: { reel: Reel; away: number; pla
   return (
     <Link
       href={reelPath(reel)} prefetch={false} draggable={false} className={styles.card}
-      aria-label={`${clip ? 'Watch' : 'View'} ${reel.title}`} aria-hidden={away !== 0} tabIndex={away ? -1 : undefined}
+      aria-label={`${clip ? 'Watch' : 'View'} ${reel.title}`} aria-hidden={away !== 0} tabIndex={away ? -1 : undefined} data-hidden={hidden || undefined}
       style={{ '--x': middle(away), '--d': away, '--s': size(away) } as React.CSSProperties}
       onClick={(event) => { if (away) { event.preventDefault(); onChoose(); } }}
     >
+      {/* Seen until the video has a picture, and for good if it can't be played. */}
+      {!reel.thumbnailUrl && <span className={styles.cover}><Store aria-hidden="true" /><b>{reel.merchantName || reel.title}</b></span>}
       {reel.thumbnailUrl && <img src={reel.thumbnailUrl} alt="" loading="lazy" draggable={false} />}
       {/* Only the middle reel is downloaded in full; one without a cover shows its first frame. */}
-      {clip && (playing || !reel.thumbnailUrl) && <video ref={video} src={`${clip}#t=0.1`} muted loop playsInline preload="metadata" />}
+      {clip && (playing || !reel.thumbnailUrl) && <video ref={video} src={`${clip}#t=0.1`} muted loop playsInline preload="metadata" data-ready={ready || undefined} onLoadedData={() => setReady(true)} />}
       {clip && <Play aria-hidden="true" />}
     </Link>
   );
 }
 
-/** Reels side by side, biggest in the middle. Few reels go round again so the row is always full. */
+/** Reels side by side, biggest in the middle. A reel is never shown twice at once: with only a few, the row is shorter. */
 export default function ReelStage({ reels, visible, reduced, onEnquire }: { reels: Reel[]; visible: boolean; reduced: boolean; onEnquire: (target: EnquiryTarget) => void }) {
   const router = useRouter();
-  const [at, setAt] = useState(0);
+  // Opens on a reel that has a picture ready.
+  const [at, setAt] = useState(() => Math.max(0, reels.findIndex((reel) => reel.thumbnailUrl)));
+  const sides = Math.floor((reels.length - 1) / 2);
   const [held, setHeld] = useState(false);
   const [cart, setCart] = useState<{ id: string; state: 'busy' | 'added' | 'failed' } | null>(null);
   const swipe = useRef<{ x: number; moved: boolean } | null>(null);
@@ -108,7 +113,7 @@ export default function ReelStage({ reels, visible, reduced, onEnquire }: { reel
         onClickCapture={(event) => { if (swipe.current?.moved) { event.preventDefault(); event.stopPropagation(); } swipe.current = null; }}
       >
         {Array.from({ length: SIDE * 2 + 1 }, (_, index) => at + index - SIDE).map((slot) => (
-          <Card key={slot} reel={reelAt(slot)} away={slot - at} playing={visible && !reduced && slot === at} onChoose={() => setAt(slot)} />
+          <Card key={slot} reel={reelAt(slot)} away={slot - at} hidden={Math.abs(slot - at) > sides} playing={visible && !reduced && slot === at} onChoose={() => setAt(slot)} />
         ))}
       </div>
       <div className={styles.about}>

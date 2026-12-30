@@ -148,7 +148,6 @@
 
 /* ---------- Reels ---------- */
 .reels { padding-block: clamp(56px, 6vw, 92px); background: var(--nd-pearl); overflow: hidden; }
-.reelsWaiting { height: 420px; }
 
 /* ---------- How it works ---------- */
 .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px clamp(28px, 4vw, 64px); }
