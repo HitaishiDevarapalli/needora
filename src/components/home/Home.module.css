@@ -1,4 +1,4 @@
-.page { background: #fff; color: var(--nd-ink); }
+.page { isolation: isolate; background: #fff; color: var(--nd-ink); }
 .inner, .section { width: min(100% - 48px, 1260px); margin-inline: auto; }
 .section { padding-block: clamp(44px, 4.6vw, 72px); }
 .section + .section { padding-top: 0; }

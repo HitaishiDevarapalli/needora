@@ -7,13 +7,16 @@ import { ArrowUp, ChevronRight, History, MessageCircle, Mic, SquarePen, Trash2 }
 import { Modal } from './ui/Controls';
 import { getStoredCity } from '@/lib/preferences';
 import DoraAvatar from './DoraAvatar';
+import DoraRobot, { DoraBackdrop, DoraSeat } from './DoraRobot';
+import DoraReply from './DoraReply';
+import DoraLanguage from './DoraLanguage';
 
-const LANGUAGES = [['en', 'English'], ['te', 'తెలుగు'], ['hi', 'हिंदी']] as const;
 const PROMPTS = {
   en: ['Shops near me', 'Find an electrician', 'AC repair', 'Today’s offers'],
   te: ['నా దగ్గర దుకాణాలు', 'ఎలక్ట్రీషియన్ కావాలి', 'AC రిపేర్', 'ఈరోజు ఆఫర్లు'],
   hi: ['मेरे पास की दुकानें', 'इलेक्ट्रीशियन चाहिए', 'AC रिपेयर', 'आज के ऑफ़र'],
 };
+const THINKING = { en: 'Thinking…', te: 'ఆలోచిస్తున్నాను…', hi: 'सोच रही हूँ…' };
 const ASK = { en: 'Ask for a shop, product or service', te: 'దుకాణం, వస్తువు లేదా సేవ అడగండి', hi: 'दुकान, सामान या सेवा पूछें' };
 
 type DoraRecommendation = {
@@ -82,6 +85,7 @@ export default function DoraAIWidget() {
   const [isLoading, setIsLoading] = useState(false);
   const [conversations, setConversations] = useState<DoraConversation[]>([]);
   const [accountId, setAccountId] = useState<string | null | undefined>(undefined);
+  const [typingId, setTypingId] = useState('');
   const [historyError, setHistoryError] = useState('');
   const [activeId, setActiveId] = useState<string>('');
   const bottomRef = useRef<HTMLDivElement | null>(null);
@@ -345,6 +349,7 @@ export default function DoraAIWidget() {
         text: data.reply || data.error || 'Here are the nearest verified Needora listings.',
         recommendations: Array.isArray(data.recommendations) ? data.recommendations : [],
       };
+      setTypingId(doraMsg.id);
       setConversations((prev) =>
         prev.map((c) =>
           c.id === activeConv.id
@@ -455,16 +460,13 @@ export default function DoraAIWidget() {
       {isOpen && (
         <Modal label="Dora AI" className="dora-chat" modal={false} onClose={()=>setIsOpen(false)}>
           <aside>
+            <DoraBackdrop />
             <header className="dora-head">
               <h2>Dora</h2>
+              <DoraLanguage value={language} onChange={chooseLanguage} />
               <button type="button" onClick={handleNewChat} aria-label="New chat" title="New chat"><SquarePen size={19} /></button>
               <button type="button" onClick={() => setShowHistory((open) => !open)} aria-label="Past chats" title="Past chats" aria-pressed={showHistory}><History size={19} /></button>
             </header>
-            <div className="dora-languages" role="group" aria-label="Language">
-              {LANGUAGES.map(([code, name]) => (
-                <button key={code} type="button" lang={code} aria-pressed={language === code} onClick={() => chooseLanguage(code)}>{name}</button>
-              ))}
-            </div>
             {historyError && <p role="alert" className="dora-problem">{historyError}</p>}
 
             {showHistory ? (
@@ -485,15 +487,19 @@ export default function DoraAIWidget() {
             ) : (
               <div className="dora-body" aria-live="polite">
                 {(activeConv?.messages || []).map((msg) => (
-                  <div key={msg.id} className={msg.sender === 'customer' ? 'dora-mine' : 'dora-reply'}>
-                    <p>
-                      {msg.text.split(/(\*\*[^*\n]+\*\*)/g).map((part, idx) =>
-                        part.startsWith('**') && part.endsWith('**') && part.length > 4
-                          ? <strong key={idx}>{part.slice(2, -2)}</strong>
-                          : <React.Fragment key={idx}>{part}</React.Fragment>
-                      )}
-                    </p>
-                    {msg.recommendations && msg.recommendations.length > 0 && (
+                  <div key={msg.id} id={`dora-${msg.id}`} className={msg.sender === 'customer' ? 'dora-mine' : 'dora-reply'}>
+                    {msg.sender === 'customer' ? <p>{msg.text}</p> : (
+                      <DoraReply
+                        text={msg.text}
+                        typing={msg.id === typingId}
+                        onTyped={() => {
+                          setTypingId('');
+                          // Results start in view instead of the list jumping to its end.
+                          if (msg.recommendations?.length) requestAnimationFrame(() => document.getElementById(`dora-${msg.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+                        }}
+                      />
+                    )}
+                    {msg.id !== typingId && msg.recommendations && msg.recommendations.length > 0 && (
                       <ul className="dora-results">
                         {msg.recommendations.map((card) => {
                           const whatsapp = card.whatsappPhone?.replace(/\D/g, '');
@@ -527,12 +533,13 @@ export default function DoraAIWidget() {
                     {PROMPTS[language].map((prompt) => <button key={prompt} type="button" onClick={() => void sendMessage(prompt)}>{prompt}</button>)}
                   </div>
                 )}
-                {isLoading && <p role="status" className="dora-looking"><i /><i /><i /><span className="sr-only">Looking…</span></p>}
+                {isLoading && <p role="status" className="dora-looking">{THINKING[language]}</p>}
                 <div ref={bottomRef} />
               </div>
             )}
 
             <form className="dora-ask" onSubmit={(event) => { event.preventDefault(); void sendMessage(); }}>
+              <DoraSeat mood={isLoading ? 'think' : typingId ? 'talk' : !showHistory && (activeConv?.messages.length || 0) <= 1 ? 'wave' : 'away'} />
               <button type="button" onClick={() => void handleVoiceSearch()} aria-label="Speak" title="Speak" aria-pressed={isListening}><Mic size={20} /></button>
               <input type="text" aria-label="Ask Dora" value={input} onChange={(event) => setInput(event.target.value)} maxLength={15000} placeholder={isListening ? 'Listening…' : ASK[language]} />
               <button type="submit" aria-label="Send" disabled={!input.trim() || isLoading}><ArrowUp size={20} /></button>
@@ -547,8 +554,8 @@ export default function DoraAIWidget() {
           onClick={() => setIsOpen(true)}
           aria-label="Open Dora AI chat"
         >
-          <DoraAvatar />
-          <span><strong>Ask Dora</strong></span>
+          <DoraRobot />
+          <span className="dora-pill"><DoraAvatar /><strong>Ask Dora</strong></span>
         </button>
       )}
     </>
