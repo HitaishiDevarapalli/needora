@@ -287,7 +287,7 @@ export function startGlobe(canvas: HTMLCanvasElement, photos: HTMLImageElement, 
   const start = () => { if (!frame) last = 0; wake(); };
 
   const measure = () => {
-    ratio = Math.min(window.devicePixelRatio || 1, 2);
+    ratio = Math.min(window.devicePixelRatio || 1, 1.5);
     const side = Math.round(canvas.clientWidth * ratio);
     if (!side) return;
     canvas.width = side;

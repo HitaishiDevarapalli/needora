@@ -149,7 +149,7 @@ function startLiquid(canvas: HTMLCanvasElement) {
     width = area.width;
     height = area.height;
     scale = Math.min(1.3, Math.max(0.5, width / 1400));
-    const ratio = Math.min(window.devicePixelRatio || 1, 2, 3000 / width);
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.25, 2200 / width);
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     fieldWidth = Math.ceil(width / 2);

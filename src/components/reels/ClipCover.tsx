@@ -15,28 +15,59 @@ function isBlank(video: HTMLVideoElement) {
   // A logo or a few specks on white still count as empty.
   return lights[Math.floor(lights.length * 0.92)] - lights[Math.floor(lights.length * 0.08)] < 14;
 }
-const PLACES = [0.25, 0.5, 0.75];
+const PLACES = [0.1, 1, 2, 3];
 
-/** A reel's video, standing on its first real picture until it plays. Give it something to lie on: it stays unseen while it has none. */
-export default function ClipCover({ src, playing = false }: { src: string; playing?: boolean }) {
-  const video = useRef<HTMLVideoElement>(null);
-  const tried = useRef(0);
-  const [ready, setReady] = useState(false);
-  // Reading the picture needs the file's own site to allow it. If it doesn't, the video is loaded the plain way.
-  const [plain, setPlain] = useState(false);
+/** The first real picture of a video, or nothing when every one is empty or can't be read. */
+function pictureOf(src: string) {
+  return new Promise<string>((done) => {
+    const video = document.createElement('video');
+    let tried = 0;
+    const finish = (picture: string) => {
+      clearTimeout(limit);
+      video.onseeked = video.onerror = video.onloadedmetadata = null;
+      video.removeAttribute('src');
+      video.load();
+      done(picture);
+    };
+    const limit = setTimeout(() => finish(''), 15000);
+    const seek = () => {
+      if (tried >= PLACES.length) return finish('');
+      const place = tried ? (video.duration * PLACES[tried]) / 4 : Math.min(PLACES[0], video.duration / 2);
+      tried += 1;
+      if (!Number.isFinite(place)) return finish('');
+      video.currentTime = place;
+    };
+    video.crossOrigin = 'anonymous';
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = 'metadata';
+    video.onloadedmetadata = seek;
+    video.onerror = () => finish('');
+    video.onseeked = () => {
+      try {
+        if (isBlank(video)) return seek();
+        const canvas = document.createElement('canvas');
+        const part = Math.min(1, 540 / video.videoWidth);
+        canvas.width = Math.round(video.videoWidth * part);
+        canvas.height = Math.round(video.videoHeight * part);
+        canvas.getContext('2d')!.drawImage(video, 0, 0, canvas.width, canvas.height);
+        finish(canvas.toDataURL('image/jpeg', 0.82));
+      } catch { finish(''); }
+    };
+    video.src = src;
+  });
+}
+// One look at each video is enough, however many cards show it.
+const pictures = new Map<string, Promise<string>>();
+
+/** A still picture for a reel without a cover. Nothing is drawn while there is none, so give it something to lie on. */
+export default function ClipCover({ src }: { src: string }) {
+  const [picture, setPicture] = useState('');
   useEffect(() => {
-    if (playing) void video.current?.play().catch(() => undefined);
-    else video.current?.pause();
-  }, [playing, plain]);
-  const look = () => {
-    const now = video.current;
-    if (!now || ready || now.readyState < 2) return;
-    let blank = false;
-    try { blank = isBlank(now); } catch { /* A picture that can't be read is simply shown. */ }
-    if (!blank) return setReady(true);
-    if (playing || !Number.isFinite(now.duration) || tried.current >= PLACES.length) return;
-    now.currentTime = now.duration * PLACES[tried.current];
-    tried.current += 1;
-  };
-  return <video ref={video} src={`${src}#t=0.1`} key={String(plain)} crossOrigin={plain ? undefined : 'anonymous'} onError={() => setPlain(true)} muted loop playsInline preload="metadata" tabIndex={-1} data-ready={ready || undefined} onLoadedData={look} onSeeked={look} onTimeUpdate={look} />;
+    let live = true;
+    if (!pictures.has(src)) pictures.set(src, pictureOf(src));
+    void pictures.get(src)!.then((found) => { if (live) setPicture(found); });
+    return () => { live = false; };
+  }, [src]);
+  return picture ? <img src={picture} alt="" draggable={false} /> : null;
 }

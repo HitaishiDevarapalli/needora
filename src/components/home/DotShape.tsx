@@ -97,7 +97,7 @@ export default function DotShape({ icons, active, visible }: { icons: LucideIcon
     glow.addColorStop(1, 'rgba(255,255,255,0)');
     ink.fillStyle = glow;
     ink.fillRect(0, 0, 32, 32);
-    let frame = 0, last = 0, clock = 0, side = 0, ratio = 1;
+    let frame = 0, last = 0, clock = 0, side = 0, ratio = 1, share = 1;
     const mouse = { x: 9, y: 9 };
     const paint = (now: number) => {
       const step = last ? Math.min(0.033, (now - last) / 1000) : 0.016;
@@ -108,7 +108,9 @@ export default function DotShape({ icons, active, visible }: { icons: LucideIcon
       const cos = Math.cos(yaw), sin = Math.sin(yaw);
       const scale = side * 0.355;
       const slow = Math.exp(-5.2 * step);
-      for (const dot of dots.current) {
+      const shown = Math.round(dots.current.length * share);
+      for (let n = 0; n < shown; n += 1) {
+        const dot = dots.current[n];
         if (!still) {
           dot.wait -= step;
           const pull = dot.wait > 0 ? 3 : 34;
@@ -133,9 +135,16 @@ export default function DotShape({ icons, active, visible }: { icons: LucideIcon
       }
       pen.globalAlpha = 1;
     };
-    const run = (now: number) => { paint(now); frame = requestAnimationFrame(run); };
+    // A slow computer draws fewer dots, so the page and the cursor stay quick.
+    let late = 0;
+    const run = (now: number) => {
+      if (last && now - last > 26) late += 1; else late = Math.max(0, late - 0.5);
+      if (late > 20 && share > 0.3) { share *= 0.7; late = 0; }
+      paint(now);
+      frame = requestAnimationFrame(run);
+    };
     const measure = () => {
-      ratio = Math.min(2, window.devicePixelRatio || 1);
+      ratio = Math.min(1.5, window.devicePixelRatio || 1);
       side = board.width = board.height = Math.round(board.clientWidth * ratio);
       paint(performance.now());
     };
