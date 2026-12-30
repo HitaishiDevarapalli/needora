@@ -16,6 +16,7 @@ import TrendingProducts from './home/TrendingProducts';
 import HomeReels from './home/HomeReels';
 import PopularServices from './home/PopularServices';
 import NeedoraRing from './home/NeedoraRing';
+import NeedoraGlobe from './home/NeedoraGlobe';
 import HowItWorks from './home/HowItWorks';
 import InstallButton from './app/InstallButton';
 import HomeQuestions from './home/HomeQuestions';
@@ -137,6 +138,7 @@ export default function PremiumHome() {
         )}
         {enabled('trending_offers') && <PublishedPromotions city={city} />}
         <PublishedAiStorefronts />
+        <NeedoraGlobe />
         <HowItWorks />
         <section className={`${styles.inner} ${styles.app}`} aria-labelledby="app-title">
           <div>

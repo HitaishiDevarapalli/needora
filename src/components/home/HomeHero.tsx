@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ArrowRight, Briefcase, Store, Wrench, Package } from 'lucide-react';
 import { useCity } from './hooks';
 import TypedHeadline from './TypedHeadline';
-import LiquidPhotos from './LiquidPhotos';
+import LiquidCursor from './LiquidCursor';
 import SearchConsole from './SearchConsole';
 import styles from './Home.module.css';
 
@@ -23,7 +23,7 @@ export default function HomeHero({ headline, description }: { headline?: string;
   return (
     <section aria-labelledby="home-title">
       <div className={styles.band}>
-        <LiquidPhotos />
+        <LiquidCursor />
         <div className={styles.hero}>
           <TypedHeadline first={headline || 'Everything you need. Right around you.'} />
           <p className={styles.heroAbout}>{description || 'Find nearby shops, services and products, and contact them directly.'}</p>

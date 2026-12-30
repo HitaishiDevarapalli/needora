@@ -1,9 +1,8 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import styles from './LiquidPhotos.module.css';
+import styles from './Home.module.css';
 
-const PHOTOS = ['shop', 'produce', 'service'].map((name) => `/images/hero/${name}.webp`);
 const MOST_RIPPLES = 160;
 const LIFE = 2.6;
 
@@ -25,28 +24,22 @@ void main() {
 const SCENE_VERTEX = `#version 300 es
 in vec2 corner; out vec2 uv;
 void main() { uv = vec2(corner.x + 1., 1. - corner.y) * .5; gl_Position = vec4(corner, 0., 1.); }`;
+// Teal ink, bent by the field. Its brightest tone stays dark enough for the white text above it.
 const SCENE_FRAGMENT = `#version 300 es
 precision highp float; in vec2 uv; out vec4 colour;
-uniform sampler2D field, photo0, photo1, photo2; uniform vec2 size; uniform float reach; uniform vec4 boxes[3]; uniform vec2 shapes[3];
-vec4 paint(sampler2D photo, vec4 box, vec2 shape, vec2 p, vec2 dx, vec2 dy) {
-  vec2 soft = max(vec2(length(vec2(dx.x, dy.x)), length(vec2(dx.y, dy.y))), 1e-4);
-  vec2 inside = clamp((p - box.xy) / soft + .5, 0., 1.) * clamp((box.xy + box.zw - p) / soft + .5, 0., 1.);
-  vec2 shown = shape * max(box.z / shape.x, box.w / shape.y);
-  vec2 at = (p - box.xy - box.zw * .5) / shown + .5;
-  return vec4(textureGrad(photo, at, dx / shown, dy / shown).rgb, 1.) * inside.x * inside.y;
-}
+uniform sampler2D field; uniform vec2 size; uniform float reach;
 void main() {
   float v = texture(field, vec2(uv.x, 1. - uv.y)).r;
-  vec2 p = uv * size + vec2(sin(6.2831853 * v), cos(6.2831853 * v)) * v * reach;
-  vec2 dx = dFdx(p), dy = dFdy(p);
-  colour = min(paint(photo0, boxes[0], shapes[0], p, dx, dy) + paint(photo1, boxes[1], shapes[1], p, dx, dy) + paint(photo2, boxes[2], shapes[2], p, dx, dy), 1.);
+  vec2 p = (uv * size + vec2(sin(6.2831853 * v), cos(6.2831853 * v)) * v * reach) / reach;
+  float ink = .5 + .5 * sin(p.x * 2.6 + sin(p.y * 2.1) * 1.3 + v * 5.);
+  vec3 tone = mix(vec3(.016, .176, .169), vec3(.047, .439, .404), smoothstep(.12, .88, ink));
+  colour = vec4(tone, 1.) * smoothstep(.03, .3, v);
 }`;
 
 interface Ripple { x: number; y: number; born: number; turn: number }
-type Point = [number, number];
 
-/** Draws the photos on the canvas. Returns a clean-up, or null when this device can't do it. */
-function startLiquid(root: HTMLElement, canvas: HTMLCanvasElement, images: HTMLImageElement[]) {
+/** Draws the liquid on the canvas. Returns a clean-up, or null when this device can't do it. */
+function startLiquid(canvas: HTMLCanvasElement) {
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false, powerPreference: 'low-power' });
   if (!gl || gl.isContextLost() || !(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))) return null;
 
@@ -93,30 +86,14 @@ function startLiquid(root: HTMLElement, canvas: HTMLCanvasElement, images: HTMLI
 
   const field = gl.createTexture();
   const target = gl.createFramebuffer();
-  const textures = images.map((image, index) => {
-    const texture = gl.createTexture();
-    gl.activeTexture(gl.TEXTURE1 + index);
-    gl.bindTexture(gl.TEXTURE_2D, texture);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-    gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    return texture;
-  });
-
   const at = (name: string) => gl.getUniformLocation(scene, name);
   gl.useProgram(scene);
   gl.uniform1i(at('field'), 0);
-  images.forEach((_, index) => gl.uniform1i(at(`photo${index}`), index + 1));
-  gl.uniform2fv(at('shapes'), images.flatMap((image) => [image.naturalWidth, image.naturalHeight]));
-  const places = { size: at('size'), reach: at('reach'), boxes: at('boxes') };
+  const places = { size: at('size'), reach: at('reach') };
   const dropSize = gl.getUniformLocation(drops, 'size');
 
   let width = 0, height = 0, fieldWidth = 0, fieldHeight = 0, scale = 1, frame = 0, spins = 0, lastDrop = 0;
-  let boxes: number[][] = [];
   let ripples: Ripple[] = [];
-  let sweep: { from: number; path: (progress: number) => Point } | null = null;
 
   const draw = (now: number) => {
     ripples = ripples.filter((ripple) => now - ripple.born < LIFE * 1000);
@@ -145,7 +122,6 @@ function startLiquid(root: HTMLElement, canvas: HTMLCanvasElement, images: HTMLI
     gl.useProgram(scene);
     gl.uniform2f(places.size, width, height);
     gl.uniform1f(places.reach, 150 * scale);
-    gl.uniform4fv(places.boxes, boxes.flat());
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, field);
     gl.bindVertexArray(sceneShape);
@@ -162,26 +138,17 @@ function startLiquid(root: HTMLElement, canvas: HTMLCanvasElement, images: HTMLI
   const tick = () => {
     frame = 0;
     const now = performance.now();
-    if (sweep) {
-      const progress = (now - sweep.from) / 1300;
-      if (progress >= 1) sweep = null;
-      else drop(...sweep.path(progress), now);
-    }
     draw(now);
-    if (ripples.length || sweep) wake();
+    if (ripples.length) wake();
   };
   const wake = () => { if (!frame) frame = requestAnimationFrame(tick); };
 
   const measure = () => {
-    const area = root.getBoundingClientRect();
+    const area = canvas.getBoundingClientRect();
     if (!area.width || !area.height) return;
     width = area.width;
     height = area.height;
-    boxes = images.map((image) => {
-      const box = image.getBoundingClientRect();
-      return [box.left - area.left, box.top - area.top, box.width, box.height];
-    });
-    scale = Math.min(1.8, Math.max(0.45, boxes[0][3] / 500));
+    scale = Math.min(1.3, Math.max(0.5, width / 1400));
     const ratio = Math.min(window.devicePixelRatio || 1, 2, 3000 / width);
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
@@ -198,49 +165,26 @@ function startLiquid(root: HTMLElement, canvas: HTMLCanvasElement, images: HTMLI
   measure();
   if (!width || gl.getError() !== gl.NO_ERROR) return null;
 
-  /** One pass over the photos, so people see that they move. */
-  const opening = () => {
-    const middles = boxes.map(([x, y, w, h]): Point => [x + w / 2, y + h / 2]);
-    const [a, b, c] = middles;
-    const inRow = Math.abs(a[1] - c[1]) < boxes[0][3] / 2;
-    const path = inRow
-      ? (progress: number): Point => {
-        const t = progress * 1.3 - 0.15;
-        // The quadratic curve that passes through all three middles.
-        const mix = (i: 0 | 1) => 2 * (t - 0.5) * (t - 1) * a[i] - 4 * t * (t - 1) * b[i] + 2 * t * (t - 0.5) * c[i];
-        return [mix(0), mix(1) + Math.sin(progress * 6.8) * boxes[0][3] * 0.22];
-      }
-      : (progress: number): Point => {
-        const [from, to, t] = progress < 0.5 ? [a, b, progress * 2] : [b, c, progress * 2 - 1];
-        return [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t];
-      };
-    sweep = { from: performance.now(), path };
-    wake();
-  };
-
-  let last: Point = [-9, -9];
+  let last = [-9, -9];
   const move = (x: number, y: number) => {
     if (Math.hypot(x - last[0], y - last[1]) <= 1) return;
     last = [x, y];
-    const area = root.getBoundingClientRect();
+    const area = canvas.getBoundingClientRect();
     // The rest of the page must not keep the hero busy.
     if (y < area.top - 40 || y > area.bottom + 40) return;
     drop(x - area.left, y - area.top, performance.now());
   };
   const onPointer = (event: PointerEvent) => { if (event.pointerType !== 'touch') move(event.clientX, event.clientY); };
   const onTouch = (event: TouchEvent) => { const touch = event.touches[0]; if (touch) move(touch.clientX, touch.clientY); };
-  const onLost = () => { stop(); delete root.dataset.live; };
+  const onLost = () => { stop(); canvas.hidden = true; };
   const resized = new ResizeObserver(measure);
-  resized.observe(root);
+  resized.observe(canvas);
   window.addEventListener('pointermove', onPointer, { passive: true });
   window.addEventListener('touchstart', onTouch, { passive: true });
   window.addEventListener('touchmove', onTouch, { passive: true });
   canvas.addEventListener('webglcontextlost', onLost);
-  root.dataset.live = 'true';
-  const timer = window.setTimeout(() => { if (root.getBoundingClientRect().bottom > 0) opening(); }, 900);
 
   function stop() {
-    window.clearTimeout(timer);
     cancelAnimationFrame(frame);
     resized.disconnect();
     window.removeEventListener('pointermove', onPointer);
@@ -250,8 +194,7 @@ function startLiquid(root: HTMLElement, canvas: HTMLCanvasElement, images: HTMLI
   }
   return () => {
     stop();
-    delete root.dataset.live;
-    [...textures, field].forEach((texture) => gl.deleteTexture(texture));
+    gl.deleteTexture(field);
     gl.deleteFramebuffer(target);
     [corners, live].forEach((buffer) => gl.deleteBuffer(buffer));
     [sceneShape, dropShape].forEach((shape) => gl.deleteVertexArray(shape));
@@ -259,33 +202,21 @@ function startLiquid(root: HTMLElement, canvas: HTMLCanvasElement, images: HTMLI
   };
 }
 
-/** Three teal photos behind the home page search. They melt like liquid under the pointer, then settle. */
-export default function LiquidPhotos() {
-  const root = useRef<HTMLDivElement>(null);
+/** Teal liquid that follows the pointer or a finger across the home page's green area, then settles. */
+export default function LiquidCursor() {
   const canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let gone = false;
     let end: (() => void) | null = null;
-    const begin = async () => {
-      if (!root.current || still.matches) return;
-      const images = [...root.current.querySelectorAll('img')];
-      try { await Promise.all(images.map((image) => image.decode())); } catch { return; }
-      if (gone || end || still.matches || !root.current || !canvas.current) return;
-      end = startLiquid(root.current, canvas.current, images);
+    const change = () => {
+      end?.();
+      end = still.matches || !canvas.current ? null : startLiquid(canvas.current);
     };
-    const changed = () => { if (still.matches) { end?.(); end = null; } else void begin(); };
-    void begin();
-    still.addEventListener('change', changed);
-    return () => { gone = true; still.removeEventListener('change', changed); end?.(); };
+    change();
+    still.addEventListener('change', change);
+    return () => { still.removeEventListener('change', change); end?.(); };
   }, []);
 
-  return (
-    <div ref={root} className={styles.liquid} aria-hidden="true">
-      {PHOTOS.map((src) => <img key={src} src={src} alt="" width={720} height={900} decoding="async" />)}
-      <canvas ref={canvas} />
-      <svg viewBox="0 0 1440 900"><circle cx="720" cy="450" r="507" /><circle cx="720" cy="450" r="680" /></svg>
-    </div>
-  );
+  return <canvas ref={canvas} className={styles.liquid} aria-hidden="true" />;
 }
