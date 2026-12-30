@@ -88,7 +88,7 @@ export default function DoraAIWidget() {
   const [typingId, setTypingId] = useState('');
   const [historyError, setHistoryError] = useState('');
   const [activeId, setActiveId] = useState<string>('');
-  const bottomRef = useRef<HTMLDivElement | null>(null);
+  const bodyRef = useRef<HTMLDivElement | null>(null);
 
   const hiddenWidget = isNonCustomerRoute(pathname);
 
@@ -144,7 +144,8 @@ export default function DoraAIWidget() {
   }, [hiddenWidget]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    // Only the list moves. scrollIntoView would also push the chat window itself.
+    bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight, behavior: 'smooth' });
   }, [isOpen, conversations, activeId, isLoading]);
 
   const voiceSearchRef = useRef<() => Promise<void>>(async () => {});
@@ -485,7 +486,7 @@ export default function DoraAIWidget() {
                 </ul>
               </div>
             ) : (
-              <div className="dora-body" aria-live="polite">
+              <div ref={bodyRef} className="dora-body" aria-live="polite">
                 {(activeConv?.messages || []).map((msg) => (
                   <div key={msg.id} id={`dora-${msg.id}`} className={msg.sender === 'customer' ? 'dora-mine' : 'dora-reply'}>
                     {msg.sender === 'customer' ? <p>{msg.text}</p> : (
@@ -495,7 +496,10 @@ export default function DoraAIWidget() {
                         onTyped={() => {
                           setTypingId('');
                           // Results start in view instead of the list jumping to its end.
-                          if (msg.recommendations?.length) requestAnimationFrame(() => document.getElementById(`dora-${msg.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+                          if (msg.recommendations?.length) requestAnimationFrame(() => {
+                            const answer = document.getElementById(`dora-${msg.id}`);
+                            if (answer) bodyRef.current?.scrollTo({ top: answer.offsetTop - 14, behavior: 'smooth' });
+                          });
                         }}
                       />
                     )}
@@ -534,7 +538,6 @@ export default function DoraAIWidget() {
                   </div>
                 )}
                 {isLoading && <p role="status" className="dora-looking">{THINKING[language]}</p>}
-                <div ref={bottomRef} />
               </div>
             )}
 

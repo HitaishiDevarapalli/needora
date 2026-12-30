@@ -440,7 +440,10 @@
  .directory-search button[type=submit] {font-size:0}
 }
 
-/* Shown over a product photo; the photo behind it fades. */
-.sold-out {position:absolute;z-index:1;left:0;right:0;top:0;display:grid;place-items:center;aspect-ratio:1;background:rgba(255,255,255,.55);color:#fff;font-size:0;pointer-events:none}
-.sold-out::before {content:'Out of stock';padding:8px 14px;border-radius:8px;background:#B42318;font-size:14px;font-weight:700;line-height:1}
-.listing-image .sold-out {bottom:0;aspect-ratio:auto}
+/* A small tag in the bottom corner of a product photo; the photo fades a little. */
+.sold-out {position:absolute;z-index:1;left:0;right:0;top:0;display:flex;align-items:flex-end;aspect-ratio:1;padding:12px;font-size:0;pointer-events:none}
+.sold-out::before {content:'Out of stock';padding:6px 10px;border-radius:6px;background:#fff;color:#B42318;font-size:13px;font-weight:700;line-height:1.1;box-shadow:0 2px 8px rgba(6,43,42,.16)}
+/* Only the photo fades, not the badges on it. */
+:has(>.sold-out)>img {opacity:.7}
+/* These photos have the Verified or gold badge in that corner, so the tag sits above it. */
+.listing-image .sold-out {bottom:0;aspect-ratio:auto;padding-bottom:46px}
