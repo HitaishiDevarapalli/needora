@@ -346,5 +346,5 @@
 @media(max-width:1000px){.header-main{min-height:64px}}
 .home-header .premium-container {width:min(100% - 48px,1260px)}
 @media(max-width:760px){.home-header .premium-container {width:calc(100% - 32px)}}
-@media(max-width:760px){.dora-launch {padding:5px}.dora-launch span {display:none}}
+@media(max-width:760px){.dora-launch {padding:0 14px}.dora-launch span:last-child {display:none}}
 .location-dialog .detect-location {padding-inline:16px}

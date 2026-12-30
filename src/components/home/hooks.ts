@@ -18,26 +18,6 @@ function useMedia(query: string, serverValue = false) {
 export const useReducedMotion = () => useMedia('(prefers-reduced-motion: reduce)');
 export const useWide = () => useMedia('(min-width: 1000px)', true);
 
-let webgl: boolean | null = null;
-function detectWebgl() {
-  if (webgl !== null) return webgl;
-  try {
-    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    const context = saveData ? null : document.createElement('canvas').getContext('webgl2');
-    webgl = Boolean(context);
-    context?.getExtension('WEBGL_lose_context')?.loseContext();
-  } catch {
-    webgl = false;
-  }
-  return webgl;
-}
-/** null while unknown, so the page never swaps artwork twice. */
-export function useCan3d() {
-  const [can, setCan] = useState<boolean | null>(null);
-  useEffect(() => setCan(detectWebgl()), []);
-  return can;
-}
-
 export function useOnScreen<T extends Element>(rootMargin = '0px') {
   const ref = useRef<T>(null);
   const [visible, setVisible] = useState(false);

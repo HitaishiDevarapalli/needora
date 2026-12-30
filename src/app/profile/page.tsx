@@ -24,23 +24,23 @@ import {
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import Dashboard3DBanner from '@/components/ui/Dashboard3DBanner';
+import DashboardBanner from '@/components/ui/DashboardBanner';
 import { navigateBackSafely } from '@/lib/navigation';
 import { getTrSession, type TrCustomerSession } from '@/lib/trClientStore';
 
 const PROFILE_MENU_ITEMS = [
-  { href: '/profile/saved', label: '1. Saved Items', desc: 'Saved products, services & short reels', icon: Bookmark },
-  { href: '/profile/favourites', label: '2. Favourite Merchants', desc: 'Preferred Nidamanuru, Vijayawada & Ramavarapadu shops', icon: Heart },
-  { href: '/profile/edit', label: '3. Edit Profile', desc: 'Update display name, avatar & operating state', icon: UserCog },
-  { href: '/profile/transactions', label: '4. My Transactions (₹0 Fee)', desc: 'Product enquiries, service visits & POS receipts', icon: ReceiptIndianRupee },
-  { href: '/profile/language', label: '5. Choose Language', desc: 'Switch English, తెలుగు or हिंदी', icon: Languages },
-  { href: '/profile/notifications', label: '6. Notifications Center', desc: 'Dispatch notices, quotes & admin updates', icon: Bell },
-  { href: '/profile/policy', label: '7. Policy & Guidelines', desc: 'Privacy, terms & ₹0 platform commission notice', icon: FileText },
-  { href: '/profile/feedback', label: '8. Feedback & Reviews', desc: 'Rate your Needora experience (1–5 stars)', icon: Star },
-  { href: '/profile/help', label: '9. Help & Support Tickets', desc: 'Raise & track customer support tickets', icon: HelpCircle },
-  { href: '/profile/become-merchant', label: '10. Become a Merchant Partner', desc: 'Register Retail Store or Service Technician', icon: Store },
-  { href: '/profile/deactivate-business', label: '11. Deactivate Business Profile', desc: 'Hide business listings without losing customer account', icon: PowerOff },
-  { href: '/profile/delete-account', label: '12. Delete Account', desc: 'Close account and deactivate listings', icon: Trash2, destructive: true },
+  { href: '/profile/saved', label: 'Saved Items', desc: 'Saved products, services & short reels', icon: Bookmark },
+  { href: '/profile/favourites', label: 'Favourite Merchants', desc: 'Preferred Nidamanuru, Vijayawada & Ramavarapadu shops', icon: Heart },
+  { href: '/profile/edit', label: 'Edit Profile', desc: 'Update display name, avatar & operating state', icon: UserCog },
+  { href: '/profile/transactions', label: 'My Transactions (₹0 Fee)', desc: 'Product enquiries, service visits & POS receipts', icon: ReceiptIndianRupee },
+  { href: '/profile/language', label: 'Choose Language', desc: 'Switch English, తెలుగు or हिंदी', icon: Languages },
+  { href: '/profile/notifications', label: 'Notifications Center', desc: 'Dispatch notices, quotes & admin updates', icon: Bell },
+  { href: '/profile/policy', label: 'Policy & Guidelines', desc: 'Privacy, terms & ₹0 platform commission notice', icon: FileText },
+  { href: '/profile/feedback', label: 'Feedback & Reviews', desc: 'Rate your Needora experience (1–5 stars)', icon: Star },
+  { href: '/profile/help', label: 'Help & Support Tickets', desc: 'Raise & track customer support tickets', icon: HelpCircle },
+  { href: '/profile/become-merchant', label: 'Become a Merchant Partner', desc: 'Register Retail Store or Service Technician', icon: Store },
+  { href: '/profile/deactivate-business', label: 'Deactivate Business Profile', desc: 'Hide business listings without losing customer account', icon: PowerOff },
+  { href: '/profile/delete-account', label: 'Delete Account', desc: 'Close account and deactivate listings', icon: Trash2, destructive: true },
 ];
 
 export default function CustomerProfilePage() {
@@ -79,7 +79,7 @@ export default function CustomerProfilePage() {
     return () => window.removeEventListener('needora_storage_update', update);
   }, []);
 
-  const displayName = dbProfile?.full_name || session?.fullName || 'Needora Customer';
+  const displayName = dbProfile?.full_name || session?.fullName || 'Your profile';
   const displayMobile =
     dbProfile?.mobile_number || (session?.mobile ? `+91 ${session.mobile}` : '');
   const displayState = dbProfile?.state || session?.state || 'Andhra Pradesh';
@@ -99,16 +99,14 @@ export default function CustomerProfilePage() {
             <span>Back</span>
           </button>
           <Link href="/" className="font-semibold text-[#546C68] hover:text-[#062B2A] transition-colors">
-            Explore Storefront
+            Home
           </Link>
         </div>
-        <Dashboard3DBanner
-          eyebrow="CUSTOMER PORTAL"
+        <DashboardBanner
+          eyebrow="Your account"
           title={displayName}
           subtitle={bannerSubtitle}
-          badgeText="Needora Member"
-          accent="emerald"
-          icon={<span className="text-xl font-bold">{displayName.charAt(0).toUpperCase()}</span>}
+                    icon={<span className="text-xl font-bold">{displayName.charAt(0).toUpperCase()}</span>}
           rightSlot={
             <div className="flex flex-wrap gap-2.5">
               <Link
@@ -170,13 +168,12 @@ export default function CustomerProfilePage() {
           </section>
         )}
 
-        {/* Exact 12-Item Profile Navigation */}
+        {/* Profile navigation */}
         <section className="nd-3d-surface rounded-3xl overflow-hidden p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between border-b border-[rgba(6,43,42,0.16)] pb-3.5">
-            <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#062B2A]">
-              Customer Account &amp; Partner Controls (12 Modules)
+            <h2 className="text-lg font-semibold text-[#0C2422]">
+              Account settings
             </h2>
-            <span className="text-[11px] font-semibold text-[#546C68]">Member Workspace</span>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {PROFILE_MENU_ITEMS.map((item) => {

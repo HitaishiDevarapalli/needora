@@ -1,6 +1,6 @@
-.dora-launch {position:fixed;right:24px;bottom:22px;z-index:45;display:flex;align-items:center;gap:10px;min-height:60px;border:1px solid rgba(11,114,104,.28);border-radius:999px;background:linear-gradient(135deg,#062B2A,#0A3B39);padding:7px 18px 7px 9px;color:#F5F8F6;box-shadow:0 12px 32px rgba(6,43,42,.26);cursor:pointer;transition:transform .18s,box-shadow .18s,border-color .18s}
-.dora-launch:hover {transform:translateY(-2px);border-color:rgba(11,114,104,.55);box-shadow:0 16px 38px rgba(6,43,42,.34)}
-.dora-launch .dora-avatar {width:48px;height:48px;flex:none}
+.dora-launch {position:fixed;right:24px;bottom:22px;z-index:45;display:flex;align-items:center;gap:10px;min-height:50px;border:0;border-radius:999px;background:#0B7268;padding:7px 20px 7px 16px;color:#F5F8F6;box-shadow:0 6px 18px rgba(6,43,42,.2);cursor:pointer;transition:transform .18s,box-shadow .18s,border-color .18s}
+.dora-launch:hover {background:#095A54}
+.dora-avatar {display:grid;place-items:center;flex:none}
 .dora-launch span {display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 .dora-launch strong {font-size:15px}
 .dora-launch small {font-size:10px;color:#8FA8A3}
@@ -8,9 +8,8 @@
 .dora-chat>div {padding:0;height:100%}
 .dora-chat .nd-close {position:absolute;right:12px;top:16px}
 .dora-chat aside {display:flex;flex-direction:column;height:100%;overflow-wrap:anywhere}
-.dora-head {display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:68px;border-bottom:1px solid rgba(255,255,255,.1);padding:12px 56px 12px 15px;background:linear-gradient(135deg,#062B2A,#0A3B39);color:#F5F8F6}
+.dora-head {display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:68px;border-bottom:1px solid rgba(255,255,255,.1);padding:12px 56px 12px 15px;background:#062B2A;color:#F5F8F6}
 .dora-head :is(p,button) {color:#F5F8F6!important}
-.dora-head .dora-avatar {width:32px;height:32px}
 .dora-head button:hover,.dora-head button[aria-label],.dora-head>div:first-child>div:first-child {background:rgba(255,255,255,.1)!important;color:#F5F8F6!important;border:1px solid rgba(255,255,255,.18)}
 .dora-head button {border-color:rgba(255,255,255,.18)}
 .dora-head button:focus-visible {outline-offset:0}
@@ -19,8 +18,7 @@
 .dora-chat .bg-royal {background:#095A54}
 .dora-chat .bg-brand-600 {background:#0B7268}
 @media(max-width:520px){
- .dora-launch {bottom:18px;right:16px;padding:7px 14px 7px 7px}
- .dora-launch .dora-avatar {width:42px;height:42px}
+ .dora-launch {bottom:18px;right:16px;padding:7px 15px}
  .nd-dialog.dora-chat {inset:auto 12px 78px auto;max-width:calc(100vw - 24px);width:min(360px,calc(100vw - 24px));height:min(560px,calc(100dvh - 100px));max-height:calc(100dvh - 100px);margin:0;border-radius:20px}
  .dora-head>div:first-child p+p {display:none}
 }

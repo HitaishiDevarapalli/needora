@@ -12,7 +12,7 @@ import NeedoraLogo from '@/components/NeedoraLogo';
 import PartnerAccessGate from '@/components/PartnerAccessGate';
 import { usePartnerNavigation } from '@/hooks/usePartnerNavigation';
 import type { ServiceTab } from '@/lib/partner-navigation';
-import Dashboard3DBanner from '@/components/ui/Dashboard3DBanner';
+import DashboardBanner from '@/components/ui/DashboardBanner';
 import { KpiStatCard, StatusBadge } from '@/components/admin/AdminUiPrimitives';
 import {
   LayoutDashboard,
@@ -269,12 +269,11 @@ function ServicePartnerDashboard() {
       </aside>
 
       <main className="nd-perspective flex-1 min-w-0 p-4 sm:p-8 max-w-6xl w-full mx-auto space-y-6">
-        <Dashboard3DBanner
-          eyebrow={data?.profile?.verified ? 'APPROVED SERVICE PARTNER WORKSPACE' : 'REGISTERED SERVICE WORKSPACE'}
+        <DashboardBanner
+          eyebrow={data?.profile?.verified ? 'Approved service provider' : 'Registered service provider'}
           title={data?.profile?.name || 'Service Partner'}
           subtitle="Manage your service catalog, doorstep bookings, incoming leads, availability slots, and coverage maps."
           badgeText={data?.profile?.status || 'pending'}
-          accent="teal"
           icon={<Wrench className="w-6 h-6" />}
           rightSlot={<StatusBadge status={data?.profile?.status || 'pending'} />}
         />

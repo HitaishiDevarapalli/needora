@@ -1,88 +1,36 @@
-'use client';
-
-import React from 'react';
 import Link from 'next/link';
-import { Search, Store, ShoppingBag, Wrench, Film, ShieldCheck } from 'lucide-react';
+import { MapPin, MessageCircle, Search, ShoppingBag, Store, Wrench } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import { RevealOnScroll, StaggerGrid, StaggerItem } from '@/components/ui/MotionPrimitives';
 
 const STEPS = [
-  {
-    icon: Search,
-    title: '1. Discover Your City Instantly',
-    desc: 'Search verified local shops, products, home services, offers, and live reels around your selected neighbourhood.',
-  },
-  {
-    icon: Film,
-    title: '2. Watch Local Store Reels',
-    desc: 'Inspect real products in stock and service demonstrations via vertical 9:16 local reels before ordering or visiting.',
-  },
-  {
-    icon: ShoppingBag,
-    title: '3. Compare Local Prices & Shop',
-    desc: 'Compare multiple nearby retailers side-by-side, save to Wishlist, checkout online or reserve for same-day local pickup.',
-  },
-  {
-    icon: Wrench,
-    title: '4. Book Verified Service Pros',
-    desc: 'Schedule vetted electricians, plumbers, AC technicians, and home cleaners with clear pricing and arrival slots.',
-  },
-  {
-    icon: Store,
-    title: '5. Direct Support & Partner Ecosystem',
-    desc: 'Verified businesses run real-time inventory, reels, analytics, and bookings directly on Needora Partner Boards.',
-  },
-  {
-    icon: ShieldCheck,
-    title: '6. End-to-End Verification & Tracking',
-    desc: 'Live order tracking, KYC-checked storefronts, verified customer reviews, and protected checkout sessions.',
-  },
+  { icon: MapPin, title: 'Set your area', text: 'Allow your location or choose an area, and the closest businesses come first.' },
+  { icon: Search, title: 'Search', text: 'Look for a shop, a product or a service, or browse by category.' },
+  { icon: Store, title: 'Compare', text: 'Check photos, prices, reviews and opening hours where the business has shared them.' },
+  { icon: MessageCircle, title: 'Contact', text: 'Send an enquiry, call or WhatsApp the business directly.' },
+  { icon: ShoppingBag, title: 'Order from shops', text: 'Add products to your cart and follow your order from your account.' },
+  { icon: Wrench, title: 'Book services', text: 'Ask for a visit from an electrician, plumber, cleaner or other local professional.' },
 ];
 
 export default function HowItWorksPage() {
   return (
-    <div className="min-h-screen bg-white flex flex-col">
+    <div className="flex min-h-screen flex-col bg-white text-[#0C2422]">
       <Header />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-12">
-        <RevealOnScroll>
-          <div className="rounded-3xl bg-[#062B2A] text-white p-8 md:p-12">
-            <span className="inline-block rounded-full bg-[#0B7268]/20 border border-[#0B7268]/40 px-3 py-1 text-xs font-bold text-[#0B7268]">
-              HOW NEEDORA WORKS
-            </span>
-            <h1 className="mt-4 font-display text-3xl md:text-5xl font-extrabold">
-              Discover Your City. Shop Local. Live Better.
-            </h1>
-            <p className="mt-3 max-w-2xl text-sm md:text-base text-slate-300">
-              One unified hyperlocal platform combining Justdial-grade verified listings, modern product comparison, Instagram-style local reels, and Urban Company service booking.
-            </p>
-          </div>
-        </RevealOnScroll>
-
-        <StaggerGrid className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {STEPS.map((s) => {
-            const Icon = s.icon;
-            return (
-              <StaggerItem key={s.title}>
-                <div className="h-full rounded-2xl border border-[#BFD0CB] bg-white p-6 shadow-sm hover:shadow-md transition">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E3F1EC] text-[#062B2A]">
-                    <Icon className="h-5 w-5 text-[#0B7268]" />
-                  </div>
-                  <h2 className="mt-4 font-display text-lg font-extrabold text-[#062B2A]">{s.title}</h2>
-                  <p className="mt-2 text-xs text-[#546C68] leading-relaxed">{s.desc}</p>
-                </div>
-              </StaggerItem>
-            );
-          })}
-        </StaggerGrid>
-
-        <div className="mt-10 text-center">
-          <Link
-            href="/explore"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#0B7268] hover:bg-[#095A54] px-6 py-3 text-sm font-bold text-white"
-          >
-            Start Exploring Your City
-          </Link>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-12 md:py-16">
+        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">How Needora works</h1>
+        <p className="mt-3 max-w-2xl text-base text-[#546C68] md:text-lg">Find nearby shops, products and services, and deal with the business directly.</p>
+        <ol className="mt-10 grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+          {STEPS.map(({ icon: Icon, title, text }) => (
+            <li key={title} className="border-t border-[#DAE5E1] pt-5">
+              <Icon className="h-6 w-6 text-[#0B7268]" strokeWidth={1.6} aria-hidden="true" />
+              <h2 className="mt-3 text-lg font-semibold">{title}</h2>
+              <p className="mt-1.5 leading-relaxed text-[#546C68]">{text}</p>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-12 flex flex-wrap gap-3">
+          <Link href="/services" className="inline-flex min-h-12 items-center rounded-xl bg-[#0B7268] px-6 font-semibold text-white hover:bg-[#095A54]">Find a service</Link>
+          <Link href="/shops" className="inline-flex min-h-12 items-center rounded-xl border border-[#CFDDD8] px-6 font-semibold hover:border-[#0B7268]">Find a shop</Link>
         </div>
       </main>
       <Footer />

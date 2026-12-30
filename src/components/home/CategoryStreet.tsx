@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { ArrowRight, LayoutGrid } from 'lucide-react';
-import { HOME_CATEGORIES, categoryArt } from './categories';
+import { LayoutGrid } from 'lucide-react';
+import { HOME_CATEGORIES } from './categories';
 import styles from './Home.module.css';
 
 export default function CategoryStreet() {
@@ -11,19 +11,13 @@ export default function CategoryStreet() {
         <Link href="/categories">View all</Link>
       </div>
       <ul className={styles.tiles}>
-        {HOME_CATEGORIES.map((c) => (
-          <li key={c.kind}>
-            <Link href={c.href}>
-              <img src={categoryArt(c.kind)} alt="" width={480} height={480} loading="lazy" />
-              <span>{c.short}<ArrowRight size={16} aria-hidden="true" /></span>
-            </Link>
+        {HOME_CATEGORIES.map(({ kind, icon: Icon, short, href }) => (
+          <li key={kind}>
+            <Link href={href}><Icon size={26} strokeWidth={1.6} aria-hidden="true" /><span>{short}</span></Link>
           </li>
         ))}
         <li>
-          <Link href="/categories" className={styles.allTile}>
-            <LayoutGrid size={30} aria-hidden="true" />
-            <span>All categories<ArrowRight size={16} aria-hidden="true" /></span>
-          </Link>
+          <Link href="/categories"><LayoutGrid size={26} strokeWidth={1.6} aria-hidden="true" /><span>All categories</span></Link>
         </li>
       </ul>
     </section>

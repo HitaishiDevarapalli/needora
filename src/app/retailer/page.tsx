@@ -15,7 +15,7 @@ import { usePartnerNavigation } from '@/hooks/usePartnerNavigation';
 import type { RetailerTab } from '@/lib/partner-navigation';
 import GoogleMapsView from '@/components/maps/GoogleMapsView';
 import MediaUpload from '@/components/MediaUpload';
-import Dashboard3DBanner from '@/components/ui/Dashboard3DBanner';
+import DashboardBanner from '@/components/ui/DashboardBanner';
 import AiStorefrontThreeSteps from '@/components/AiStorefrontThreeSteps';
 import { STOREFRONT_TEMPLATES, type PublishedAiStorefront } from '@/lib/storefrontTemplates';
 import {
@@ -417,12 +417,11 @@ function RetailerPartnerDashboard() {
 
       {/* Main Content */}
       <main className="nd-perspective flex-1 min-w-0 p-4 sm:p-8 max-w-6xl w-full mx-auto space-y-6">
-        <Dashboard3DBanner
-          eyebrow={data?.shop?.verified ? 'APPROVED STORE WORKSPACE' : 'REGISTERED STORE WORKSPACE'}
+        <DashboardBanner
+          eyebrow={data?.shop?.verified ? 'Approved shop' : 'Registered shop'}
           title={data?.shop?.name || 'Retailer Partner Portal'}
           subtitle="Manage incoming orders, offline walk-in POS records, catalog products, 9:16 reels, and customer enquiries."
           badgeText={data?.shop?.kycStatus || 'pending'}
-          accent="mint"
           icon={<Store className="w-6 h-6" />}
           rightSlot={
             <div className="flex flex-wrap items-center gap-2">

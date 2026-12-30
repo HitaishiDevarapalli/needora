@@ -195,7 +195,6 @@ export default function SearchConsole({ city, query, onQuery }: { city: string; 
         </ul>
       )}
       <button type="button" className={styles.askDora} onClick={() => openDora(query)}>
-        <img src="/images/categories/dora-face.webp" alt="" width={34} height={34} />
         Not sure what to search for? <b>Ask Dora</b>
       </button>
     </div>

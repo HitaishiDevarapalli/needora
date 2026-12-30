@@ -385,7 +385,7 @@
 .auth-signup .auth-security {border-color:#DAE5E1}
 
 .auth-page.auth-fullbleed {position:relative;display:flex;min-height:100svh;isolation:isolate;overflow:hidden;background:#F5F8F6}
-.auth-page.auth-fullbleed::before {content:"";position:absolute;inset:0;z-index:0;background:url("/images/neighbourhood.webp") right center/cover no-repeat;filter:sepia(.72) saturate(.9) hue-rotate(345deg);opacity:.76}
+.auth-page.auth-fullbleed::before {content:"";position:absolute;inset:0;z-index:0;filter:sepia(.72) saturate(.9) hue-rotate(345deg);opacity:.76}
 .auth-page.auth-fullbleed::after {content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#F5F8F6 0%,rgba(248,250,252,.96) 34%,rgba(248,250,252,.78) 62%,rgba(6,43,42,.25) 100%);pointer-events:none}
 .auth-page.auth-fullbleed .auth-story {display:none}
 .auth-page.auth-fullbleed .auth-form-side {position:relative;z-index:2;display:flex;flex:none;flex-direction:column;justify-content:center;width:min(600px,62vw);min-height:100svh;margin:0;padding:24px 0 24px clamp(22px,5vw,76px);background:transparent}
@@ -467,7 +467,7 @@
 .directory-page {background:#fff}
 .directory-breadcrumb {font-size:13px}
 .directory-intro {display:block;padding:20px 0 28px;text-align:center}
-.directory-intro h1 {font-size:clamp(30px,4vw,48px);letter-spacing:-.024em;font-weight:700;line-height:1.1}
+.directory-intro h1 {font-stretch:100%;font-size:clamp(27px,3vw,40px);letter-spacing:-.024em;font-weight:700;line-height:1.1}
 .directory-intro p {max-width:none;margin-inline:auto;font-size:16px}
 .directory-search-wrap {position:relative;max-width:860px;margin-inline:auto}
 .directory-search {min-height:64px;border-color:#CFDDD8;border-radius:16px;box-shadow:0 18px 40px -24px rgba(6,43,42,.35)}

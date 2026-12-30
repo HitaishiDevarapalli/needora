@@ -23,7 +23,7 @@ import OwnerAppointments from '@/components/OwnerAppointments';
 import ProviderAvailability from '@/components/ProviderAvailability';
 import MerchantSubscriptionPanel from '@/components/payments/MerchantSubscriptionPanel';
 import NeedoraLogo from '@/components/NeedoraLogo';
-import Dashboard3DBanner from '@/components/ui/Dashboard3DBanner';
+import DashboardBanner from '@/components/ui/DashboardBanner';
 import { MANDATORY_INSPECTION_DISCLOSURE } from '@/lib/trValidation';
 import { useSupabaseRealtimeSync, broadcastPortalSync } from '@/hooks/useSupabaseRealtimeSync';
 
@@ -248,8 +248,8 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
           </span>
         </div>
 
-        <Dashboard3DBanner
-          eyebrow="SERVICE PROVIDER PORTAL"
+        <DashboardBanner
+          eyebrow="Service provider"
           title={PROVIDER_TABS.find((t) => t.key === tab)?.label || 'Service Partner Workspace'}
           subtitle="Manage live 180-second neighbourhood leads, scheduled doorstep visits, rate cards, and direct settlement."
           badgeText={isOnline ? 'Online · Receiving Leads' : 'Offline · Paused'}

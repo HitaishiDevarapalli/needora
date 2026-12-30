@@ -13,7 +13,7 @@ import CategoryStreet from './home/CategoryStreet';
 import NearbyBusinesses from './home/NearbyBusinesses';
 import TrendingProducts from './home/TrendingProducts';
 import HomeReels from './home/HomeReels';
-import MeetDora from './home/MeetDora';
+import PopularServices from './home/PopularServices';
 import HowItWorks from './home/HowItWorks';
 import HomeQuestions from './home/HomeQuestions';
 import MerchantInvite from './home/MerchantInvite';
@@ -109,6 +109,7 @@ export default function PremiumHome() {
           </p>
         )}
         {enabled('explore_categories') && <CategoryStreet />}
+        <PopularServices />
         {enabled('trending_businesses') && (
           <>
             <NearbyBusinesses kind="shop" items={businesses} city={city} coords={coords} loading={loading} error={error} onRetry={() => void refresh()} onEnquire={enquire} />
@@ -117,7 +118,6 @@ export default function PremiumHome() {
         )}
         {enabled('featured_products') && <TrendingProducts products={data.products} onEnquire={setEnquiry} />}
         {enabled('local_reels') && <HomeReels onEnquire={setEnquiry} />}
-        <MeetDora city={city} />
         {sponsored.length > 0 && (
           <section className={styles.section} aria-labelledby="sponsored-title">
             <div className={styles.heading}>

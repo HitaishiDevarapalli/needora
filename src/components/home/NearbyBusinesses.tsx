@@ -17,8 +17,8 @@ const FILTERS = [
 ];
 
 const WORDS = {
-  shop: { title: 'Shops', none: 'No shops listed yet', about: 'Approved shops will appear here as they join.', art: 'local', all: '/shops', join: '/partner/retailer' },
-  service: { title: 'Local services', none: 'No services listed yet', about: 'Approved electricians, plumbers, technicians and more will appear here as they join.', art: 'home', all: '/services', join: '/partner/service' },
+  shop: { title: 'Shops', none: 'No shops listed yet', about: 'Approved shops will appear here as they join.', all: '/shops', join: '/partner/retailer' },
+  service: { title: 'Local services', none: 'No services listed yet', about: 'Approved electricians, plumbers, technicians and more will appear here as they join.', all: '/services', join: '/partner/service' },
 };
 
 export default function NearbyBusinesses({ kind, items: everyone, city, coords, loading, error, onRetry, onEnquire }: {
@@ -78,7 +78,6 @@ export default function NearbyBusinesses({ kind, items: everyone, city, coords, 
         </div>
       ) : !items.length ? (
         <div className={styles.empty}>
-          <img src={`/images/categories/${words.art}.webp`} alt="" width={180} height={180} loading="lazy" />
           <h3>{words.none}</h3>
           <p>{words.about}</p>
           <Link className="nd-button" href={words.join}>Be the first to list</Link>

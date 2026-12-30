@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, MapPin, Store, Wrench, Package } from 'lucide-react';
+import { ArrowRight, Store, Wrench, Package } from 'lucide-react';
 import { useCity } from './hooks';
 import SearchConsole from './SearchConsole';
 import styles from './Home.module.css';
@@ -19,9 +19,6 @@ export default function HomeHero({ headline, description }: { headline?: string;
   const [query, setQuery] = useState('');
   return (
     <section className={styles.hero} aria-labelledby="home-title">
-      <button type="button" className={styles.heroPlace} aria-haspopup="dialog" onClick={() => window.dispatchEvent(new Event('needora_open_location'))}>
-        <MapPin size={16} aria-hidden="true" /> Local discovery in <b>{city.split(',')[0]}</b>
-      </button>
       <h1 id="home-title">
         {headline ? <span>{headline}</span> : <><span>Everything you need.</span> <span>Right around you.</span></>}
       </h1>

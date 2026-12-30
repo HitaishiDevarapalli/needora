@@ -15,7 +15,6 @@ export default function robots(): MetadataRoute.Robots {
           '/categories',
           '/videos',
           '/reels',
-          '/experience',
           '/dora',
           '/compare',
           '/offers',

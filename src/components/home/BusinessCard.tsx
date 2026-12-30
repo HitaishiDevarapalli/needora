@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { BadgeCheck, MapPin, MessageCircle, Send, Star, Tag } from 'lucide-react';
-import { categoryArt, matchCategory } from './categories';
+import { matchCategory } from './categories';
 import { whatsappHref } from './hooks';
 import styles from './Home.module.css';
 
@@ -30,12 +30,12 @@ export interface Business {
 }
 
 export default function BusinessCard({ item, onEnquire, disclose = false }: { item: Business; onEnquire: (item: Business) => void; disclose?: boolean }) {
-  const category = matchCategory(item.category) || matchCategory('local')!;
+  const CategoryIcon = (matchCategory(item.category) || matchCategory('local')!).icon;
   const whatsapp = item.sample ? null : whatsappHref(item.phone, `Hello ${item.name}, I found you on Needora.`);
   return (
     <article className={styles.business}>
-      <Link href={item.href} className={styles.businessPhoto} style={{ background: category.ground }} tabIndex={-1} aria-hidden="true">
-        {item.image ? <img src={item.image} alt="" loading="lazy" /> : <img className={styles.artFallback} src={categoryArt(category.kind)} alt="" loading="lazy" />}
+      <Link href={item.href} className={styles.businessPhoto} tabIndex={-1} aria-hidden="true">
+        {item.image ? <img src={item.image} alt="" loading="lazy" /> : <CategoryIcon className={styles.noPhoto} strokeWidth={1.3} />}
         {(disclose || item.sponsored) && <span className={styles.sponsored}>Sponsored</span>}
         {item.sample && <span className={styles.sample}>Sample</span>}
       </Link>

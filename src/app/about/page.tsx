@@ -1,88 +1,43 @@
-import React from 'react';
 import Link from 'next/link';
+import { FileCheck2, Languages, MessageCircle } from 'lucide-react';
 import Header from '@/components/Header';
-import BottomCtaSection from '@/components/BottomCtaSection';
-import { ShieldCheck, Users, Store, HeartHandshake, CheckCircle2, ArrowLeft } from 'lucide-react';
+import Footer from '@/components/Footer';
 
 export const metadata = {
-  title: 'About Us — Needora',
-  description: 'Learn about Needora mission to empower local Indian merchants and connect consumers.',
+  title: 'About us — Needora',
+  description: 'Needora helps people find and contact the shops and service providers near them.',
 };
+
+const POINTS = [
+  { icon: FileCheck2, title: 'Businesses are checked', text: 'Each business sends a document, and our team reviews it before the listing appears.' },
+  { icon: MessageCircle, title: 'You talk to the business', text: 'Call, WhatsApp or send an enquiry. Your message goes straight to them.' },
+  { icon: Languages, title: 'Search in your language', text: 'Type or speak in English, Telugu or Hindi.' },
+];
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
+    <div className="flex min-h-screen flex-col bg-white text-[#0C2422]">
       <Header />
-
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        
-        {/* Breadcrumb & Back */}
-        <div className="flex items-center gap-3 mb-6">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 shadow-xs hover:border-blue-400 transition-all"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to Home</span>
-          </Link>
-          <nav className="text-xs text-slate-500 flex items-center gap-2">
-            <Link href="/" className="hover:text-blue-600 transition-colors">Home</Link>
-            <span>/</span>
-            <span className="text-slate-800 font-semibold">About Us</span>
-          </nav>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-12 md:py-16">
+        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">About Needora</h1>
+        <p className="mt-3 max-w-2xl text-base leading-relaxed text-[#546C68] md:text-lg">
+          Needora helps you find the shops and service providers near you, and helps those businesses reach the people around them. We’re based in Nidamanuru, Vijayawada.
+        </p>
+        <ul className="mt-10 grid gap-x-10 gap-y-9 md:grid-cols-3">
+          {POINTS.map(({ icon: Icon, title, text }) => (
+            <li key={title} className="border-t border-[#DAE5E1] pt-5">
+              <Icon className="h-6 w-6 text-[#0B7268]" strokeWidth={1.6} aria-hidden="true" />
+              <h2 className="mt-3 text-lg font-semibold">{title}</h2>
+              <p className="mt-1.5 leading-relaxed text-[#546C68]">{text}</p>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-12 flex flex-wrap gap-3">
+          <Link href="/profile/become-merchant" className="inline-flex min-h-12 items-center rounded-xl bg-[#0B7268] px-6 font-semibold text-white hover:bg-[#095A54]">List your business</Link>
+          <Link href="/contact" className="inline-flex min-h-12 items-center rounded-xl border border-[#CFDDD8] px-6 font-semibold hover:border-[#0B7268]">Contact us</Link>
         </div>
-
-        {/* Hero */}
-        <div className="bg-white rounded-3xl border border-slate-200 p-8 sm:p-12 mb-12 shadow-xs">
-          <div className="max-w-3xl space-y-4">
-            <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">
-              Our Purpose & Story
-            </span>
-            <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
-              Empowering India’s Local Commerce Ecosystem
-            </h1>
-            <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
-              Needora was born with a single vision: to bring trusted neighborhood sweet shops, certified home technicians, fresh farm marts, and salons together onto a unified, transparent digital marketplace.
-            </p>
-          </div>
-        </div>
-
-        {/* 3 Pillars */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 space-y-3">
-            <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-              <ShieldCheck className="w-6 h-6" />
-            </div>
-            <h3 className="text-base font-bold text-slate-900">100% Police & Document Verified</h3>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              Every merchant goes through strict GSTIN, FSSAI, and physical address audits before receiving the Needora Gold Badge.
-            </p>
-          </div>
-
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 space-y-3">
-            <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-              <HeartHandshake className="w-6 h-6" />
-            </div>
-            <h3 className="text-base font-bold text-slate-900">Fair Commission for Merchants</h3>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              Unlike traditional aggregator giants, Needora offers transparent flat platform fees so local family-run businesses thrive.
-            </p>
-          </div>
-
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 space-y-3">
-            <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-              <Users className="w-6 h-6" />
-            </div>
-            <h3 className="text-base font-bold text-slate-900">Vernacular Voice Search</h3>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              Built for every Indian customer with native support for Telugu, Hindi, and English voice discovery.
-            </p>
-          </div>
-        </div>
-
       </main>
-
-      <BottomCtaSection />
+      <Footer />
     </div>
   );
 }

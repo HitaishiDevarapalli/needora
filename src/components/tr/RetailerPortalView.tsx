@@ -17,7 +17,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import NeedoraLogo from '@/components/NeedoraLogo';
-import Dashboard3DBanner from '@/components/ui/Dashboard3DBanner';
+import DashboardBanner from '@/components/ui/DashboardBanner';
 import { useSupabaseRealtimeSync, broadcastPortalSync } from '@/hooks/useSupabaseRealtimeSync';
 
 export type RetailerTab =
@@ -305,8 +305,8 @@ export default function RetailerPortalView({ initialTab = 'dashboard' }: { initi
           </span>
         </div>
 
-        <Dashboard3DBanner
-          eyebrow="RETAILER PORTAL"
+        <DashboardBanner
+          eyebrow="Shop"
           title={NAV_TABS.find((t) => t.key === tab)?.label || 'Retailer Workspace'}
           subtitle="Manage your branches, live inventory, 9:16 merchant reels, POS referral flows, and zero-commission leads."
           badgeText={`${activePlan.toUpperCase()} Plan`}

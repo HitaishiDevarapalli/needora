@@ -10,12 +10,12 @@ import styles from './Home.module.css';
 const Builder = dynamic(() => import('../AiStorefrontThreeSteps'));
 
 const TASKS = [
-  [Store, 'Register your business', 'Name, category, hours and your pin on the map.'],
-  [Package, 'Showcase products', 'Photos, prices and stock you can change any time.'],
-  [Clapperboard, 'Upload reels', 'Thirty seconds of your shop at its best.'],
-  [Inbox, 'Receive enquiries', 'Customers reach you directly.'],
-  [Megaphone, 'Promote your business', 'Optional paid placement, always labelled.'],
-  [BarChart3, 'Manage your presence', 'One workspace for all of it.'],
+  [Store, 'Your own business page'],
+  [Package, 'Products with prices and stock'],
+  [Clapperboard, 'Short videos of your work'],
+  [Inbox, 'Enquiries straight from customers'],
+  [Megaphone, 'Optional paid promotion'],
+  [BarChart3, 'One dashboard for everything'],
 ] as const;
 
 export default function MerchantInvite() {
@@ -30,17 +30,13 @@ export default function MerchantInvite() {
             <Link href="/profile/become-merchant">Register your business</Link>
             <button type="button" onClick={() => setBuilder(true)}>Build a storefront page</button>
           </div>
-          <img src="/images/categories/local.webp" alt="" width={480} height={480} loading="lazy" />
+          <ul>
+            {TASKS.map(([Icon, title]) => (
+              <li key={title}><Icon size={20} strokeWidth={1.75} aria-hidden="true" /> {title}</li>
+            ))}
+          </ul>
         </div>
-        <ul>
-          {TASKS.map(([Icon, title, detail]) => (
-            <li key={title}>
-              <Icon size={24} strokeWidth={1.75} aria-hidden="true" />
-              <h3>{title}</h3>
-              <p>{detail}</p>
-            </li>
-          ))}
-        </ul>
+        <img src="/images/local-market-vendor.webp" alt="A shopkeeper at a spice stall" width={900} height={1247} loading="lazy" />
       </div>
       {builder && (
         <Modal className="nd-builder" onClose={() => setBuilder(false)} label="Create your Needora page">

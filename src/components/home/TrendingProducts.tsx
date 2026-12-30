@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { MessageCircle, Send } from 'lucide-react';
+import { MessageCircle, Package, Send } from 'lucide-react';
 import { whatsappHref } from './hooks';
 import type { EnquiryTarget } from './EnquiryDialog';
 import styles from './Home.module.css';
@@ -14,8 +14,8 @@ export default function TrendingProducts({ products, onEnquire }: { products: Re
     <section className={styles.section} aria-labelledby="products-title">
       <div className={styles.heading}>
         <div>
-          <h2 id="products-title">On the shelves right now</h2>
-          <p>Newest stock from nearby shops, at the shop’s own price.</p>
+          <h2 id="products-title">Products from nearby shops</h2>
+          <p>Newest first, at the shop’s own price.</p>
         </div>
         <Link href="/products">All products</Link>
       </div>
@@ -29,7 +29,7 @@ export default function TrendingProducts({ products, onEnquire }: { products: Re
           return (
             <article key={p.id} className={styles.product}>
               <Link href={href} className={styles.productPhoto} tabIndex={-1} aria-hidden="true">
-                <img src={p.image || '/images/categories/local.webp'} alt="" loading="lazy" className={p.image ? undefined : styles.artFallback} />
+                {p.image ? <img src={p.image} alt="" loading="lazy" /> : <Package className={styles.noPhoto} strokeWidth={1.3} />}
                 {off > 0 && <span className={styles.off}>{off}% off</span>}
                 {p.sample && <span className={styles.sample}>Sample</span>}
               </Link>

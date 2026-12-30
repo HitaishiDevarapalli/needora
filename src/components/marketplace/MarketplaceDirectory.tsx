@@ -29,10 +29,10 @@ type Kind = ListingKind | 'all';
 const CHIP_LIMIT = 12;
 
 const titles = {
-  all: 'Find your kind of local.',
-  shops: 'Small shops. Big discoveries.',
-  products: 'Everyday finds, close by.',
-  services: 'Good people. In your corner.',
+  all: 'Shops, products and services near you',
+  shops: 'Shops near you',
+  products: 'Products from nearby shops',
+  services: 'Services near you',
 };
 
 export default function MarketplaceDirectory({
@@ -326,10 +326,10 @@ export default function MarketplaceDirectory({
               <h1>{title || titles[kind]}</h1>
               <p>
                 {kind === 'services'
-                  ? 'Trusted skills for the everyday and the unexpected.'
+                  ? 'Find electricians, plumbers, AC repair, salons and more.'
                   : kind === 'products'
-                    ? 'Discover what your local stores have in store.'
-                    : 'Discover the people, places and possibilities nearby.'}
+                    ? 'Compare prices and contact the shop directly.'
+                    : 'See what’s close by and contact them directly.'}
               </p>
             </div>
             <span className="directory-stamp">
@@ -462,8 +462,8 @@ export default function MarketplaceDirectory({
             <div className="flex flex-wrap items-center gap-3">
               <span>
                 {loading
-                  ? 'Finding your local favourites…'
-                  : `${rows.length} ${rows.length === 1 ? 'discovery' : 'discoveries'}`}
+                  ? 'Loading…'
+                  : `${rows.length} ${rows.length === 1 ? 'result' : 'results'}`}
                 {query && (
                   <>
                     {' '}
@@ -536,7 +536,7 @@ export default function MarketplaceDirectory({
                 value={sort}
                 onChange={(event) => setSort(event.target.value)}
               >
-                <option value="recommended">Local edit</option>
+                <option value="recommended">Recommended</option>
                 <option value="name">Name, A–Z</option>
                 {active !== 'shops' && <option value="price">Price, low to high</option>}
               </select>
@@ -546,7 +546,7 @@ export default function MarketplaceDirectory({
           <div className="directory-layout">
             <aside className={'directory-filters ' + (filters ? 'open' : '')}>
               <div className="directory-filter-heading">
-                <span className="eyebrow">MAKE IT YOURS</span>
+                <span className="eyebrow">Filters</span>
                 <button aria-label="Close filters" onClick={() => setFilters(false)}>
                   <X size={16} />
                 </button>
@@ -630,15 +630,10 @@ export default function MarketplaceDirectory({
                 </button>
               )}
               <div className="directory-local-note">
-                <MapPin size={22} strokeWidth={1.2} />
-                <h3>
-                  A little closer.
-                  <br />
-                  A little better.
-                </h3>
-                <p>Every discovery starts with a local business.</p>
+                <h3>Own a business?</h3>
+                <p>Listing it on Needora is free.</p>
                 <Link href="/profile/become-merchant">
-                  Bring yours to Needora <ArrowUpRight size={13} />
+                  List your business <ArrowUpRight size={13} />
                 </Link>
               </div>
             </aside>
@@ -665,20 +660,20 @@ export default function MarketplaceDirectory({
                 <div className="rounded-2xl border border-[#DAE5E1] bg-white p-8 shadow-sm">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#DAE5E1] pb-6 mb-6">
                     <div>
-                      <span className="text-[11px] font-bold uppercase tracking-widest text-[#0B7268]">Database Setup Required</span>
-                      <h3 className="mt-1 text-xl font-bold text-[#0C2422]">Live Directory Index Pending Configuration</h3>
+                      <span className="text-[11px] font-bold uppercase tracking-widest text-[#0B7268]">Preview</span>
+                      <h3 className="mt-1 text-xl font-bold text-[#0C2422]">Listings aren’t connected here</h3>
                       <p className="mt-1.5 text-sm text-[#546C68] max-w-2xl">
-                        Needora never displays fabricated business listings. Configure your Supabase credentials to stream verified merchants, real-time inventory, and local service specialists.
+                        This copy of the site has no database, so real shops and services can’t load. You can still browse the categories.
                       </p>
                     </div>
                     <Link
                       href="/profile/become-merchant"
                       className="inline-flex items-center gap-1.5 rounded-full bg-[#0B7268] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#095A54] transition-colors shrink-0"
                     >
-                      Register Business <ArrowUpRight size={14} />
+                      List your business <ArrowUpRight size={14} />
                     </Link>
                   </div>
-                  <div className="text-xs font-bold uppercase tracking-wider text-[#546C68] mb-3">Browse Verified Taxonomy Sectors</div>
+                  <div className="text-xs font-bold uppercase tracking-wider text-[#546C68] mb-3">Categories</div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
                     {DISCOVERY_CATEGORIES.slice(0, 8).map((cat) => (
                       <Link
@@ -695,7 +690,7 @@ export default function MarketplaceDirectory({
               ) : error ? (
                 <div className="premium-empty">
                   <Compass size={32} />
-                  <h3>Let’s try again.</h3>
+                  <h3>Listings didn’t load</h3>
                   <p>{error}</p>
                   <button onClick={() => void refresh()} className="premium-button">
                     Refresh listings
@@ -747,11 +742,11 @@ export default function MarketplaceDirectory({
               ) : (
                 <div className="premium-empty">
                   <Compass size={36} strokeWidth={1} />
-                  <h3>A new discovery is around the corner.</h3>
+                  <h3>Nothing found</h3>
                   <p>
                     {query || city || category || goldBadgeOnly
                       ? 'Try a different search or clear a filter to explore more.'
-                      : 'Our neighbourhood is growing. Approved listings will appear here as local partners join.'}
+                      : 'Approved businesses will appear here as they join.'}
                   </p>
                   <button
                     className="premium-button"
