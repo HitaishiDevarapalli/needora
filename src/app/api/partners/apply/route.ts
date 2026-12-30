@@ -5,6 +5,9 @@ import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { requireOwnedVerification } from '@/lib/supabase/verification';
 import { isValidPersonName } from '@/lib/trValidation';
+import { sameBusiness } from '@/lib/businessOffers';
+import { MOST_BUSINESSES, chooseBusiness, currentBusiness, emailTaken } from '@/lib/supabase/ownBusiness';
+import { forgetProfile } from '@/lib/supabase/session';
 import { tellReviewers } from '@/lib/supabase/partnerReview';
 
 export const dynamic = 'force-dynamic';
@@ -41,6 +44,7 @@ const partnerPhoneSchema = z
 
 const retailerApplySchema = z.object({
   type: z.literal('retailer'),
+  newBusiness: z.boolean().default(false),
   businessName: z.string().trim().min(2, 'Enter a valid business / shop name.'),
   ownerName: z.string().trim().min(2, 'Enter the owner full name.').max(100).refine(isValidPersonName, 'Use letters, spaces, apostrophes, or hyphens only for the owner name.'),
   phone: partnerPhoneSchema,
@@ -68,6 +72,7 @@ const retailerApplySchema = z.object({
 
 const serviceApplySchema = z.object({
   type: z.literal('service'),
+  newBusiness: z.boolean().default(false),
   pincode: z.string().trim().regex(/^[1-9][0-9]{5}$/, 'Enter a valid 6-digit Indian pincode (e.g. 520001).'),
   providerName: z.string().trim().min(2, 'Enter a valid practice / technician name.'),
   contactPerson: z.string().trim().min(2, 'Enter the contact person name.').max(100).refine(isValidPersonName, 'Use letters, spaces, apostrophes, or hyphens only for the contact person name.'),
@@ -233,12 +238,30 @@ export async function POST(request: Request) {
     );
   }
 
-  // Allow re-submitting a rejected / requires_reupload application instead of failing on duplicate customer_id
-  const existing = await database
-    .from(table)
-    .select(body.type === 'retailer' ? 'id, kyc_status' : 'id, approval_status')
-    .eq('customer_id', session.userId)
-    .maybeSingle();
+  if (await emailTaken(database, session.userId, body.email)) {
+    return NextResponse.json({ error: 'Another partner application already uses this email address. Enter a different one.', issues: [{ path: ['email'], message: 'Already used by another application.' }] }, { status: 409 });
+  }
+
+  const owned = await currentBusiness(database, session.userId);
+  if (owned.error) return NextResponse.json({ error: 'We couldn’t check your businesses. Please try again.' }, { status: 503 });
+  const kind = body.type === 'retailer' ? ('products' as const) : ('services' as const);
+  const another = body.newBusiness && owned.all.length > 0;
+  if (another) {
+    // The database learns about several businesses in 20261230060000_several_businesses.sql.
+    if (owned.all.some((business) => business.id === 'only')) return NextResponse.json({ error: 'Adding another business isn’t switched on yet. Please try again later.' }, { status: 503 });
+    if (owned.all.length >= MOST_BUSINESSES) return NextResponse.json({ error: `One account can have ${MOST_BUSINESSES} businesses. Contact Needora support to add more.` }, { status: 409 });
+    const nameKey = kind === 'products' ? 'business_name' : 'provider_name';
+    const name = body.type === 'retailer' ? body.businessName : body.providerName;
+    if (owned.all.some((business) => sameBusiness(business[kind]?.[nameKey], name) && business[kind]?.city === body.city)) {
+      return NextResponse.json({ error: `You already have ${name} in ${body.city}. Open it from the list in your dashboard.` }, { status: 409 });
+    }
+  } else if (owned.current && owned.current.id !== 'only') {
+    // A shop joins the service it was registered beside, and the other way round.
+    record.business_id = owned.current.id;
+  }
+
+  // Allow re-submitting a rejected / requires_reupload application instead of adding it twice
+  const existing = { data: another ? null : owned.current?.[kind] || null };
 
   let savedId: string | null = null;
   let dbError: { code?: string; message?: string; details?: string } | null = null;
@@ -251,7 +274,7 @@ export async function POST(request: Request) {
 
     // Service partners who were turned down are stored as 'under_review'.
     if (['pending', 'rejected', 'requires_reupload', 'under_review'].includes(existingStatus || '')) {
-      const { customer_id: _omitCustomer, ...updatePatch } = record;
+      const { customer_id: _omitCustomer, business_id: _omitBusiness, ...updatePatch } = record;
       const upd = await database
         .from(table)
         .update(updatePatch)
@@ -272,8 +295,9 @@ export async function POST(request: Request) {
       );
     }
   } else {
-    const ins = await database.from(table).insert(record).select('id').single();
+    const ins = await database.from(table).insert(record).select('*').single();
     savedId = ins.data?.id || null;
+    if (ins.data?.business_id) await chooseBusiness(ins.data.business_id);
     dbError = ins.error;
   }
 
@@ -301,6 +325,7 @@ export async function POST(request: Request) {
       { onConflict: 'user_id,role' }
     );
 
+  forgetProfile(session.userId);
   await tellReviewers(
     database,
     body.type,

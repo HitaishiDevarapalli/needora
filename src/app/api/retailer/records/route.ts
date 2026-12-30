@@ -1,3 +1,4 @@
+import { ownHalf } from '@/lib/supabase/ownBusiness';
 import { createHash } from 'crypto';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -10,11 +11,7 @@ async function context() {
   const database = getSupabaseServiceClient();
   const profile =
     session && database
-      ? await database
-          .from('retailer_profiles')
-          .select('id,kyc_status,is_active')
-          .eq('customer_id', session.userId)
-          .maybeSingle()
+      ? await ownHalf(database, 'products', session.userId)
       : null;
   return { session, database, profile: profile?.data };
 }

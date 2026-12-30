@@ -1,5 +1,6 @@
 import { cookies, headers } from 'next/headers';
 import type { Session, User } from '@supabase/supabase-js';
+import { chosenId, currentBusiness } from './ownBusiness';
 import { createSupabaseAuthClient, getSupabaseServiceClient } from './server';
 import type { UnifiedUserSession, PlatformRole } from '@/lib/rbac';
 import { PORTAL_HEADER, asPortal, portalCookie, type Portal } from '@/lib/auth/portal';
@@ -27,7 +28,7 @@ export const forgetProfile = (userId: string) => clearServerCaches(undefined, us
 
 function clearServerCaches(token?: string, userId?: string) {
   if (token) identityCache.delete(token.slice(-32));
-  if (userId) profileCache.delete(userId);
+  if (userId) for (const key of profileCache.keys()) if (key.startsWith(userId)) profileCache.delete(key);
 }
 
 export async function saveSupabaseSession(session: Session, rememberMe?: boolean, portal?: Portal) {
@@ -141,25 +142,27 @@ export async function getSupabaseIdentity(): Promise<User | null> {
 }
 
 export async function resolveSupabaseUser(user: User): Promise<UnifiedUserSession | null> {
-  const cached = profileCache.get(user.id);
+  const cacheKey = `${user.id}:${await chosenId()}`;
+  const cached = profileCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) {
     return cached.session;
   }
   const client = getSupabaseServiceClient();
   if (!client) return null;
-  const [customer, retailer, provider, admin] = await Promise.all([
+  const [customer, business, admin] = await Promise.all([
     client.from('customers').select('full_name, mobile_number, state, preferred_language, is_profile_completed, is_active, is_deleted').eq('id', user.id).maybeSingle(),
-    client.from('retailer_profiles').select('id, kyc_status, is_active').eq('customer_id', user.id).maybeSingle(),
-    client.from('service_provider_profiles').select('id, approval_status, is_active').eq('customer_id', user.id).maybeSingle(),
+    currentBusiness(client, user.id),
     client.from('admin_users').select('full_name, is_active, role_key').eq('user_id', user.id).maybeSingle(),
   ]);
-  for (const result of [customer, retailer, provider, admin]) {
+  for (const result of [customer, business, admin]) {
     if (result.error) throw result.error;
   }
   if (customer.data && (!customer.data.is_active || customer.data.is_deleted)) return null;
+  const retailer = { data: business.current?.products };
+  const provider = { data: business.current?.services };
   const roles: PlatformRole[] = ['customer'];
-  if (retailer.data) roles.push('retailer_partner');
-  if (provider.data) roles.push('service_partner');
+  if (business.all.some((item) => item.products)) roles.push('retailer_partner');
+  if (business.all.some((item) => item.services)) roles.push('service_partner');
   const adminRoles: PlatformRole[] = ['super_admin', 'admin', 'moderator', 'content_manager', 'verification_manager'];
   if (admin.data?.is_active && adminRoles.includes(admin.data.role_key)) roles.push(admin.data.role_key);
   const resolved: UnifiedUserSession = {
@@ -183,7 +186,7 @@ export async function resolveSupabaseUser(user: User): Promise<UnifiedUserSessio
     exp: Date.now() + 60 * 60 * 1000,
   };
   if (profileCache.size > 400) profileCache.clear();
-  profileCache.set(user.id, { session: resolved, expiresAt: Date.now() + IDENTITY_CACHE_TTL_MS });
+  profileCache.set(cacheKey, { session: resolved, expiresAt: Date.now() + IDENTITY_CACHE_TTL_MS });
   return resolved;
 }
 

@@ -1,3 +1,4 @@
+import { ownHalf } from '@/lib/supabase/ownBusiness';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
@@ -88,11 +89,7 @@ export async function POST(request: NextRequest) {
   }
 
   const [{ data: retailerProfile }, { data: existingRow }] = await Promise.all([
-    database
-      .from('retailer_profiles')
-      .select('id, slug, business_name, city, primary_category, kyc_status, is_active')
-      .eq('customer_id', session.userId)
-      .maybeSingle(),
+    ownHalf(database, 'products', session.userId),
     database
       .from('cms_settings')
       .select('published_value')

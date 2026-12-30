@@ -23,14 +23,15 @@ const choices = [
   },
 ];
 
-export default function BecomeMerchantPage() {
+export default async function BecomeMerchantPage({ searchParams }: { searchParams: Promise<{ new?: string }> }) {
+  const another = (await searchParams).new === '1';
   return (
-    <ProfileSubpageShell title="List your business" subtitle="What do you offer? You can change this later.">
+    <ProfileSubpageShell title={another ? 'Add another business' : 'List your business'} subtitle={another ? 'What does the new business offer? It gets its own page, products and orders.' : 'What do you offer? You can change this later.'}>
       <div className="grid gap-5 md:grid-cols-3">
         {choices.map(({ href, icon: Icon, title, text }) => (
           <Link
             key={href}
-            href={href}
+            href={another ? href + (href.includes('?') ? '&' : '?') + 'new=1' : href}
             className="group flex flex-col rounded-2xl border border-[#CFDDD8] bg-white p-6 transition-colors hover:border-[#0B7268]"
           >
             <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[#E3F1EC] text-[#0B7268]">

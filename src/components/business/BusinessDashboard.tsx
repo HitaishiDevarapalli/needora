@@ -16,8 +16,10 @@ import StatRow, { type Stat } from '@/components/app/StatRow';
 import DashboardBanner from '@/components/ui/DashboardBanner';
 import { useBusinessNavigation } from '@/hooks/useBusinessNavigation';
 import { performClientSignOut } from '@/lib/auth/clientSignOut';
-import { sameBusiness, type Offers } from '@/lib/businessOffers';
+import { openBusinessFromAddress, openBusinessId } from '@/lib/chooseBusiness';
+import { sameBusiness, type BusinessSummary, type Offers } from '@/lib/businessOffers';
 import type { BusinessTab } from '@/lib/partner-navigation';
+import BusinessSwitcher from './BusinessSwitcher';
 import OfferSettings from './OfferSettings';
 import ServiceSections from './ServiceSections';
 import ShopSections from './ShopSections';
@@ -34,6 +36,8 @@ async function loadHalf(url: string) {
 export default function BusinessDashboard() {
   const { tab, setTab } = useBusinessNavigation();
   const [offers, setOffers] = useState<Offers | null>(null);
+  const [businesses, setBusinesses] = useState<BusinessSummary[]>([]);
+  const [openId, setOpenId] = useState('');
   const [shopData, setShopData] = useState<any>(null);
   const [serviceData, setServiceData] = useState<any>(null);
   const [problem, setProblem] = useState('');
@@ -41,6 +45,7 @@ export default function BusinessDashboard() {
   const [signingOut, setSigningOut] = useState(false);
 
   const load = useCallback(async () => {
+    await openBusinessFromAddress();
     // All three are asked for together: waiting for one before the next made the dashboard slow to open.
     const shopHalf = loadHalf('/api/retailer/dashboard').catch((error: Error) => error);
     const serviceHalf = loadHalf('/api/service-partner/dashboard').catch((error: Error) => error);
@@ -66,12 +71,25 @@ export default function BusinessDashboard() {
       setShopData(shop);
       setServiceData(service);
       setOffers(next);
+      setBusinesses(body.businesses || []);
+      setOpenId(body.id || '');
       setProblem('');
     } catch (error) {
       setProblem(error instanceof Error && error.message ? error.message : 'We couldn’t load your dashboard. Check your connection and try again.');
     }
   }, []);
   useEffect(() => { void Promise.resolve().then(load); }, [load]);
+
+  // Another tab may have opened a different business. This one follows, so nothing is saved in the wrong place.
+  useEffect(() => {
+    const check = () => {
+      const chosen = openBusinessId();
+      if (document.visibilityState === 'visible' && openId && chosen && chosen !== openId && businesses.some((business) => business.id === chosen)) window.location.assign('/business');
+    };
+    window.addEventListener('focus', check);
+    document.addEventListener('visibilitychange', check);
+    return () => { window.removeEventListener('focus', check); document.removeEventListener('visibilitychange', check); };
+  }, [openId, businesses]);
 
   useEffect(() => {
     if (!toast) return;
@@ -92,6 +110,7 @@ export default function BusinessDashboard() {
     );
   }
 
+  const switcher = (align: 'left' | 'right') => <BusinessSwitcher businesses={businesses} current={openId} align={align} />;
   const { products, services } = offers;
   const sells = products.state === 'on';
   const serves = services.state === 'on';
@@ -106,6 +125,7 @@ export default function BusinessDashboard() {
         mode="pending" status={first.state === 'waiting' ? 'pending' : 'rejected'} partnerName={first.name}
         message={first.note ? `Our reviewer said: ${first.note}` : null} signingOut={signingOut} onSignOut={() => void signOut()}
         onOpenKyc={() => window.location.assign(shopFirst ? '/partner/retailer' : '/partner/service')} onRefresh={() => void load()}
+        switcher={businesses.length > 1 && switcher('left')}
       />
     );
   }
@@ -156,7 +176,7 @@ export default function BusinessDashboard() {
   ] as (Stat | false)[]).filter((stat): stat is Stat => Boolean(stat));
 
   return (
-    <PartnerShell kind="Business" name={name} sections={sections} current={current} onChoose={setTab} signingOut={signingOut} onSignOut={() => void signOut()} toast={toast}>
+    <PartnerShell kind="Business" name={name} sections={sections} current={current} onChoose={setTab} signingOut={signingOut} onSignOut={() => void signOut()} toast={toast} switcher={switcher}>
       <DashboardBanner
         eyebrow={sells && serves ? 'Products and services' : sells ? 'Products' : serves ? 'Services' : 'Your business'}
         gold={Boolean((sells && shopData?.shop?.goldBadge) || (serves && serviceData?.profile?.goldBadge))}

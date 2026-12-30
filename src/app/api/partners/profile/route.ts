@@ -1,3 +1,4 @@
+import { emailTaken, ownHalf } from '@/lib/supabase/ownBusiness';
 import {requireOwnedVerification} from '@/lib/supabase/verification';
 import {moveTogether,renameTogether} from '@/lib/supabase/businessName';
 import {NextResponse} from 'next/server';import {z} from 'zod';
@@ -9,7 +10,7 @@ export async function GET(request:Request){
  const session=await getServerUnifiedSession();if(!session)return NextResponse.json({error:'Sign in required.'},{status:401});
  const kind=kindSchema.safeParse(new URL(request.url).searchParams.get('kind'));if(!kind.success)return NextResponse.json({error:'Choose a partner profile.'},{status:400});
  const db=getSupabaseServiceClient();if(!db)return NextResponse.json({error:'Unavailable.'},{status:503});
- const result=await db.from(kind.data==='retailer'?'retailer_profiles':'service_provider_profiles').select('*').eq('customer_id',session.userId).maybeSingle();
+ const result=await ownHalf(db,kind.data==='retailer'?'products':'services',session.userId);
  if(result.error)return NextResponse.json({error:'Unable to load profile.'},{status:503});if(!result.data)return NextResponse.json({error:'Submit your partner application first.'},{status:404});
  return NextResponse.json({profile:result.data});
 }
@@ -19,7 +20,8 @@ export async function PUT(request:Request){
  const session=await getServerUnifiedSession();if(!session)return NextResponse.json({error:'Sign in required.'},{status:401});
  const parsed=schema.safeParse(await request.json().catch(()=>null));if(!parsed.success)return NextResponse.json({error:'Check the name, contact details, category and complete address.'},{status:400});
  const db=getSupabaseServiceClient();if(!db)return NextResponse.json({error:'Unavailable.'},{status:503});const body=parsed.data;const table=body.kind==='retailer'?'retailer_profiles':'service_provider_profiles';
- const current=await db.from(table).select('*').eq('customer_id',session.userId).maybeSingle();if(!current.data)return NextResponse.json({error:'Partner profile unavailable.'},{status:404});
+ const current=await ownHalf(db,body.kind==='retailer'?'products':'services',session.userId);if(!current.data)return NextResponse.json({error:'Partner profile unavailable.'},{status:404});
+ if(body.email&&body.email!==current.data.contact_email&&await emailTaken(db,session.userId,body.email))return NextResponse.json({error:'Another business already uses this email address.'},{status:409});
  const documentChanged=Boolean(body.document&&body.document!==current.data.kyc_document_path);
  if(documentChanged){try{await requireOwnedVerification(session.userId,body.document!);}catch(error){return NextResponse.json({error:error instanceof Error?error.message:'Document unavailable.'},{status:400});}}
  const hasCoords = typeof body.latitude === 'number' && typeof body.longitude === 'number';
@@ -31,7 +33,7 @@ export async function PUT(request:Request){
   ?{...common,...retailerPlace,business_name:body.name,logo_url:body.image,...(documentChanged&&current.data.kyc_status!=='suspended'?{kyc_status:'pending',kyc_rejection_reason:null}:{})}
   :{...common,...providerPlace,provider_name:body.name,skills:body.skills,service_localities:body.areas,working_hours:body.workingHours,operating_radius_km:body.radius,profile_image_url:body.image,...(documentChanged&&current.data.approval_status!=='suspended'?{approval_status:'under_review',review_notes:null}:{})});
  if(!Object.keys(patch).length)return NextResponse.json({error:'Nothing to save.'},{status:400});
- const result=await db.from(table).update(patch).eq('customer_id',session.userId).select('id').single();
+ const result=await db.from(table).update(patch).eq('id',current.data.id).select('id').single();
  if(result.error)return NextResponse.json({error:result.error.code==='23505'?'Another business already uses this email address.':'Unable to save partner profile.'},{status:400});
  const oldName=body.kind==='retailer'?current.data.business_name:current.data.provider_name;
  const moved=body.address?await moveTogether(db,session.userId,body.kind==='retailer'?'products':'services',oldName,given(body.kind==='retailer'?providerPlace:retailerPlace)):true;

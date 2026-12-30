@@ -1,3 +1,4 @@
+import { ownHalf } from '@/lib/supabase/ownBusiness';
 import {NextResponse} from 'next/server';
 import {z} from 'zod';
 import {getSupabaseServiceClient} from '@/lib/supabase/server';
@@ -30,8 +31,8 @@ export async function POST(request:Request){
  const body=z.object({date:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),slot:z.string(),available:z.boolean()}).safeParse(await request.json().catch(()=>null));
  if(!body.success||!SERVICE_TIME_SLOTS.some(slot=>slot.label===body.data.slot))return NextResponse.json({error:'Select a valid date and arrival window.'},{status:400});
  const db=getSupabaseServiceClient();if(!db)return NextResponse.json({error:'Unavailable.'},{status:503});
- const provider=await db.from('service_provider_profiles').select('id').eq('customer_id',session.userId).eq('is_active',true).eq('approval_status','active').maybeSingle();
- if(!provider.data)return NextResponse.json({error:'Approved provider account required.'},{status:403});
+ const provider=await ownHalf(db,'services',session.userId);
+ if(!provider.data?.is_active||provider.data.approval_status!=='active')return NextResponse.json({error:'Approved provider account required.'},{status:403});
  const ownerProviderId=provider.data.id;
  try{await accountTransaction(session.userId,async tx=>{await tx.$queryRaw`SELECT id FROM public.service_provider_profiles WHERE id=${ownerProviderId}::uuid FOR UPDATE`;if(body.data.available){const booked=await tx.$queryRaw<Array<{id:string}>>`SELECT id FROM public.service_appointments WHERE provider_id=${ownerProviderId}::uuid AND appointment_date=${body.data.date}::date AND time_slot=${body.data.slot} AND status IN ('requested','confirmed','en_route','in_progress')`;if(booked.length)throw new Error('This window already has a booking. Reschedule or cancel the booking first.');}await tx.$executeRaw`INSERT INTO public.provider_availability(provider_id,appointment_date,time_slot,is_available) VALUES(${ownerProviderId}::uuid,${body.data.date}::date,${body.data.slot},${body.data.available}) ON CONFLICT(provider_id,appointment_date,time_slot) DO UPDATE SET is_available=excluded.is_available,updated_at=now()`;});return NextResponse.json({success:true});}catch(error){return NextResponse.json({error:error instanceof Error?error.message:'Unable to save availability.'},{status:400});}
 }

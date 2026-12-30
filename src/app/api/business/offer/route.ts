@@ -4,22 +4,35 @@ import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { forgetProfile } from '@/lib/supabase/session';
 import { tellReviewers } from '@/lib/supabase/partnerReview';
-import { PROFILE_TABLE, TURNED_OFF, offerOf, type OfferKind, type Offers } from '@/lib/businessOffers';
+import { PROFILE_TABLE, TURNED_OFF, offerOf, type OfferKind, type BusinessSummary, type Offers } from '@/lib/businessOffers';
+import { currentBusiness, type OwnBusiness } from '@/lib/supabase/ownBusiness';
 
 export const dynamic = 'force-dynamic';
 
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
 type Database = NonNullable<ReturnType<typeof getSupabaseServiceClient>>;
 
-async function halves(database: Database, userId: string) {
-  const [shop, service] = await Promise.all([
-    database.from('retailer_profiles').select('*').eq('customer_id', userId).maybeSingle(),
-    database.from('service_provider_profiles').select('*').eq('customer_id', userId).maybeSingle(),
+const NEW_ORDER = ['placed'];
+/** The switcher's list: every business, and how much is waiting in it. */
+async function summary(database: Database, all: OwnBusiness[]) {
+  const ids = (kind: OfferKind) => all.map((business) => business[kind]?.id).filter(Boolean) as string[];
+  const [orders, bookings, enquiries] = await Promise.all([
+    database.from('orders').select('retailer_id').in('retailer_id', ids('products')).in('order_status', NEW_ORDER).limit(1000),
+    database.from('service_appointments').select('provider_id').in('provider_id', ids('services')).eq('status', 'requested').limit(1000),
+    database.from('customer_enquiries').select('target_merchant_id').in('target_merchant_id', [...ids('products'), ...ids('services')]).eq('status', 'open').limit(1000),
   ]);
-  if (shop.error || service.error) throw shop.error || service.error;
-  return { products: shop.data, services: service.data } as Record<OfferKind, Record<string, any> | null>;
+  const waiting = [...(orders.data || []).map((row) => row.retailer_id), ...(bookings.data || []).map((row) => row.provider_id), ...(enquiries.data || []).map((row) => row.target_merchant_id)];
+  return all.map((business): BusinessSummary => {
+    const offers = describe(business);
+    const states = [offers.products.state, offers.services.state];
+    return {
+      id: business.id, name: offers.products.name || offers.services.name || 'Your business', city: business.products?.city || business.services?.city || '',
+      state: states.includes('on') ? 'open' : states.includes('waiting') ? 'waiting' : states.includes('rejected') ? 'rejected' : 'closed',
+      waiting: waiting.filter((id) => id === business.products?.id || id === business.services?.id).length,
+    };
+  });
 }
-const describe = (rows: Record<OfferKind, Record<string, any> | null>): Offers => ({ products: offerOf('products', rows.products), services: offerOf('services', rows.services) });
+const describe = (rows: Pick<OwnBusiness, OfferKind>): Offers => ({ products: offerOf('products', rows.products), services: offerOf('services', rows.services) });
 
 export async function GET() {
   const database = getSupabaseServiceClient();
@@ -27,7 +40,12 @@ export async function GET() {
   const session = await getServerUnifiedSession();
   if (!session) return fail('Sign in required.', 401);
   try {
-    return NextResponse.json({ offers: describe(await halves(database, session.userId)) });
+    const { all, current, error } = await currentBusiness(database, session.userId);
+    if (error) throw error;
+    return NextResponse.json({
+      offers: describe(current || { products: null, services: null }), id: current?.id || '',
+      businesses: all.length > 1 ? await summary(database, all) : all.map((business) => ({ id: business.id, name: business.products?.business_name || business.services?.provider_name })),
+    });
   } catch {
     return fail('We couldn’t load your business. Please try again.', 503);
   }
@@ -45,7 +63,9 @@ export async function POST(request: Request) {
   if (!parsed.success) return fail('Choose what you offer.', 400);
   const { kind, on, category } = parsed.data;
   try {
-    const rows = await halves(database, session.userId);
+    const { current: rows, error } = await currentBusiness(database, session.userId);
+    if (error) throw error;
+    if (!rows) return fail('Register your business first.', 409);
     const mine = offerOf(kind, rows[kind]);
     const noteColumn = kind === 'products' ? 'kyc_rejection_reason' : 'review_notes';
 
@@ -56,7 +76,7 @@ export async function POST(request: Request) {
       const other = offerOf(kind === 'products' ? 'services' : 'products', rows[kind === 'products' ? 'services' : 'products']);
       if (!on && other.state !== 'on') return fail('Keep at least one part on, so customers can find you.', 409);
       const saved = await database.from(PROFILE_TABLE[kind]).update({ is_active: on, [noteColumn]: on ? null : TURNED_OFF })
-        .eq('customer_id', session.userId).eq('is_active', !on).select('*').single();
+        .eq('id', rows[kind].id).eq('is_active', !on).select('*').single();
       if (saved.error) throw saved.error;
       forgetProfile(session.userId);
       return NextResponse.json({ offers: describe({ ...rows, [kind]: saved.data }), message: on ? `Your ${kind} are back on Needora.` : `Your ${kind} are hidden from customers. Nothing was deleted.` });
@@ -70,7 +90,7 @@ export async function POST(request: Request) {
 
     const point = `SRID=4326;POINT(${from.longitude} ${from.latitude})`;
     const shared = {
-      customer_id: session.userId, contact_email: from.contact_email, contact_phone: from.contact_phone, primary_category: category,
+      customer_id: session.userId, ...(from.business_id ? { business_id: from.business_id } : {}), contact_email: from.contact_email, contact_phone: from.contact_phone, primary_category: category,
       locality: from.locality, city: from.city, state: from.state, pincode: from.pincode, latitude: from.latitude, longitude: from.longitude,
       description: from.description, kyc_document_path: from.kyc_document_path, is_active: true,
     };
@@ -85,7 +105,7 @@ export async function POST(request: Request) {
         };
     const saved = await database.from(PROFILE_TABLE[kind]).insert(record).select('*').single();
     if (saved.error) {
-      if (saved.error.code === '23505') return fail('Another business already uses this email address. Contact Needora support.', 409);
+      if (saved.error.code === '23505') return fail('This part of your business is already with our team.', 409);
       throw saved.error;
     }
     forgetProfile(session.userId);

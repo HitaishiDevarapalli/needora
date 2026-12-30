@@ -1,3 +1,4 @@
+import { currentBusiness } from '@/lib/supabase/ownBusiness';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
@@ -148,11 +149,12 @@ export async function POST(request: Request) {
   const database = getSupabaseServiceClient();
   if (!database) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
   const body = parsed.data;
-  const [retailer, provider] = await Promise.all([
-    database.from('retailer_profiles').select('id,business_name').eq('customer_id', session.userId).eq('is_active', true).eq('kyc_status', 'approved').maybeSingle(),
-    database.from('service_provider_profiles').select('id,provider_name').eq('customer_id', session.userId).eq('is_active', true).eq('approval_status', 'active').maybeSingle(),
-  ]);
-  if (retailer.error || provider.error) return NextResponse.json({ error: 'Unable to verify partner ownership.' }, { status: 503 });
+  const own = await currentBusiness(database, session.userId);
+  const shop = own.current?.products;
+  const service = own.current?.services;
+  const retailer = { data: shop?.is_active && shop.kyc_status === 'approved' ? shop : null };
+  const provider = { data: service?.is_active && service.approval_status === 'active' ? service : null };
+  if (own.error) return NextResponse.json({ error: 'Unable to verify partner ownership.' }, { status: 503 });
   const useProvider = body.businessId ? body.businessId === provider.data?.id : !retailer.data;
   const owner = useProvider ? provider.data : retailer.data;
   if (!owner || (body.businessId && body.businessId !== owner.id)) return NextResponse.json({ error: 'An approved partner profile is required.' }, { status: 403 });

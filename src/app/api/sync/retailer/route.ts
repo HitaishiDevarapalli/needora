@@ -1,3 +1,4 @@
+import { ownHalf } from '@/lib/supabase/ownBusiness';
 import {z} from 'zod';
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
@@ -23,7 +24,7 @@ export async function GET(req: NextRequest) {
   const profQuery =
     isAdmin && requestedRetailerId
       ? supabase.from('retailer_profiles').select('*').eq('id', requestedRetailerId).maybeSingle()
-      : supabase.from('retailer_profiles').select('*').eq('customer_id', session.userId).maybeSingle();
+      : ownHalf(supabase, 'products', session.userId);
   const profRes = await profQuery;
   const retailerId = profRes.data?.id || null;
 
@@ -81,11 +82,7 @@ export async function POST(req: NextRequest) {
 
   const { action, payload = {} } = body;
   const isAdmin = isAdminRole(session.roles || []);
-  const { data: ownProfile } = await supabase
-    .from('retailer_profiles')
-    .select('id, is_active, kyc_status')
-    .eq('customer_id', session.userId)
-    .maybeSingle();
+  const { data: ownProfile } = await ownHalf(supabase, 'products', session.userId);
   const targetRetailerId = ownProfile?.id;
   if (!targetRetailerId) {
     return NextResponse.json({ error: 'No verified retailer profile linked to this account.' }, { status: 403 });

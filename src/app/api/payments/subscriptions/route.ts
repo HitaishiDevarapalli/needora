@@ -1,3 +1,4 @@
+import { currentBusiness } from '@/lib/supabase/ownBusiness';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
@@ -35,10 +36,9 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ dbConnected: true, envStatus, plans: plans || [], subscriptions: [] });
   }
 
-  const [{ data: retailer }, { data: provider }] = await Promise.all([
-    supabase.from('retailer_profiles').select('id').eq('customer_id', session.userId).maybeSingle(),
-    supabase.from('service_provider_profiles').select('id').eq('customer_id', session.userId).maybeSingle(),
-  ]);
+  const { current } = await currentBusiness(supabase, session.userId);
+  const retailer = current?.products;
+  const provider = current?.services;
 
   let subsQuery = supabase
     .from('subscriptions')

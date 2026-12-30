@@ -1,3 +1,4 @@
+import { ownHalf } from '@/lib/supabase/ownBusiness';
 import {renameTogether} from '@/lib/supabase/businessName';
 import {ownerNotifications} from '@/lib/supabase/ownerNotifications';
 import { NextRequest, NextResponse } from 'next/server';
@@ -120,7 +121,7 @@ export async function POST(request: NextRequest) {
   const session = await getServerUnifiedSession();
   const authorization = authorizeUserAction(session, { requiredRoles: ['retailer_partner'], requireActivePartnerStatus: 'retailer' });
   if (!authorization.authorized) return NextResponse.json({ error: authorization.reason }, { status: authorization.status });
-  const { data: profile, error: profileError } = await database.from('retailer_profiles').select('*').eq('customer_id', session!.userId).single();
+  const { data: profile, error: profileError } = await ownHalf(database, 'products', session!.userId);
   if (profileError || !profile) return NextResponse.json({ error: 'Retailer profile unavailable.' }, { status: 404 });
   const body = await request.json().catch(() => null);
   if (!body) return NextResponse.json({ error: 'Invalid JSON.' }, { status: 400 });

@@ -1,3 +1,4 @@
+import { ownHalf } from '@/lib/supabase/ownBusiness';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
@@ -36,13 +37,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Supabase database unavailable.' }, { status: 503 });
   }
 
-  const profileTable =
-    body.merchantRole === 'service_provider' ? 'service_provider_profiles' : 'retailer_profiles';
-  const { data: merchantProfile } = await supabase
-    .from(profileTable)
-    .select('id, customer_id')
-    .eq('customer_id', session.userId)
-    .maybeSingle();
+  const { data: merchantProfile } = await ownHalf(supabase, body.merchantRole === 'service_provider' ? 'services' : 'products', session.userId);
 
   if (!merchantProfile) {
     return NextResponse.json(

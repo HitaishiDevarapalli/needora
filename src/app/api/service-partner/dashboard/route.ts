@@ -1,3 +1,4 @@
+import { ownHalf } from '@/lib/supabase/ownBusiness';
 import {ownerNotifications} from '@/lib/supabase/ownerNotifications';
 import { NextRequest, NextResponse } from 'next/server';
 import { GET as loadProvider, POST as mutateProvider } from '@/app/api/sync/provider/route';
@@ -156,7 +157,7 @@ export async function POST(request: Request) {
   const session = await getServerUnifiedSession();
   const authorization = authorizeUserAction(session, { requiredRoles: ['service_partner'], requireActivePartnerStatus: 'service' });
   if (!authorization.authorized) return NextResponse.json({ error: authorization.reason }, { status: authorization.status });
-  const { data: profile } = await database.from('service_provider_profiles').select('*').eq('customer_id', session!.userId).single();
+  const { data: profile } = await ownHalf(database, 'services', session!.userId);
   if (!profile) return NextResponse.json({ error: 'Service profile unavailable.' }, { status: 404 });
   const body = await request.json().catch(() => null);
   if (!body) return NextResponse.json({ error: 'Invalid JSON.' }, { status: 400 });

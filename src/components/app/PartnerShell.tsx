@@ -24,11 +24,13 @@ interface Props<T extends string> {
   signingOut: boolean;
   onSignOut: () => void;
   toast?: string | null;
+  /** Changes to another business. Given the side it opens from. */
+  switcher?: (align: 'left' | 'right') => ReactNode;
   children: ReactNode;
 }
 
 /** The frame around the business dashboard: a side menu on computers, bottom tabs on phones. */
-export default function PartnerShell<T extends string>({ kind, name, sections, current, onChoose, signingOut, onSignOut, toast, children }: Props<T>) {
+export default function PartnerShell<T extends string>({ kind, name, sections, current, onChoose, signingOut, onSignOut, toast, switcher, children }: Props<T>) {
   const menu = useRef<HTMLDialogElement>(null);
   const choose = (id: T) => {
     menu.current?.close();
@@ -67,13 +69,16 @@ export default function PartnerShell<T extends string>({ kind, name, sections, c
         <div className="px-6 pb-3 pt-6">
           <Link href="/" className="inline-block"><NeedoraLogo variant="horizontal" size="sm" /></Link>
           <p className="mt-1 text-sm text-[#546C68]">{kind} dashboard</p>
+          {switcher && <div className="-mx-2 mt-4">{switcher('left')}</div>}
         </div>
         {list}
       </aside>
 
       <header className="sticky top-0 z-30 flex min-h-16 items-center gap-3 border-b border-[#DAE5E1] bg-white px-4 lg:hidden">
         <Link href="/" aria-label="Needora home"><NeedoraLogo variant="horizontal" size="sm" /></Link>
-        <p className="min-w-0 flex-1 truncate text-right text-sm font-semibold text-[#546C68]">{name}</p>
+        {switcher
+          ? <div className="ml-auto min-w-0 max-w-[60vw]">{switcher('right')}</div>
+          : <p className="min-w-0 flex-1 truncate text-right text-sm font-semibold text-[#546C68]">{name}</p>}
       </header>
       <dialog ref={menu} aria-label="All sections" className="app-sheet" onMouseDown={(event) => { if (event.target === menu.current) menu.current?.close(); }}>
         <div className="flex max-h-[85dvh] flex-col">

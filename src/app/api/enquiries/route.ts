@@ -82,7 +82,7 @@ export async function POST(request: Request) {
   }).select('*, customer:customers(full_name,mobile_number)').single();
   if (error) return NextResponse.json({ error: 'Unable to save the enquiry.' }, { status: 400 });
   const notification = await database.from('notifications').insert({
-    user_id: merchant.customer_id, title: 'New enquiry', message: body.requirement, action_url: provider.data ? '/service-partner' : '/retailer',
+    user_id: merchant.customer_id, title: 'New enquiry', message: body.requirement, action_url: `/business?tab=enquiries&business=${merchant.id}`,
   });
   return NextResponse.json({ success: true, enquiry: mapEnquiry(data, merchant), notificationSaved: !notification.error }, { status: 201 });
 }

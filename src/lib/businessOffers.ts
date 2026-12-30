@@ -4,8 +4,14 @@ export type OfferState = 'none' | 'waiting' | 'on' | 'off' | 'rejected' | 'suspe
 export interface Offer { state: OfferState; id?: string; name?: string; category?: string; note?: string | null }
 export type Offers = Record<OfferKind, Offer>;
 
+/** One line in the list of an owner's businesses. */
+export interface BusinessSummary { id: string; name: string; city?: string; state?: 'open' | 'waiting' | 'rejected' | 'closed'; waiting?: number }
+
 /** Marks a half the owner turned off, so it is never mistaken for one Needora suspended. */
 export const TURNED_OFF = 'Turned off by the owner';
+
+/** Remembers which business an owner has open. */
+export const BUSINESS_COOKIE = 'needora_business';
 
 export const PROFILE_TABLE = { products: 'retailer_profiles', services: 'service_provider_profiles' } as const;
 

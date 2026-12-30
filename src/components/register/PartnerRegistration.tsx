@@ -12,6 +12,7 @@ import { SERVICE_CATEGORIES, SHOP_CATEGORIES } from '@/lib/catalog/taxonomy';
 import { getClientAuthSession } from '@/lib/auth/clientSessionCache';
 import { getStoredAutofill, saveAutofillDetails } from '@/lib/autofill';
 import { mobileDigits } from '@/lib/phone';
+import { openBusinessFromAddress } from '@/lib/chooseBusiness';
 import { getStoredCity } from '@/lib/preferences';
 import AccountStep, { type AccountErrors } from './AccountStep';
 import MapCard, { type PickedPlace } from './MapCard';
@@ -48,7 +49,7 @@ const SERVER_NAMES: Record<string, keyof Form> = {
 
 const list = (value: string) => value.split(',').map((item) => item.trim()).filter(Boolean);
 /** The unfinished form stays in this tab only, per account, so a refresh does not lose it. */
-const draftKey = (kind: Kind, userId: string) => `needora_register_draft_v2:${kind}:${userId}`;
+const draftKey = (kind: string, userId: string) => `needora_register_draft_v2:${kind}:${userId}`;
 /** Retailers' business type is saved with the document: "Partnership: Firm PAN card". */
 const readDocument = (saved: string) => {
   const type = TYPES.find((item) => saved.startsWith(`${item.title}: `));
@@ -58,12 +59,18 @@ const readDocument = (saved: string) => {
 export default function PartnerRegistration({ kind }: { kind: Kind }) {
   const shop = kind === 'retailer';
   // Someone who offers both fills in the shop form, plus the one thing it doesn't ask.
-  const both = useSearchParams().get('also') === 'services' && shop;
-  const path = shop ? `/partner/retailer${both ? '?also=services' : ''}` : '/partner/service';
+  const search = useSearchParams();
+  const both = search.get('also') === 'services' && shop;
+  // An owner adding one more business starts with an empty form instead of the one they already have.
+  const another = search.get('new') === '1';
+  const base = shop ? '/partner/retailer' : '/partner/service';
+  const query = [both && 'also=services', another && 'new=1'].filter(Boolean).join('&');
+  const path = base + (query ? '?' + query : '');
   const dashboard = '/business';
   const categories = shop ? SHOP_CATEGORIES : SERVICE_CATEGORIES;
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
+  const draft = another ? `${kind}-new` : kind;
   const [edited, setEdited] = useState(false);
   const addressFromMap = useRef(false);
   const [ready, setReady] = useState(false);
@@ -103,7 +110,7 @@ export default function PartnerRegistration({ kind }: { kind: Kind }) {
     let live = true;
     Promise.all([
       getClientAuthSession(),
-      fetch(`/api/partners/profile?kind=${shop ? 'retailer' : 'provider'}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      another ? null : openBusinessFromAddress().then(() => fetch(`/api/partners/profile?kind=${shop ? 'retailer' : 'provider'}`, { cache: 'no-store' })).then((r) => (r.ok ? r.json() : null)).catch(() => null),
     ])
       .then(([auth, saved]) => {
         if (!live) return;
@@ -149,13 +156,13 @@ export default function PartnerRegistration({ kind }: { kind: Kind }) {
               city: known.city || area || '',
               pincode: known.pincode || '',
             };
-        let draft: Partial<Form> = {};
+        let unfinished: Partial<Form> = {};
         try {
-          draft = JSON.parse(sessionStorage.getItem(draftKey(kind, session.userId)) || '{}');
+          unfinished = JSON.parse(sessionStorage.getItem(draftKey(draft, session.userId)) || '{}');
         } catch {
           // An unreadable draft is ignored.
         }
-        const next = { ...EMPTY, ...stored, ...draft };
+        const next = { ...EMPTY, ...stored, ...unfinished };
         setForm(next);
         setOtherCity(Boolean(next.city) && !CITIES.includes(next.city));
         setUserId(session.userId);
@@ -171,16 +178,16 @@ export default function PartnerRegistration({ kind }: { kind: Kind }) {
     return () => {
       live = false;
     };
-  }, [kind, shop, categories]);
+  }, [draft, another, shop, categories]);
 
   useEffect(() => {
     if (!userId || !edited) return;
     try {
-      sessionStorage.setItem(draftKey(kind, userId), JSON.stringify(form));
+      sessionStorage.setItem(draftKey(draft, userId), JSON.stringify(form));
     } catch {
       // The form still works when the browser blocks storage.
     }
-  }, [form, userId, kind, edited]);
+  }, [form, userId, draft, edited]);
 
   const fail = (text: React.ReactNode, fields: Errors = {}) => {
     setProblem(text);
@@ -230,7 +237,7 @@ export default function PartnerRegistration({ kind }: { kind: Kind }) {
       const chosen = form.categories.map((name) => (name === 'Other' ? form.otherCategory.trim() : name)).filter(Boolean);
       const common = {
         phone: form.phone, email: form.email.trim(), description: form.description, city: form.city, state: 'Andhra Pradesh',
-        pincode: form.pincode, latitude, longitude, kycDocUrl: form.document,
+        pincode: form.pincode, latitude, longitude, kycDocUrl: form.document, newBusiness: another,
       };
       const type = TYPES.find((item) => item.id === form.businessType);
       const response = await fetch('/api/partners/apply', {
@@ -273,7 +280,9 @@ export default function PartnerRegistration({ kind }: { kind: Kind }) {
         city: form.city, pincode: form.pincode, latitude, longitude,
       });
       setEdited(false);
-      sessionStorage.removeItem(draftKey(kind, userId));
+      sessionStorage.removeItem(draftKey(draft, userId));
+      // It exists now, so a refresh shows this business and not another empty form.
+      if (another) window.history.replaceState(null, '', base);
       setStatus('pending');
       setReviewNote('');
       setConfirmed(false);
@@ -439,7 +448,9 @@ export default function PartnerRegistration({ kind }: { kind: Kind }) {
             </Link>
             {waiting
               ? <button type="button" onClick={() => go(2)} className="min-h-[52px] rounded-xl border border-[#CFDDD8] px-6 text-[16px] font-semibold hover:bg-[#F5F8F6]">Correct the details</button>
-              : <Link href="/" className="inline-flex min-h-[52px] items-center justify-center rounded-xl border border-[#CFDDD8] px-6 text-[16px] font-semibold hover:bg-[#F5F8F6]">Go to Needora</Link>}
+              : approved
+                ? <Link href="/sell?new=1" className="inline-flex min-h-[52px] items-center justify-center rounded-xl border border-[#CFDDD8] px-6 text-[16px] font-semibold hover:bg-[#F5F8F6]">Add another business</Link>
+                : <Link href="/" className="inline-flex min-h-[52px] items-center justify-center rounded-xl border border-[#CFDDD8] px-6 text-[16px] font-semibold hover:bg-[#F5F8F6]">Go to Needora</Link>}
           </div>
         </section>
       )}

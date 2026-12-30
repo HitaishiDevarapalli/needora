@@ -67,7 +67,7 @@ export async function POST(request: Request) {
             await database.from('user_roles').upsert({ user_id: retailer.data.customer_id, role: 'retailer_partner' }, { onConflict: 'user_id,role' });
           }
           if (!result.error && (approved || action === 'reject_partner_application')) {
-            await tellPartner(database, { userId: retailer.data.customer_id, kind: 'retailer', name: retailer.data.business_name, approved, reason: payload.reason as string });
+            await tellPartner(database, { id: retailer.data.id, userId: retailer.data.customer_id, kind: 'retailer', name: retailer.data.business_name, approved, reason: payload.reason as string });
           }
         } else {
           const provider = await database.from('service_provider_profiles').select('id,customer_id,provider_name,kyc_document_path').eq('id', targetId!).single();
@@ -81,7 +81,7 @@ export async function POST(request: Request) {
             approval_status: approved ? 'active' : 'under_review', is_active: true, is_online: approved, review_notes: payload.reason || null,
           });
           if (!result.error && (approved || action === 'reject_partner_application')) {
-            await tellPartner(database, { userId: provider.data.customer_id, kind: 'service', name: provider.data.provider_name, approved, reason: payload.reason as string });
+            await tellPartner(database, { id: provider.data.id, userId: provider.data.customer_id, kind: 'service', name: provider.data.provider_name, approved, reason: payload.reason as string });
           }
           if (!result.error && approved) {
             await database.from('user_roles').upsert({ user_id: provider.data.customer_id, role: 'service_provider' }, { onConflict: 'user_id,role' });
@@ -206,7 +206,7 @@ export async function POST(request: Request) {
         }
         if (!result.error && (approved || rejected)) {
           await tellPartner(database, {
-            userId: partner.customer_id, kind: retailer.data ? 'retailer' : 'service',
+            id: targetId!, userId: partner.customer_id, kind: retailer.data ? 'retailer' : 'service',
             name: retailer.data?.business_name || provider?.data?.provider_name || 'Your business', approved, reason,
           });
         }

@@ -1,3 +1,4 @@
+import { ownHalf } from '@/lib/supabase/ownBusiness';
 import { randomUUID } from 'crypto';
 import { after, NextResponse } from 'next/server';
 import { deliverPushes } from '@/lib/push';
@@ -29,7 +30,7 @@ export async function GET(request: Request) {
   if (scope === 'admin') {
     if (!session.roles.some(role => role === 'admin' || role === 'super_admin')) return NextResponse.json({ error: 'Access denied.' }, { status: 403 });
   } else if (scope === 'retailer') {
-    const profile = await database.from('retailer_profiles').select('id').eq('customer_id', session.userId).maybeSingle();
+    const profile = await ownHalf(database, 'products', session.userId);
     if (profile.error) return NextResponse.json({ error: 'Unable to verify retailer ownership.' }, { status: 503 });
     if (!profile.data) return NextResponse.json({ dbConnected: true, orders: [] });
     query = query.eq('retailer_id', profile.data.id);

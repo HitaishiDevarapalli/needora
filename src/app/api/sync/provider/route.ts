@@ -1,3 +1,4 @@
+import { ownHalf } from '@/lib/supabase/ownBusiness';
 import {changeAppointment} from '@/lib/supabase/appointments';
 import { accountTransaction } from '@/lib/supabase/transactions';
 import { z } from 'zod';
@@ -26,7 +27,7 @@ export async function GET(req: NextRequest) {
   const profRes =
     isAdmin && requestedProviderId
       ? await supabase.from('service_provider_profiles').select('*').eq('id', requestedProviderId).maybeSingle()
-      : await supabase.from('service_provider_profiles').select('*').eq('customer_id', session.userId).maybeSingle();
+      : await ownHalf(supabase, 'services', session.userId);
   const providerId = profRes.data?.id || null;
 
   const [catRes, srvRes, leadRes, aptRes, revRes] = await Promise.all([
@@ -80,11 +81,7 @@ export async function POST(req: NextRequest) {
 
   const { action, payload = {} } = body;
   const isAdmin = isAdminRole(session.roles || []);
-  const { data: ownProfile } = await supabase
-    .from('service_provider_profiles')
-    .select('id, is_active, approval_status')
-    .eq('customer_id', session.userId)
-    .maybeSingle();
+  const { data: ownProfile } = await ownHalf(supabase, 'services', session.userId);
   const targetProviderId = ownProfile?.id;
   if (!targetProviderId) {
     return NextResponse.json({ error: 'No verified service partner profile linked to this account.' }, { status: 403 });

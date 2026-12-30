@@ -1,3 +1,4 @@
+import { ownHalf } from '@/lib/supabase/ownBusiness';
 import { after, NextResponse } from 'next/server';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
@@ -49,7 +50,7 @@ async function ownBusiness(database: SupabaseClient) {
   const session = await getServerUnifiedSession();
   if (!session || (portal !== 'retailer' && portal !== 'service')) return null;
   const shop = portal === 'retailer';
-  const { data } = await database.from(shop ? 'retailer_profiles' : 'service_provider_profiles').select('*').eq('customer_id', session.userId).maybeSingle();
+  const { data } = await ownHalf(database, shop ? 'products' : 'services', session.userId);
   const live = data?.is_active && (shop ? data.kyc_status === 'approved' : data.approval_status === 'active');
   return data ? { id: String(data.id), column: shop ? 'retailer_id' : 'provider_id', live: Boolean(live) } : null;
 }
@@ -141,7 +142,7 @@ export async function POST(request: Request) {
     const added = await database.from('job_applications').insert({ job_id: body.id, customer_id: session.userId, full_name: body.name, phone: body.phone, note: body.note });
     if (added.error) return added.error.code === '23505' ? fail('You already applied for this job.', 409) : fail('We couldn’t send your application. Try again.', 400);
     const owner = await database.from(row.retailer_id ? 'retailer_profiles' : 'service_provider_profiles').select('customer_id').eq('id', row.retailer_id || row.provider_id).maybeSingle();
-    if (owner.data) await database.from('notifications').insert({ user_id: owner.data.customer_id, title: 'New job application', message: `${body.name} applied for ${row.title}.`, action_url: row.retailer_id ? '/retailer?tab=jobs' : '/service-partner?tab=jobs' });
+    if (owner.data) await database.from('notifications').insert({ user_id: owner.data.customer_id, title: 'New job application', message: `${body.name} applied for ${row.title}.`, action_url: `/business?tab=jobs&business=${row.retailer_id || row.provider_id}` });
     return reply({ ok: true });
   }
 

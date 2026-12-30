@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, RefreshCw } from 'lucide-react';
 import NeedoraLogo from '@/components/NeedoraLogo';
@@ -13,6 +14,8 @@ interface PartnerAccessGateProps {
   onSignOut: () => void;
   onOpenKyc?: () => void;
   onRefresh?: () => void;
+  /** Lets the owner go to a business that is open. */
+  switcher?: ReactNode;
 }
 
 const button = 'flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-5 font-semibold';
@@ -20,7 +23,7 @@ const main = `${button} bg-[#0B7268] text-white hover:bg-[#095A54]`;
 const second = `${button} border border-[#CFDDD8] bg-white text-[#0C2422] hover:border-[#0B7268]`;
 
 /** What a business sees when their dashboard isn't open to them yet. */
-export default function PartnerAccessGate({ mode = 'auth', status = 'pending', partnerName, message, signingOut, onSignOut, onOpenKyc, onRefresh }: PartnerAccessGateProps) {
+export default function PartnerAccessGate({ mode = 'auth', status = 'pending', partnerName, message, signingOut, onSignOut, onOpenKyc, onRefresh, switcher }: PartnerAccessGateProps) {
   const waiting = mode === 'pending';
   const refused = ['rejected', 'suspended'].includes((status || 'pending').toLowerCase());
   const title = !waiting ? 'Business dashboard' : refused ? 'Your application needs changes' : 'We’re checking your application';
@@ -35,6 +38,7 @@ export default function PartnerAccessGate({ mode = 'auth', status = 'pending', p
         <Link href="/" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-[#0B7268]"><ArrowLeft className="h-4 w-4" /> Home</Link>
       </header>
       <main className="mx-auto w-full max-w-md px-4 pb-16 pt-14 sm:pt-24">
+        {switcher && <div className="mb-8">{switcher}</div>}
         <h1 className="text-[28px] font-bold leading-tight tracking-tight">{title}</h1>
         {waiting && partnerName && <p className="mt-1 font-semibold">{partnerName}</p>}
         <p className="mt-2 text-[#546C68]">{text}</p>

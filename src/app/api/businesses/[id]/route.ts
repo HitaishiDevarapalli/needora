@@ -15,10 +15,10 @@ type Database = NonNullable<ReturnType<typeof getSupabaseServiceClient>>;
 const mapService = (row: Record<string, any>) => ({ id: row.id, slug: row.slug, name: row.service_name, price: Number(row.price_inr) || null, image: publicAssetUrl('product-images', row.image_paths?.[0]) });
 
 /** The services of a shop that also offers them under the same name. */
-async function servicesOf(database: Database, ownerId: string, shopName: string) {
-  const provider = await database.from('service_provider_profiles').select('id, provider_name, working_hours').eq('customer_id', ownerId)
-    .eq('is_active', true).eq('approval_status', 'active').maybeSingle();
-  if (!provider.data || !sameBusiness(shopName, provider.data.provider_name)) return null;
+async function servicesOf(database: Database, shop: Record<string, any>) {
+  const found = await database.from('service_provider_profiles').select('*').eq('customer_id', shop.customer_id).eq('is_active', true).eq('approval_status', 'active');
+  const provider = { data: (found.data || []).find((row) => row.business_id === shop.business_id && sameBusiness(shop.business_name, row.provider_name)) };
+  if (!provider.data) return null;
   const rows = await database.from('services').select('*').eq('provider_id', provider.data.id).eq('is_active', true)
     .in('moderation_status', ['approved', 'published']).order('created_at', { ascending: false });
   return { providerId: provider.data.id as string, workingHours: provider.data.working_hours as string | null, services: (rows.data || []).map(mapService) };
@@ -26,11 +26,11 @@ async function servicesOf(database: Database, ownerId: string, shopName: string)
 
 /** The shop page a service provider shares, when both halves are one business. */
 async function shopOf(database: Database, providerId: string) {
-  const provider = await database.from('service_provider_profiles').select('customer_id, provider_name').eq('id', providerId).maybeSingle();
+  const provider = await database.from('service_provider_profiles').select('*').eq('id', providerId).maybeSingle();
   if (!provider.data) return null;
-  const shop = await database.from('retailer_profiles').select('id, business_name').eq('customer_id', provider.data.customer_id)
-    .eq('is_active', true).eq('kyc_status', 'approved').maybeSingle();
-  return shop.data && sameBusiness(shop.data.business_name, provider.data.provider_name) ? (shop.data.id as string) : null;
+  const shop = await database.from('retailer_profiles').select('*').eq('customer_id', provider.data.customer_id).eq('is_active', true).eq('kyc_status', 'approved');
+  const match = (shop.data || []).find((row) => row.business_id === provider.data.business_id && sameBusiness(row.business_name, provider.data.provider_name));
+  return match ? (match.id as string) : null;
 }
 
 /** A service provider has the same kind of page as a shop, with services in place of products. */
@@ -110,7 +110,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   if (!profile.data) return serviceBusiness(_request, database, isUuid ? 'id' : 'slug', id);
   const businessId = profile.data.id;
   const [also, products, branches, categories, followers] = await Promise.all([
-    servicesOf(database, profile.data.customer_id, profile.data.business_name),
+    servicesOf(database, profile.data),
     database.from('products').select('*').eq('retailer_id', businessId).eq('is_active', true).in('moderation_status', ['approved', 'published']),
     database.from('retailer_branches').select('*').eq('retailer_id', businessId).eq('is_active', true),
     database.from('categories').select('id, name, slug').eq('name', profile.data.primary_category).maybeSingle(),
