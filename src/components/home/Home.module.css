@@ -244,3 +244,8 @@
 .caret { display: inline-block; width: 3px; height: .9em; margin-left: 5px; vertical-align: -.1em; background: #0B7268; animation: caret 1s steps(1) infinite; }
 @keyframes caret { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .caret { display: none; } }
+
+@media (max-width: 359px) {
+  .kinds { gap: 0; }
+  .kinds button { padding-inline: 9px; }
+}
