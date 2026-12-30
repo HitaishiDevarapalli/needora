@@ -1,0 +1,68 @@
+'use client';
+
+import { useRef, useState } from 'react';
+import { ArrowLeft, ImagePlus, Loader2, X } from 'lucide-react';
+import { uploadMedia } from '@/lib/uploadMedia';
+
+/** Many photos at once: choose several, change their order, or remove one. */
+export default function PhotoSet({ photos, most, name, whole = false, disabled = false, onChange }: {
+  photos: string[]; most: number; name: string; whole?: boolean; disabled?: boolean;
+  /** May take time to save; the buttons wait for it. */
+  onChange: (photos: string[]) => void | Promise<void>;
+}) {
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState('');
+  const [problems, setProblems] = useState<string[]>([]);
+  const locked = Boolean(busy) || disabled;
+
+  const change = async (next: string[]) => {
+    setBusy('Saving…');
+    try { await onChange(next); } finally { setBusy(''); }
+  };
+  const add = async (files: File[]) => {
+    const room = most - photos.length;
+    const chosen = files.slice(0, room);
+    const wrong = files.length > room ? [`Only ${most} photos fit. ${files.length - room} ${files.length - room === 1 ? 'was' : 'were'} left out.`] : [];
+    const added: string[] = [];
+    for (const [index, file] of chosen.entries()) {
+      setBusy(`Uploading ${index + 1} of ${chosen.length}…`);
+      try { added.push((await uploadMedia(file, 'image')).url); } catch (problem) { wrong.push(`${file.name}: ${problem instanceof Error ? problem.message : 'This photo didn’t upload.'}`); }
+    }
+    setProblems(wrong);
+    if (added.length) await change([...photos, ...added]); else setBusy('');
+  };
+
+  return (
+    <div>
+      <input
+        ref={input} type="file" multiple hidden aria-label={`Choose ${name}`} accept="image/jpeg,image/png,image/webp"
+        onChange={(event) => { const files = [...(event.target.files || [])]; event.target.value = ''; if (files.length) void add(files); }}
+      />
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        {photos.map((url, index) => (
+          <li key={url} className={`relative overflow-hidden rounded-xl border border-[#DAE5E1] bg-[#F5F8F6] ${whole ? 'aspect-[3/4]' : 'aspect-square'}`}>
+            <img src={url} alt={`${name} ${index + 1}`} loading="lazy" className={`h-full w-full ${whole ? 'object-contain' : 'object-cover'}`} />
+            <button type="button" disabled={locked} aria-label={`Remove photo ${index + 1}`} onClick={() => void change(photos.filter((_, at) => at !== index))} className="absolute right-2 top-2 grid h-10 w-10 place-items-center rounded-full bg-white text-[#0C2422] shadow hover:text-[#B42318] disabled:opacity-50"><X className="h-5 w-5" aria-hidden="true" /></button>
+            {index > 0 && (
+              <button
+                type="button" disabled={locked} aria-label={`Move photo ${index + 1} earlier`}
+                onClick={() => { const next = [...photos]; [next[index - 1], next[index]] = [next[index], next[index - 1]]; void change(next); }}
+                className="absolute bottom-2 left-2 grid h-10 w-10 place-items-center rounded-full bg-white text-[#0C2422] shadow hover:text-[#0B7268] disabled:opacity-50"
+              ><ArrowLeft className="h-5 w-5" aria-hidden="true" /></button>
+            )}
+          </li>
+        ))}
+        {photos.length < most && (
+          <li>
+            <button type="button" disabled={locked} onClick={() => input.current?.click()} className={`flex w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[#0B7268] bg-[#F5F8F6] p-3 text-center font-semibold text-[#0B7268] hover:bg-[#E3F1EC] disabled:opacity-70 ${whole ? 'aspect-[3/4]' : 'aspect-square'}`}>
+              {busy ? <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" /> : <ImagePlus className="h-6 w-6" aria-hidden="true" />}
+              <span role="status">{busy || 'Add photos'}</span>
+            </button>
+          </li>
+        )}
+      </ul>
+      <p className="mt-3 text-sm text-[#546C68]">{photos.length} of {most} photos. You can choose several at once. JPG, PNG or WebP, up to 10 MB each. At least 800 pixels wide looks best.</p>
+      {problems.map((problem) => <p key={problem} role="alert" className="mt-2 font-semibold text-[#B42318]">{problem}</p>)}
+    </div>
+  );
+}

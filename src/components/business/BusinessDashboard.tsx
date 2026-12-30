@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { Fragment, useCallback, useEffect, useState, type ReactNode } from 'react';
 import {
-  Award, Briefcase, CalendarCheck, Clapperboard, Download, Clock, FileSignature, LayoutDashboard, MapPin, Megaphone, MessageSquare, Package, ShieldCheck, ShoppingBag, Sparkles, Star, Store,
+  Award, Briefcase, CalendarCheck, Clapperboard, Download, Clock, FileSignature, Images, LayoutDashboard, MapPin, Megaphone, MessageSquare, Package, ScrollText, ShieldCheck, ShoppingBag, Sparkles, Star, Store,
   ToggleRight, UserCog, Users, Wrench,
 } from 'lucide-react';
 import OwnerEnquiries from '@/components/OwnerEnquiries';
@@ -23,6 +23,8 @@ import { sameBusiness, type BusinessSummary, type Offers } from '@/lib/businessO
 import type { BusinessTab } from '@/lib/partner-navigation';
 import BusinessSwitcher from './BusinessSwitcher';
 import GoldPlan, { GoldReminder } from './GoldPlan';
+import PriceCardEditor from './PriceCardEditor';
+import StorePhotos from './StorePhotos';
 import OfferSettings from './OfferSettings';
 import ServiceSections from './ServiceSections';
 import StorefrontEditor from './StorefrontEditor';
@@ -157,6 +159,8 @@ export default function BusinessDashboard() {
     serves && { id: 'agreements', label: 'Agreements', group: inServices, icon: FileSignature },
     open && { id: 'enquiries', label: 'Enquiries', short: 'Enquiries', group: inAll, icon: MessageSquare, count: enquiries },
     open && (sells || serves) && { id: 'storefront-builder', label: 'Storefront page', group: inAll, icon: Sparkles },
+    open && (sells || serves) && { id: 'photos', label: sells ? 'Store photos' : 'Work photos', group: inAll, icon: Images },
+    open && (sells || serves) && { id: 'price-card', label: 'Menu or rate card', group: inAll, icon: ScrollText },
     open && { id: 'gold', label: 'Gold badge', group: inAll, icon: Award },
     open && { id: 'reels', label: 'Reels', group: inAll, icon: Clapperboard },
     open && { id: 'jobs', label: 'Jobs', group: inAll, icon: Briefcase },
@@ -288,6 +292,10 @@ export default function BusinessDashboard() {
         ? both(storefront('products'), storefront('services'))
         : storefront(sells ? 'products' : 'services', sells && serves))}
 
+      {current === 'photos' && (apart
+        ? both(<StorePhotos key="shop" kind="retailer" onSaved={setToast} />, <StorePhotos key="service" kind="provider" onSaved={setToast} />)
+        : <StorePhotos kind={sells ? 'retailer' : 'provider'} onSaved={setToast} />)}
+      {current === 'price-card' && both(<PriceCardEditor kind="retailer" onSaved={setToast} />, <PriceCardEditor kind="provider" onSaved={setToast} />)}
       {current === 'reels' && both(<OwnerReels sells serves={false} />, <OwnerReels sells={false} serves />)}
 
       {shopData?.shop && sells && <ShopSections tab={current} setTab={setTab} data={shopData} reload={load} showToast={setToast} />}

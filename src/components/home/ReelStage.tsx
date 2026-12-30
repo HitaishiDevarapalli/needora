@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ChevronLeft, ChevronRight, Pause, Play, Send, ShoppingBag, Store } from 'lucide-react';
+import { Play, Send, ShoppingBag, Store } from 'lucide-react';
 import { reelPath } from '@/lib/urls';
 import type { EnquiryTarget } from './EnquiryDialog';
 import styles from './ReelStage.module.css';
@@ -58,13 +58,12 @@ function Card({ reel, away, playing, onChoose }: { reel: Reel; away: number; pla
 export default function ReelStage({ reels, visible, reduced, onEnquire }: { reels: Reel[]; visible: boolean; reduced: boolean; onEnquire: (target: EnquiryTarget) => void }) {
   const router = useRouter();
   const [at, setAt] = useState(0);
-  const [stopped, setStopped] = useState(false);
   const [held, setHeld] = useState(false);
   const [cart, setCart] = useState<{ id: string; state: 'busy' | 'added' | 'failed' } | null>(null);
   const swipe = useRef<{ x: number; moved: boolean } | null>(null);
   const reelAt = (slot: number) => reels[((slot % reels.length) + reels.length) % reels.length];
   const shown = reelAt(at);
-  const moving = visible && !stopped && !held && !reduced;
+  const moving = visible && !held && !reduced;
 
   useEffect(() => {
     if (!moving) return;
@@ -88,7 +87,10 @@ export default function ReelStage({ reels, visible, reduced, onEnquire }: { reel
   return (
     <div
       onPointerEnter={(event) => event.pointerType === 'mouse' && setHeld(true)} onPointerLeave={(event) => event.pointerType === 'mouse' && setHeld(false)}
+      // The row can appear under a resting mouse, which never counts as entering it.
+      onPointerMove={(event) => event.pointerType === 'mouse' && setHeld(true)}
       onFocus={(event) => event.target.matches(':focus-visible') && setHeld(true)} onBlur={() => setHeld(false)}
+      onKeyDown={(event) => { if (event.key === 'ArrowRight') setAt(at + 1); if (event.key === 'ArrowLeft') setAt(at - 1); }}
     >
       <div
         className={styles.stage}
@@ -124,11 +126,6 @@ export default function ReelStage({ reels, visible, reduced, onEnquire }: { reel
               <Send size={16} aria-hidden="true" /> Enquire
             </button>
           )}
-        </div>
-        <div className={styles.controls}>
-          <button type="button" aria-label="Previous reel" onClick={() => setAt(at - 1)}><ChevronLeft aria-hidden="true" /></button>
-          {!reduced && <button type="button" aria-label={stopped ? 'Start the reels' : 'Stop the reels'} onClick={() => setStopped(!stopped)}>{stopped ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}</button>}
-          <button type="button" aria-label="Next reel" onClick={() => setAt(at + 1)}><ChevronRight aria-hidden="true" /></button>
         </div>
       </div>
     </div>

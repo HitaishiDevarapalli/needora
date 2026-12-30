@@ -29,7 +29,7 @@ interface NeedoraLogoProps {
 /** Needora’s green location pin integrated seamlessly into the letter O */
 function NeedoraPinMark({
   pinColor = 'var(--nd-royal)',
-  holeColor = 'var(--nd-ink)',
+  holeColor = '#FFFFFF',
   className = 'w-7 h-7',
   animate = false,
 }: {
@@ -85,7 +85,7 @@ export default function NeedoraLogo({
       : 'var(--nd-ink)';
 
   const pinColor = isMonochrome ? 'var(--nd-ink)' : isDarkSurface ? '#45A493' : '#0B7268';
-  const holeColor = isDarkSurface ? 'var(--nd-midnight)' : '#FFFFFF';
+  const holeColor = '#FFFFFF';
 
   const sizeScale =
     size === 'sm'
@@ -139,7 +139,7 @@ export default function NeedoraLogo({
           mapClickEnabled ? 'cursor-pointer transition-transform duration-200 hover:scale-105' : ''
         } ${sizeScale.badge} ${className}`}
       >
-        <NeedoraPinMark pinColor="#FFFFFF" holeColor="var(--nd-midnight)" className="w-[62%] h-[68%]" />
+        <NeedoraPinMark pinColor="#FFFFFF" holeColor="#0B7268" className="w-[62%] h-[68%]" />
       </span>
     );
   }

@@ -12,8 +12,4 @@
 .actions > *:hover { border-color: var(--nd-electric); }
 .actions > a:first-child { border-color: #0b7268; background: #0b7268; color: #fff; }
 .actions > a:first-child:hover { background: #095a54; }
-.controls { display: flex; gap: 8px; margin-top: 14px; }
-.controls button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: #095a54; }
-.controls button:hover { background: #e3f1ec; }
-.controls svg { width: 20px; height: 20px; }
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } }

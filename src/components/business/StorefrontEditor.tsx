@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { BadgeCheck, Camera, Check, Clapperboard, Clock, ExternalLink, Grid3x3, Heart, Loader2, MapPin, MessageCircle, MessageSquare, Navigation, Phone, Plus, Share2, Wrench } from 'lucide-react';
+import { BadgeCheck, Camera, Check, Clapperboard, Clock, ExternalLink, Grid3x3, Heart, Images, Loader2, MapPin, MessageCircle, MessageSquare, Navigation, Phone, Plus, ScrollText, Share2, Wrench } from 'lucide-react';
 import GoldBadge from '@/components/GoldBadge';
 import GoogleMapsView, { type PickedLocationPayload } from '@/components/maps/GoogleMapsView';
 import PictureFit, { checkPicture, type UnfitPicture } from '@/components/PictureFit';
@@ -278,6 +278,11 @@ export default function StorefrontEditor({ kind, shop, products, services, reels
             <label className={`${title} sm:col-span-2`}>Areas you serve, separated by commas<input value={form.areas} onChange={(event) => set({ areas: event.target.value })} className={box} /></label>
           </>
         )}
+      </section>
+
+      <section aria-label="Photos and price card" className="flex flex-wrap gap-3">
+        <button type="button" onClick={() => void open('photos')} className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-[#CFDDD8] bg-white px-4 font-semibold hover:border-[#0B7268]"><Images className="h-5 w-5 text-[#0B7268]" aria-hidden="true" /> {selling ? 'Add store photos' : 'Add work photos'}</button>
+        <button type="button" onClick={() => void open('price-card')} className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-[#CFDDD8] bg-white px-4 font-semibold hover:border-[#0B7268]"><ScrollText className="h-5 w-5 text-[#0B7268]" aria-hidden="true" /> Menu or rate card</button>
       </section>
 
       <section aria-label="What your page shows">

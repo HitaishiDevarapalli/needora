@@ -6,12 +6,15 @@ import { cleanSlug } from '@/lib/urls';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { BadgeCheck, Clock, Heart, MapPin, MessageCircle, MessageSquare, Navigation, Phone, Check, Clapperboard, Grid3x3, Info, Share2, Star, Wrench } from 'lucide-react';
+import { BadgeCheck, Clock, Heart, MapPin, MessageCircle, MessageSquare, Navigation, Phone, Check, Clapperboard, Grid3x3, Images, Info, ScrollText, Share2, Star, Wrench } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import BookingModal from '@/components/BookingModal';
 import GoogleMapsView from '@/components/maps/GoogleMapsView';
 import ListingReviews from '@/components/ListingReviews';
+import PhotoGrid from '@/components/PhotoViewer';
+import PriceCardView from '@/components/PriceCardView';
+import { CARD_NAME, type PriceCard } from '@/lib/priceCard';
 import { fullAddress } from '@/lib/fullAddress';
 import { useSaved } from '@/hooks/useSaved';
 import ReelGrid from '@/components/reels/ReelGrid';
@@ -49,7 +52,7 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
   const [isFollowing, setIsFollowing] = useState(false);
   const [enquiryModalOpen, setEnquiryModalOpen] = useState(false);
   const [openReel, setOpenReel] = useState('');
-  const [tab, setTab] = useState<'items' | 'services' | 'reels' | 'reviews' | 'about'>('items');
+  const [tab, setTab] = useState<'items' | 'services' | 'card' | 'photos' | 'reels' | 'reviews' | 'about'>('items');
   const [copied, setCopied] = useState(false);
   const [notice, setNotice] = useState<{ text: string; enquiry?: boolean } | null>(null);
 
@@ -88,7 +91,7 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
         const clips = videos.previewMode ? [] : videos.data || [];
         setReels(clips);
         // A business with nothing listed yet opens on what it does have.
-        if (!row.products?.length && !row.services?.length) setTab(clips.length ? 'reels' : 'about');
+        if (!row.products?.length && !row.services?.length) setTab(row.cards?.length ? 'card' : row.photos?.length ? 'photos' : clips.length ? 'reels' : 'about');
       })
       .catch((err) => {
         if (!controller.signal.aborted) {
@@ -175,9 +178,13 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
     /** Set when a shop also offers services under the same name. */
     providerId?: string;
     areas?: string[];
+    photos?: string[];
+    cards?: PriceCard[];
     services?: { id: string; slug?: string; name: string; price: number | null; was?: number; image?: string | null }[];
   };
   const service = record.kind === 'service';
+  const cards = record.cards || [];
+  const photos = record.photos || [];
   const serviceItems = (record.services || []).map((row) => ({ id: row.id, href: '/services/' + cleanSlug(row.slug || row.id), name: row.name, price: Number(row.price), was: Number(row.was) || 0, image: row.image, available: true }));
   const productItems = (record.products || []).map((row) => ({
         id: row.id, href: '/products/' + cleanSlug(row.slug || row.id), name: row.name, price: Number(row.indicativePrice), was: Number(row.originalPrice),
@@ -203,6 +210,8 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
   const tabs = [
     ...(sells ? [{ id: 'items', label: 'Products', icon: Grid3x3 } as const] : []),
     ...(serves ? [{ id: sells ? 'services' : 'items', label: 'Services', icon: Wrench } as const] : []),
+    ...(cards.length ? [{ id: 'card', label: CARD_NAME[cards[0].kind], icon: ScrollText } as const] : []),
+    ...(photos.length ? [{ id: 'photos', label: 'Photos', icon: Images } as const] : []),
     { id: 'reels', label: 'Reels', icon: Clapperboard },
     { id: 'reviews', label: 'Reviews', icon: Star },
     { id: 'about', label: 'About', icon: Info },
@@ -294,6 +303,9 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
               ))}
             </div>
           ) : <p className={styles.none}>No {items === serviceItems ? 'services' : 'products'} listed yet.</p>)}
+
+          {tab === 'card' && <div className="space-y-12">{cards.map((card, index) => <PriceCardView key={index} card={card} name={business.name} />)}</div>}
+          {tab === 'photos' && <PhotoGrid photos={photos} name={business.name} />}
 
           {tab === 'reels' && (reels.length ? <ReelGrid reels={reels} tight onOpen={setOpenReel} /> : <p className={styles.none}>No reels yet.</p>)}
 

@@ -21,7 +21,7 @@ const LANGUAGES = [['te', 'తెలుగు'], ['hi', 'हिन्दी'], [
 const field = 'min-h-11 rounded-lg border border-[#CFDDD8] bg-white px-3 outline-none focus:border-[#0B7268] focus:ring-2 focus:ring-[#0B7268]/20';
 
 /** Shrinks a phone photo so it uploads quickly, while small print stays readable. */
-async function shrink(file: File) {
+export async function shrink(file: File) {
   const picture = await createImageBitmap(file);
   const scale = Math.min(1, 2000 / Math.max(picture.width, picture.height));
   const canvas = document.createElement('canvas');

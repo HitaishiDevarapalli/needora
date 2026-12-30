@@ -1,4 +1,5 @@
 import { loadGold } from '@/lib/supabase/goldBadge';
+import { readCard, readPhotos } from '@/lib/priceCard';
 import { sameBusiness } from '@/lib/businessOffers';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -14,6 +15,12 @@ export const dynamic = 'force-dynamic';
 type Database = NonNullable<ReturnType<typeof getSupabaseServiceClient>>;
 const mapService = (row: Record<string, any>) => ({ id: row.id, slug: row.slug, name: row.service_name, price: Number(row.price_inr) || null, was: Number(row.original_price_inr) || 0, image: publicAssetUrl('product-images', row.image_paths?.[0]) });
 
+/** Photos and price cards of a business; a shop and a service under one name share one page. */
+const extrasOf = (...rows: (Record<string, any> | null | undefined)[]) => ({
+  photos: [...new Set(rows.flatMap((row) => readPhotos(row?.photo_urls)))],
+  cards: rows.map((row) => readCard(row?.price_card)).filter(Boolean),
+});
+
 /** The services of a shop that also offers them under the same name. */
 async function servicesOf(database: Database, shop: Record<string, any>) {
   const found = await database.from('service_provider_profiles').select('*').eq('customer_id', shop.customer_id).eq('is_active', true).eq('approval_status', 'active');
@@ -21,7 +28,7 @@ async function servicesOf(database: Database, shop: Record<string, any>) {
   if (!provider.data) return null;
   const rows = await database.from('services').select('*').eq('provider_id', provider.data.id).eq('is_active', true)
     .in('moderation_status', ['approved', 'published']).order('created_at', { ascending: false });
-  return { providerId: provider.data.id as string, workingHours: provider.data.working_hours as string | null, services: (rows.data || []).map(mapService) };
+  return { providerId: provider.data.id as string, workingHours: provider.data.working_hours as string | null, services: (rows.data || []).map(mapService), row: provider.data };
 }
 
 /** The shop page a service provider shares, when both halves are one business. */
@@ -52,6 +59,7 @@ async function serviceBusiness(request: Request, database: Database, column: 'id
     branches: [{ id: provider.id, address: '', city: provider.city, phone: provider.contact_phone, hours: [] }],
     products: [],
     services: services.data.map(mapService),
+    ...extrasOf(full.data),
     offers: [], reviews: [], posts: [],
   } });
 }
@@ -131,7 +139,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       pincode: row.pincode, latitude: row.latitude, longitude: row.longitude, hours: [] },
       ...branches.data.map(branch => ({ id: branch.id, name: branch.branch_name, address: branch.address_line,
         city: branch.city, phone: branch.contact_phone, latitude: branch.latitude, longitude: branch.longitude, hours: [] }))],
-    products: products.data.map(mapProduct), services: also?.services || [], providerId: also?.providerId, workingHours: also?.workingHours, offers: [], reviews: [], posts: [],
+    products: products.data.map(mapProduct), services: also?.services || [], providerId: also?.providerId, workingHours: also?.workingHours, ...extrasOf(row, also?.row), offers: [], reviews: [], posts: [],
   } });
 }
 
