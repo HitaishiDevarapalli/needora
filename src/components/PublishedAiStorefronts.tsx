@@ -5,7 +5,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, CheckCircle2, Globe, Sparkles, Store } from 'lucide-react';
 import {
-  getStorefrontTemplate,
+  STOREFRONT_THEME,
   type PublishedAiStorefront,
 } from '@/lib/storefrontTemplates';
 
@@ -73,7 +73,7 @@ export default function PublishedAiStorefronts() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {storefronts.map((item) => {
-            const tpl = getStorefrontTemplate(item.templateId);
+            const tpl = STOREFRONT_THEME;
             const businessHref = item.slug
               ? `/shops/${cleanSlug(item.slug)}`
               : item.retailerId
@@ -202,11 +202,7 @@ export default function PublishedAiStorefronts() {
                         {item.websiteUrl.replace(/^https?:\/\//i, '').replace(/\/$/, '')}
                       </span>
                     </a>
-                  ) : (
-                    <span style={{ color: tpl.textMuted }} className="text-[11px] font-medium">
-                      Template: {tpl.name}
-                    </span>
-                  )}
+                  ) : <span />}
 
                   {businessHref ? (
                     <Link

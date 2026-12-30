@@ -1,7 +1,5 @@
 export interface StorefrontTemplateOption {
   id: string;
-  name: string;
-  subtitle: string;
   badgeText: string;
   surfaceBg: string;
   cardBg: string;
@@ -14,7 +12,6 @@ export interface StorefrontTemplateOption {
   textPrimary: string;
   textMuted: string;
   pillBg: string;
-  layoutVariant: 'modern-minimal' | 'luxury' | 'elegant' | 'modern-retail' | 'warm-minimal' | 'bold-contemporary' | 'professional-services' | 'creative';
 }
 
 export interface BuilderProductItem {
@@ -53,75 +50,5 @@ const NEEDORA_STORE_THEME = {
   pillBg: '#E3F1EC',
 };
 
-export const STOREFRONT_TEMPLATES: StorefrontTemplateOption[] = [
-  {
-    id: 'modern-minimal',
-    name: 'Modern Minimal',
-    subtitle: 'A clean editorial storefront',
-    badgeText: 'Signature',
-    ...NEEDORA_STORE_THEME,
-    layoutVariant: 'modern-minimal',
-  },
-  {
-    id: 'luxury',
-    name: 'Luxury',
-    subtitle: 'Premium elegant storefront with refined hierarchy',
-    badgeText: 'Minimal',
-    ...NEEDORA_STORE_THEME,
-    layoutVariant: 'luxury',
-  },
-  {
-    id: 'elegant',
-    name: 'Elegant',
-    subtitle: 'An elegant lifestyle storefront',
-    badgeText: 'Botanical',
-    ...NEEDORA_STORE_THEME,
-    layoutVariant: 'elegant',
-  },
-  {
-    id: 'modern-retail',
-    name: 'Modern Retail',
-    subtitle: 'Product-focused storefront with compact catalog cards',
-    badgeText: 'Heritage',
-    ...NEEDORA_STORE_THEME,
-    layoutVariant: 'modern-retail',
-  },
-  {
-    id: 'warm-minimal',
-    name: 'Warm Minimal',
-    subtitle: 'A clean, minimal storefront for local businesses',
-    badgeText: 'Bistro',
-    ...NEEDORA_STORE_THEME,
-    layoutVariant: 'warm-minimal',
-  },
-  {
-    id: 'bold-contemporary',
-    name: 'Bold Contemporary',
-    subtitle: 'Modern typography and an asymmetric layout',
-    badgeText: 'Editorial',
-    ...NEEDORA_STORE_THEME,
-    layoutVariant: 'bold-contemporary',
-  },
-  {
-    id: 'professional-services',
-    name: 'Professional Services',
-    subtitle: 'Service-oriented layout with clear expertise areas',
-    badgeText: 'Services',
-    ...NEEDORA_STORE_THEME,
-    layoutVariant: 'professional-services',
-  },
-  {
-    id: 'creative',
-    name: 'Creative',
-    subtitle: 'Visually engaging lifestyle storefront',
-    badgeText: 'Creative',
-    ...NEEDORA_STORE_THEME,
-    layoutVariant: 'creative',
-  },
-];
-
-export function getStorefrontTemplate(templateId?: string | null): StorefrontTemplateOption {
-  return (
-    STOREFRONT_TEMPLATES.find((tpl) => tpl.id === templateId) || STOREFRONT_TEMPLATES[0]
-  );
-}
+/** Every shop page uses the Needora design. The id is kept from when there was a choice of look. */
+export const STOREFRONT_THEME: StorefrontTemplateOption = { id: 'modern-minimal', badgeText: 'Needora', ...NEEDORA_STORE_THEME };

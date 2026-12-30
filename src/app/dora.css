@@ -3,65 +3,34 @@
 .dora-pill {position:relative;display:flex;align-items:center;gap:10px;min-height:50px;padding:7px 20px 7px 16px;border-radius:999px;background:#0B7268;box-shadow:0 6px 18px rgba(6,43,42,.2);transition:background-color .18s}
 .dora-launch:hover .dora-pill {background:#095A54}
 .dora-launch strong {font-size:15px}
-.dora-stage {--size:60px;--pad:16px;position:absolute;left:-12px;right:-12px;bottom:25px;height:104px;overflow:hidden;pointer-events:none}
-.dora-track {position:absolute;left:var(--pad);bottom:22px;width:calc(100% - var(--size) - 2*var(--pad));transition:transform 3s linear}
+.dora-stage {--size:96px;position:absolute;left:-14px;right:-14px;bottom:25px;height:150px;overflow:hidden;pointer-events:none}
+.dora-track {position:absolute;left:0;bottom:13px;width:calc(100% - var(--size));transition:transform 3s linear}
 .dora-stage[data-side=right] .dora-track {transform:translateX(100%)}
 .dora-stage:not([data-pose=walk]) .dora-track {transition:none}
-.dora-robot {display:block;width:var(--size);height:auto;overflow:visible;transition:transform .55s cubic-bezier(.3,1.5,.5,1)}
-.dora-stage[data-pose=hide] .dora-robot {transform:translateY(100px);transition:transform .4s ease-in}
-.dora-stage[data-pose=peek] .dora-robot {transform:translateY(calc(var(--size)*.56))}
-.dora-robot :is(.dora-leg,.dora-arm,.dora-eyes) {transform-box:fill-box;transform-origin:50% 0}
-.dora-stage[data-pose=walk] .dora-leg {animation:dora-step .5s ease-in-out infinite alternate}
-.dora-stage[data-pose=walk] .dora-leg+.dora-leg {animation-direction:alternate-reverse}
-.dora-stage[data-pose=walk] .dora-body {animation:dora-bob .25s ease-in-out infinite alternate}
-.dora-stage[data-pose=walk] .dora-arm {animation:dora-swing .5s ease-in-out infinite alternate}
-.dora-stage[data-pose=walk][data-side=left] .dora-eyes {transform:translateX(-4px)}
-.dora-stage[data-pose=walk][data-side=right] .dora-eyes {transform:translateX(4px)}
-.dora-robot .dora-arm-left {transform-origin:100% 0}
-.dora-robot .dora-arm-right {transform-origin:0 0}
-[data-pose=wave] .dora-arm-right {animation:dora-wave .4s ease-in-out infinite alternate}
-[data-pose=wave] .dora-arm-left {animation:dora-wave-left .4s .2s ease-in-out infinite alternate both}
-.dora-eyes {transition:transform .3s}
-.dora-eyes circle {transform-box:fill-box;transform-origin:center;animation:dora-blink 2.8s infinite}
-.dora-stage[data-still] * {animation:none!important;transition:none!important}
-@keyframes dora-step {from {transform:translateY(0) rotate(13deg)} to {transform:translateY(-3px) rotate(-13deg)}}
-@keyframes dora-bob {to {transform:translateY(-2px)}}
-@keyframes dora-swing {from {transform:rotate(-9deg)} to {transform:rotate(9deg)}}
-@keyframes dora-wave {from {transform:rotate(-70deg)} to {transform:rotate(-118deg)}}
-@keyframes dora-wave-left {from {transform:rotate(70deg)} to {transform:rotate(118deg)}}
-@keyframes dora-blink {0%,88%,100% {transform:none} 92%,95% {transform:scaleY(.08)}}
-.dora-avatar {display:grid;place-items:center;flex:none}
-.dora-backdrop {position:absolute;z-index:-1;inset:auto 0 130px;opacity:.11;pointer-events:none}
-.dora-backdrop .dora-robot {width:min(62%,240px);margin:auto}
-.dora-backdrop .dora-eyes circle {animation:none}
-.dora-hmm,.dora-talk {display:none}
-[data-pose=think] :is(.dora-smile,.dora-talk),[data-pose=talk] :is(.dora-smile,.dora-hmm) {display:none}
-[data-pose=think] .dora-hmm,[data-pose=talk] .dora-talk {display:inline}
-.dora-talk {transform-box:fill-box;transform-origin:center;animation:dora-speak .22s ease-in-out infinite alternate}
-/* Sitting on the message box, legs over its edge. */
-.dora-seat {position:absolute;z-index:1;right:64px;bottom:calc(100% - 13px);width:112px;height:150px;overflow:hidden;pointer-events:none}
-.dora-seat .dora-robot {position:absolute;right:16px;bottom:0;width:80px}
-.dora-seat .dora-leg {transform:translate(-5px,-5px) rotate(24deg)}
-.dora-seat .dora-leg+.dora-leg {transform:translate(5px,-5px) rotate(-24deg)}
-.dora-seat[data-pose=think] .dora-leg {animation:dora-dangle .8s ease-in-out infinite alternate}
-.dora-seat[data-pose=think] .dora-leg+.dora-leg {animation-name:dora-dangle-right}
-.dora-seat[data-pose=away] .dora-robot {transform:translateY(115px);visibility:hidden;transition:transform .45s ease-in .5s,visibility 0s .95s}
-.dora-seat .dora-arm {transition:transform .4s}
-[data-pose=think] .dora-arm-right {transform:rotate(-188deg)}
-[data-pose=think] .dora-body {transform-box:fill-box;transform-origin:50% 100%;animation:dora-tilt 2.4s ease-in-out infinite alternate}
-[data-pose=think] .dora-eyes {animation:dora-look 2.4s ease-in-out infinite alternate}
-[data-pose=talk] .dora-arm-left {animation:dora-wave-left .7s ease-in-out infinite alternate}
-.dora-thought {position:absolute;right:62px;top:8px;display:none;gap:4px;padding:8px 9px;border-radius:12px 12px 2px 12px;background:#0B7268}
+.dora-robot {display:block;width:var(--size);aspect-ratio:4/5;transition:transform .55s cubic-bezier(.3,1.4,.5,1)}
+.dora-stage[data-pose=hide] .dora-robot {transform:translateY(110%);transition:transform .4s ease-in}
+.dora-stage[data-pose=peek] .dora-robot {transform:translateY(39%)}
+/* 24 frames side by side. */
+.dora-film {display:block;width:100%;height:100%;background:url(/images/dora/idle.webp) 0 0/2400% 100% no-repeat;animation:dora-film 2.8s steps(24,jump-none) infinite}
+.dora-film[data-play=wave] {background-image:url(/images/dora/wave.webp);animation-duration:1.5s}
+.dora-film[data-play=walk] {background-image:url(/images/dora/walk.webp);animation-duration:1s}
+.dora-film[data-play=sitwave] {background-image:url(/images/dora/sitwave.webp);animation-duration:1.7s}
+.dora-film[data-play=sitthink] {background-image:url(/images/dora/sitthink.webp);animation-duration:2.6s}
+.dora-film[data-play=sittalk] {background-image:url(/images/dora/sittalk.webp);animation-duration:1.4s}
+.dora-stage[data-pose=walk][data-side=right] .dora-film {transform:scaleX(-1)}
+.dora-stage[data-still] * {transition:none!important}
+@keyframes dora-film {to {background-position:100% 0}}
+.dora-backdrop {position:absolute;z-index:-1;inset:auto 0 110px;width:min(72%,280px);aspect-ratio:4/5;margin:auto;background:url(/images/dora/dora.webp) center/contain no-repeat;opacity:.13;pointer-events:none}
+/* Sitting on the message box, boots over its edge. */
+.dora-seat {--size:108px;position:absolute;z-index:1;right:48px;bottom:calc(100% - 25px);width:140px;height:172px;overflow:hidden;pointer-events:none}
+.dora-seat .dora-robot {position:absolute;right:0;bottom:0}
+.dora-seat[data-pose=away] .dora-robot {transform:translateY(110%);visibility:hidden;transition:transform .45s ease-in .5s,visibility 0s .95s}
+.dora-thought {position:absolute;right:78px;top:12px;display:none;gap:4px;padding:8px 9px;border-radius:12px 12px 2px 12px;background:#0B7268}
 [data-pose=think] .dora-thought {display:flex}
 .dora-thought i {width:6px;height:6px;border-radius:50%;background:#fff;animation:dora-dot .5s infinite alternate}
 .dora-thought i:nth-child(2) {animation-delay:.17s}
 .dora-thought i:nth-child(3) {animation-delay:.34s}
-@keyframes dora-speak {from {transform:scaleY(.35)} to {transform:scaleY(1.25)}}
-@keyframes dora-tilt {from {transform:rotate(-3deg)} to {transform:rotate(4deg)}}
-@keyframes dora-look {0%,35% {transform:translate(-4px,-3px)} 65%,100% {transform:translate(4px,-3px)}}
-@keyframes dora-dangle {from {transform:translate(-5px,-5px) rotate(12deg)} to {transform:translate(-5px,-5px) rotate(34deg)}}
-@keyframes dora-dangle-right {from {transform:translate(5px,-5px) rotate(-34deg)} to {transform:translate(5px,-5px) rotate(-12deg)}}
-@media(prefers-reduced-motion:reduce) {:is(.dora-seat,.dora-looking) * {animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce) {:is(.dora-stage,.dora-seat,.dora-looking) * {animation:none!important;transition:none!important}}
 /* The chat: white, plain rows, one accent colour. */
 .nd-dialog.dora-chat {z-index:60;position:fixed;inset:auto 24px 96px auto;width:390px;max-width:calc(100vw - 24px);height:min(620px,calc(100dvh - 112px));max-height:calc(100dvh - 112px);margin:0;border:1px solid #DAE5E1;border-radius:16px;overflow:hidden;background:#fff;color:#0C2422;box-shadow:0 18px 50px rgba(6,43,42,.18)}
 .dora-chat>div {padding:0;height:100%}

@@ -10,7 +10,6 @@ import {
   Globe,
   Heart,
   Home,
-  LayoutTemplate,
   Loader2,
   Plus,
   Search,
@@ -22,8 +21,7 @@ import {
   X,
 } from 'lucide-react';
 import {
-  getStorefrontTemplate,
-  STOREFRONT_TEMPLATES,
+  STOREFRONT_THEME,
   type BuilderProductItem,
   type PublishedAiStorefront,
 } from '@/lib/storefrontTemplates';
@@ -85,9 +83,6 @@ export default function AiStorefrontThreeSteps({
   const [itemPrice, setItemPrice] = useState('');
   const [customDesc, setCustomDesc] = useState(partnerStore?.description || '');
   const [customWebsite, setCustomWebsite] = useState(partnerStore?.websiteUrl || '');
-  const [selectedTemplateId, setSelectedTemplateId] = useState(
-    partnerStore?.templateId || STOREFRONT_TEMPLATES[0].id
-  );
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [publishingLocal, setPublishingLocal] = useState(false);
@@ -102,21 +97,17 @@ export default function AiStorefrontThreeSteps({
     setCustomLogoUrl(partnerStore.logoUrl || null);
     setCustomDesc(partnerStore.description || '');
     setCustomWebsite(partnerStore.websiteUrl || '');
-    if (partnerStore.templateId) {
-      setSelectedTemplateId(partnerStore.templateId);
-    }
   }, [
     partnerStore?.shopName,
     partnerStore?.logoUrl,
     partnerStore?.description,
     partnerStore?.websiteUrl,
-    partnerStore?.templateId,
   ]);
 
   const logoInputRef = useRef<HTMLInputElement | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
 
-  const selectedTemplate = getStorefrontTemplate(selectedTemplateId);
+  const theme = STOREFRONT_THEME;
   const activeStoreName = shopName.trim() || partnerStore?.shopName || 'Your Brand Store';
   const activeMonogram = getMonogram(activeStoreName);
   const activeHeadline =
@@ -176,7 +167,7 @@ export default function AiStorefrontThreeSteps({
         logoUrl: customLogoUrl,
         description: customDesc.trim() || activeHeadline,
         websiteUrl: customWebsite.trim(),
-        templateId: selectedTemplate.id,
+        templateId: theme.id,
         addedProducts: customProducts,
       });
       if (problem) {
@@ -186,7 +177,7 @@ export default function AiStorefrontThreeSteps({
       setCustomProducts([]);
       setPublishNotice({
         type: 'success',
-        text: `Published "${activeStoreName}" with ${selectedTemplate.name} to your storefront and main landing page.`,
+        text: `Published "${activeStoreName}".`,
       });
       return;
     }
@@ -217,7 +208,7 @@ export default function AiStorefrontThreeSteps({
         description: customDesc.trim() || activeHeadline,
         websiteUrl: websiteToSave || undefined,
         logoUrl: customLogoUrl,
-        templateId: selectedTemplate.id,
+        templateId: theme.id,
         products: displayProducts.map((p) => ({
           name: p.name,
           price: p.price,
@@ -236,7 +227,7 @@ export default function AiStorefrontThreeSteps({
         window.dispatchEvent(new Event('needora_storefront_published'));
         setPublishNotice({
           type: 'success',
-          text: `"${nameToSave}" (${selectedTemplate.name}) is now published live on the Needora main landing page!`,
+          text: `"${nameToSave}" is now published live on the Needora main landing page!`,
         });
       } else {
         const problem = await res.json().catch(() => null);
@@ -288,7 +279,7 @@ export default function AiStorefrontThreeSteps({
             Launch Your AI Storefront With Just Three Inputs
           </h2>
           <p className="text-sm sm:text-[15.5px] leading-relaxed text-[#546C68] max-w-2xl mx-auto">
-            Enter your store details, upload your own photos if needed, pick a clean template below,
+            Enter your store details, upload your own photos if needed,
             and publish directly onto the Needora main landing page.
           </p>
         </div>
@@ -349,8 +340,8 @@ export default function AiStorefrontThreeSteps({
                     <>
                       <span
                         style={{
-                          backgroundColor: selectedTemplate.accentColor,
-                          color: selectedTemplate.accentText,
+                          backgroundColor: theme.accentColor,
+                          color: theme.accentText,
                         }}
                         className="flex h-9 w-9 items-center justify-center rounded-xl font-serif text-sm font-bold shadow-sm"
                       >
@@ -562,12 +553,12 @@ export default function AiStorefrontThreeSteps({
             </svg>
           </div>
 
-          {/* RIGHT: Live Branded Mobile Storefront Phone Preview (Picture-Free by Default, Template-Styled) */}
+          {/* RIGHT: Live Branded Mobile Storefront Phone Preview (Picture-Free by Default) */}
           <div className="lg:col-span-4 flex flex-col items-center">
             <div
               style={{
-                backgroundColor: selectedTemplate.surfaceBg,
-                borderColor: selectedTemplate.accentColor,
+                backgroundColor: theme.surfaceBg,
+                borderColor: theme.accentColor,
               }}
               className="w-full max-w-[310px] rounded-[34px] border-[6px] p-3.5 shadow-[0_26px_60px_-24px_rgba(51,65,85,0.22)] transition-colors duration-300"
             >
@@ -583,8 +574,8 @@ export default function AiStorefrontThreeSteps({
                   ) : (
                     <span
                       style={{
-                        backgroundColor: selectedTemplate.accentColor,
-                        color: selectedTemplate.accentText,
+                        backgroundColor: theme.accentColor,
+                        color: theme.accentText,
                       }}
                       className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md font-serif text-[10px] font-bold"
                     >
@@ -592,7 +583,7 @@ export default function AiStorefrontThreeSteps({
                     </span>
                   )}
                   <span
-                    style={{ color: selectedTemplate.textPrimary }}
+                    style={{ color: theme.textPrimary }}
                     className="truncate font-serif text-sm font-bold"
                   >
                     {activeStoreName}
@@ -600,9 +591,9 @@ export default function AiStorefrontThreeSteps({
                 </div>
                 <span
                   style={{
-                    backgroundColor: selectedTemplate.cardBg,
-                    color: selectedTemplate.accentColor,
-                    borderColor: selectedTemplate.borderColor,
+                    backgroundColor: theme.cardBg,
+                    color: theme.accentColor,
+                    borderColor: theme.borderColor,
                   }}
                   className="relative inline-flex h-7 w-7 items-center justify-center rounded-full border"
                 >
@@ -613,9 +604,9 @@ export default function AiStorefrontThreeSteps({
               {/* Phone Search Bar */}
               <div
                 style={{
-                  backgroundColor: selectedTemplate.bannerBg,
-                  borderColor: selectedTemplate.borderColor,
-                  color: selectedTemplate.textMuted,
+                  backgroundColor: theme.bannerBg,
+                  borderColor: theme.borderColor,
+                  color: theme.textMuted,
                 }}
                 className="mb-3 flex items-center gap-2 rounded-full border px-3 py-1.5 text-[10px]"
               >
@@ -623,27 +614,27 @@ export default function AiStorefrontThreeSteps({
                 <span>Search {activeStoreName}...</span>
               </div>
 
-              {/* Phone Clean Typographic Template Hero Card (No Stock Photos) */}
+              {/* Phone Hero Card (No Stock Photos) */}
               <div
                 style={{
-                  backgroundColor: selectedTemplate.bannerBg,
-                  borderColor: selectedTemplate.borderColor,
-                  color: selectedTemplate.textPrimary,
+                  backgroundColor: theme.bannerBg,
+                  borderColor: theme.borderColor,
+                  color: theme.textPrimary,
                 }}
                 className="relative overflow-hidden rounded-2xl border p-3.5 transition-colors duration-300"
               >
                 <div className="flex items-center justify-between gap-2 mb-1.5">
                   <span
                     style={{
-                      backgroundColor: selectedTemplate.badgeBg,
-                      color: selectedTemplate.badgeTextColor,
+                      backgroundColor: theme.badgeBg,
+                      color: theme.badgeTextColor,
                     }}
                     className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[8px] font-extrabold uppercase tracking-wider"
                   >
-                    <Sparkles className="h-2.5 w-2.5" /> {selectedTemplate.badgeText} Theme
+                    <Sparkles className="h-2.5 w-2.5" /> {theme.badgeText} Theme
                   </span>
                   <span
-                    style={{ color: selectedTemplate.textMuted }}
+                    style={{ color: theme.textMuted }}
                     className="text-[8.5px] font-semibold"
                   >
                     Verified Local
@@ -651,7 +642,7 @@ export default function AiStorefrontThreeSteps({
                 </div>
 
                 <p
-                  style={{ color: selectedTemplate.textPrimary }}
+                  style={{ color: theme.textPrimary }}
                   className="font-serif text-[14px] font-bold leading-snug"
                 >
                   {activeHeadline}
@@ -660,8 +651,8 @@ export default function AiStorefrontThreeSteps({
                 <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
                   <span
                     style={{
-                      backgroundColor: selectedTemplate.accentColor,
-                      color: selectedTemplate.accentText,
+                      backgroundColor: theme.accentColor,
+                      color: theme.accentText,
                     }}
                     className="inline-block rounded-full px-3 py-0.5 text-[9px] font-bold"
                   >
@@ -670,9 +661,9 @@ export default function AiStorefrontThreeSteps({
                   {customWebsite.trim() && (
                     <span
                       style={{
-                        backgroundColor: selectedTemplate.cardBg,
-                        color: selectedTemplate.textPrimary,
-                        borderColor: selectedTemplate.borderColor,
+                        backgroundColor: theme.cardBg,
+                        color: theme.textPrimary,
+                        borderColor: theme.borderColor,
                       }}
                       className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[8.5px] font-semibold max-w-[125px] truncate"
                     >
@@ -685,49 +676,30 @@ export default function AiStorefrontThreeSteps({
                 </div>
               </div>
 
-              {/* Phone Featured Items / Clean Template Layout Blocks */}
+              {/* Phone Featured Items */}
               <div className="mt-3">
                 <div className="flex items-center justify-between mb-1.5">
-                  <p style={{ color: selectedTemplate.textPrimary }} className="text-[10px] font-bold">
-                    {displayProducts.length > 0 ? 'Store Catalogue' : 'Template Layout Slots'}
+                  <p style={{ color: theme.textPrimary }} className="text-[10px] font-bold">
+                    {displayProducts.length > 0 ? 'Products' : 'Your products show here'}
                   </p>
-                  <span style={{ color: selectedTemplate.textMuted }} className="text-[8.5px] font-semibold">
-                    {selectedTemplate.name.split(' ')[0]}
-                  </span>
                 </div>
 
                 {displayProducts.length > 0 ? (
                   <div
-                    className={
-                      selectedTemplate.layoutVariant === 'modern-minimal'
-                        ? 'grid grid-cols-3 gap-1.5'
-                        : selectedTemplate.layoutVariant === 'luxury'
-                          ? 'grid grid-cols-3 gap-1.5 [&>*:first-child]:col-span-2 [&>*:first-child]:row-span-2'
-                          : selectedTemplate.layoutVariant === 'elegant'
-                            ? 'grid grid-cols-2 gap-2'
-                            : selectedTemplate.layoutVariant === 'modern-retail'
-                              ? 'grid grid-cols-3 gap-1.5'
-                              : selectedTemplate.layoutVariant === 'warm-minimal'
-                                ? 'grid grid-cols-2 gap-2 [&>*:last-child]:col-span-2'
-                                : selectedTemplate.layoutVariant === 'bold-contemporary'
-                                  ? 'grid grid-cols-[1.4fr_0.8fr_0.8fr] gap-1'
-                                  : selectedTemplate.layoutVariant === 'professional-services'
-                                    ? 'grid grid-cols-1 gap-1.5'
-                                    : 'grid grid-cols-3 gap-1.5 [&>*:nth-child(2)]:rotate-3 [&>*:nth-child(3)]:-rotate-2'
-                    }
+                    className="grid grid-cols-3 gap-1.5"
                   >
                     {displayProducts.map((prod, idx) => (
                       <div
                         key={`${prod.name}-${idx}`}
                         style={{
-                          backgroundColor: selectedTemplate.cardBg,
-                          borderColor: selectedTemplate.borderColor,
+                          backgroundColor: theme.cardBg,
+                          borderColor: theme.borderColor,
                         }}
                         className="rounded-xl border p-1.5"
                       >
                         {prod.image ? (
                           <div
-                            style={{ backgroundColor: selectedTemplate.pillBg }}
+                            style={{ backgroundColor: theme.pillBg }}
                             className="h-12 w-full overflow-hidden rounded-lg"
                           >
                             <img
@@ -739,8 +711,8 @@ export default function AiStorefrontThreeSteps({
                         ) : (
                           <div
                             style={{
-                              backgroundColor: selectedTemplate.pillBg,
-                              color: selectedTemplate.accentColor,
+                              backgroundColor: theme.pillBg,
+                              color: theme.accentColor,
                             }}
                             className="h-10 w-full rounded-lg flex items-center justify-center font-serif text-[10px] font-bold"
                           >
@@ -748,13 +720,13 @@ export default function AiStorefrontThreeSteps({
                           </div>
                         )}
                         <p
-                          style={{ color: selectedTemplate.textPrimary }}
+                          style={{ color: theme.textPrimary }}
                           className="mt-1 truncate text-[8.5px] font-semibold"
                         >
                           {prod.name}
                         </p>
                         <p
-                          style={{ color: selectedTemplate.accentColor }}
+                          style={{ color: theme.accentColor }}
                           className="text-[9px] font-extrabold"
                         >
                           {prod.price}
@@ -764,47 +736,33 @@ export default function AiStorefrontThreeSteps({
                   </div>
                 ) : (
                   <div
-                    className={
-                      selectedTemplate.layoutVariant === 'modern-minimal'
-                        ? 'grid grid-cols-3 gap-1.5'
-                        : selectedTemplate.layoutVariant === 'luxury'
-                          ? 'grid grid-cols-3 gap-1.5 [&>*:first-child]:col-span-2'
-                          : selectedTemplate.layoutVariant === 'elegant'
-                            ? 'grid grid-cols-2 gap-2'
-                            : selectedTemplate.layoutVariant === 'warm-minimal'
-                              ? 'grid grid-cols-2 gap-2 [&>*:last-child]:col-span-2'
-                              : selectedTemplate.layoutVariant === 'bold-contemporary'
-                                ? 'grid grid-cols-[1.4fr_0.8fr_0.8fr] gap-1'
-                                : selectedTemplate.layoutVariant === 'professional-services'
-                                  ? 'grid grid-cols-1 gap-1.5'
-                                  : 'grid grid-cols-3 gap-1.5 [&>*:nth-child(2)]:rotate-3 [&>*:nth-child(3)]:-rotate-2'
-                    }
+                    className="grid grid-cols-3 gap-1.5"
                   >
                     {['Featured', 'Popular', 'Specials'].map((slot, idx) => (
                       <div
                         key={slot}
                         style={{
-                          backgroundColor: selectedTemplate.cardBg,
-                          borderColor: selectedTemplate.borderColor,
+                          backgroundColor: theme.cardBg,
+                          borderColor: theme.borderColor,
                         }}
                         className="rounded-xl border p-2 text-center space-y-1"
                       >
                         <div
                           style={{
-                            backgroundColor: selectedTemplate.pillBg,
-                            color: selectedTemplate.accentColor,
+                            backgroundColor: theme.pillBg,
+                            color: theme.accentColor,
                           }}
                           className="h-8 w-full rounded-lg flex items-center justify-center text-[9px] font-bold"
                         >
                           0{idx + 1}
                         </div>
                         <p
-                          style={{ color: selectedTemplate.textPrimary }}
+                          style={{ color: theme.textPrimary }}
                           className="text-[8.5px] font-bold truncate"
                         >
                           {slot}
                         </p>
-                        <p style={{ color: selectedTemplate.textMuted }} className="text-[7.5px]">
+                        <p style={{ color: theme.textMuted }} className="text-[7.5px]">
                           Clean Card
                         </p>
                       </div>
@@ -816,16 +774,16 @@ export default function AiStorefrontThreeSteps({
               {/* Phone Bottom Nav Bar */}
               <div
                 style={{
-                  backgroundColor: selectedTemplate.cardBg,
-                  borderColor: selectedTemplate.borderColor,
-                  color: selectedTemplate.textMuted,
+                  backgroundColor: theme.cardBg,
+                  borderColor: theme.borderColor,
+                  color: theme.textMuted,
                 }}
                 className="mt-3 flex items-center justify-around rounded-2xl border py-2"
               >
                 <span
                   style={{
-                    backgroundColor: selectedTemplate.accentColor,
-                    color: selectedTemplate.accentText,
+                    backgroundColor: theme.accentColor,
+                    color: theme.accentText,
                   }}
                   className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[9px] font-bold"
                 >
@@ -842,8 +800,8 @@ export default function AiStorefrontThreeSteps({
               disabled={isBusy}
               onClick={() => void handleLandingPublish()}
               style={{
-                backgroundColor: selectedTemplate.accentColor,
-                color: selectedTemplate.accentText,
+                backgroundColor: theme.accentColor,
+                color: theme.accentText,
               }}
               className="mt-5 inline-flex items-center gap-2 rounded-full px-6 py-3 text-xs sm:text-sm font-bold shadow-[0_12px_26px_-10px_rgba(6,43,42,0.45)] transition-all hover:opacity-90 hover:-translate-y-0.5 disabled:opacity-60 cursor-pointer"
             >
@@ -888,133 +846,6 @@ export default function AiStorefrontThreeSteps({
             )}
           </div>
         )}
-
-        {/* BELOW: Selectable Storefront Templates (Clean UI Cards — Zero Stock Photos) */}
-        <div className="mx-auto mt-12 max-w-5xl rounded-3xl border border-[rgba(6,43,42,0.16)] bg-white p-5 sm:p-7 shadow-[0_14px_34px_-24px_rgba(6,43,42,0.16)]">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 pb-4 border-b border-[rgba(6,43,42,0.12)]">
-            <div className="space-y-1">
-              <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#0B7268]">
-                <LayoutTemplate className="w-3.5 h-3.5" /> STOREFRONT TEMPLATES
-              </span>
-              <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#062B2A]">
-                Select a Template to Preview &amp; Publish
-              </h3>
-            </div>
-            <span className="text-xs font-semibold text-[#546C68]">
-              Active: <strong className="text-[#062B2A]">{selectedTemplate.name}</strong>
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {STOREFRONT_TEMPLATES.map((tpl) => {
-              const isSelected = selectedTemplate.id === tpl.id;
-              return (
-                <button
-                  key={tpl.id}
-                  type="button"
-                  onClick={() => setSelectedTemplateId(tpl.id)}
-                  className={`group text-left rounded-2xl border p-3.5 transition-all cursor-pointer ${
-                    isSelected
-                      ? 'border-[#062B2A] ring-2 ring-[#0B7268]/35 bg-[#E3F1EC]/60 shadow-sm'
-                      : 'border-[rgba(6,43,42,0.16)] bg-[#F5F8F6] hover:border-[#062B2A]/45'
-                  }`}
-                >
-                  {/* Mini Pure-UI Template Wireframe Preview (No Pictures) */}
-                  <div
-                    style={{
-                      backgroundColor: tpl.surfaceBg,
-                      borderColor: tpl.borderColor,
-                    }}
-                    className="rounded-xl border p-2.5 space-y-2 mb-3"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <span
-                          style={{ backgroundColor: tpl.accentColor, color: tpl.accentText }}
-                          className="h-4 w-4 rounded-md text-[8px] font-bold flex items-center justify-center shrink-0"
-                        >
-                          {activeMonogram}
-                        </span>
-                        <span
-                          style={{ color: tpl.textPrimary }}
-                          className="text-[10px] font-bold truncate"
-                        >
-                          {activeStoreName}
-                        </span>
-                      </div>
-                      <span
-                        style={{ backgroundColor: tpl.badgeBg, color: tpl.badgeTextColor }}
-                        className="rounded-full px-1.5 py-0.5 text-[7.5px] font-bold uppercase"
-                      >
-                        {tpl.badgeText}
-                      </span>
-                    </div>
-
-                    <div
-                      style={{
-                        backgroundColor: tpl.bannerBg,
-                        borderColor: tpl.borderColor,
-                      }}
-                      className="rounded-lg border px-2.5 py-2 flex items-center justify-between gap-2"
-                    >
-                      <span
-                        style={{ color: tpl.textPrimary }}
-                        className="text-[9px] font-bold truncate"
-                      >
-                        {customDesc.trim() || 'Headline Banner'}
-                      </span>
-                      <span
-                        style={{ backgroundColor: tpl.accentColor, color: tpl.accentText }}
-                        className="rounded-full px-2 py-0.5 text-[7.5px] font-bold shrink-0"
-                      >
-                        Explore
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-1.5">
-                      {[1, 2, 3].map((slot) => (
-                        <div
-                          key={slot}
-                          style={{
-                            backgroundColor: tpl.cardBg,
-                            borderColor: tpl.borderColor,
-                          }}
-                          className="rounded-md border p-1.5 flex flex-col gap-1"
-                        >
-                          <span
-                            style={{ backgroundColor: tpl.pillBg }}
-                            className="h-2.5 w-full rounded"
-                          />
-                          <span
-                            style={{ backgroundColor: tpl.borderColor }}
-                            className="h-1.5 w-3/4 rounded"
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Template Label + Active Indicator */}
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="text-xs font-bold text-[#062B2A]">{tpl.name}</p>
-                      <p className="text-[11px] text-[#546C68] mt-0.5">{tpl.subtitle}</p>
-                    </div>
-                    <span
-                      className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                        isSelected
-                          ? 'bg-[#062B2A] text-white'
-                          : 'bg-[#F5F8F6] text-[#546C68] group-hover:text-[#062B2A]'
-                      }`}
-                    >
-                      {isSelected ? 'Selected ✓' : 'Select'}
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
       </div>
     </section>
   );

@@ -17,7 +17,7 @@ import GoogleMapsView from '@/components/maps/GoogleMapsView';
 import MediaUpload from '@/components/MediaUpload';
 import DashboardBanner from '@/components/ui/DashboardBanner';
 import AiStorefrontThreeSteps from '@/components/AiStorefrontThreeSteps';
-import { STOREFRONT_TEMPLATES, type PublishedAiStorefront } from '@/lib/storefrontTemplates';
+import { STOREFRONT_THEME, type PublishedAiStorefront } from '@/lib/storefrontTemplates';
 import {
   StatusBadge,
   ConfirmActionDialog,
@@ -65,7 +65,7 @@ function RetailerPartnerDashboard() {
     logo: '',
     coverImage: '',
     websiteUrl: '',
-    templateId: STOREFRONT_TEMPLATES[0].id,
+    templateId: STOREFRONT_THEME.id,
   });
   const [locForm, setLocForm] = useState({ address: '', locality: '', city: 'Nidamanuru', latitude: 16.4326, longitude: 80.6542 });
   const [productForm, setProductForm] = useState({
@@ -113,7 +113,7 @@ function RetailerPartnerDashboard() {
             logo: json.shop.logo || '',
             coverImage: json.shop.coverImage || '',
             websiteUrl: json.shop.websiteUrl || mine?.websiteUrl || '',
-            templateId: mine?.templateId || STOREFRONT_TEMPLATES[0].id,
+            templateId: mine?.templateId || STOREFRONT_THEME.id,
           });
           if (json.shop.branch) {
             setLocForm({
@@ -177,7 +177,7 @@ function RetailerPartnerDashboard() {
         logo: payload.logoUrl ?? shopForm.logo,
         description: payload.description.trim() || shopForm.description,
         websiteUrl: payload.websiteUrl ?? shopForm.websiteUrl,
-        templateId: payload.templateId || shopForm.templateId || STOREFRONT_TEMPLATES[0].id,
+        templateId: payload.templateId || shopForm.templateId || STOREFRONT_THEME.id,
       };
       const res = await fetch('/api/retailer/dashboard', {
         method: 'POST',
@@ -369,7 +369,7 @@ function RetailerPartnerDashboard() {
               logoUrl: shopForm.logo || data?.shop?.logo || '',
               description: shopForm.description || data?.shop?.description || '',
               websiteUrl: shopForm.websiteUrl || data?.shop?.websiteUrl || '',
-              templateId: shopForm.templateId || STOREFRONT_TEMPLATES[0].id,
+              templateId: shopForm.templateId || STOREFRONT_THEME.id,
               products: (data?.products || []).slice(0, 3).map((p: any) => ({
                 name: p.name || p.product_name || 'Product',
                 price: `₹${Number(p.sellingPrice ?? p.base_price ?? 0).toLocaleString('en-IN')}`,
