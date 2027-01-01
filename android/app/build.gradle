@@ -38,6 +38,18 @@ android {
         customer { applicationId 'in.needora.app'; resValue 'string', 'app_name', 'Needora'; resValue 'string', 'start', "https://${site}/"; resValue 'color', 'bar', '#FFFFFF' }
         business { applicationId 'in.needora.business'; resValue 'string', 'app_name', 'Needora Business'; resValue 'string', 'start', "https://${site}/business"; resValue 'color', 'bar', '#FFFFFF' }
         admin { applicationId 'in.needora.admin'; resValue 'string', 'app_name', 'Needora Admin'; resValue 'string', 'start', "https://${site}/admin"; resValue 'color', 'bar', '#FFFFFF' }
+        // The feedback site is a website of its own, from the needora-feedback repository.
+        feedback {
+            def own = 'needora-testing.vercel.app'
+            applicationId 'in.needora.feedback'
+            versionCode 1
+            versionName '1.0.0'
+            resValue 'string', 'app_name', 'Needora Feedback'
+            resValue 'string', 'site', "https://${own}"
+            resValue 'string', 'start', "https://${own}/"
+            resValue 'string', 'asset_statements', "[{\\\"relation\\\":[\\\"delegate_permission/common.handle_all_urls\\\"],\\\"target\\\":{\\\"namespace\\\":\\\"web\\\",\\\"site\\\":\\\"https://${own}\\\"}}]"
+            resValue 'color', 'bar', '#FFFFFF'
+        }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     applicationVariants.configureEach { variant -> variant.outputs.configureEach { outputFileName = "needora-${variant.flavorName}-${variant.versionName}.apk" } }
