@@ -21,6 +21,7 @@ import { fullAddress } from '@/lib/fullAddress';
 import { useSaved } from '@/hooks/useSaved';
 import ReelGrid from '@/components/reels/ReelGrid';
 import ReelViewer from '@/components/reels/ReelViewer';
+import { LOCAL_ICON, matchCategory } from '@/components/home/categories';
 import styles from '@/components/Storefront.module.css';
 import {
   noteSaved,
@@ -81,7 +82,7 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
         const branch = row.branches?.[0] || {};
         setBusiness({
           ...row,
-          category: row.category?.name || row.primary_category || '',
+          category: row.category?.name || (typeof row.category === 'string' ? row.category : '') || row.primary_category || row.primaryCategory || '',
           city: branch.city || row.city || '',
           pincode: branch.pincode || row.pincode || '',
           address: branch.address || row.address_line || '',
@@ -186,6 +187,7 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
     }
   };
 
+  const CoverIcon = matchCategory(business.category)?.icon || LOCAL_ICON;
   const facePicture = (business as { logoImage?: string }).logoImage || business.coverImage;
   const record = business as StoredBusiness & {
     products?: StoreProductPreview[];
@@ -257,7 +259,7 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
         <section className={styles.profile}>
           {business.coverImage
             ? <button type="button" className={styles.opens} aria-label="Open the cover picture" onClick={() => setLook('cover')}><img src={business.coverImage} alt="" className={styles.banner} /></button>
-            : <div className={styles.banner} aria-hidden="true" />}
+            : <div className={styles.banner} data-empty aria-hidden="true"><CoverIcon strokeWidth={1.1} /><CoverIcon strokeWidth={1.1} /><CoverIcon strokeWidth={1.1} /></div>}
           <div className={styles.head}>
             {facePicture || stories.length > 0 ? (
               <button type="button" className={styles.opens} data-story={stories.length > 0 || undefined} aria-label={stories.length ? `Watch the story from ${business.name}` : 'Open the profile picture'} onClick={() => setLook(stories.length ? 'story' : 'face')}>

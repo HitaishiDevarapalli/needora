@@ -3,7 +3,7 @@
 import { cleanSlug } from '@/lib/urls';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, CheckCircle2, Globe, Sparkles, Store } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Globe, Store } from 'lucide-react';
 import {
   STOREFRONT_THEME,
   type PublishedAiStorefront,
@@ -53,11 +53,8 @@ export default function PublishedAiStorefronts() {
       <div className="premium-container space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-1.5">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#0B7268]">
-              <Sparkles className="w-3.5 h-3.5" /> LIVE ON NEEDORA LANDING PAGE
-            </span>
             <h2 className="font-serif text-2xl sm:text-[36px] font-semibold leading-tight tracking-tight text-[#062B2A]">
-              Published Partner Storefronts
+              Store pages on Needora
             </h2>
             <p className="text-sm text-[#546C68]">
               Pages made by local shop owners on Needora.
@@ -67,7 +64,7 @@ export default function PublishedAiStorefronts() {
             href="/shops"
             className="inline-flex items-center gap-1.5 text-xs font-bold text-[#062B2A] hover:text-[#0B7268] transition-colors shrink-0"
           >
-            Browse All Stores <ArrowUpRight className="w-4 h-4" />
+            All shops <ArrowUpRight className="w-4 h-4" />
           </Link>
         </div>
 

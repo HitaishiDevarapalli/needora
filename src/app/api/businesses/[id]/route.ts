@@ -132,7 +132,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const row = profile.data;
   return NextResponse.json({ business: {
     id: row.id, slug: row.slug, name: row.business_name, followersCount: followers.count || 0, description: row.description, verified: true, goldBadge: gold.has(row.id),
-    logo: row.logo_url, coverImage: row.cover_image_url, category: categories.data,
+    logo: row.logo_url, coverImage: row.cover_image_url, category: categories.data || (row.primary_category ? { name: row.primary_category } : null),
     businessHours: row.business_hours || null,
     temporarilyClosed: Boolean(row.temporarily_closed),
     branches: [{ id: row.id, address: row.address_line, city: row.city, phone: row.contact_phone,

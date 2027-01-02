@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Bell, ChevronDown, Download, ExternalLink, LogOut, Menu, RefreshCw, Search, X } from 'lucide-react';
+import { Bell, ChevronDown, Download, ExternalLink, LogOut, Menu, MessageSquareText, RefreshCw, Search, X } from 'lucide-react';
 import TabBar from '@/components/app/TabBar';
 import { ANDROID_APPS } from '@/lib/apps';
 import NeedoraLogo from '@/components/NeedoraLogo';
@@ -106,6 +106,13 @@ function PageMenu({ page, admin, waiting, onOpen, autoFocus = false }: Pick<Prop
             </div>
           );
         })}
+        {(!wanted || 'customer feedback answers'.includes(wanted)) && (
+          <a href="https://needora-feedback.vercel.app/dashboard" target="_blank" rel="noreferrer" className="mt-4 flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-[#0C2422] transition-colors hover:bg-[#F5F8F6]">
+            <MessageSquareText className="h-[18px] w-[18px] shrink-0 text-[#546C68]" />
+            <span className="min-w-0 flex-1">Customer feedback</span>
+            <ExternalLink aria-label="Opens in a new tab" className="h-4 w-4 text-[#546C68]" />
+          </a>
+        )}
       </nav>
     </>
   );
