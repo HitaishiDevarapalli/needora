@@ -2,27 +2,29 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, BadgePercent, Briefcase, CalendarDays, Clapperboard, MessageCircle, Phone, ShoppingBag, Store, Wrench } from 'lucide-react';
 import { openDora } from '../ui/Controls';
-import NightStreet, { ROAD_GREENS } from './NightStreet';
+import LiquidCursor from './LiquidCursor';
+import LiquidIcon from './LiquidIcon';
 import { useOnScreen, useReducedMotion } from './hooks';
 import styles from './RollingWords.module.css';
 
 const BENEFITS = [
-  { say: 'find a shop', text: 'See what is close by, with address, phone number and directions.', href: '/shops', action: 'See shops' },
-  { say: 'book a service', text: 'Hospitals, beauty parlours, tuition and more. Pick a date and time that suits you.', href: '/services', action: 'See services' },
-  { say: 'order from shops', text: 'Look through their products, see prices and add what you like to your cart.', href: '/products', action: 'See products' },
-  { say: 'get a job', text: 'See who is hiring in local shops and services, and apply to them directly.', href: '/jobs', action: 'Find jobs' },
-  { say: 'call the owner', text: 'Call, use WhatsApp or send an enquiry. Nobody stands in between.', href: '/shops', action: 'Choose a shop' },
-  { say: 'ask Dora', text: 'Type or speak in English, Telugu or Hindi, and Dora looks it up for you.', href: '', action: 'Ask Dora' },
-  { say: 'watch reels', text: 'Short videos made by the shops and service providers themselves.', href: '/reels', action: 'Watch reels' },
-  { say: 'catch an offer', text: 'Discounts from shops near you, on one page.', href: '/offers', action: 'See offers' },
-  { say: 'go to an event', text: 'Find out what is happening nearby and register for it.', href: '/events', action: 'See events' },
+  { icon: Store, say: 'find a shop', title: 'Find shops around you', text: 'See what is close by, with address, phone number and directions.', href: '/shops', action: 'See shops' },
+  { icon: Wrench, say: 'book a service', title: 'Book a local service', text: 'Hospitals, beauty parlours, tuition and more. Pick a date and time that suits you.', href: '/services', action: 'See services' },
+  { icon: ShoppingBag, say: 'order from shops', title: 'Order from local shops', text: 'Look through their products, see prices and add what you like to your cart.', href: '/products', action: 'See products' },
+  { icon: Briefcase, say: 'get a job', title: 'Find a job near you', text: 'See who is hiring in local shops and services, and apply to them directly.', href: '/jobs', action: 'Find jobs' },
+  { icon: Phone, say: 'call the owner', title: 'Talk to the business directly', text: 'Call, use WhatsApp or send an enquiry. Nobody stands in between.', href: '/shops', action: 'Choose a shop' },
+  { icon: MessageCircle, say: 'ask Dora', title: 'Ask Dora in your language', text: 'Type or speak in English, Telugu or Hindi, and Dora looks it up for you.', href: '', action: 'Ask Dora' },
+  { icon: Clapperboard, say: 'watch reels', title: 'Watch before you visit', text: 'Short videos made by the shops and service providers themselves.', href: '/reels', action: 'Watch reels' },
+  { icon: BadgePercent, say: 'catch an offer', title: 'Catch local offers', text: 'Discounts from shops near you, on one page.', href: '/offers', action: 'See offers' },
+  { icon: CalendarDays, say: 'go to an event', title: 'Go to local events', text: 'Find out what is happening nearby and register for it.', href: '/events', action: 'See events' },
 ];
 
 const COUNT = BENEFITS.length;
+const ICONS = BENEFITS.map((item) => item.icon);
 
-/** What Needora is good for: a line of big words that rolls, over a street at night whose road lights up with each. */
+/** What Needora is good for: a line of big words that rolls, and liquid silver that takes the shape of each. */
 export default function RollingWords() {
   const { ref, visible } = useOnScreen<HTMLElement>('-10%');
   const still = useReducedMotion();
@@ -43,9 +45,10 @@ export default function RollingWords() {
   const choose = (to: number) => { setChosen(true); setAt(to); };
 
   return (
-    <section ref={ref} className={styles.section} aria-labelledby="pin-title" style={{ '--road': ROAD_GREENS[active] } as React.CSSProperties}>
-      <NightStreet active={active} visible={visible} />
+    <section ref={ref} className={styles.section} aria-labelledby="pin-title">
+      <LiquidCursor />
       <div className={styles.inner}>
+        <LiquidIcon icons={ICONS} active={active} visible={visible} />
         <div className={styles.words}>
           <h2 id="pin-title">With Needora you can</h2>
           <div
