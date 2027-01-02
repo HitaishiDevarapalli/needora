@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Play, Send, ShoppingBag, Store } from 'lucide-react';
+import { houseHref } from '@/lib/catalog/needoraReels';
 import { reelPath } from '@/lib/urls';
 import ClipCover, { coverMoment } from '../reels/ClipCover';
 import type { EnquiryTarget } from './EnquiryDialog';
@@ -257,6 +258,7 @@ export default function ReelStage({ reels, visible, reduced, onEnquire }: { reel
         <p>{shown.merchantName}</p>
         <div className={styles.actions}>
           <Link href={reelPath(shown)}><Play size={16} aria-hidden="true" /> {clipOf(shown) ? 'Watch' : 'View'}</Link>
+          {houseHref(shown.id) && <Link href={houseHref(shown.id)!}><Store size={16} aria-hidden="true" /> See {shown.category}</Link>}
           {shown.merchantId && (shown.productId ? (
             <button type="button" disabled={cartState === 'busy'} onClick={() => void addToCart()} aria-live="polite">
               <ShoppingBag size={16} aria-hidden="true" /> {cartState === 'added' ? 'Added' : cartState === 'failed' ? 'Try again' : cartState === 'busy' ? 'Adding…' : 'Add to cart'}

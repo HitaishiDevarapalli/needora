@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import NeedoraReelCarousel from '../NeedoraReelCarousel';
+import { withHouseReels } from '@/lib/catalog/needoraReels';
 import { rankReels, readTaste } from '@/lib/reelTaste';
 import { useOnScreen, useReducedMotion } from './hooks';
 import type { EnquiryTarget } from './EnquiryDialog';
@@ -19,8 +19,8 @@ export default function HomeReels({ onEnquire }: { onEnquire: (t: EnquiryTarget)
     let live = true;
     fetch('/api/videos?preview=1', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : { data: [] }))
-      .then((body) => live && setReels(body.previewMode ? [] : rankReels(body.data || [], readTaste())))
-      .catch(() => live && setReels([]));
+      .then((body) => live && setReels(withHouseReels(body.previewMode ? [] : rankReels<Reel>(body.data || [], readTaste()))))
+      .catch(() => live && setReels(withHouseReels<Reel>([])));
     return () => {
       live = false;
     };
@@ -32,13 +32,12 @@ export default function HomeReels({ onEnquire }: { onEnquire: (t: EnquiryTarget)
         <div className={styles.heading}>
           <div>
             <h2 id="reels-title">Needora Reels</h2>
-            <p>{!reels || reels.length ? 'See the shop, the work and the people before you go.' : 'Sample clips for now. Reels from local businesses will appear here as they’re posted.'}</p>
+            <p>See the shop, the work and the people before you go.</p>
           </div>
           <Link href="/reels">Watch full screen</Link>
         </div>
       </div>
       {reels && reels.length > 0 && <ReelStage reels={reels} visible={visible} reduced={reduced} onEnquire={onEnquire} />}
-      {reels && !reels.length && <NeedoraReelCarousel />}
       {!reels && <div className={stage.waiting} aria-hidden="true"><i /><i /><i /></div>}
     </section>
   );

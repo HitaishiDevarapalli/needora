@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, Play } from 'lucide-react';
+import { withHouseReels } from '@/lib/catalog/needoraReels';
 import { serviceImage } from '@/lib/catalog/pictures';
 import { sameCategory, subcategoriesOf, subcategorySlug } from '@/lib/catalog/subcategories';
 import { useSubcategories } from '@/hooks/useSubcategories';
@@ -28,7 +29,7 @@ export default function ServiceShelf({ category, listings }: { category: string;
   const { saved } = useSubcategories();
   const still = useReducedMotion();
   useEffect(() => { let live = true; void allReels().then((list) => live && setAll(list)); return () => { live = false; }; }, []);
-  const reels = useMemo(() => all.filter((reel) => sameCategory(category, reel.category || '')), [all, category]);
+  const reels = useMemo(() => withHouseReels(all).filter((reel) => sameCategory(category, reel.category || '')), [all, category]);
   const services = useMemo(() => subcategoriesOf(category, saved), [category, saved]);
 
   useEffect(() => { if (row.current) row.current.scrollLeft = 0; }, [category]);

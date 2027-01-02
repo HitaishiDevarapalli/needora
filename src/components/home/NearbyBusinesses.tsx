@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { List, Map as MapIcon } from 'lucide-react';
+import ServiceIdeas from './ServiceIdeas';
 import BusinessCard, { type Business } from './BusinessCard';
 import styles from './Home.module.css';
 
@@ -54,10 +55,10 @@ export default function NearbyBusinesses({ kind, items: everyone, city, coords, 
           <h2 id={titleId}>{local.length || !items.length ? `${words.title} in ${area}` : `${words.title} on Needora`}</h2>
           {!local.length && items.length > 0 && <p>Nothing is listed in {area} yet, so here is everyone we have.</p>}
         </div>
-        <div className={styles.segment} role="radiogroup" aria-label="View">
+        {items.length > 0 && <div className={styles.segment} role="radiogroup" aria-label="View">
           <button type="button" role="radio" aria-checked={view === 'list'} onClick={() => setView('list')}><List size={16} /> List</button>
           <button type="button" role="radio" aria-checked={view === 'map'} onClick={() => setView('map')}><MapIcon size={16} /> Map</button>
-        </div>
+        </div>}
       </div>
       {filters.length > 1 && (
         <div className={styles.filters} role="radiogroup" aria-label="Filter businesses">
@@ -76,6 +77,11 @@ export default function NearbyBusinesses({ kind, items: everyone, city, coords, 
           <p>{error}</p>
           <button type="button" className="nd-button" onClick={onRetry}>Try again</button>
         </div>
+      ) : !items.length && kind === 'service' ? (
+        <>
+          <div data-kind={kind} className={styles.businessGrid}><ServiceIdeas area={area} count={8} /></div>
+          <Link className={styles.more} href={words.all}>View all {words.title.toLowerCase()}</Link>
+        </>
       ) : !items.length ? (
         <div className={styles.empty}>
           <h3>{words.none}</h3>
@@ -92,6 +98,7 @@ export default function NearbyBusinesses({ kind, items: everyone, city, coords, 
         <>
           <div data-kind={kind} className={styles.businessGrid}>
             {rows.slice(0, 8).map((item) => <BusinessCard key={`${item.kind}-${item.id}`} item={item} onEnquire={onEnquire} />)}
+            {kind === 'service' && chosen.id === 'all' && rows.length < 6 && <ServiceIdeas area={area} count={6 - rows.length} />}
           </div>
           <Link className={styles.more} href={words.all}>View all {words.title.toLowerCase()}</Link>
         </>

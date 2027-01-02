@@ -11,6 +11,7 @@ import { useSupabaseRealtimeSync } from '@/hooks/useSupabaseRealtimeSync';
 import { Search, X } from 'lucide-react';
 import { clearTaste, favourites, noteTaste, rankReels, readTaste, searchReels, topicName, topicsIn } from '@/lib/reelTaste';
 import type { StoredVideo } from '@/lib/storage';
+import { withHouseReels } from '@/lib/catalog/needoraReels';
 import { OUR_CATEGORIES } from '@/lib/catalog/ourCategories';
 import { sameCategory } from '@/lib/catalog/subcategories';
 
@@ -31,7 +32,7 @@ export default function VideosPage() {
       if (!response.ok) throw new Error(body.error);
       const taste = readTaste();
       setLikes(favourites(taste));
-      setReels(body.previewMode ? [] : rankReels(body.data || [], taste));
+      setReels(withHouseReels(body.previewMode ? [] : rankReels(body.data || [], taste)));
       setError('');
     }).catch(() => setError('Reels could not be loaded. Please refresh the page.'));
   }, []);

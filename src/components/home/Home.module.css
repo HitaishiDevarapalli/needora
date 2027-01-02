@@ -132,8 +132,8 @@
 .businessActions { align-self: center; display: flex; flex-direction: column; gap: 9px; margin-block: 18px; padding-inline: 16px; border-left: 1px solid var(--nd-border); }
 .cardActions { display: flex; gap: 7px; margin-top: auto; padding-top: 13px; }
 .cardActions > *, .businessActions > * { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding-inline: 13px; border-radius: 11px; background: var(--nd-lavender); color: var(--nd-deep-indigo); font-size: 15px; font-weight: 650; }
-.cardActions > button, .businessActions > button { background: var(--nd-electric); color: #fff; }
-.cardActions > button:hover, .businessActions > button:hover { background: var(--nd-deep-indigo); }
+.cardActions > button, .businessActions > :is(button, [data-main]) { background: var(--nd-electric); color: #fff; }
+.cardActions > button:hover, .businessActions > :is(button, [data-main]):hover { background: var(--nd-deep-indigo); }
 .cardActions > a:hover, .businessActions > a:hover { background: #cfe7df; }
 .cardActions > button:disabled { opacity: .5; }
 .map { height: 520px !important; border-radius: 20px; }

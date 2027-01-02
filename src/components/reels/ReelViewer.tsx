@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { ArrowLeft, Bookmark, ChevronDown, ChevronUp, Heart, MessageCircle, Play, Send, Volume2, VolumeX, X } from 'lucide-react';
 import BookingModal from '@/components/BookingModal';
 import { getClientAuthSession } from '@/lib/auth/clientSessionCache';
+import { houseHref } from '@/lib/catalog/needoraReels';
 import { noteTaste, topicsOf } from '@/lib/reelTaste';
 import { addVideoComment, getCurrentUser, noteSaved, toggleVideoLike, type StoredVideo } from '@/lib/storage';
 import { isClip } from './reels';
@@ -94,6 +95,7 @@ export default function ReelViewer({ reels: given, startId, onClose }: { reels: 
     setMessage(/sign in/i.test(why) ? { text: 'Sign in first.', signIn: true } : { text: why });
   };
   const like = async (row: Reel, onlyAdd = false) => {
+    if (houseHref(row.id)) return;
     if (onlyAdd && userId && row.likes.includes(userId)) return;
     try {
       const liked = await toggleVideoLike(row.id, userId);
@@ -169,6 +171,8 @@ export default function ReelViewer({ reels: given, startId, onClose }: { reels: 
       >
         {slides.map((row, at) => {
           const active = at === index;
+          // Needora's own clips have no business to contact and nothing saved about them.
+          const house = houseHref(row.id);
           const mine = row.likes.includes(userId || 'me');
           return (
             <section key={at} className={styles.slide} aria-label={row.title} inert={!active}>
@@ -180,22 +184,26 @@ export default function ReelViewer({ reels: given, startId, onClose }: { reels: 
                 <button type="button" className={styles.tap} onClick={(event) => tap(row, event.timeStamp)} aria-label={paused ? 'Play' : 'Pause'}>{active && paused && isClip(row.videoUrl) && <Play fill="currentColor" />}</button>
                 {active && burst > 0 && <Heart key={burst} className={styles.heart} aria-hidden="true" />}
                 <div className={styles.about}>
-                  <Link href={`/shops/${row.merchantId}`} className={styles.shop}><span className={styles.avatar} aria-hidden="true">{row.merchantName?.slice(0, 1).toUpperCase()}</span>{row.merchantName}</Link>
+                  <Link href={house || `/shops/${row.merchantId}`} className={styles.shop}><span className={styles.avatar} aria-hidden="true">{row.merchantName?.slice(0, 1).toUpperCase()}</span>{row.merchantName}</Link>
                   <button type="button" className={styles.caption} aria-expanded={opened === row.id} onClick={() => setOpened(opened === row.id ? '' : row.id)}>
                     <span className={opened === row.id ? undefined : styles.short}>{row.caption || row.title}</span>
                   </button>
                   <div className={styles.links}>
+                    {house ? <Link href={house}>See {row.category}</Link> : <>
                     <Link href={`/shops/${row.merchantId}`}>{row.reelType === 'service' ? 'View services' : 'View shop'}</Link>
                     <button type="button" onClick={() => { noteTaste(topicsOf(row), 4); setEnquiry(row); }}>Send enquiry</button>
+                    </>}
                   </div>
                 </div>
                 {active && isClip(row.videoUrl) && <div className={styles.progress} aria-hidden="true"><i ref={bar} style={{ transform: 'scaleX(0)' }} /></div>}
               </div>
               <div className={styles.rail}>
+                {!house && <>
                 <button type="button" aria-pressed={mine} aria-label={mine ? 'Unlike' : 'Like'} onClick={() => void like(row)}><Heart />{row.likes.length || 'Like'}</button>
                 <button type="button" aria-label="Comments" onClick={() => setComments(!comments)}><MessageCircle />{row.comments.length || 'Comment'}</button>
+                </>}
                 <button type="button" onClick={() => void share(row)}><Send />Share</button>
-                <button type="button" aria-pressed={saved.includes(row.id)} onClick={() => void save(row)}><Bookmark />{saved.includes(row.id) ? 'Saved' : 'Save'}</button>
+                {!house && <button type="button" aria-pressed={saved.includes(row.id)} onClick={() => void save(row)}><Bookmark />{saved.includes(row.id) ? 'Saved' : 'Save'}</button>}
               </div>
             </section>
           );
