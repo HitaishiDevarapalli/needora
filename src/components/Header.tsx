@@ -22,8 +22,8 @@ const links = [
   { key: 'nav.shops', label: 'Retailers', href: '/shops' },
   { key: 'nav.products', label: 'Products', href: '/products' },
   { key: 'nav.services', label: 'Services', href: '/services' },
-  { key: 'nav.productReels', label: 'Product Reels', href: '/reels?type=product' },
-  { key: 'nav.serviceReels', label: 'Service Reels', href: '/reels?type=service' },
+  { key: 'nav.productReels', label: 'Product Reels', href: '/reels' },
+  { key: 'nav.serviceReels', label: 'Service Reels', href: '/reels' },
 ];
 
 const cities = [

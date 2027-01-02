@@ -37,11 +37,11 @@ const FAMILIES: Family[] = [
   ] },
   { slugs: ['restaurants'], subs: [
     sub('Biryani', 'CookingPot', 'biryani|pulao|mandi'), sub('Tiffins', 'Soup', 'tiffin|idli|dosa|breakfast'), sub('Meals and Thali', 'Utensils', 'thali|meals|mess\\b'), sub('Bakeries', 'CakeSlice', 'bak(?:e|ing)|cake|pastr'),
-    sub('Sweets', 'Candy', 'sweet|mithai'), sub('Cafés', 'Coffee', 'caf[eé]|coffee|tea\\b|chai'), sub('Fast Food', 'Pizza', 'fast food|pizza|burger|noodle|chinese'), sub('Ice Cream', 'IceCreamCone', 'ice ?cream|dessert|juice'), sub('Catering', 'ChefHat', 'cater'),
+    sub('Sweets', 'Candy', 'sweet|mithai'), sub('Coffee and Tea', 'Coffee', 'caf[eé]|coffee|tea\\b|chai'), sub('Fast Food', 'Pizza', 'fast food|pizza|burger|noodle|chinese'), sub('Ice Cream', 'IceCreamCone', 'ice ?cream|dessert|juice'), sub('Catering', 'ChefHat', 'cater'),
   ] },
-  { slugs: ['grocery', 'groceries', 'grocery-stores', 'grocery-products'], subs: [
+  { slugs: ['grocery', 'groceries', 'grocery-stores', 'grocery-products', 'daily-needs', 'kirana', 'kirana-stores', 'kirana-store'], subs: [
     sub('Vegetables', 'Carrot', 'vegetable|onion|tomato|leafy'), sub('Fruits', 'Apple', 'fruit|mango|banana|apple'), sub('Rice and Dal', 'Wheat', 'rice|dal\\b|atta|flour|millet|pulse|grain'), sub('Milk and Eggs', 'Milk', 'milk|curd|paneer|egg|ghee|dairy'),
-    sub('Meat and Fish', 'Fish', 'meat|chicken|mutton|fish|prawn'), sub('Spices and Oil', 'Leaf', 'spice|masala|oil\\b|chilli|turmeric'), sub('Snacks', 'Cookie', 'snack|biscuit|chips|namkeen'), sub('Supermarkets', 'ShoppingCart', 'super ?market|mart\\b|kirana'),
+    sub('Meat and Fish', 'Fish', 'meat|chicken|mutton|fish|prawn'), sub('Spices and Oil', 'Leaf', 'spice|masala|oil\\b|chilli|turmeric'), sub('Snacks', 'Cookie', 'snack|biscuit|chips|namkeen'), sub('Kirana Stores', 'ShoppingCart', 'super ?market|mart\\b|kirana'),
   ] },
   { slugs: ['pharmacy', 'pharmacies', 'healthcare-products'], subs: [
     sub('Medicines', 'Pill', 'medicine|tablet|syrup|pharmac|medical'), sub('Vitamins', 'Leaf', 'vitamin|supplement|protein|immunity'), sub('Baby Care', 'Baby', 'baby|diaper'), sub('First Aid', 'BriefcaseMedical', 'first aid|bandage|antiseptic'),

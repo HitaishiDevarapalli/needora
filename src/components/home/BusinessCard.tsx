@@ -2,7 +2,7 @@
 
 import Stars from '@/components/Stars';
 import Link from 'next/link';
-import { BadgeCheck, MapPin, MessageCircle, Send, Tag } from 'lucide-react';
+import { BadgeCheck, MapPin, MessageCircle, Send, Star, Tag } from 'lucide-react';
 import { LOCAL_ICON, matchCategory } from './categories';
 import { whatsappHref } from './hooks';
 import styles from './Home.module.css';
@@ -20,6 +20,8 @@ export interface Business {
   verified: boolean;
   sample: boolean;
   sponsored: boolean;
+  /** Pays for the gold badge. */
+  gold: boolean;
   rating: number | null;
   reviews: number;
   openState: { open: boolean; label: string } | null;
@@ -34,10 +36,13 @@ export default function BusinessCard({ item, onEnquire, disclose = false }: { it
   const CategoryIcon = matchCategory(item.category)?.icon || LOCAL_ICON;
   const whatsapp = item.sample ? null : whatsappHref(item.phone, `Hello ${item.name}, I found you on Needora.`);
   return (
-    <article className={styles.business}>
+    <article className={styles.business} data-kind={item.kind}>
       <Link href={item.href} className={styles.businessPhoto} tabIndex={-1} aria-hidden="true">
         {item.image ? <img src={item.image} alt="" loading="lazy" /> : <CategoryIcon className={styles.noPhoto} strokeWidth={1.3} />}
+        {/* A service's photo ends in a curve. */}
+        {item.kind === 'service' && <svg className={styles.businessCurve} viewBox="0 0 60 100" preserveAspectRatio="none"><path d="M6 -1C38 20 50 62 56 101H61V-1Z" /><path d="M6 -1C38 20 50 62 56 101" vectorEffect="non-scaling-stroke" /></svg>}
         {(disclose || item.sponsored) && <span className={styles.sponsored}>Sponsored</span>}
+        {item.gold && !disclose && !item.sponsored && <span className={styles.featured}><Star size={15} fill="currentColor" aria-hidden="true" /> Featured</span>}
         {item.sample && <span className={styles.sample}>Sample</span>}
       </Link>
       <div className={styles.businessBody}>
@@ -48,7 +53,7 @@ export default function BusinessCard({ item, onEnquire, disclose = false }: { it
         <p className={styles.businessMeta}>
           {item.category}
           <span>
-            <MapPin size={13} aria-hidden="true" /> {item.place}
+            <MapPin size={16} aria-hidden="true" /> {item.place}
             {item.distance !== null && `, ${item.distance < 10 ? item.distance.toFixed(1) : Math.round(item.distance)} km`}
           </span>
         </p>
@@ -61,7 +66,8 @@ export default function BusinessCard({ item, onEnquire, disclose = false }: { it
             <Tag size={14} aria-hidden="true" /> {item.offer}
           </p>
         )}
-        <div className={styles.cardActions}>
+      </div>
+      <div className={styles.businessActions}>
           <button type="button" onClick={() => onEnquire(item)}>
             <Send size={15} /> Enquire
           </button>
@@ -71,7 +77,6 @@ export default function BusinessCard({ item, onEnquire, disclose = false }: { it
             </a>
           )}
           <Link href={item.href}>View</Link>
-        </div>
       </div>
     </article>
   );

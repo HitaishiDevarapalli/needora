@@ -67,7 +67,7 @@ export default function NearbyBusinesses({ kind, items: everyone, city, coords, 
         </div>
       )}
       {loading && !items.length ? (
-        <div className={styles.businessGrid} aria-busy="true" aria-label="Loading businesses">
+        <div data-kind={kind} className={styles.businessGrid} aria-busy="true" aria-label="Loading businesses">
           {[0, 1, 2, 3].map((n) => <div key={n} className="listing-skeleton" />)}
         </div>
       ) : error && !items.length ? (
@@ -90,7 +90,7 @@ export default function NearbyBusinesses({ kind, items: everyone, city, coords, 
         )
       ) : (
         <>
-          <div className={styles.businessGrid}>
+          <div data-kind={kind} className={styles.businessGrid}>
             {rows.slice(0, 8).map((item) => <BusinessCard key={`${item.kind}-${item.id}`} item={item} onEnquire={onEnquire} />)}
           </div>
           <Link className={styles.more} href={words.all}>View all {words.title.toLowerCase()}</Link>

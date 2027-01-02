@@ -1,0 +1,41 @@
+{
+ "restaurants/biryani": {
+  "file": "/images/catalog/dining-dum-biryani.webp"
+ },
+ "restaurants/meals-and-thali": {
+  "file": "/images/catalog/dining-south-indian-meals.webp"
+ },
+ "restaurants/coffee-and-tea": {
+  "file": "/images/catalog/dining-artisan-coffee.jpg"
+ },
+ "grocery/vegetables": {
+  "file": "/images/catalog/grocery-fresh-produce.webp"
+ },
+ "grocery/spices-and-oil": {
+  "file": "/images/catalog/grocery-spices-grains.webp"
+ },
+ "grocery/kirana-stores": {
+  "file": "/images/catalog/grocery-organic-basket.webp"
+ },
+ "electronics/tvs": {
+  "file": "/images/catalog/electronics-smart-tv.jpg"
+ },
+ "electronics/acs": {
+  "file": "/images/catalog/service-ac-cooling-check.webp"
+ },
+ "electronics/audio": {
+  "file": "/images/catalog/electronics-headphones.jpg"
+ },
+ "beauty-spa/salons": {
+  "file": "/images/catalog/service-beauty-salon.jpg"
+ },
+ "beauty-spa/beauty-parlours": {
+  "file": "/images/catalog/service-beauty-serum.jpg"
+ },
+ "hospitals/doctors": {
+  "file": "/images/catalog/pharmacy-bp-kit.webp"
+ },
+ "hospitals/skin": {
+  "file": "/images/catalog/pharmacy-skincare-care.jpg"
+ }
+}

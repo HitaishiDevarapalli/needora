@@ -11,7 +11,7 @@ export const CITIES_LIST = [
   'Labbipet, Vijayawada',
 ];
 
-const CHIPS = ['Restaurants', 'Hospitals', 'Flexi printing', 'Education', 'Electronics', 'Beauty parlour'];
+const CHIPS = ['Daily needs', 'Restaurants', 'Hospitals', 'Flexi printing', 'Education', 'Electronics', 'Beauty parlour'];
 export const POPULAR_CHIPS_BY_CITY: Record<string, string[]> = { default: CHIPS };
 
 export function getCityKey(locationLabel: string): string {

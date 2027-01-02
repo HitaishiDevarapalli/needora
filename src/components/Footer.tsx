@@ -15,7 +15,7 @@ const COLUMNS: Array<{ title: string; links: Array<[string, string]> }> = [
   { title: 'Company', links: [['About Needora', '/about'], ['How it works', '/how-it-works'], ['Get the app', '/get-app'], ['News', '/news'], ['Blog', '/blog'], ['Events', '/events']] },
   { title: 'For businesses', links: [['Register your business', '/sell'], ['Business dashboard', '/business']] },
   { title: 'Support', links: [['Help centre', '/help'], ['Questions and answers', '/faq'], ['Contact us', '/contact'], ['My enquiries', '/enquiries'], ['Post a requirement', '/create'], ['Find jobs', '/jobs']] },
-  { title: 'Policies', links: [['Privacy', '/privacy'], ['Terms', '/terms'], ['Refunds', '/refund-policy']] },
+  { title: 'Policies', links: [['Privacy', '/privacy'], ['Terms', '/terms'], ['Refunds', '/refund-policy'], ['Photo credits', '/photo-credits']] },
 ];
 
 export default function Footer({ liquid = false }: { /** Liquid that follows the cursor; only the home page has it. */ liquid?: boolean }) {

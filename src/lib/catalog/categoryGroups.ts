@@ -2,7 +2,7 @@ import { categoryKey, iconsFor, sameCategory } from './subcategories';
 
 /** One name and icon for categories that the database keeps under several names. */
 const GROUPS: Record<string, [name: string, icon: string]> = {
-  grocery: ['Grocery', 'ShoppingCart'], restaurants: ['Restaurants', 'Utensils'], fashion: ['Fashion', 'Shirt'], electronics: ['Electronics', 'Tv'],
+  grocery: ['Daily Needs', 'ShoppingBasket'], restaurants: ['Restaurants', 'Utensils'], fashion: ['Fashion', 'Shirt'], electronics: ['Electronics', 'Tv'],
   pharmacy: ['Pharmacy', 'Pill'], 'home-decor': ['Home and furniture', 'Sofa'], 'mobile-phones': ['Mobiles', 'Smartphone'],
   'beauty-stores': ['Beauty products', 'Sparkles'], 'beauty-spa': ['Beauty Parlour', 'Scissors'], 'flexi-printing': ['Flexi Printing', 'Printer'], hospitals: ['Hospitals', 'Stethoscope'], dentists: ['Dentists', 'Smile'],
   education: ['Education', 'GraduationCap'], hotels: ['Hotels and PG', 'Hotel'], 'pet-shops': ['Pet shops', 'Dog'], astrology: ['Astrology', 'Moon'],

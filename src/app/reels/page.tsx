@@ -11,14 +11,16 @@ import { useSupabaseRealtimeSync } from '@/hooks/useSupabaseRealtimeSync';
 import { Search, X } from 'lucide-react';
 import { clearTaste, favourites, noteTaste, rankReels, readTaste, searchReels, topicName, topicsIn } from '@/lib/reelTaste';
 import type { StoredVideo } from '@/lib/storage';
+import { OUR_CATEGORIES } from '@/lib/catalog/ourCategories';
+import { sameCategory } from '@/lib/catalog/subcategories';
 
 type Reel = StoredVideo & { reelType?: string };
-const KINDS = [['all', 'All'], ['product', 'Shops and products'], ['service', 'Services']] as const;
+const KINDS = [['all', 'All'], ...OUR_CATEGORIES.map((item) => [item.slug, item.name])];
 
 export default function VideosPage() {
   const [reels, setReels] = useState<Reel[] | null>(null);
   const [error, setError] = useState('');
-  const [kind, setKind] = useState<(typeof KINDS)[number][0]>('all');
+  const [kind, setKind] = useState('all');
   const [open, setOpen] = useState('');
   const [words, setWords] = useState('');
   const [likes, setLikes] = useState<string[]>([]);
@@ -35,8 +37,8 @@ export default function VideosPage() {
   }, []);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const type = params.get('type');
-    if (type === 'product' || type === 'service') setKind(type);
+    const type = params.get('category') || '';
+    if (OUR_CATEGORIES.some((item) => item.slug === type)) setKind(type);
     setWords((params.get('q') || '').slice(0, 80));
     // /reels/fresh-biryani-9e745f65, or an older link with ?reel=
     setOpen(params.get('reel') || window.location.pathname.split('/')[2] || '');
@@ -51,7 +53,7 @@ export default function VideosPage() {
     return () => clearTimeout(timer);
   }, [words]);
 
-  const shown = useMemo(() => searchReels(reels || [], words).filter((reel) => kind === 'all' || (reel.reelType === 'service') === (kind === 'service')), [kind, reels, words]);
+  const shown = useMemo(() => searchReels(reels || [], words).filter((reel) => kind === 'all' || sameCategory(kind, reel.category || '')), [kind, reels, words]);
   const current = open ? reelFromPath(reels || [], open) : undefined;
   const watch = (id: string) => {
     setOpen(id);

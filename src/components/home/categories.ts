@@ -1,6 +1,6 @@
-import { GraduationCap, Printer, Scissors, Stethoscope, Store, Tv, Utensils, type LucideIcon } from 'lucide-react';
+import { GraduationCap, Printer, Scissors, ShoppingBasket, Stethoscope, Store, Tv, Utensils, type LucideIcon } from 'lucide-react';
 
-export type CategoryKind = 'food' | 'health' | 'printing' | 'education' | 'electronics' | 'beauty' | 'local';
+export type CategoryKind = 'daily' | 'food' | 'health' | 'printing' | 'education' | 'electronics' | 'beauty' | 'local';
 
 export interface HomeCategory {
   kind: CategoryKind;
@@ -13,6 +13,7 @@ export interface HomeCategory {
 }
 
 export const HOME_CATEGORIES: HomeCategory[] = [
+  { kind: 'daily', icon: ShoppingBasket, name: 'Daily Needs', short: 'Daily needs', detail: 'Kirana, vegetables, fruits, milk', href: '/categories/daily-needs', words: /grocer|kirana|daily|vegetable|fruit|milk|curd|rice\b|\bdal\b|spice|super ?market|provision/ },
   { kind: 'food', icon: Utensils, name: 'Restaurants', short: 'Restaurants', detail: 'Biryani, tiffins, bakeries, sweets', href: '/categories/restaurants', words: /restaur|food|biryani|tiffin|bak|sweet|hotel meal|cafe|coffee|thali|dining|cater|cake/ },
   { kind: 'health', icon: Stethoscope, name: 'Hospitals', short: 'Hospitals', detail: 'Hospitals, clinics, doctors, dentists', href: '/categories/hospitals', words: /health|clinic|doctor|dentist|dental|medic|hospital|lab\b|scan/ },
   { kind: 'printing', icon: Printer, name: 'Flexi Printing', short: 'Flexi printing', detail: 'Banners, boards, posters, cards', href: '/categories/flexi-printing', words: /flex|print|banner|poster|hoarding|visiting card|sticker|xerox|pamphlet/ },

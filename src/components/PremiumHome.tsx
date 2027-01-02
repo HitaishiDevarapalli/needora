@@ -56,6 +56,7 @@ export default function PremiumHome() {
     };
   }, []);
 
+  const listings = useMemo(() => [...data.products, ...data.services], [data]);
   const businesses = useMemo<Business[]>(() => {
     const build = (row: Record<string, any>, kind: Business['kind']): Business => {
       const placed = Number.isFinite(row.latitude) && Number.isFinite(row.longitude) && Boolean(row.latitude);
@@ -73,6 +74,7 @@ export default function PremiumHome() {
         verified: Boolean(row.verified),
         sample: Boolean(row.sample),
         sponsored: Boolean(row.sponsored),
+        gold: Boolean(row.goldBadge),
         rating: Number(row.rating) > 0 ? Number(row.rating) : null,
         reviews: Number(row.reviewsCount) || 0,
         openState: row.openState || null,
@@ -109,7 +111,7 @@ export default function PremiumHome() {
             Preview build: no database is connected, so the listings below are samples, not real businesses.
           </p>
         )}
-        {enabled('explore_categories') && <CategoryStreet />}
+        {enabled('explore_categories') && <CategoryStreet listings={listings} />}
         <RollingWords />
         {enabled('trending_businesses') && (
           <>

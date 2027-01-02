@@ -15,13 +15,15 @@ export function SubcategoryIcon({ name, size }: { name: string; size?: number })
 }
 
 /** Round pictures under a category name; one is always chosen. */
-export default function SubcategoryRow({ items, value, onChange }: { items: Subcategory[]; value: string; onChange: (slug: string) => void }) {
+export default function SubcategoryRow({ items, value, onChange, imageOf }: { items: Subcategory[]; value: string; onChange: (slug: string) => void; imageOf?: (item: Subcategory) => string | undefined }) {
   return (
     <div className={styles.row} role="group" aria-label="Choose a type">
-      {[{ slug: '', name: 'All', icon: '' }, ...items].map(({ slug, name, icon }) => {
+      {[null, ...items].map((item) => {
+        const { slug, name, icon } = item || { slug: '', name: 'All', icon: '' };
+        const image = item && imageOf?.(item);
         return (
           <button key={slug || 'all'} type="button" aria-pressed={value === slug} onClick={() => onChange(slug)}>
-            <span><SubcategoryIcon name={icon} /></span>
+            <span>{image ? <img src={image} alt="" loading="lazy" /> : <SubcategoryIcon name={icon} />}</span>
             {name}
           </button>
         );

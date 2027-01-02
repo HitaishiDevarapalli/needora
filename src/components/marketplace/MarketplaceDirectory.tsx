@@ -25,6 +25,8 @@ import GoogleMapsView, { type MapMarkerItem } from '@/components/maps/GoogleMaps
 import { DISCOVERY_CATEGORIES } from '@/lib/catalog/taxonomy';
 import { groupCategories, groupKey, inCategory } from '@/lib/catalog/categoryGroups';
 import { subcategoriesOf } from '@/lib/catalog/subcategories';
+import { serviceImage } from '@/lib/catalog/pictures';
+import ServiceShelf from './ServiceShelf';
 import CategoryBar from './CategoryBar';
 import SubcategoryRow from './SubcategoryRow';
 import PriceSlider from './PriceSlider';
@@ -195,6 +197,7 @@ export default function MarketplaceDirectory({
   const chosenName = data.categories.find((row) => row.slug === category)?.name || category;
   const { saved } = useSubcategories();
   const types = useMemo(() => subcategoriesOf(chosenName, saved), [chosenName, saved]);
+  const uploads = useMemo(() => [...data.products, ...data.services], [data]);
   const chosenType = types.find((row) => row.slug === type);
   const chooseCategory = (name: string) => {
     setCategory(name);
@@ -358,7 +361,9 @@ export default function MarketplaceDirectory({
             </span>
           </div>
 
-          {types.length > 0 && categoryName !== 'all' && <SubcategoryRow items={types} value={chosenType?.slug || ''} onChange={chooseType} />}
+          {types.length > 0 && categoryName !== 'all' && <SubcategoryRow items={types} value={chosenType?.slug || ''} onChange={chooseType} imageOf={(item) => serviceImage(chosenName, item, uploads).src} />}
+
+          {categoryName !== 'all' && !subcategory && <ServiceShelf category={categoryName} listings={uploads} />}
 
           <div ref={searchBoxRef} className="directory-search-wrap">
             <form className="directory-search" onSubmit={submit}>
@@ -444,7 +449,9 @@ export default function MarketplaceDirectory({
 
           {kind !== 'all' && groups.length > 0 && <CategoryBar groups={groups} value={chosenGroup} onChange={chooseGroup} />}
 
-          {types.length > 0 && categoryName === 'all' && <SubcategoryRow items={types} value={chosenType?.slug || ''} onChange={chooseType} />}
+          {types.length > 0 && categoryName === 'all' && <SubcategoryRow items={types} value={chosenType?.slug || ''} onChange={chooseType} imageOf={(item) => serviceImage(chosenName, item, uploads).src} />}
+
+          {categoryName !== 'all' && !subcategory && <ServiceShelf category={categoryName} listings={uploads} />}
 
           {kind === 'all' && (
             <div className="editorial-tabs directory-tabs" role="tablist" aria-label="Listing types">
