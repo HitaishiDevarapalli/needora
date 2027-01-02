@@ -10,7 +10,7 @@ import styles from './RollingWords.module.css';
 
 const BENEFITS = [
   { say: 'find a shop', text: 'See what is close by, with address, phone number and directions.', href: '/shops', action: 'See shops' },
-  { say: 'book a service', text: 'Electricians, plumbers, AC repair and more. Pick a date and time that suits you.', href: '/services', action: 'See services' },
+  { say: 'book a service', text: 'Hospitals, beauty parlours, tuition and more. Pick a date and time that suits you.', href: '/services', action: 'See services' },
   { say: 'order from shops', text: 'Look through their products, see prices and add what you like to your cart.', href: '/products', action: 'See products' },
   { say: 'get a job', text: 'See who is hiring in local shops and services, and apply to them directly.', href: '/jobs', action: 'Find jobs' },
   { say: 'call the owner', text: 'Call, use WhatsApp or send an enquiry. Nobody stands in between.', href: '/shops', action: 'Choose a shop' },

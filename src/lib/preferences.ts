@@ -11,38 +11,8 @@ export const CITIES_LIST = [
   'Labbipet, Vijayawada',
 ];
 
-export const POPULAR_CHIPS_BY_CITY: Record<string, string[]> = {
-  Nidamanuru: [
-    'Daikin AC Nidamanuru',
-    'AC service near me',
-    'Home Services',
-    'Electronics',
-    'Pharmacy',
-    'Grocery Stores',
-  ],
-  Vijayawada: [
-    'Daikin AC Vijayawada',
-    'Home cleaning',
-    'Electronics & Appliances',
-    'Verified plumbers',
-    'Restaurants & Dining',
-  ],
-  Ramavarapadu: [
-    'AC repair Ramavarapadu',
-    'Electricians nearby',
-    'Pharmacy & Wellness',
-    'Grocery stores open now',
-    'Home Repairs',
-  ],
-  default: [
-    'Daikin AC Nidamanuru',
-    'AC repair near me',
-    'Verified plumbers',
-    'Home deep cleaning',
-    'Electricians nearby',
-    'Grocery stores open now',
-  ],
-};
+const CHIPS = ['Restaurants', 'Hospitals', 'Flexi printing', 'Education', 'Electronics', 'Beauty parlour'];
+export const POPULAR_CHIPS_BY_CITY: Record<string, string[]> = { default: CHIPS };
 
 export function getCityKey(locationLabel: string): string {
   const lower = locationLabel.toLowerCase();

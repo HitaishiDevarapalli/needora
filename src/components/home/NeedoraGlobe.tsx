@@ -41,7 +41,7 @@ export default function NeedoraGlobe() {
         </div>
         <div className={styles.words}>
           <h2 id="globe-title">Your neighbourhood, connected</h2>
-          <p>Shops, electricians, salons, food and jobs near you are all on Needora. Find who you need and talk to them directly.</p>
+          <p>Restaurants, hospitals, parlours, schools and jobs near you are all on Needora. Find who you need and talk to them directly.</p>
           <div className={styles.actions}>
             <Link href="/shops">Find shops <ArrowRight aria-hidden="true" /></Link>
             <Link href="/sell">List your business</Link>

@@ -11,7 +11,7 @@ const sub = (name: string, icon: string, words: string): Subcategory => ({
 
 /** The slugs in one family are different names for the same category. */
 const FAMILIES: Family[] = [
-  { slugs: ['beauty-spa', 'beauty-salon', 'beauty-services', 'saloon', 'salon'], subs: [
+  { slugs: ['beauty-spa', 'beauty-salon', 'beauty-services', 'saloon', 'salon', 'beauty-parlour', 'beauty-parlor'], subs: [
     sub('Salons', 'Scissors', 'sal(o)?on|haircut|hair cut|barber'), sub('Bridal Makeup', 'Gem', 'bridal|bride|wedding makeup'),
     sub('Massage Centres', 'Waves', 'massage|spa\\b|ayurved'), sub('Beauty Parlours', 'Flower2', 'parlou?r|facial|beauty|wax|threading'),
     sub('Hair Stylists', 'Sparkles', 'hair'), sub('Makeup Artists', 'Brush', 'make ?up'), sub('Nail Art', 'Hand', 'nail|manicure|pedicure'),
@@ -90,6 +90,10 @@ const FAMILIES: Family[] = [
   { slugs: ['wedding-planning', 'event-organisers'], subs: [
     sub('Decoration', 'Flower2', 'decor|flower|stage|balloon'), sub('Photography', 'Camera', 'photo|video|camera'), sub('Catering', 'ChefHat', 'cater|food'), sub('Function Halls', 'Hotel', 'hall|venue|banquet'), sub('Music and DJ', 'Music', 'dj\\b|music|band|sound'),
     sub('Birthday', 'Cake', 'birthday|party'), sub('Bridal Makeup', 'Gem', 'bridal|makeup'), sub('Invitations', 'Mail', 'invit|card'),
+  ] },
+  { slugs: ['flexi-printing', 'flex-printing', 'flexi', 'printing'], subs: [
+    sub('Flexi Banners', 'Flag', 'flex|banner'), sub('Boards', 'RectangleHorizontal', 'board|signage|hoarding|glow'), sub('Posters', 'Image', 'poster|pamphlet|leaflet|flyer|brochure'), sub('Visiting Cards', 'IdCard', 'visiting|business card|id card'),
+    sub('Wedding Cards', 'Mail', 'wedding|invitation'), sub('Stickers', 'Sticker', 'sticker|label|vinyl'), sub('T-Shirts and Mugs', 'Shirt', 't-?shirt|mug|gift'), sub('Xerox and Prints', 'Printer', 'xerox|photocop|print'),
   ] },
   { slugs: ['education', 'driving-schools'], subs: [
     sub('Tuition', 'BookOpen', 'tuition|tutor|home class'), sub('Coaching', 'GraduationCap', 'coach|neet|jee|eamcet|exam'), sub('Schools', 'School', 'school|college|play ?school'), sub('Computer', 'Monitor', 'computer|coding|software|tally'),

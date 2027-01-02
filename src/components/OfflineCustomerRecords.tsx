@@ -192,8 +192,6 @@ export default function OfflineCustomerRecords() {
                   {cat.name}
                 </option>
               ))}
-              <option value="Home Appliances">Home Appliances</option>
-              <option value="Hardware & Electrical">Hardware &amp; Electrical</option>
               <option value="Other">Other</option>
             </select>
           </label>

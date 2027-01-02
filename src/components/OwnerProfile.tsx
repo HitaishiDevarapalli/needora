@@ -4,17 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import MediaUpload from './MediaUpload';
 import GoogleMapsView, { type PickedLocationPayload } from './maps/GoogleMapsView';
-import { CATEGORIES, SERVICE_CATEGORIES } from '@/lib/catalog/taxonomy';
-
-const EXTRA_SERVICE_NAMES = [
-  'Appliance Repair',
-  'Carpentry & Woodwork',
-  'Painters & Waterproofing',
-  'Pest Control',
-  'Solar & Inverter Services',
-  'CCTV & Security Systems',
-  'Car & Bike Mechanics',
-];
+import { CATEGORIES } from '@/lib/catalog/taxonomy';
 
 const initial = {
   name: '',
@@ -189,21 +179,7 @@ export default function OwnerProfile({ kind, part = 'all', heading, shared }: {
                   className={box}
                 >
                   {(() => {
-                    const filteredDb = categories.filter((row) => {
-                      const t = row.category_type ?? row.categoryType ?? '';
-                      return t === (kind === 'provider' ? 'service' : 'shop') || (kind === 'retailer' && t === 'product');
-                    });
-                    const names =
-                      kind === 'provider'
-                        ? Array.from(
-                            new Set([
-                              ...SERVICE_CATEGORIES.map((s) => s.name),
-                              ...EXTRA_SERVICE_NAMES,
-                              ...CATEGORIES.map((c) => c.name),
-                              ...filteredDb.map((row) => row.name),
-                            ])
-                          )
-                        : filteredDb.map((row) => row.name);
+                    const names = Array.from(new Set([...CATEGORIES.map((c) => c.name), ...categories.map((row) => row.name)]));
                     const finalNames = form.category && !names.includes(form.category) ? [form.category, ...names] : names;
                     return finalNames.map((name) => (
                       <option key={name} value={name}>

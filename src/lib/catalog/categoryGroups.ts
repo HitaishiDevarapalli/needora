@@ -4,7 +4,7 @@ import { categoryKey, iconsFor, sameCategory } from './subcategories';
 const GROUPS: Record<string, [name: string, icon: string]> = {
   grocery: ['Grocery', 'ShoppingCart'], restaurants: ['Restaurants', 'Utensils'], fashion: ['Fashion', 'Shirt'], electronics: ['Electronics', 'Tv'],
   pharmacy: ['Pharmacy', 'Pill'], 'home-decor': ['Home and furniture', 'Sofa'], 'mobile-phones': ['Mobiles', 'Smartphone'],
-  'beauty-stores': ['Beauty products', 'Sparkles'], 'beauty-spa': ['Beauty and salon', 'Scissors'], hospitals: ['Health and clinics', 'Stethoscope'], dentists: ['Dentists', 'Smile'],
+  'beauty-stores': ['Beauty products', 'Sparkles'], 'beauty-spa': ['Beauty Parlour', 'Scissors'], 'flexi-printing': ['Flexi Printing', 'Printer'], hospitals: ['Hospitals', 'Stethoscope'], dentists: ['Dentists', 'Smile'],
   education: ['Education', 'GraduationCap'], hotels: ['Hotels and PG', 'Hotel'], 'pet-shops': ['Pet shops', 'Dog'], astrology: ['Astrology', 'Moon'],
   'home-services': ['Home services', 'House'], 'ac-repair': ['AC and appliance repair', 'AirVent'], electricians: ['Electricians', 'Zap'], plumbers: ['Plumbers', 'Droplets'],
   cleaning: ['Cleaning', 'SprayCan'], automotive: ['Car and bike care', 'Car'], 'real-estate': ['Real estate', 'Building2'], contractors: ['Contractors', 'BrickWall'],

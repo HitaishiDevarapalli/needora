@@ -3,7 +3,7 @@
 import Stars from '@/components/Stars';
 import Link from 'next/link';
 import { BadgeCheck, MapPin, MessageCircle, Send, Tag } from 'lucide-react';
-import { matchCategory } from './categories';
+import { LOCAL_ICON, matchCategory } from './categories';
 import { whatsappHref } from './hooks';
 import styles from './Home.module.css';
 
@@ -31,7 +31,7 @@ export interface Business {
 }
 
 export default function BusinessCard({ item, onEnquire, disclose = false }: { item: Business; onEnquire: (item: Business) => void; disclose?: boolean }) {
-  const CategoryIcon = (matchCategory(item.category) || matchCategory('local')!).icon;
+  const CategoryIcon = matchCategory(item.category)?.icon || LOCAL_ICON;
   const whatsapp = item.sample ? null : whatsappHref(item.phone, `Hello ${item.name}, I found you on Needora.`);
   return (
     <article className={styles.business}>

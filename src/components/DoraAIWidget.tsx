@@ -13,9 +13,9 @@ import DoraReply from './DoraReply';
 import DoraLanguage from './DoraLanguage';
 
 const PROMPTS = {
-  en: ['Shops near me', 'Find an electrician', 'AC repair', 'Today’s offers'],
-  te: ['నా దగ్గర దుకాణాలు', 'ఎలక్ట్రీషియన్ కావాలి', 'AC రిపేర్', 'ఈరోజు ఆఫర్లు'],
-  hi: ['मेरे पास की दुकानें', 'इलेक्ट्रीशियन चाहिए', 'AC रिपेयर', 'आज के ऑफ़र'],
+  en: ['Shops near me', 'Find a hospital', 'Beauty parlour', 'Today’s offers'],
+  te: ['నా దగ్గర దుకాణాలు', 'ఆసుపత్రి కావాలి', 'బ్యూటీ పార్లర్', 'ఈరోజు ఆఫర్లు'],
+  hi: ['मेरे पास की दुकानें', 'अस्पताल चाहिए', 'ब्यूटी पार्लर', 'आज के ऑफ़र'],
 };
 const THINKING = { en: 'Thinking…', te: 'ఆలోచిస్తున్నాను…', hi: 'सोच रही हूँ…' };
 const ASK = { en: 'Ask for a shop, product or service', te: 'దుకాణం, వస్తువు లేదా సేవ అడగండి', hi: 'दुकान, सामान या सेवा पूछें' };

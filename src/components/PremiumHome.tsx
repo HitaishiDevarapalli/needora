@@ -14,7 +14,6 @@ import CategoryStreet from './home/CategoryStreet';
 import NearbyBusinesses from './home/NearbyBusinesses';
 import TrendingProducts from './home/TrendingProducts';
 import HomeReels from './home/HomeReels';
-import PopularServices from './home/PopularServices';
 import RollingWords from './home/RollingWords';
 import NeedoraGlobe from './home/NeedoraGlobe';
 import HowItWorks from './home/HowItWorks';
@@ -111,7 +110,6 @@ export default function PremiumHome() {
           </p>
         )}
         {enabled('explore_categories') && <CategoryStreet />}
-        <PopularServices />
         <RollingWords />
         {enabled('trending_businesses') && (
           <>

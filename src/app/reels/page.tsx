@@ -72,7 +72,7 @@ export default function VideosPage() {
         <PageHead title="Reels" text="Short videos from shops and service providers near you." />
         <form role="search" onSubmit={(event) => { event.preventDefault(); (document.activeElement as HTMLElement | null)?.blur(); }} className="mb-5 flex h-[52px] items-center gap-3 rounded-2xl border border-[#CFDDD8] bg-[#F5F8F6] px-4 focus-within:border-[#0B7268] focus-within:bg-white">
           <Search className="h-5 w-5 shrink-0 text-[#0B7268]" aria-hidden="true" />
-          <input value={words} maxLength={80} enterKeyHint="search" onChange={(event) => setWords(event.target.value)} aria-label="Search reels" placeholder="Search reels: salon, biryani, AC repair" className="min-w-0 flex-1 bg-transparent text-base outline-none focus-visible:!outline-none" />
+          <input value={words} maxLength={80} enterKeyHint="search" onChange={(event) => setWords(event.target.value)} aria-label="Search reels" placeholder="Search reels: parlour, biryani, flexi" className="min-w-0 flex-1 bg-transparent text-base outline-none focus-visible:!outline-none" />
           {words && <button type="button" aria-label="Clear search" onClick={() => setWords('')} className="grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-[#E3F1EC]"><X className="h-5 w-5" aria-hidden="true" /></button>}
         </form>
         <div className="mb-7 flex gap-7 overflow-x-auto border-b border-[#DAE5E1]" role="group" aria-label="Show">

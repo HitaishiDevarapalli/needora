@@ -13,7 +13,7 @@ const choices = [
     href: '/partner/service',
     icon: Wrench,
     title: 'I offer services',
-    text: 'Electricians, plumbers, cleaning, AC repair and more. Your dashboard shows bookings, services and working hours.',
+    text: 'Hospitals, beauty parlours, tuition, flexi printing and more. Your dashboard shows bookings, services and working hours.',
   },
   {
     href: '/partner/retailer?also=services',

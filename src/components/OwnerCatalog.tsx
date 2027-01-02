@@ -8,18 +8,8 @@ import QuickAdd from './business/QuickAdd';
 import ItemPicture from './business/ItemPicture';
 import { percentOff } from '@/lib/offer';
 import { publicAssetUrl } from '@/lib/supabase/catalog';
-import { CATEGORIES, SERVICE_CATEGORIES } from '@/lib/catalog/taxonomy';
-const ALL_SERVICE_NAMES = Array.from(new Set([
-  ...SERVICE_CATEGORIES.map((s) => s.name),
-  'Appliance Repair',
-  'Carpentry & Woodwork',
-  'Painters & Waterproofing',
-  'Pest Control',
-  'Solar & Inverter Services',
-  'CCTV & Security Systems',
-  'Car & Bike Mechanics',
-  ...CATEGORIES.map((c) => c.name),
-]));
+import { SERVICE_CATEGORIES } from '@/lib/catalog/taxonomy';
+const ALL_SERVICE_NAMES = SERVICE_CATEGORIES.map((s) => s.name);
 const empty={id:'',name:'',category:'',type:'',otherType:false,description:'',price:'',offer:false,offerPrice:'',stock:'',stockWas:'',images:[] as string[]};
 export default function OwnerCatalog({kind}:{kind:'product'|'service'}){
  const[rows,setRows]=useState<any[]>([]);const[categories,setCategories]=useState<any[]>([]);const[shopCategory,setShopCategory]=useState('');const[form,setForm]=useState(empty);const[error,setError]=useState('');const[notice,setNotice]=useState('');const[busy,setBusy]=useState(false);const[loading,setLoading]=useState(true);

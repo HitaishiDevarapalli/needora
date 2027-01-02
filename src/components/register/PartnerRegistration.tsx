@@ -9,6 +9,7 @@ import { Briefcase, Building2, CheckCircle2, Clock, FileText, Hash, Loader2, Map
 import MediaUpload from '@/components/MediaUpload';
 import { ApplicationStatusTimeline } from '@/components/PartnerApplicationPopup';
 import { navigateBackSafely } from '@/lib/navigation';
+import { sameCategory } from '@/lib/catalog/subcategories';
 import { SERVICE_CATEGORIES, SHOP_CATEGORIES } from '@/lib/catalog/taxonomy';
 import { getClientAuthSession } from '@/lib/auth/clientSessionCache';
 import { getStoredAutofill, saveAutofillDetails } from '@/lib/autofill';
@@ -124,7 +125,8 @@ export default function PartnerRegistration({ kind }: { kind: Kind }) {
         const { session } = auth;
         const known = getStoredAutofill();
         const row = saved?.profile;
-        const names = categories.map((category) => category.name);
+        // "Beauty & Salon" from before is our "Beauty Parlour" now.
+        const ours = row && categories.find((category) => sameCategory(category.name, row.primary_category || ''))?.name;
         const file = shop || row ? row?.kyc_document_path : '';
         const stored: Partial<Form> = row
           ? {
@@ -132,8 +134,8 @@ export default function PartnerRegistration({ kind }: { kind: Kind }) {
               email: row.contact_email || '',
               phone: mobileDigits(row.contact_phone || ''),
               businessName: row.business_name || row.provider_name || '',
-              categories: [names.includes(row.primary_category) ? row.primary_category : 'Other'],
-              otherCategory: names.includes(row.primary_category) ? '' : row.primary_category || '',
+              categories: [ours || 'Other'],
+              otherCategory: ours ? '' : row.primary_category || '',
               description: row.description || '',
               address: row.address_line || '',
               locality: row.locality || '',
@@ -334,13 +336,13 @@ export default function PartnerRegistration({ kind }: { kind: Kind }) {
             <SelectField label="Category" icon={Briefcase} name="categories" required value={form.categories[0] || ''} onChange={(event) => change({ categories: [event.target.value] })} error={errors.categories}>
               <option value="" disabled>Select category</option>
               {categories.map((category) => <option key={category.id}>{category.name}</option>)}
-              <option value="Other">Something else</option>
+              {form.categories[0] === 'Other' && <option value="Other">Something else</option>}
             </SelectField>
           ) : (
             <fieldset data-field="categories" tabIndex={-1} className="outline-none">
               <legend className="mb-2 text-[14px] font-semibold">What do you do? Choose all that fit</legend>
               <div className="flex flex-wrap gap-2">
-                {[...categories.map((category) => category.name), 'Other'].map((name) => {
+                {[...categories.map((category) => category.name), ...(form.categories.includes('Other') ? ['Other'] : [])].map((name) => {
                   const on = form.categories.includes(name);
                   return (
                     <label key={name} className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-[14px] font-semibold transition has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-[#0B7268]/20 ${on ? 'border-[#0B7268] bg-[#F1F8F5] text-[#0B7268]' : 'border-[#CFDDD8] hover:border-[#8FB0A8]'}`}>

@@ -51,7 +51,7 @@ export default function AppointmentsPage() {
         {error && <Trouble>{error}</Trouble>}
         {loading && <p role="status" className="text-[#546C68]">Loading appointments…</p>}
         {!loading && !error && !list.length && (
-          <Nothing title="No bookings yet" text="Book a visit from an electrician, plumber, cleaner or other local professional." href="/services" action="Find a service" />
+          <Nothing title="No bookings yet" text="Book a visit from a beauty parlour, tutor, hospital or other local professional." href="/services" action="Find a service" />
         )}
         <div className="space-y-4">
           {list.map((apt) => {

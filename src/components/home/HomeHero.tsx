@@ -9,7 +9,7 @@ import LiquidCursor from './LiquidCursor';
 import SearchConsole from './SearchConsole';
 import styles from './Home.module.css';
 
-const POPULAR = ['Electrician', 'Plumber', 'AC repair', 'Mobile shop', 'Salon', 'Home cleaning'];
+const POPULAR = ['Restaurants', 'Hospitals', 'Flexi printing', 'Education', 'Electronics', 'Beauty parlour'];
 const WAYS = [
   { href: '/shops', label: 'Find shops', icon: Store },
   { href: '/services', label: 'Find services', icon: Wrench },

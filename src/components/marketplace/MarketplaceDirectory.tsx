@@ -276,14 +276,7 @@ export default function MarketplaceDirectory({
   // The same category can be in the database under several names; customers see it once.
   const groups = useMemo(() => {
     const listings = active === 'all' ? [...data.shops, ...data.products, ...data.services] : data[active];
-    const all = groupCategories(data.categories, listings);
-    if (active === 'all') return all;
-    const wanted = new Set(
-      data.categories
-        .filter((row) => (row.categoryType === 'service') === (active === 'services'))
-        .map((row) => groupKey(row.name)),
-    );
-    return all.filter((group) => group.count > 0 || wanted.has(group.key));
+    return groupCategories(data.categories, listings);
   }, [data, active]);
   const chosenGroup = chosenName ? groupKey(chosenName) : '';
   const chooseGroup = (key: string) => {
@@ -349,7 +342,7 @@ export default function MarketplaceDirectory({
               <h1>{title || titles[kind]}</h1>
               <p>
                 {kind === 'services'
-                  ? 'Find electricians, plumbers, AC repair, salons and more.'
+                  ? 'Find hospitals, beauty parlours, tuition, printing and more.'
                   : kind === 'products'
                     ? 'Compare prices and contact the shop directly.'
                     : 'See what’s close by and contact them directly.'}
@@ -378,7 +371,7 @@ export default function MarketplaceDirectory({
                   setQuery(event.target.value);
                   setSearchFocused(true);
                 }}
-                placeholder="Try “plumber near Nidamanuru” or “organic groceries under ₹500”…"
+                placeholder="Try “beauty parlour near Nidamanuru” or “biryani under ₹300”…"
               />
               {query && (
                 <button

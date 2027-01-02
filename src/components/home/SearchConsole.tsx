@@ -9,7 +9,7 @@ import { useReducedMotion } from './hooks';
 import styles from './Home.module.css';
 
 /** Ten things people can really ask for. They take turns in the empty search box. */
-const EXAMPLES = ['AC repair under ₹500', 'Biryani near me', 'Plumber for today', 'Mobile screen repair', 'Bridal makeup', 'Fresh vegetables', 'Driver jobs', 'Car coating', 'Yoga classes', 'Birthday cakes'];
+const EXAMPLES = ['Biryani near me', 'Children’s hospital', 'Flexi banner for a shop', 'Maths tuition', 'Smart TV under ₹30,000', 'Bridal makeup', 'Birthday cakes', 'Dentist near me', 'Spoken English classes', 'Hair spa under ₹1,000'];
 
 type Option = { key: string; label: string; note?: string; href?: string; icon: typeof Store };
 type Hit = { id: string; kind: 'shops' | 'products' | 'services'; title: string; subtitle: string; href: string };

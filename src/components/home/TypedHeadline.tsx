@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import styles from './Home.module.css';
 
-const CAPTIONS = ['Find a good shop close to home.', 'Need a plumber or an electrician?', 'Call or message the shop directly.', 'See what is on around you.'];
+const CAPTIONS = ['Find a good shop close to home.', 'Need a doctor or a beauty parlour?', 'Call or message the shop directly.', 'See what is on around you.'];
 const TYPE = 55;
 const CLEAR = 28;
 const HOLD = 2600;

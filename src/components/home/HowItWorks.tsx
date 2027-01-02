@@ -18,14 +18,14 @@ const FULL: readonly Step[] = [
   ['Compare', 'Check photos, prices, reviews and opening hours where the business has shared them.', 'compare'],
   ['Contact', 'Send an enquiry, call or WhatsApp the business directly.', 'contact'],
   ['Order from shops', 'Add products to your cart and follow your order from your account.', 'order'],
-  ['Book services', 'Ask for a visit from an electrician, plumber, cleaner or other local professional.', 'book'],
+  ['Book services', 'Ask for a visit from a beauty parlour, tutor, hospital or other local professional.', 'book'],
 ];
 const RESULTS = [
-  ['A', 'AC repair', '0.8 km', '₹499', 'Open now'],
-  ['B', 'AC cooling check', '1.4 km', '₹349', 'Open now'],
-  ['C', 'AC service', '2.1 km', '₹599', 'Opens at 10 am'],
+  ['A', 'Hair cut and spa', '0.8 km', '₹499', 'Open now'],
+  ['B', 'Facial and clean-up', '1.4 km', '₹349', 'Open now'],
+  ['C', 'Party makeup', '2.1 km', '₹599', 'Opens at 10 am'],
 ] as const;
-const LOOKING_FOR = 'AC repair';
+const LOOKING_FOR = 'Beauty parlour';
 
 /** The steps, played on a phone: three with the app to download on the home page, all six on the page of their own, which brings its own heading. */
 export default function HowItWorks({ full = false }: { full?: boolean }) {
@@ -87,9 +87,9 @@ export default function HowItWorks({ full = false }: { full?: boolean }) {
               <p className={`${styles.item} ${styles.found}`}><Check /><b>Area found</b><span>12 places near you</span></p>
             </div>}
             <div className={styles.view} data-on={view === 'search' || undefined}>
-              {['AC repair near me', 'AC gas filling', 'AC installation', 'AC service cost', 'AC shops'].map((line) => <p key={line} className={styles.idea}><Search />{line}<ArrowUpRight /></p>)}
+              {['Parlour near me', 'Bridal makeup', 'Hair spa price', 'Facial offers', 'Mehndi artist'].map((line) => <p key={line} className={styles.idea}><Search />{line}<ArrowUpRight /></p>)}
               <p className={styles.near}>People also look for</p>
-              <div className={styles.chips}>{['Electrician', 'Plumber', 'Salon', 'Cleaning', 'Tailor'].map((word) => <span key={word}>{word}</span>)}</div>
+              <div className={styles.chips}>{['Restaurant', 'Hospital', 'Banners', 'Tuition', 'Mobiles'].map((word) => <span key={word}>{word}</span>)}</div>
             </div>
             <div className={styles.view} data-on={view === 'compare' || undefined}>
               <svg className={styles.map} viewBox="0 0 232 128" fill="none">
@@ -106,19 +106,19 @@ export default function HowItWorks({ full = false }: { full?: boolean }) {
             </div>
             <div className={styles.view} data-on={view === 'contact' || undefined}>
               <div className={styles.calls}><span><Phone />Call</span><span><MessageCircle />WhatsApp</span></div>
-              <p className={styles.mine}>Can you come and check my AC today?</p>
-              <p className={styles.theirs}>Yes. I can be there at 5 pm.</p>
+              <p className={styles.mine}>Can I come for a haircut today?</p>
+              <p className={styles.theirs}>Yes, 5 pm is free.</p>
               <p className={styles.mine}>Great, see you then.</p>
               <p className={styles.write}>Send enquiry <Send /></p>
             </div>
             {full && <div className={styles.view} data-on={view === 'order' || undefined}>
-              <p className={styles.item}><Store /><b>Rice, 5 kg</b><span>1 bag</span><strong>₹320</strong></p>
-              <p className={styles.item}><Store /><b>Cooking oil</b><span>1 litre</span><strong>₹145</strong></p>
+              <p className={styles.item}><Store /><b>Chicken biryani</b><span>1 full</span><strong>₹320</strong></p>
+              <p className={styles.item}><Store /><b>Paneer roll</b><span>1 plate</span><strong>₹145</strong></p>
               <p className={styles.pay}>Place order <b>₹465</b></p>
               <ol className={styles.track}>{['Order placed', 'Packed', 'On the way', 'Delivered'].map((word) => <li key={word}><i><Check /></i>{word}</li>)}</ol>
             </div>}
             {full && <div className={styles.view} data-on={view === 'book' || undefined}>
-              <p className={styles.item}><Wrench /><b>Electrician</b><span>Fan and switch repair</span><strong>₹199</strong></p>
+              <p className={styles.item}><Wrench /><b>Bridal makeup</b><span>At your home</span><strong>₹199</strong></p>
               <div className={styles.days}>{['Mon 4', 'Tue 5', 'Wed 6'].map((day, index) => <span key={day} data-pick={index === 1 || undefined}>{day}</span>)}</div>
               <div className={styles.days}>{['10 am', '2 pm', '5 pm'].map((hour, index) => <span key={hour} data-pick={index === 2 || undefined}>{hour}</span>)}</div>
               <p className={styles.pay}>Ask for a visit</p>

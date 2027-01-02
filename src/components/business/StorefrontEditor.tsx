@@ -76,12 +76,12 @@ export default function StorefrontEditor({ kind, shop, products, services, reels
       setSaved(loaded);
       setSlug(row.slug || row.id);
       setHasCover('cover_image_url' in row);
-      const names = ((list?.categories || []) as any[]).filter((item) => (selling ? ['shop', 'product'] : ['service']).includes(item.category_type ?? item.categoryType)).map((item) => item.name as string);
-      setCategories([...new Set([loaded.category, ...(selling ? [] : SERVICE_CATEGORIES.map((item) => item.name)), ...names])].filter(Boolean));
+      const names = ((list?.categories || []) as any[]).map((item) => item.name as string);
+      setCategories([...new Set([loaded.category, ...SERVICE_CATEGORIES.map((item) => item.name), ...names])].filter(Boolean));
       setState('ready');
     }).catch(() => live && setState('failed'));
     return () => { live = false; };
-  }, [kind, selling]);
+  }, [kind]);
 
   const set = (patch: Partial<Form>) => { setForm((now) => ({ ...now, ...patch })); setError(''); };
   const changed = (Object.keys(EMPTY) as (keyof Form)[]).filter((key) => form[key] !== saved[key]);
