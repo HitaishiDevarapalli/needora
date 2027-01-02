@@ -15,11 +15,12 @@ export default function StorePhotos({ kind, onSaved }: { kind: 'retailer' | 'pro
   return (
     <section>
       <h2 className="text-xl font-bold">{store ? 'Store photos' : 'Work photos'}</h2>
-      <p className="mb-5 mt-1 text-[15px] text-[#546C68]">{store ? 'Show your shop: the front, the inside, the counter, the team.' : 'Show your work: finished jobs, your workshop, your team.'} Customers see them under “Photos” on your page.</p>
+      <p className="mb-5 mt-1 text-[15px] text-[#546C68]">{store ? 'Show your shop: the front, the inside, the counter, the team.' : 'Show your work: finished jobs, your workshop, your team.'} Write a few words under each photo. Customers see the photo and the words under “Photos” on your page.</p>
       {(error || problem) && <p role="alert" className="mb-4 font-semibold text-[#B42318]">{error || problem}</p>}
       {profile ? (
         <PhotoSet
           photos={photos} most={MAX_STORE_PHOTOS} name={store ? 'Store photo' : 'Work photo'}
+          describe={store ? 'About this photo, such as “Our counter”' : 'About this photo, such as “AC repair”'}
           onChange={async (next) => {
             const failed = await save({ photos: next });
             setProblem(failed || '');

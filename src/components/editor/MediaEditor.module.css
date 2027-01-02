@@ -86,13 +86,17 @@
 .tabs { display: flex; justify-content: center; gap: 4px; padding: 6px 8px 10px; border-top: 1px solid #dae5e1; }
 .tabs button { display: grid; justify-items: center; gap: 4px; flex: 0 1 92px; min-height: 54px; padding: 8px 4px; border-radius: 12px; font-size: .84rem; color: #546c68; }
 .tabs button[aria-pressed='true'] { background: #e3f1ec; color: #095a54; }
-@media (min-width: 900px) and (min-height: 560px) {
-  .editor[open] { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 400px; }
+/* Computers, and phones held sideways. */
+@media (min-width: 900px) and (min-height: 560px), (orientation: landscape) and (min-width: 560px) and (max-height: 559px) {
+  .editor[open] { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) min(400px, 52vw); }
   .top { grid-column: 1 / -1; }
   .stage { padding-bottom: 20px; }
-  .tools { display: flex; flex-direction: column-reverse; justify-content: flex-end; border-top: 0; border-left: 1px solid #dae5e1; overflow-y: auto; }
-  .panel { flex: none; padding: 24px; align-content: start; gap: 18px; }
-  .tabs { padding: 16px 12px; border: 0; }
+  .tools { display: flex; flex-direction: column; min-height: 0; border-top: 0; border-left: 1px solid #dae5e1; overflow: hidden; }
+  /* The tools stay at the top and only what is under them scrolls. */
+  .panel { display: flex; flex: 0 1 auto; flex-direction: column; min-height: 0; padding: 8px 24px 24px; gap: 18px; overflow-y: auto; overscroll-behavior: contain; }
+  .panel > * { flex: none; }
+  .parts { position: sticky; z-index: 2; top: -8px; margin-inline: -24px; padding: 8px 24px; background: #fff; }
+  .tabs { order: -1; flex: none; padding: 16px 12px 8px; border: 0; }
   .looks { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; padding: 4px; }
   .looks button { width: auto; }
   .looks :is(img, i) { width: 100%; height: auto; aspect-ratio: 1; }
