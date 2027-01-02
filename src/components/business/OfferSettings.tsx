@@ -1,5 +1,6 @@
 'use client';
 
+import { TOP_PRICE } from '@/lib/topPrice';
 import { useState } from 'react';
 import { Package, Plus, Wrench, X } from 'lucide-react';
 import { SERVICE_CATEGORIES, SHOP_CATEGORIES } from '@/lib/catalog/taxonomy';
@@ -96,7 +97,7 @@ export default function OfferSettings({ offers, onChanged }: { offers: Offers; o
                         <input required minLength={2} maxLength={150} value={item.name} onChange={(event) => edit(index, { name: event.target.value })} placeholder={kind === 'products' ? 'For example, Rice 1 kg' : 'For example, Haircut'} className={FIELD} />
                       </label>
                       <label className="w-28 shrink-0 font-semibold sm:w-36">{kind === 'products' ? 'Price ₹' : 'Price from ₹'}
-                        <input required type="number" inputMode="decimal" min={1} max={kind === 'products' ? 1000000 : 100000} step="any" value={item.price} onChange={(event) => edit(index, { price: event.target.value })} className={FIELD} />
+                        <input required type="number" inputMode="decimal" min={1} max={TOP_PRICE} step="any" value={item.price} onChange={(event) => edit(index, { price: event.target.value })} className={FIELD} />
                       </label>
                       {items.length > 1 && <button type="button" aria-label={`Remove ${item.name || `row ${index + 1}`}`} onClick={() => setItems(items.filter((_, other) => other !== index))} className="grid h-12 w-10 shrink-0 place-items-center rounded-xl text-[#546C68] hover:text-[#B42318]"><X className="h-5 w-5" /></button>}
                     </div>

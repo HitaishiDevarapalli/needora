@@ -1,7 +1,8 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { ArrowLeft, ImagePlus, Loader2, X } from 'lucide-react';
+import { ArrowLeft, ImagePlus, Loader2, Pencil, X } from 'lucide-react';
+import MediaEditor from '@/components/editor/MediaEditor';
 import { uploadMedia } from '@/lib/uploadMedia';
 
 /** Many photos at once: choose several, change their order, or remove one. */
@@ -13,6 +14,7 @@ export default function PhotoSet({ photos, most, name, whole = false, disabled =
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState('');
   const [problems, setProblems] = useState<string[]>([]);
+  const [editing, setEditing] = useState<{ at: number; file: File } | null>(null);
   const locked = Boolean(busy) || disabled;
 
   const change = async (next: string[]) => {
@@ -32,8 +34,30 @@ export default function PhotoSet({ photos, most, name, whole = false, disabled =
     if (added.length) await change([...photos, ...added]); else setBusy('');
   };
 
+  const edit = async (at: number) => {
+    setBusy('Opening…');
+    setProblems([]);
+    try {
+      const response = await fetch(photos[at]);
+      if (!response.ok) throw new Error();
+      const blob = await response.blob();
+      setEditing({ at, file: new File([blob], 'photo.jpg', { type: blob.type || 'image/jpeg' }) });
+    } catch { setProblems(['This photo couldn’t be opened. Please try again.']); }
+    setBusy('');
+  };
+  const replace = async (file: File) => {
+    const { at } = editing!;
+    setEditing(null);
+    setBusy('Saving…');
+    try {
+      const { url } = await uploadMedia(file, 'image');
+      await change(photos.map((old, index) => (index === at ? url : old)));
+    } catch (problem) { setBusy(''); setProblems([problem instanceof Error ? problem.message : 'This photo wasn’t saved. Please try again.']); }
+  };
+
   return (
     <div>
+      {editing && <MediaEditor file={editing.file} shape="free" onDone={({ file }) => void replace(file)} onCancel={() => setEditing(null)} />}
       <input
         ref={input} type="file" multiple hidden aria-label={`Choose ${name}`} accept="image/jpeg,image/png,image/webp"
         onChange={(event) => { const files = [...(event.target.files || [])]; event.target.value = ''; if (files.length) void add(files); }}
@@ -43,6 +67,7 @@ export default function PhotoSet({ photos, most, name, whole = false, disabled =
           <li key={url} className={`relative overflow-hidden rounded-xl border border-[#DAE5E1] bg-[#F5F8F6] ${whole ? 'aspect-[3/4]' : 'aspect-square'}`}>
             <img src={url} alt={`${name} ${index + 1}`} loading="lazy" className={`h-full w-full ${whole ? 'object-contain' : 'object-cover'}`} />
             <button type="button" disabled={locked} aria-label={`Remove photo ${index + 1}`} onClick={() => void change(photos.filter((_, at) => at !== index))} className="absolute right-2 top-2 grid h-10 w-10 place-items-center rounded-full bg-white text-[#0C2422] shadow hover:text-[#B42318] disabled:opacity-50"><X className="h-5 w-5" aria-hidden="true" /></button>
+            <button type="button" disabled={locked} aria-label={`Edit photo ${index + 1}`} onClick={() => void edit(index)} className="absolute bottom-2 right-2 grid h-10 w-10 place-items-center rounded-full bg-white text-[#0C2422] shadow hover:text-[#0B7268] disabled:opacity-50"><Pencil className="h-[18px] w-[18px]" aria-hidden="true" /></button>
             {index > 0 && (
               <button
                 type="button" disabled={locked} aria-label={`Move photo ${index + 1} earlier`}
@@ -61,7 +86,7 @@ export default function PhotoSet({ photos, most, name, whole = false, disabled =
           </li>
         )}
       </ul>
-      <p className="mt-3 text-sm text-[#546C68]">{photos.length} of {most} photos. You can choose several at once. JPG, PNG or WebP, up to 10 MB each. At least 800 pixels wide looks best.</p>
+      <p className="mt-3 text-sm text-[#546C68]">{photos.length} of {most} photos. You can choose several at once, then tap the pencil to crop or add effects. JPG, PNG or WebP, up to 10 MB each. At least 800 pixels wide looks best.</p>
       {problems.map((problem) => <p key={problem} role="alert" className="mt-2 font-semibold text-[#B42318]">{problem}</p>)}
     </div>
   );

@@ -43,6 +43,10 @@
 .searchField > svg { flex: none; color: var(--nd-electric); }
 .searchField input { flex: 1; min-width: 0; height: 50px; background: none; font-size: 17px; outline: none; text-overflow: ellipsis; }
 .searchField input::placeholder { color: #5f7773; }
+.searchField input[data-tick='0']::placeholder { animation: tick-a 2.6s both; }
+.searchField input[data-tick='1']::placeholder { animation: tick-b 2.6s both; }
+@keyframes tick-a { 0%, 100% { opacity: 0; } 14%, 86% { opacity: 1; } }
+@keyframes tick-b { 0%, 100% { opacity: 0; } 14%, 86% { opacity: 1; } }
 .mic { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: var(--nd-muted); }
 .mic:hover, .place:hover { background: var(--nd-lavender); color: var(--nd-deep-indigo); }
 .place { flex: none; display: flex; align-items: center; gap: 6px; max-width: 160px; height: 44px; padding-inline: 12px; border-radius: 12px; font-weight: 600; font-size: 15px; }

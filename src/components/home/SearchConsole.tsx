@@ -5,7 +5,11 @@ import { useRouter } from 'next/navigation';
 import { Clock, LayoutGrid, MapPin, Mic, Package, Search, Store, Wrench } from 'lucide-react';
 import { openDora } from '../ui/Controls';
 import { HOME_CATEGORIES } from './categories';
+import { useReducedMotion } from './hooks';
 import styles from './Home.module.css';
+
+/** Ten things people can really ask for. They take turns in the empty search box. */
+const EXAMPLES = ['AC repair under ₹500', 'Biryani near me', 'Plumber for today', 'Mobile screen repair', 'Bridal makeup', 'Fresh vegetables', 'Driver jobs', 'Car coating', 'Yoga classes', 'Birthday cakes'];
 
 type Option = { key: string; label: string; note?: string; href?: string; icon: typeof Store };
 type Hit = { id: string; kind: 'shops' | 'products' | 'services'; title: string; subtitle: string; href: string };
@@ -29,6 +33,14 @@ export default function SearchConsole({ city, query, onQuery }: { city: string; 
   const [recent, setRecent] = useState<string[]>([]);
   const [remote, setRemote] = useState<{ hits: Hit[]; terms: string[] }>({ hits: [], terms: [] });
   const area = city.split(',')[0];
+  const [example, setExample] = useState(0);
+  const still = useReducedMotion();
+  const waiting = !query && !open && !still;
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setInterval(() => { if (!document.hidden) setExample((now) => (now + 1) % EXAMPLES.length); }, 2600);
+    return () => clearInterval(timer);
+  }, [waiting]);
 
   useEffect(() => {
     const close = (event: PointerEvent) => {
@@ -123,6 +135,7 @@ export default function SearchConsole({ city, query, onQuery }: { city: string; 
         <label className={styles.searchField}>
           <Search size={20} aria-hidden="true" />
           <input
+            data-tick={waiting ? example % 2 : undefined}
             role="combobox"
             aria-label="Search Needora"
             aria-expanded={expanded}
@@ -131,7 +144,7 @@ export default function SearchConsole({ city, query, onQuery }: { city: string; 
             aria-activedescendant={expanded && cursor >= 0 ? `${listId}-${cursor}` : undefined}
             autoComplete="off"
             enterKeyHint="search"
-            placeholder="Try “AC repair under ₹500”"
+            placeholder={`Try “${EXAMPLES[example]}”`}
             value={query}
             onFocus={() => {
               setRecent(readRecent());

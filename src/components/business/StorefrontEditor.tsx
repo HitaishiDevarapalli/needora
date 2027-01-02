@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { BadgeCheck, Camera, Check, Clapperboard, Clock, ExternalLink, Grid3x3, Heart, Images, Loader2, MapPin, MessageCircle, MessageSquare, Navigation, Phone, Plus, ScrollText, Share2, Wrench } from 'lucide-react';
 import GoldBadge from '@/components/GoldBadge';
 import GoogleMapsView, { type PickedLocationPayload } from '@/components/maps/GoogleMapsView';
-import PictureFit, { checkPicture, type UnfitPicture } from '@/components/PictureFit';
+import MediaEditor from '@/components/editor/MediaEditor';
 import styles from '@/components/Storefront.module.css';
 import { SERVICE_CATEGORIES } from '@/lib/catalog/taxonomy';
 import { fullAddress } from '@/lib/fullAddress';
@@ -52,7 +52,7 @@ export default function StorefrontEditor({ kind, shop, products, services, reels
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState<Picture | ''>('');
-  const [unfit, setUnfit] = useState<{ place: Picture; item: UnfitPicture } | null>(null);
+  const [editing, setEditing] = useState<{ place: Picture; file: File } | null>(null);
   const [tab, setTab] = useState<'products' | 'services' | 'reels'>(products ? 'products' : 'services');
   const inputs = { cover: useRef<HTMLInputElement>(null), image: useRef<HTMLInputElement>(null) };
   const selling = kind === 'retailer';
@@ -91,20 +91,12 @@ export default function StorefrontEditor({ kind, shop, products, services, reels
     setError('');
     try {
       set({ [place]: (await uploadMedia(file, 'image')).url });
-      setUnfit(null);
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : 'Unable to upload the picture.');
     } finally {
       setUploading('');
     }
   };
-  const choose = async (place: Picture, file: File) => {
-    setUnfit(null);
-    const item = await checkPicture(file, place === 'cover' ? 'cover' : 'square');
-    if (item) setUnfit({ place, item });
-    else await upload(place, file);
-  };
-
   const save = async (): Promise<boolean> => {
     const phone = form.phone.replace(/[\s\-()]/g, '');
     const problem = form.name.trim().length < 2 ? 'Add your business name.'
@@ -203,7 +195,7 @@ export default function StorefrontEditor({ kind, shop, products, services, reels
       </div>
 
       {(['cover', 'image'] as const).map((place) => (
-        <input key={place} ref={inputs[place]} type="file" hidden aria-label={place === 'cover' ? 'Cover picture file' : 'Logo file'} accept="image/jpeg,image/png,image/webp" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; if (file) void choose(place, file); }} />
+        <input key={place} ref={inputs[place]} type="file" hidden aria-label={place === 'cover' ? 'Cover picture file' : 'Logo file'} accept="image/jpeg,image/png,image/webp" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; if (file) { setError(''); setEditing({ place, file }); } }} />
       ))}
 
       <section aria-label="How your page looks">
@@ -243,11 +235,11 @@ export default function StorefrontEditor({ kind, shop, products, services, reels
         </div>
       </section>
 
-      {unfit && <PictureFit item={unfit.item} shape={unfit.place === 'cover' ? 'cover' : 'square'} busy={Boolean(uploading)} onFitted={(file) => void upload(unfit.place, file)} onCancel={() => { setUnfit(null); inputs[unfit.place].current?.click(); }} />}
+      {editing && <MediaEditor file={editing.file} shape={editing.place === 'cover' ? 'cover' : 'square'} round={editing.place === 'image'} onDone={({ file }) => { const { place } = editing; setEditing(null); void upload(place, file); }} onCancel={() => setEditing(null)} />}
 
       <section className="grid gap-4 border-t border-[#DAE5E1] pt-7 sm:grid-cols-2" aria-label="Page details">
         <p className="text-[15px] text-[#546C68] sm:col-span-2">
-          {hasCover && <>Cover: {sizeText(SHAPES.cover)} pixels. </>}Logo: {sizeText(SHAPES.square)} pixels. Another size is fine: we help you fit it.
+          {hasCover && <>Cover: {sizeText(SHAPES.cover)} pixels. </>}Logo: {sizeText(SHAPES.square)} pixels. Another size is fine: you can crop it here.
         </p>
         <label className={title}>Business name<input value={form.name} maxLength={150} onChange={(event) => set({ name: event.target.value })} className={box} /></label>
         <label className={title}>Category<select value={form.category} onChange={(event) => set({ category: event.target.value })} className={box}>{categories.map((name) => <option key={name}>{name}</option>)}</select></label>

@@ -208,8 +208,6 @@ export default function MarketplaceDirectory({
     window.history.replaceState(null, '', url);
   };
 
-  // The line ends at the dearest thing here, so no part of it is empty.
-  const dearest = useMemo(() => (active === 'all' ? [...data.products, ...data.services] : data[active as 'products' | 'services' | 'shops'] || []).reduce((most, item) => Math.max(most, Number(item.price ?? item.priceRange) || 0), 0), [data, active]);
 
   const rows = useMemo(() => {
     const list = (['shops', 'products', 'services'] as const)
@@ -589,7 +587,7 @@ export default function MarketplaceDirectory({
                 </select>
               </label>
               {active !== 'shops' && (
-                <PriceSlider highest={dearest} from={minPrice} to={maxPriceFilter} onChange={(from, to) => { setMinPrice(from); setMaxPriceFilter(to); }} />
+                <PriceSlider from={minPrice} to={maxPriceFilter} onChange={(from, to) => { setMinPrice(from); setMaxPriceFilter(to); }} />
               )}
               <div className="rounded-2xl border border-[#DAE5E1] bg-[#F5F8F6] p-3.5">
                 <button

@@ -12,7 +12,9 @@ import Footer from '@/components/Footer';
 import BookingModal from '@/components/BookingModal';
 import GoogleMapsView from '@/components/maps/GoogleMapsView';
 import ListingReviews from '@/components/ListingReviews';
-import PhotoGrid from '@/components/PhotoViewer';
+import PhotoGrid, { PhotoViewer } from '@/components/PhotoViewer';
+import StoryRing from '@/components/stories/StoryRing';
+import StoryViewer, { seenStories, type Story } from '@/components/stories/StoryViewer';
 import PriceCardView from '@/components/PriceCardView';
 import { CARD_NAME, type PriceCard } from '@/lib/priceCard';
 import { fullAddress } from '@/lib/fullAddress';
@@ -44,6 +46,8 @@ const WEEK = [1, 2, 3, 4, 5, 6, 0];
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const rupees = (value: unknown) => '₹' + Number(value).toLocaleString('en-IN');
 
+const allSeen = (stories: Story[]) => { const seen = seenStories(); return stories.every((story) => seen.includes(story.id)); };
+
 export default function BusinessDetails({ businessId }: { businessId: string }) {
   const router = useRouter();
   const [error, setError] = useState('');
@@ -54,6 +58,9 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
   const [openReel, setOpenReel] = useState('');
   const [tab, setTab] = useState<'items' | 'services' | 'card' | 'photos' | 'reels' | 'reviews' | 'about'>('items');
   const [copied, setCopied] = useState(false);
+  const [stories, setStories] = useState<Story[]>([]);
+  const [storySeen, setStorySeen] = useState(false);
+  const [look, setLook] = useState<'story' | 'face' | 'cover' | ''>('');
   const [notice, setNotice] = useState<{ text: string; enquiry?: boolean } | null>(null);
 
   useEffect(() => {
@@ -113,6 +120,19 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
     return () => window.removeEventListener('needora_storage_update', loadIdentity);
   }, [businessId]);
 
+  // A shop that also takes bookings can have stories under either record.
+  const storyIds = [business?.id, (business as { providerId?: string } | null)?.providerId].filter(Boolean).join('&of=');
+  useEffect(() => {
+    if (!storyIds) return;
+    const controller = new AbortController();
+    fetch('/api/stories?of=' + storyIds, { signal: controller.signal }).then((response) => (response.ok ? response.json() : null)).then((data) => {
+      if (!data) return;
+      setStories(data.stories || []);
+      setStorySeen(allSeen(data.stories || []));
+    }).catch(() => undefined);
+    return () => controller.abort();
+  }, [storyIds]);
+
   const [isSaved, toggleSaved] = useSaved((business as { kind?: string } | null)?.kind === 'service' ? 'provider' : 'retailer', business?.id || businessId);
 
   if (!business) {
@@ -166,6 +186,7 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
     }
   };
 
+  const facePicture = (business as { logoImage?: string }).logoImage || business.coverImage;
   const record = business as StoredBusiness & {
     products?: StoreProductPreview[];
     latitude?: number;
@@ -235,12 +256,15 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
 
         <section className={styles.profile}>
           {business.coverImage
-            ? <img src={business.coverImage} alt="" className={styles.banner} />
+            ? <button type="button" className={styles.opens} aria-label="Open the cover picture" onClick={() => setLook('cover')}><img src={business.coverImage} alt="" className={styles.banner} /></button>
             : <div className={styles.banner} aria-hidden="true" />}
           <div className={styles.head}>
-            {record.logoImage || business.coverImage
-              ? <img src={record.logoImage || business.coverImage} alt="" className={styles.face} />
-              : <span className={styles.face} aria-hidden="true">{business.name.slice(0, 1).toUpperCase()}</span>}
+            {facePicture || stories.length > 0 ? (
+              <button type="button" className={styles.opens} data-story={stories.length > 0 || undefined} aria-label={stories.length ? `Watch the story from ${business.name}` : 'Open the profile picture'} onClick={() => setLook(stories.length ? 'story' : 'face')}>
+                {facePicture ? <img src={facePicture} alt="" className={styles.face} /> : <span className={styles.face}>{business.name.slice(0, 1).toUpperCase()}</span>}
+                {stories.length > 0 && <StoryRing count={stories.length} seen={storySeen} />}
+              </button>
+            ) : <span className={styles.face} aria-hidden="true">{business.name.slice(0, 1).toUpperCase()}</span>}
             <div className={styles.who}>
               <h1>{business.name} {business.verified && <BadgeCheck className={styles.tick} role="img" aria-label="Verified" />} {business.goldBadge && <GoldBadge />}</h1>
               {business.category && <p className={styles.kind}>{business.category}</p>}
@@ -282,6 +306,9 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
             <button type="button" className={`${styles.btn} ${styles.icon}`} aria-label="Share" title="Share" onClick={handleShare}>{copied ? <Check aria-hidden="true" /> : <Share2 aria-hidden="true" />}</button>
           </div>
         </section>
+
+        {look === 'story' && <StoryViewer stories={stories} name={business.name} face={facePicture} onClose={() => { setLook(''); setStorySeen(allSeen(stories)); }} />}
+        {(look === 'face' || look === 'cover') && <PhotoViewer photos={[look === 'face' ? facePicture! : business.coverImage!]} name={business.name} onClose={() => setLook('')} />}
 
         <div className={styles.nav} role="tablist" aria-label={business.name}>
           {tabs.map(({ id, label, icon: Icon }) => (

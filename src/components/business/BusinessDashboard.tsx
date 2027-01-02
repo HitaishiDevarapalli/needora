@@ -27,6 +27,7 @@ import StorePhotos from './StorePhotos';
 import OfferSettings from './OfferSettings';
 import ServiceSections from './ServiceSections';
 import StorefrontEditor from './StorefrontEditor';
+import StoryDesk from './StoryDesk';
 import StockDesk from './StockDesk';
 import ShopSections from './ShopSections';
 
@@ -163,7 +164,7 @@ export default function BusinessDashboard() {
     open && (sells || serves) && { id: 'photos', label: sells ? 'Store photos' : 'Work photos', group: inAll, icon: Images },
     open && (sells || serves) && { id: 'price-card', label: 'Menu or rate card', group: inAll, icon: ScrollText },
     open && { id: 'gold', label: 'Gold badge', group: inAll, icon: Award },
-    open && { id: 'reels', label: 'Reels', group: inAll, icon: Clapperboard },
+    open && { id: 'reels', label: 'Reels and stories', group: inAll, icon: Clapperboard },
     open && { id: 'jobs', label: 'Jobs', group: inAll, icon: Briefcase },
     open && (sells || serves) && { id: 'shop-location', label: 'Location', group: inAll, icon: MapPin },
     { id: 'kyc', label: 'Documents', group: inAll, icon: ShieldCheck },
@@ -298,6 +299,7 @@ export default function BusinessDashboard() {
         ? both(<StorePhotos key="shop" kind="retailer" onSaved={setToast} />, <StorePhotos key="service" kind="provider" onSaved={setToast} />)
         : <StorePhotos kind={sells ? 'retailer' : 'provider'} onSaved={setToast} />)}
       {current === 'price-card' && both(<PriceCardEditor kind="retailer" onSaved={setToast} />, <PriceCardEditor kind="provider" onSaved={setToast} />)}
+      {current === 'reels' && (sells || serves) && <StoryDesk name={name} />}
       {current === 'reels' && both(<OwnerReels sells serves={false} />, <OwnerReels sells={false} serves />)}
 
       {shopData?.shop && sells && <ShopSections tab={current} setTab={setTab} data={shopData} reload={load} showToast={setToast} />}

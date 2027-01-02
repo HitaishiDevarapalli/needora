@@ -479,7 +479,7 @@
 .price-labels input{position:absolute;top:0;transform:translateX(-50%);box-sizing:content-box;padding:5px 8px;border:1px solid transparent;border-radius:8px;text-align:center;background:#E3F1EC;color:#095A54;font-size:13px;font-weight:700;line-height:1.25;white-space:nowrap;font-variant-numeric:tabular-nums}
 .price-line{position:relative;height:44px}
 .price-line::before{content:'';position:absolute;inset:19px 0;border-radius:99px;background:linear-gradient(90deg,#DAE5E1 var(--from),#0B7268 var(--from),#12897C var(--to),#DAE5E1 var(--to))}
-.price-line input{position:absolute;left:-13px;top:0;width:calc(100% + 26px);height:44px;margin:0;padding:0;border:0;background:none;appearance:none;-webkit-appearance:none;pointer-events:none;outline:0}
+.price-line input{position:absolute;left:-13px;top:0;width:calc(100% + 26px);max-width:none;min-width:0;height:44px;margin:0;padding:0;border:0;background:none;appearance:none;-webkit-appearance:none;pointer-events:none;outline:0}
 .price-line input::-webkit-slider-runnable-track{height:44px;background:none}
 .price-line input::-webkit-slider-thumb{-webkit-appearance:none;box-sizing:border-box;width:26px;height:26px;margin-top:9px;border:0;border-radius:50%;background:radial-gradient(#F5F8F6 38%,#fff 42%);box-shadow:0 0 0 1px #CFDDD8,0 3px 8px #062B2A38;cursor:grab;pointer-events:auto}
 .price-line input::-moz-range-track{background:none}

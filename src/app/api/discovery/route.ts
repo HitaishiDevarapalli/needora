@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
   const database = getSupabaseServiceClient();
   const [events, signals, gold, types] = await Promise.all([
     database
-      ? database.from('events').select('*').eq('is_published', true).order('starts_at').limit(20)
+      ? database.from('events').select('*').eq('is_published', true).order('starts_at', { ascending: false }).limit(40)
       : { data: LOCAL_EVENTS, error: null },
     database ? loadListingSignals(database) : null,
     database ? loadGold(database) : new Set<string>(),
@@ -78,6 +78,7 @@ export async function GET(request: NextRequest) {
         businessSlug: shop?.slug || row.retailer_id || row.provider_id,
       };
     }),
-    events: events.data,
+    // Newest are read first, so old events never push out the coming ones.
+    events: [...(events.data || [])].reverse(),
   });
 }

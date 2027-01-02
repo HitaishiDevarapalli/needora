@@ -36,7 +36,7 @@ function pictureOf(src: string) {
     const limit = setTimeout(() => finish(''), 15000);
     const seek = () => {
       if (tried >= PLACES.length) return finish('');
-      const place = tried ? (video.duration * PLACES[tried]) / 4 : Math.min(PLACES[0], video.duration / 2);
+      const place = tried ? ((Number.isFinite(video.duration) ? video.duration : 4) * PLACES[tried]) / 4 : Math.min(PLACES[0], video.duration / 2);
       tried += 1;
       if (!Number.isFinite(place)) return finish('');
       video.currentTime = place;

@@ -1,3 +1,4 @@
+import { TOP_PRICE } from '@/lib/topPrice';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
@@ -51,12 +52,11 @@ export async function GET() {
   }
 }
 
-const itemSchema = z.object({ name: z.string().trim().min(2).max(150), price: z.number().finite().min(1).max(1000000) });
+const itemSchema = z.object({ name: z.string().trim().min(2).max(150), price: z.number().finite().min(1).max(TOP_PRICE) });
 const bodySchema = z.object({
   kind: z.enum(['products', 'services']), on: z.boolean(), category: z.string().trim().min(2).max(100).optional(),
   items: z.array(itemSchema).max(10).default([]),
 });
-const TOP_SERVICE_PRICE = 100000;
 
 /** What the owner lists while turning a part on. Customers see it only once the part itself is approved. */
 const addListings = (database: Database, kind: OfferKind, ownerId: string, category: string, items: z.infer<typeof itemSchema>[]) => (kind === 'products'
@@ -75,7 +75,6 @@ export async function POST(request: Request) {
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return fail(parsed.error.issues.some((issue) => issue.path[0] === 'items') ? 'Give each one a name and a price of ₹1 or more.' : 'Choose what you offer.', 400);
   const { kind, on, category, items } = parsed.data;
-  if (kind === 'services' && items.some((item) => item.price > TOP_SERVICE_PRICE)) return fail('Enter a starting price between ₹1 and ₹1,00,000.', 400);
   // An empty part would show customers a page with nothing on it.
   const listFirst = () => NextResponse.json({ error: `Add at least one ${kind === 'products' ? 'product' : 'service'} first.`, listFirst: true }, { status: 409 });
   try {

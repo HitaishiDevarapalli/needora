@@ -5,6 +5,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { Calendar, MapPin, Ticket } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import EventWay from '@/components/EventWay';
 import EventRegister from '@/components/EventRegister';
 import styles from '@/components/Storefront.module.css';
 import { registrationClosed } from '@/lib/eventRegistration';
@@ -57,6 +58,7 @@ export default async function EventPage({ params }: Props) {
               <li><Ticket aria-hidden="true" />{Number(event.price_inr) > 0 ? `${eventPrice(event.price_inr)} for each person` : 'Free entry'}</li>
             </ul>
             <p className={`${styles.text} mt-6`}>{event.description}</p>
+            {place && <EventWay place={place} />}
           </div>
           <EventRegister eventId={event.id} path={'/events/' + (event.slug || event.id)} title={event.title} price={Number(event.price_inr) || 0} closed={registrationClosed(event)} />
         </div>

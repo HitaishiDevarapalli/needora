@@ -1,3 +1,4 @@
+import { TOP_PRICE } from '@/lib/topPrice';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -85,7 +86,7 @@ Rules: "n" is the number of the product in the list below that they mean, allowi
 const aiAnswer = z.union([
   z.object({ kind: z.literal('changes'), changes: z.array(z.object({
     n: z.number().int().nullish(), name: z.string().trim().max(150).nullish(), move: z.enum(['in', 'out', 'set']), quantity: z.number().finite().positive().max(1_000_000),
-    unit: z.string().max(20).nullish(), price: z.number().finite().positive().max(1_000_000).nullish(), size: z.number().finite().positive().max(100_000).nullish(),
+    unit: z.string().max(20).nullish(), price: z.number().finite().positive().max(TOP_PRICE).nullish(), size: z.number().finite().positive().max(100_000).nullish(),
   })).min(1).max(20) }),
   z.object({ kind: z.literal('question'), question: z.enum(['have', 'low', 'order', 'sold']), n: z.array(z.number().int()).max(20).default([]), missing: z.string().max(100).nullish() }),
   z.object({ kind: z.literal('unclear') }),
@@ -134,7 +135,7 @@ const body = z.discriminatedUnion('action', [
   z.object({ action: z.literal('understand'), text: z.string().trim().min(1).max(600) }),
   z.object({ action: z.literal('save'), note: z.string().max(600).default(''), changes: z.array(z.object({
     productId: z.string().uuid().nullable(), name: z.string().trim().min(2).max(150), move: z.enum(['in', 'out', 'set']), quantity: z.number().finite().nonnegative().max(1_000_000),
-    unit: z.string().max(40).nullable(), size: size.optional(), price: z.number().finite().positive().max(1_000_000).nullable().optional(),
+    unit: z.string().max(40).nullable(), size: size.optional(), price: z.number().finite().positive().max(TOP_PRICE).nullable().optional(),
   })).min(1).max(20) }),
   z.object({ action: z.literal('undo'), id: z.string().uuid().optional() }),
   z.object({ action: z.literal('settings'), productId: z.string().uuid(), unit: units, low: z.number().finite().nonnegative().max(1_000_000).nullable(), pack: z.object({ unit: units, size }).nullable().optional() }),

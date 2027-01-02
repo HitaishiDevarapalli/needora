@@ -1,5 +1,6 @@
 'use client';
 
+import { TOP_PRICE } from '@/lib/topPrice';
 import { portalOf } from '@/lib/auth/portal';
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -362,7 +363,7 @@ export default function PartnerRegistration({ kind }: { kind: Kind }) {
           {both && (
             <div className="grid gap-6 sm:grid-cols-2 sm:gap-4">
               <TextField label="Your first service" icon={Wrench} name="firstService" required minLength={2} maxLength={150} placeholder="For example, Haircut" value={firstService.name} onChange={(event) => setFirstService({ ...firstService, name: event.target.value })} />
-              <TextField label="Starting price (₹)" icon={Hash} name="firstPrice" type="number" inputMode="decimal" min={1} max={100000} step="any" required value={firstService.price} onChange={(event) => setFirstService({ ...firstService, price: event.target.value })} />
+              <TextField label="Starting price (₹)" icon={Hash} name="firstPrice" type="number" inputMode="decimal" min={1} max={TOP_PRICE} step="any" required value={firstService.price} onChange={(event) => setFirstService({ ...firstService, price: event.target.value })} />
             </div>
           )}
           <AreaField label={shop ? 'About the shop' : 'About your work'} required minLength={5} maxLength={5000} placeholder={shop ? 'What you sell and what customers come to you for' : 'Your experience and the jobs you take on'} {...bind('description')} />

@@ -1,6 +1,6 @@
 'use client';
 
-import PictureFit, { checkPicture, type UnfitPicture } from '@/components/PictureFit';
+import MediaEditor from '@/components/editor/MediaEditor';
 import { shapeHint } from '@/lib/pictureShapes';
 import { uploadMedia } from '@/lib/uploadMedia';
 import React, { useEffect, useRef, useState } from 'react';
@@ -119,25 +119,20 @@ export default function AiStorefrontThreeSteps({
   );
   const displayProducts = [...customProducts, ...partnerRealProducts].slice(0, 3);
 
-  // A picture of the wrong size waits here until the owner lets us fit it.
-  const [unfit, setUnfit] = useState<(UnfitPicture & { place: 'logo' | 'photo' }) | null>(null);
-  const choose = async (place: 'logo' | 'photo', e: React.ChangeEvent<HTMLInputElement>) => {
+  const [editing, setEditing] = useState<{ place: 'logo' | 'photo'; file: File } | null>(null);
+  const choose = (place: 'logo' | 'photo', e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
-    if (!file) return;
-    setUnfit(null);
-    const wrong = await checkPicture(file, 'square');
-    if (wrong) setUnfit({ ...wrong, place });
-    else await (place === 'logo' ? saveLogo : savePhoto)(file);
+    if (file) setEditing({ place, file });
   };
-  const fitBox = (place: 'logo' | 'photo') => unfit?.place === place && (
-    <div className="mt-4"><PictureFit item={unfit} shape="square" busy={uploadingLogo || uploadingPhoto} onFitted={(file) => void (place === 'logo' ? saveLogo : savePhoto)(file)} onCancel={() => { setUnfit(null); (place === 'logo' ? logoInputRef : photoInputRef).current?.click(); }} /></div>
+  const fitBox = (place: 'logo' | 'photo') => editing?.place === place && (
+    <MediaEditor file={editing.file} shape="square" round={place === 'logo'} onDone={({ file }) => { setEditing(null); void (place === 'logo' ? saveLogo : savePhoto)(file); }} onCancel={() => setEditing(null)} />
   );
 
   const saveLogo = async (file: File) => {
     setUploadingLogo(true);
     const url = await uploadMediaOrDataUrl(file, Boolean(partnerStore));
-    if (url) { setCustomLogoUrl(url); setUnfit(null); }
+    if (url) { setCustomLogoUrl(url); }
     else setPublishNotice({ type: 'error', text: 'That image couldn’t be uploaded. Use a JPG, PNG or WebP under 10 MB.' });
     setUploadingLogo(false);
   };
@@ -159,7 +154,7 @@ export default function AiStorefrontThreeSteps({
       ]);
       setItemTitle('');
       setItemPrice('');
-      setUnfit(null);
+     
     } else setPublishNotice({ type: 'error', text: 'That photo couldn’t be uploaded. Use a JPG, PNG or WebP under 10 MB.' });
     setUploadingPhoto(false);
   };

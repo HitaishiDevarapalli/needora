@@ -40,7 +40,12 @@
 
 /* The top of a shop or service page: banner, round photo, counts. */
 .banner { display: block; width: 100%; aspect-ratio: 16 / 5; min-height: 150px; object-fit: cover; border-radius: 14px; background: linear-gradient(110deg, #0B7268, #0C4A45); }
-.head { display: flex; align-items: flex-end; gap: 24px; padding: 0 28px; margin-top: -58px; }
+.head { position: relative; display: flex; align-items: flex-end; gap: 24px; padding: 0 28px; margin-top: -58px; }
+.opens { position: relative; display: block; flex: none; padding: 0; border: 0; background: none; cursor: pointer; }
+.opens:has(> .banner) { position: static; width: 100%; }
+.opens:hover > :is(.banner, .face) { filter: brightness(.94); }
+.opens:focus-visible { outline: 3px solid #0B7268; outline-offset: 4px; border-radius: 16px; }
+.opens[data-story] > .face { box-shadow: none; }
 .face { flex: none; display: grid; place-items: center; width: 144px; height: 144px; border-radius: 50%; object-fit: cover; border: 5px solid #fff; background: #E3F1EC; box-shadow: 0 0 0 3px #0B7268; color: #0B7268; font-size: 56px; font-weight: 700; }
 .who { flex: 1; min-width: 0; }
 .who h1, .who h2 { font-size: clamp(22px, 2.6vw, 30px); line-height: 1.2; font-weight: 700; letter-spacing: -.015em; margin: 0; }

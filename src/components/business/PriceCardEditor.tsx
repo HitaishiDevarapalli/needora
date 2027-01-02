@@ -1,5 +1,6 @@
 'use client';
 
+import { TOP_PRICE } from '@/lib/topPrice';
 import { useEffect, useRef, useState } from 'react';
 import { Check, Loader2, Plus, ScanText, Trash2 } from 'lucide-react';
 import { CARD_NAME, MAX_CARD_ITEMS, MAX_CARD_PHOTOS, cardKindFor, priceCardSchema, type PriceCard } from '@/lib/priceCard';
@@ -86,7 +87,7 @@ export default function PriceCardEditor({ kind: half, onSaved }: { kind: 'retail
     const items = sections.flatMap((part) => part.items);
     const unnamed = items.find((item) => !item.name);
     if (unnamed) return setProblem(`Add a name for the item priced ₹${unnamed.price}.`);
-    const wrong = items.find((item) => item.price !== null && !(item.price > 0 && item.price <= 1000000));
+    const wrong = items.find((item) => item.price !== null && !(item.price > 0 && item.price <= TOP_PRICE));
     if (wrong) return setProblem(`Check the price of “${wrong.name}”. Leave it empty if it changes.`);
     setBusy('Saving…');
     const failed = await save({ card: { kind: draft.kind, photos: draft.photos, sections } });

@@ -1,3 +1,4 @@
+import { TOP_PRICE } from '@/lib/topPrice';
 import { ownHalf } from '@/lib/supabase/ownBusiness';
 import {changeAppointment} from '@/lib/supabase/appointments';
 import { accountTransaction } from '@/lib/supabase/transactions';
@@ -138,8 +139,8 @@ export async function POST(req: NextRequest) {
 
       case 'upsert_rate_card': {
         const fee = Number(payload.price_inr);
-        if (!Number.isFinite(fee) || fee < 1 || fee > 100000) {
-          return NextResponse.json({ error: 'Enter a starting price between ₹1 and ₹1,00,000.' }, { status: 400 });
+        if (!Number.isFinite(fee) || fee < 1 || fee > TOP_PRICE) {
+          return NextResponse.json({ error: 'Enter a starting price between ₹1 and ₹5 crore.' }, { status: 400 });
         }
         const record = {
           provider_id: targetProviderId,
@@ -156,7 +157,7 @@ export async function POST(req: NextRequest) {
           : supabase.from('services').insert(values)).select().single();
         const type = payload.sub_category === undefined ? {} : { sub_category: String(payload.sub_category).trim().slice(0, 40) || null };
         const usual = payload.original_price_inr === undefined ? undefined : payload.original_price_inr === null ? null : Number(payload.original_price_inr);
-        if (usual != null && !(usual > fee && usual <= 100000)) return NextResponse.json({ error: 'The offer price must be lower than the usual price.' }, { status: 400 });
+        if (usual != null && !(usual > fee && usual <= TOP_PRICE)) return NextResponse.json({ error: 'The offer price must be lower than the usual price.' }, { status: 400 });
         const offer = usual === undefined ? {} : { original_price_inr: usual };
         let { data, error } = await write({ ...record, ...type, ...offer });
         // Before the offer SQL has run a service can be saved, but not with an offer.

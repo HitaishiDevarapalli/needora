@@ -2,7 +2,7 @@
 
 import { useId, useState } from 'react';
 import { uploadMedia, type UploadPurpose } from '@/lib/uploadMedia';
-import PictureFit, { checkPicture, type UnfitPicture } from '@/components/PictureFit';
+import MediaEditor from '@/components/editor/MediaEditor';
 import { shapeHint, type PictureShape } from '@/lib/pictureShapes';
 import { CheckCircle2, FileText, ImageIcon, Loader2, ShieldCheck, UploadCloud, XCircle } from 'lucide-react';
 
@@ -27,7 +27,7 @@ export default function MediaUpload({
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
   const [fileName, setFileName] = useState('');
-  const [unfit, setUnfit] = useState<UnfitPicture | null>(null);
+  const [editing, setEditing] = useState<File | null>(null);
 
   const upload = async (file: File) => {
     setBusy(true);
@@ -37,7 +37,6 @@ export default function MediaUpload({
     try {
       onUploaded(await uploadMedia(file, purpose));
       setSuccess(true);
-      setUnfit(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to upload file.');
     } finally {
@@ -45,13 +44,11 @@ export default function MediaUpload({
     }
   };
 
-  const choose = async (file: File) => {
+  const choose = (file: File) => {
     setError('');
     setSuccess(false);
-    setUnfit(null);
-    const wrong = purpose === 'kyc' ? null : await checkPicture(file, shape);
-    if (wrong) setUnfit(wrong);
-    else void upload(file);
+    if (purpose === 'kyc') void upload(file);
+    else setEditing(file);
   };
 
   const title = label || (purpose === 'kyc' ? 'Private verification document' : 'Upload image');
@@ -76,7 +73,7 @@ export default function MediaUpload({
         className={`flex items-center justify-between gap-3 rounded-xl border border-dashed px-3.5 py-2.5 text-xs transition cursor-pointer focus-within:ring-2 focus-within:ring-[#0B7268]/40 ${
           busy
             ? 'border-[#062B2A]/40 bg-[#F5F8F6] opacity-80'
-            : error || unfit
+            : error
               ? 'border-[#DC2626] bg-[#FEF2F2]'
               : success
                 ? 'border-[#0B7268] bg-[#E3F1EC]'
@@ -90,7 +87,7 @@ export default function MediaUpload({
           accept={accept}
           onChange={(event) => {
             const file = event.target.files?.[0];
-            if (file) void choose(file);
+            if (file) choose(file);
             event.currentTarget.value = '';
           }}
           className="sr-only"
@@ -128,7 +125,7 @@ export default function MediaUpload({
         </span>
       </label>
 
-      {unfit && <PictureFit item={unfit} shape={shape} busy={busy} onFitted={(file) => void upload(file)} onCancel={() => { setUnfit(null); document.getElementById(inputId)?.click(); }} />}
+      {editing && <MediaEditor file={editing} shape={shape} onDone={({ file }) => { setEditing(null); void upload(file); }} onCancel={() => setEditing(null)} />}
 
       {success && (
         <div role="status" className="flex items-center justify-between gap-2 text-[11px] font-medium text-[#062B2A]">

@@ -6,12 +6,6 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 /** A grid of photos. Pressing one opens it full size, with the rest a swipe or a key away. */
 export default function PhotoGrid({ photos, name, whole = false }: { photos: string[]; name: string; /** Shows tall pages, such as a menu, without cutting them. */ whole?: boolean }) {
   const [open, setOpen] = useState<number | null>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const swipe = useRef<number | null>(null);
-  const shown = open !== null;
-  useEffect(() => { if (shown) dialog.current?.showModal(); }, [shown]);
-  const go = (step: number) => setOpen((now) => (now === null ? now : (now + step + photos.length) % photos.length));
-  const round = 'grid h-12 w-12 place-items-center rounded-full bg-white/15 text-white hover:bg-white/30';
   return (
     <>
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
@@ -23,31 +17,42 @@ export default function PhotoGrid({ photos, name, whole = false }: { photos: str
           </li>
         ))}
       </ul>
-      {open !== null && (
-        <dialog
-          ref={dialog} aria-label={`${name} photos`} onClose={() => setOpen(null)}
-          onKeyDown={(event) => { if (event.key === 'ArrowRight') go(1); if (event.key === 'ArrowLeft') go(-1); }}
-          onPointerDown={(event) => { swipe.current = event.clientX; }}
-          onPointerUp={(event) => { const moved = event.clientX - (swipe.current ?? event.clientX); swipe.current = null; if (photos.length > 1 && Math.abs(moved) > 50) go(moved < 0 ? 1 : -1); }}
-          className="m-0 h-dvh max-h-none w-screen max-w-none touch-pan-y bg-[#041F1E] p-0 text-white"
-        >
-          <div className="grid h-full grid-rows-[auto_minmax(0,1fr)_auto]">
-            <div className="flex items-center justify-between p-3 pl-5">
-              <p role="status" className="font-semibold tabular-nums">{open + 1} of {photos.length}</p>
-              <button type="button" aria-label="Close" onClick={() => dialog.current?.close()} className={round}><X aria-hidden="true" /></button>
-            </div>
-            <img src={photos[open]} alt={`${name}, photo ${open + 1}`} draggable={false} className="h-full w-full select-none object-contain" />
-            <div className="flex justify-center gap-4 p-3">
-              {photos.length > 1 && (
-                <>
-                  <button type="button" aria-label="Previous photo" onClick={() => go(-1)} className={round}><ChevronLeft aria-hidden="true" /></button>
-                  <button type="button" aria-label="Next photo" onClick={() => go(1)} className={round}><ChevronRight aria-hidden="true" /></button>
-                </>
-              )}
-            </div>
-          </div>
-        </dialog>
-      )}
+      {open !== null && <PhotoViewer photos={photos} name={name} first={open} onClose={() => setOpen(null)} />}
     </>
+  );
+}
+
+/** Pictures over the whole screen. */
+export function PhotoViewer({ photos, name, first = 0, onClose }: { photos: string[]; name: string; first?: number; onClose: () => void }) {
+  const [open, setOpen] = useState(first);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const swipe = useRef<number | null>(null);
+  useEffect(() => { dialog.current?.showModal(); }, []);
+  const go = (step: number) => setOpen((now) => (now + step + photos.length) % photos.length);
+  const round = 'grid h-12 w-12 place-items-center rounded-full bg-white/15 text-white hover:bg-white/30';
+  return (
+    <dialog
+      ref={dialog} aria-label={`${name} photos`} onClose={onClose}
+      onKeyDown={(event) => { if (event.key === 'ArrowRight') go(1); if (event.key === 'ArrowLeft') go(-1); }}
+      onPointerDown={(event) => { swipe.current = event.clientX; }}
+      onPointerUp={(event) => { const moved = event.clientX - (swipe.current ?? event.clientX); swipe.current = null; if (photos.length > 1 && Math.abs(moved) > 50) go(moved < 0 ? 1 : -1); }}
+      className="m-0 h-dvh max-h-none w-screen max-w-none touch-pan-y bg-[#041F1E] p-0 text-white"
+    >
+      <div className="grid h-full grid-rows-[auto_minmax(0,1fr)_auto]">
+        <div className="flex items-center justify-between p-3 pl-5">
+          <p role="status" className="font-semibold tabular-nums">{photos.length > 1 && `${open + 1} of ${photos.length}`}</p>
+          <button type="button" aria-label="Close" onClick={() => dialog.current?.close()} className={round}><X aria-hidden="true" /></button>
+        </div>
+        <img src={photos[open]} alt={`${name}, photo ${open + 1}`} draggable={false} className="h-full w-full select-none object-contain" />
+        <div className="flex justify-center gap-4 p-3">
+          {photos.length > 1 && (
+            <>
+              <button type="button" aria-label="Previous photo" onClick={() => go(-1)} className={round}><ChevronLeft aria-hidden="true" /></button>
+              <button type="button" aria-label="Next photo" onClick={() => go(1)} className={round}><ChevronRight aria-hidden="true" /></button>
+            </>
+          )}
+        </div>
+      </div>
+    </dialog>
   );
 }

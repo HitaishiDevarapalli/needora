@@ -12,3 +12,6 @@ export function eventWhen(starts: string, ends?: string | null) {
 }
 export const eventPrice = (price: unknown) => (Number(price) > 0 ? '₹' + Number(price).toLocaleString('en-IN') : 'Free');
 export const EVENT_PICTURE = 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200&auto=format&fit=crop&q=80';
+
+/** An event without an end time counts as over a day after it starts. */
+export const eventOver = (event: { starts_at: string; ends_at?: string | null }) => Date.now() > (event.ends_at ? Date.parse(event.ends_at) : Date.parse(event.starts_at) + 86_400_000);

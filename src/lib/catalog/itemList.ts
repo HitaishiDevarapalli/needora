@@ -1,3 +1,5 @@
+import { TOP_PRICE } from '@/lib/topPrice';
+
 /** Reading a list of items and prices out of plain text, a spreadsheet file, or an AI answer. */
 export interface ListItem { name: string; price: number | null }
 export const MAX_ITEMS = 200;
@@ -5,7 +7,7 @@ export const MAX_ITEMS = 200;
 const cleanName = (value: string) => value.replace(/\s+/g, ' ').replace(/^[\s\d.)•*-]*[.)•*-]\s+/, '').replace(/^[\s,:;=\-–—|]+|[\s,:;=\-–—|]+$/g, '').trim().slice(0, 150);
 const toPrice = (value: unknown) => {
   const amount = Number(String(value ?? '').replace(/[,₹\s]|rs\.?|inr|\/-/gi, ''));
-  return Number.isFinite(amount) && amount > 0 && amount <= 1000000 ? Math.round(amount * 100) / 100 : null;
+  return Number.isFinite(amount) && amount > 0 && amount <= TOP_PRICE ? Math.round(amount * 100) / 100 : null;
 };
 
 export function tidyItems(rows: { name?: unknown; price?: unknown }[]): ListItem[] {

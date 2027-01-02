@@ -1,3 +1,4 @@
+import { TOP_PRICE } from '@/lib/topPrice';
 import { z } from 'zod';
 
 /** A hotel's menu card or a shop's rate card: photos of the printed card, a typed list, or both. */
@@ -13,7 +14,7 @@ export const priceCardSchema = z.object({
     title: z.string().trim().max(80),
     items: z.array(z.object({
       name: z.string().trim().min(1).max(150),
-      price: z.number().positive().max(1000000).nullable(),
+      price: z.number().positive().max(TOP_PRICE).nullable(),
       note: z.string().trim().max(60),
     })).max(MAX_CARD_ITEMS),
   })).max(30),
