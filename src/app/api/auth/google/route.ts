@@ -39,6 +39,12 @@ async function googleClientId(url: string) {
   return target ? new URL(target).searchParams.get('client_id') : null;
 }
 
+// Google answers with its error page while this site's address isn't registered with it.
+const accepts = async (target: string) => {
+  const answer = await fetch(target,{redirect:'manual',cache:'no-store',signal:AbortSignal.timeout(5000)}).catch(()=>null);
+  return Boolean(answer && answer.status < 400 && !(answer.headers.get('location') || '').includes('/oauth/error'));
+};
+
 /** Whether to show the Google button. */
 export async function GET() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -70,13 +76,15 @@ export async function POST(request: Request) {
         const clientId = await googleClientId(url);
         if (!clientId) return fail('Unable to start Google sign-in.', 503);
         const nonce = randomBytes(32).toString('base64url');
-        keep(nonce, false);
         const google = new URL('https://accounts.google.com/o/oauth2/v2/auth');
         google.search = new URLSearchParams({
           client_id: clientId, redirect_uri: origin + '/auth/callback', response_type: 'id_token',
           scope: 'openid email profile', nonce: createHash('sha256').update(nonce).digest('hex'), prompt: 'select_account',
         }).toString();
-        return NextResponse.json({url:google.toString()},{headers:{'Cache-Control':'no-store'}});
+        if (await accepts(google.toString())) {
+          keep(nonce, false);
+          return NextResponse.json({url:google.toString()},{headers:{'Cache-Control':'no-store'}});
+        }
       }
       const auth = pkceClient(url, key);
       const { data, error } = await auth.client.auth.signInWithOAuth({
@@ -86,7 +94,7 @@ export async function POST(request: Request) {
       });
       const verifier = auth.storage.get('needora-code-verifier');
       if (error || !data.url || !verifier) return fail('Unable to start Google sign-in.', 503);
-      keep(verifier, true);
+      keep(verifier, body.data.admin);
       return NextResponse.json({url:data.url},{headers:{'Cache-Control':'no-store'}});
     }
     const value = jar.get(flowCookie)?.value;
@@ -96,12 +104,10 @@ export async function POST(request: Request) {
     if (!flow.success || flow.data.expires <= Date.now()) return fail('Please restart Google sign-in.',401);
     const auth = pkceClient(url, key);
     const finished = async () => {
-      if (!flow.data.admin) {
-        // Supabase checks Google's signature, and that the token was made for the value kept in this browser's cookie.
-        return body.data.action === 'finish' && body.data.idToken
-          ? auth.client.auth.signInWithIdToken({ provider: 'google', token: body.data.idToken, nonce: flow.data.verifier }) : null;
-      }
-      if (body.data.action !== 'finish' || !body.data.code) return null;
+      if (body.data.action !== 'finish') return null;
+      // Supabase checks Google's signature, and that the token was made for the value kept in this browser's cookie.
+      if (body.data.idToken && !flow.data.admin) return auth.client.auth.signInWithIdToken({ provider: 'google', token: body.data.idToken, nonce: flow.data.verifier });
+      if (!body.data.code) return null;
       // Cookies issued by the previous version contain the raw verifier.
       const stored = flow.data.verifier;
       auth.storage.set('needora-code-verifier', stored.startsWith('"') ? stored : JSON.stringify(stored));

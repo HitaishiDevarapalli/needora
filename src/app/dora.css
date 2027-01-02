@@ -49,7 +49,7 @@
 .dora-language [role=menu] button[aria-checked=true] {font-weight:600;color:#0B7268}
 .dora-problem {flex:none;margin:0;padding:10px 20px;border-bottom:1px solid #DAE5E1;font-size:14px;color:#B42318}
 /* Relative, so the hidden copy of an answer stays inside the list and cannot stretch the window. */
-.dora-body {position:relative;flex:1;min-height:0;overflow-y:auto;padding:18px 20px;scrollbar-width:thin;scrollbar-color:#CFDDD8 transparent}
+.dora-body {position:relative;flex:1;min-height:0;overflow-y:auto;padding:18px 20px}
 .dora-body h3 {margin:0 0 6px;font-size:16px;font-weight:700}
 .dora-body p {margin:0}
 .dora-reply,.dora-mine {margin-bottom:18px;font-size:15px;line-height:1.55}

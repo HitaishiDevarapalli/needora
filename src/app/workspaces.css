@@ -3,7 +3,7 @@
 .ws-sidebar>div {height:100%;display:flex;flex-direction:column}
 .ws-brand,.ws-header {background:white;border-bottom:1px solid var(--nd-border);min-height:78px;padding:12px 24px;display:flex;align-items:center;gap:14px}
 .ws-brand {justify-content:space-between}
-.ws-sidebar nav {flex:1;overflow:auto;padding:16px 14px;scrollbar-width:thin}
+.ws-sidebar nav {flex:1;overflow:auto;padding:16px 14px}
 .ws-sidebar .nd-field {width:100%;margin-bottom:14px}
 .ws-group+.ws-group {margin-top:18px}
 .ws-group :is(button,a),.ws-bottom :is(button,a) {display:flex;align-items:center;text-align:left;width:100%;gap:11px;font-size:13px;font-weight:600;min-height:43px;padding:10px 12px;border-radius:10px;margin-block:2px}

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Play, Send, ShoppingBag, Store } from 'lucide-react';
 import { reelPath } from '@/lib/urls';
-import ClipCover from '../reels/ClipCover';
+import ClipCover, { coverMoment } from '../reels/ClipCover';
 import type { EnquiryTarget } from './EnquiryDialog';
 import styles from './ReelStage.module.css';
 
@@ -24,8 +24,14 @@ export interface Reel {
 /** Card sizes from the middle outwards. */
 const SIZES = [1, 0.86, 0.76, 0.68];
 const SIDE = 6;
-/** Cards a second. */
-const GLIDE = 0.3;
+/** Seconds a photo stands still before the row moves on. Photos that creep and resize all the time shimmer. */
+const REST = 2.4;
+/** Seconds one move takes. */
+const MOVE = 0.95;
+/** Cards a second with the mouse at the very edge. */
+const STEER = 1.7;
+/** The middle part of the row where the mouse doesn't move it, so the big reel can be clicked. */
+const CALM = 0.28;
 /** A video stands still in the middle for this long, because one that slides and grows while it plays looks shaky. */
 const WATCH = 5;
 const size = (away: number) => SIZES[Math.min(away, SIZES.length - 1)];
@@ -41,7 +47,7 @@ const place = (away: number) => {
 // Some listings posted a photo as their reel.
 const clipOf = (reel: Reel) => (reel.videoUrl && !/\.(jpe?g|png|webp|avif)$/i.test(reel.videoUrl) ? reel.videoUrl : undefined);
 
-function Card({ reel, slot, middle, playing, onChoose }: { reel: Reel; slot: number; middle: boolean; playing: boolean; onChoose: () => void }) {
+function Card({ reel, slot, middle, aired, playing, onChoose }: { reel: Reel; slot: number; middle: boolean; aired: boolean; playing: boolean; onChoose: () => void }) {
   const clip = clipOf(reel);
   return (
     <Link
@@ -53,19 +59,22 @@ function Card({ reel, slot, middle, playing, onChoose }: { reel: Reel; slot: num
       {!reel.thumbnailUrl && <span className={styles.cover}><Store aria-hidden="true" /><b>{reel.merchantName || reel.title}</b></span>}
       {reel.thumbnailUrl && <img src={reel.thumbnailUrl} alt="" loading="lazy" draggable={false} />}
       {clip && !reel.thumbnailUrl && <ClipCover src={clip} />}
-      {clip && playing && <Clip src={clip} />}
+      {clip && aired && <Clip src={clip} run={playing} />}
       {clip && <Play aria-hidden="true" />}
     </Link>
   );
 }
 
-/** The video itself, laid over its picture once it really plays, so nothing flashes. */
-function Clip({ src }: { src: string }) {
+/** The video itself, starting where its picture was taken and laid over its picture once it really plays, so nothing flashes. */
+function Clip({ src, run }: { src: string; run: boolean }) {
   const [playing, setPlaying] = useState(false);
-  return <video src={src} muted loop autoPlay playsInline preload="auto" tabIndex={-1} data-ready={playing || undefined} onTimeUpdate={(event) => { if (event.currentTarget.currentTime > 0.15) setPlaying(true); }} />;
+  const video = useRef<HTMLVideoElement>(null);
+  // It keeps its last picture while the row moves; swapping it for the cover would be seen as a flash.
+  useEffect(() => { if (run) void video.current?.play().catch(() => {}); else video.current?.pause(); }, [run]);
+  return <video ref={video} src={src} muted loop playsInline preload="auto" tabIndex={-1} data-ready={playing || undefined} onLoadedMetadata={(event) => { event.currentTarget.currentTime = coverMoment(src); }} onTimeUpdate={(event) => { if (event.currentTarget.currentTime > coverMoment(src) + 0.1) setPlaying(true); }} />;
 }
 
-/** Reels side by side, biggest in the middle, gliding round without an end. Pull the row to either side to go faster or back. */
+/** Reels side by side, biggest in the middle, moving round without an end. The mouse moves the row towards the side it is on; a finger pulls it. */
 export default function ReelStage({ reels, visible, reduced, onEnquire }: { reels: Reel[]; visible: boolean; reduced: boolean; onEnquire: (target: EnquiryTarget) => void }) {
   const router = useRouter();
   // Opens on a reel that has a picture ready.
@@ -79,9 +88,10 @@ export default function ReelStage({ reels, visible, reduced, onEnquire }: { reel
   const shown = reelAt(at);
   const stage = useRef<HTMLDivElement>(null);
   // Where the row really is: 2.5 is halfway between the second and the third reel.
-  const row = useRef({ at, goal: null as number | null, speed: 0, watched: NaN, left: 0 });
+  const row = useRef({ at, move: null as { from: number; to: number; time: number; chosen?: boolean } | null, speed: 0, still: 0, steer: 0 });
   // The slot whose video may play: only one that stands still.
   const [onAir, setOnAir] = useState<number | null>(null);
+  const [aired, setAired] = useState<number | null>(null);
   const pull = useRef<{ x: number; from: number; last: number; time: number; moved: boolean } | null>(null);
   const resting = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -105,50 +115,67 @@ export default function ReelStage({ reels, visible, reduced, onEnquire }: { reel
 
   useEffect(() => {
     if (!visible || reels.length < 2) return;
-    let frame = 0, last = 0, still = 0;
+    let frame = 0, last = 0;
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick);
       const step = last ? Math.min(0.05, (now - last) / 1000) : 0;
       last = now;
       const here = row.current;
-      if (pull.current) still = 0;
-      else if (here.goal !== null) {
-        here.at += (here.goal - here.at) * (1 - Math.exp(-(reduced ? 60 : 6) * step));
-        if (Math.abs(here.goal - here.at) < 0.002) { here.at = here.goal; here.goal = null; }
+      const before = here.at;
+      const start = (to: number) => {
+        here.move = { from: here.at, to, time: 0 };
+        here.speed = 0;
+        // At once, not with the next render: a video that plays while it slides looks shaky.
+        stage.current?.querySelectorAll('video').forEach((video) => video.pause());
+      };
+      if (pull.current) here.still = 0;
+      else if (here.move) {
+        const { from, to } = here.move;
+        here.move.time += step;
+        const part = Math.min(1, here.move.time / (reduced ? 0.01 : MOVE));
+        here.at = from + (to - from) * (part < 0.5 ? 4 * part ** 3 : 1 - (2 - 2 * part) ** 3 / 2);
+        if (part === 1) { here.at = to; here.move = null; here.still = 0; }
       } else {
-        // A push runs out, and leaves the row gliding on.
-        const near = Math.round(here.at + 0.1);
-        const clip = clipOf(reels[((near % reels.length) + reels.length) % reels.length]);
-        if (here.left > 0) {
-          here.left -= step;
-          return;
-        }
-        // Coming up to a video: stop exactly on it.
-        if (clip && !few && !reduced && here.watched !== near && here.speed < 0.6 && here.at <= near && near - here.at < 0.1) {
-          here.watched = near;
-          here.left = WATCH;
-          here.goal = near;
-          return;
-        }
-        const rest = reduced || held || few ? 0 : GLIDE;
-        here.speed = rest + (here.speed - rest) * Math.exp(-2.4 * step);
-        here.at += here.speed * step;
-        if ((few || reduced) && Math.abs(here.speed) < 0.05) {
-          still += step;
-          if (few && !reduced && !held && still > 3.5) { still = 0; here.goal = Math.round(here.at) + 1; }
-          else if (Math.abs(here.at - Math.round(here.at)) > 0.002) here.goal = Math.round(here.at);
+        const wish = here.steer && !few && !reduced ? here.steer * STEER : 0;
+        here.speed = wish + (here.speed - wish) * Math.exp(-(wish ? 6 : 3.2) * step);
+        if (wish || Math.abs(here.speed) > 0.25) { here.at += here.speed * step; here.still = 0; }
+        else if (here.at !== Math.round(here.at)) start(Math.round(here.at + here.speed * 0.4));
+        else {
+          here.speed = 0;
+          here.still += step;
+          const clip = clipOf(reels[((here.at % reels.length) + reels.length) % reels.length]);
+          if (!reduced && !held && here.still > (clip ? WATCH : REST)) start(here.at + 1);
         }
       }
-      draw();
+      if (here.at !== before) draw();
       const middle = Math.round(here.at);
       setAt(middle);
-      setOnAir(!pull.current && here.goal === null && here.at === middle ? middle : null);
+      const stands = !pull.current && !here.move && here.at === middle;
+      setOnAir(stands ? middle : null);
+      if (stands && clipOf(reels[((middle % reels.length) + reels.length) % reels.length])) setAired(middle);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, [visible, reduced, held, few, reels, draw]);
 
-  const go = (slot: number) => { row.current.goal = slot; row.current.speed = 0; row.current.left = 2.5; };
+  const go = (slot: number) => Object.assign(row.current, { move: { from: row.current.at, to: slot, time: 0, chosen: true }, speed: 0, steer: 0 });
+  // Two fingers sideways on a touchpad.
+  useEffect(() => {
+    const box = stage.current;
+    if (!box || reels.length < 2) return;
+    const roll = (event: WheelEvent) => {
+      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      event.preventDefault();
+      const here = row.current;
+      here.move = null;
+      here.steer = 0;
+      here.at += event.deltaX / ((box.firstElementChild as HTMLElement).offsetWidth * 0.93);
+      here.speed = Math.sign(event.deltaX) * 0.3;
+      draw();
+    };
+    box.addEventListener('wheel', roll, { passive: false });
+    return () => box.removeEventListener('wheel', roll);
+  }, [reels.length, draw]);
   const release = () => {
     const from = pull.current;
     if (from?.moved && performance.now() - from.time > 90) row.current.speed = 0;
@@ -177,13 +204,18 @@ export default function ReelStage({ reels, visible, reduced, onEnquire }: { reel
         ref={stage} className={styles.stage}
         onPointerDown={(event) => {
           if (event.button) return;
-          row.current.goal = null;
-          row.current.speed = 0;
-          row.current.left = 0;
+          Object.assign(row.current, { move: null, speed: 0, steer: 0 });
           pull.current = { x: event.clientX, from: row.current.at, last: event.clientX, time: performance.now(), moved: false };
         }}
         onPointerMove={(event) => {
           const from = pull.current;
+          if (!from && event.pointerType === 'mouse' && (event.movementX || event.movementY)) {
+            const box = event.currentTarget.getBoundingClientRect();
+            const side = ((event.clientX - box.left) / box.width) * 2 - 1;
+            // A card that was just chosen gets to the middle first.
+            if (!row.current.move?.chosen) row.current.steer = Math.abs(side) < CALM ? 0 : Math.sign(side) * ((Math.abs(side) - CALM) / (1 - CALM)) ** 0.8;
+            if (row.current.steer && row.current.move) row.current.move = null;
+          }
           if (!from || reels.length < 2) return;
           // Let go outside the row: the end of the pull was never told.
           if (event.pointerType === 'mouse' && !event.buttons) return release();
@@ -203,9 +235,10 @@ export default function ReelStage({ reels, visible, reduced, onEnquire }: { reel
           release();
         }}
         onPointerCancel={release}
+        onPointerLeave={() => { row.current.steer = 0; }}
       >
         {Array.from({ length: SIDE * 2 + 1 }, (_, index) => at + index - SIDE).map((slot) => (
-          <Card key={slot} slot={slot} reel={reelAt(slot)} middle={slot === at} playing={visible && !reduced && (slot === onAir || reels.length === 1)} onChoose={() => go(slot)} />
+          <Card key={slot} slot={slot} reel={reelAt(slot)} middle={slot === at} aired={!reduced && (slot === aired || reels.length === 1)} playing={visible && !reduced && (slot === onAir || reels.length === 1)} onChoose={() => go(slot)} />
         ))}
       </div>
       <div

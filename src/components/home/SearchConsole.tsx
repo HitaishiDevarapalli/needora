@@ -7,13 +7,6 @@ import { openDora } from '../ui/Controls';
 import { HOME_CATEGORIES } from './categories';
 import styles from './Home.module.css';
 
-const KINDS = [
-  { id: 'all', label: 'Everything', path: '/search', hint: 'Try “AC repair under ₹500”' },
-  { id: 'shops', label: 'Businesses', path: '/shops', hint: 'Search shops and restaurants' },
-  { id: 'products', label: 'Products', path: '/products', hint: 'Search products and brands' },
-  { id: 'services', label: 'Services', path: '/services', hint: 'Search services and professionals' },
-] as const;
-
 type Option = { key: string; label: string; note?: string; href?: string; icon: typeof Store };
 type Hit = { id: string; kind: 'shops' | 'products' | 'services'; title: string; subtitle: string; href: string };
 
@@ -31,7 +24,6 @@ export default function SearchConsole({ city, query, onQuery }: { city: string; 
   const router = useRouter();
   const listId = useId();
   const wrap = useRef<HTMLDivElement>(null);
-  const [kind, setKind] = useState<(typeof KINDS)[number]>(KINDS[0]);
   const [open, setOpen] = useState(false);
   const [cursor, setCursor] = useState(-1);
   const [recent, setRecent] = useState<string[]>([]);
@@ -55,7 +47,7 @@ export default function SearchConsole({ city, query, onQuery }: { city: string; 
     }
     const controller = new AbortController();
     const timer = setTimeout(() => {
-      fetch(`/api/search?limit=4&kind=${kind.id}&q=${encodeURIComponent(term)}`, { signal: controller.signal })
+      fetch(`/api/search?limit=4&kind=all&q=${encodeURIComponent(term)}`, { signal: controller.signal })
         .then((response) => (response.ok ? response.json() : null))
         .then((data) => data && setRemote({ hits: data.results || [], terms: data.suggestions || [] }))
         .catch(() => undefined);
@@ -64,7 +56,7 @@ export default function SearchConsole({ city, query, onQuery }: { city: string; 
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query, kind, open]);
+  }, [query, open]);
 
   const options = useMemo<Option[]>(() => {
     const term = query.trim().toLowerCase();
@@ -108,7 +100,7 @@ export default function SearchConsole({ city, query, onQuery }: { city: string; 
       router.push(work ? `/jobs?q=${encodeURIComponent(work)}` : '/jobs');
       return;
     }
-    router.push(term ? `${kind.path}?q=${encodeURIComponent(term)}` : kind.path);
+    router.push(term ? `/search?q=${encodeURIComponent(term)}` : '/search');
   };
   const choose = (option: Option) => {
     setOpen(false);
@@ -119,13 +111,6 @@ export default function SearchConsole({ city, query, onQuery }: { city: string; 
   const expanded = open && options.length > 0;
   return (
     <div className={styles.console} ref={wrap}>
-      <div className={styles.kinds} role="radiogroup" aria-label="What to search">
-        {KINDS.map((item) => (
-          <button key={item.id} type="button" role="radio" aria-checked={kind.id === item.id} onClick={() => setKind(item)}>
-            {item.label}
-          </button>
-        ))}
-      </div>
       <form
         role="search"
         className={styles.searchBar}
@@ -146,7 +131,7 @@ export default function SearchConsole({ city, query, onQuery }: { city: string; 
             aria-activedescendant={expanded && cursor >= 0 ? `${listId}-${cursor}` : undefined}
             autoComplete="off"
             enterKeyHint="search"
-            placeholder={kind.hint}
+            placeholder="Try “AC repair under ₹500”"
             value={query}
             onFocus={() => {
               setRecent(readRecent());

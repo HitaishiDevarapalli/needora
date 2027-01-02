@@ -61,7 +61,7 @@ export default function PartnerShell<T extends string>({ kind, name, sections, c
 
   const list = (
     <>
-      <nav aria-label={`${kind} dashboard`} className="relative min-h-0 flex-1 space-y-0.5 overflow-y-auto p-3 [scrollbar-color:#B9CBC5_transparent] [scrollbar-width:thin]">
+      <nav aria-label={`${kind} dashboard`} className="relative min-h-0 flex-1 space-y-0.5 overflow-y-auto p-3">
         {sections.map(({ id, label, icon: Icon, count, group }, index) => (
           <Fragment key={id}>
           {group && group !== sections[index - 1]?.group && <p className="px-3 pb-1 pt-4 text-sm font-semibold text-[#546C68]">{group}</p>}

@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, BadgePercent, Briefcase, CalendarDays, Clapperboard, MessageCircle, Phone, ShoppingBag, Store, Wrench } from 'lucide-react';
 import { openDora } from '../ui/Controls';
-import DotShape from './DotShape';
 import LiquidCursor from './LiquidCursor';
+import LiquidIcon from './LiquidIcon';
 import { useOnScreen, useReducedMotion } from './hooks';
 import styles from './RollingWords.module.css';
 
@@ -24,7 +24,7 @@ const BENEFITS = [
 const COUNT = BENEFITS.length;
 const ICONS = BENEFITS.map((item) => item.icon);
 
-/** What Needora is good for: a line of big words that rolls, and dots that gather into a picture of each. */
+/** What Needora is good for: a line of big words that rolls, and liquid silver that takes the shape of each. */
 export default function RollingWords() {
   const { ref, visible } = useOnScreen<HTMLElement>('-10%');
   const still = useReducedMotion();
@@ -48,7 +48,7 @@ export default function RollingWords() {
     <section ref={ref} className={styles.section} aria-labelledby="pin-title">
       <LiquidCursor />
       <div className={styles.inner}>
-        <DotShape icons={ICONS} active={active} visible={visible} />
+        <LiquidIcon icons={ICONS} active={active} visible={visible} />
         <div className={styles.words}>
           <h2 id="pin-title">With Needora you can</h2>
           <div

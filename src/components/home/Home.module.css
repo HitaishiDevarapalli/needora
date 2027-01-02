@@ -18,9 +18,6 @@
 .band :is(.heroAbout, .askDora, .popular span) { color: #d3e9e3; }
 .band .askDora b { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
 .band .askDora:hover { background: #ffffff1a; }
-.band .kinds button { color: #e3f1ec; }
-.band .kinds button:hover { background: #ffffff1a; }
-.band .kinds button[aria-checked='true'] { background: #fff; color: #095a54; }
 .band .popular a { border-color: #ffffff59; background: #ffffff14; color: #fff; }
 .band .popular a:hover { border-color: #fff; background: #fff; color: #095a54; }
 .band .caret { background: #fff; }
@@ -40,10 +37,6 @@
 .ways svg:first-child { color: var(--nd-electric); }
 
 .console { position: relative; width: 100%; margin-top: 28px; text-align: left; }
-.kinds { display: flex; justify-content: center; gap: 4px; margin-bottom: 10px; }
-.kinds button { padding: 8px 13px; border-radius: 10px; color: var(--nd-ink-secondary); font-size: 15px; font-weight: 600; }
-.kinds button:hover { background: var(--nd-pearl); }
-.kinds button[aria-checked='true'] { background: var(--nd-lavender); color: var(--nd-deep-indigo); }
 .searchBar { display: flex; align-items: center; gap: 6px; padding: 7px; border-radius: 18px; background: #fff; color: var(--nd-ink); border: 1px solid #cfddd8; box-shadow: 0 18px 40px -24px rgba(6, 43, 42, .35); }
 .searchBar:focus-within { border-color: var(--nd-electric); box-shadow: 0 0 0 4px rgba(11, 114, 104, .12), 0 18px 40px -24px rgba(6, 43, 42, .35); }
 .searchField { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; padding-left: 12px; }
@@ -131,7 +124,7 @@
 .empty p { max-width: 44ch; margin-bottom: 12px; color: var(--nd-muted); }
 
 /* ---------- Products ---------- */
-.shelf { display: grid; grid-auto-flow: column; grid-auto-columns: 232px; gap: 18px; margin-inline: -24px; padding: 0 24px 14px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 24px; scrollbar-width: thin; scrollbar-color: var(--nd-soft-slate) transparent; }
+.shelf { display: grid; grid-auto-flow: column; grid-auto-columns: 232px; gap: 18px; margin-inline: -24px; padding: 0 24px 14px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 24px; }
 .product { position: relative; display: flex; flex-direction: column; scroll-snap-align: start; }
 .productPhoto { position: relative; display: block; aspect-ratio: 1; margin-bottom: 12px; border-radius: 14px; overflow: hidden; background: var(--nd-pearl); }
 .product h3 { font-size: 1.05rem; font-weight: 600; line-height: 1.25; letter-spacing: -.005em; font-stretch: 100%; }
@@ -177,8 +170,6 @@
   .ways a:nth-child(n + 3) { border-top: 1px solid var(--nd-border); }
   .ways svg:last-child { display: none; }
   .heading { flex-wrap: wrap; }
-  .kinds { gap: 0; margin-inline: -8px; }
-  .kinds button { padding: 10px; font-size: 14.5px; }
   .searchBar { flex-wrap: wrap; }
   .searchField { flex: 1 0 100%; border-bottom: 1px solid var(--nd-border); }
   .place { flex: 1; max-width: none; }
@@ -202,6 +193,4 @@
 @media (prefers-reduced-motion: reduce) { .caret { display: none; } }
 
 @media (max-width: 359px) {
-  .kinds { gap: 0; }
-  .kinds button { padding-inline: 9px; }
 }

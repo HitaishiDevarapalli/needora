@@ -27,6 +27,7 @@ import { groupCategories, groupKey, inCategory } from '@/lib/catalog/categoryGro
 import { subcategoriesOf } from '@/lib/catalog/subcategories';
 import CategoryBar from './CategoryBar';
 import SubcategoryRow from './SubcategoryRow';
+import PriceSlider from './PriceSlider';
 import ListingCard, { ListingKind } from './ListingCard';
 import { useMarketplace } from './useMarketplace';
 
@@ -206,6 +207,9 @@ export default function MarketplaceDirectory({
     else url.searchParams.delete('type');
     window.history.replaceState(null, '', url);
   };
+
+  // The line ends at the dearest thing here, so no part of it is empty.
+  const dearest = useMemo(() => (active === 'all' ? [...data.products, ...data.services] : data[active as 'products' | 'services' | 'shops'] || []).reduce((most, item) => Math.max(most, Number(item.price ?? item.priceRange) || 0), 0), [data, active]);
 
   const rows = useMemo(() => {
     const list = (['shops', 'products', 'services'] as const)
@@ -585,19 +589,7 @@ export default function MarketplaceDirectory({
                 </select>
               </label>
               {active !== 'shops' && (
-                <fieldset className="price-range">
-                  <legend>Price range</legend>
-                  <div className="price-range-boxes">
-                    <label><span className="sr-only">Lowest price in rupees</span><input type="number" inputMode="numeric" min={0} value={minPrice} onChange={(event) => setMinPrice(event.target.value)} placeholder="₹ From" /></label>
-                    <label><span className="sr-only">Highest price in rupees</span><input type="number" inputMode="numeric" min={0} value={maxPriceFilter} onChange={(event) => setMaxPriceFilter(event.target.value)} placeholder="₹ To" /></label>
-                  </div>
-                  <div className="price-range-quick">
-                    {([['', '500', 'Under ₹500'], ['500', '2000', '₹500 to ₹2,000'], ['2000', '10000', '₹2,000 to ₹10,000'], ['10000', '', 'Over ₹10,000']] as const).map(([from, to, label]) => {
-                      const on = minPrice === from && maxPriceFilter === to;
-                      return <button key={label} type="button" aria-pressed={on} onClick={() => { setMinPrice(on ? '' : from); setMaxPriceFilter(on ? '' : to); }}>{label}</button>;
-                    })}
-                  </div>
-                </fieldset>
+                <PriceSlider highest={dearest} from={minPrice} to={maxPriceFilter} onChange={(from, to) => { setMinPrice(from); setMaxPriceFilter(to); }} />
               )}
               <div className="rounded-2xl border border-[#DAE5E1] bg-[#F5F8F6] p-3.5">
                 <button

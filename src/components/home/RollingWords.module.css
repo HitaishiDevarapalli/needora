@@ -1,9 +1,10 @@
-/* Big rolling words on the Needora green, beside dots that form a picture. */
+/* Big rolling words on the Needora green, beside liquid silver that takes the shape of each. */
 .section { position: relative; isolation: isolate; margin-block: clamp(48px, 6vw, 88px); background: #0b7268; color: #fff; overflow: hidden; }
 .section > canvas { z-index: -1; }
 .inner { position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: clamp(32px, 5vw, 80px); width: min(100% - 48px, 1180px); margin-inline: auto; padding-block: clamp(48px, 5vw, 76px); }
-.place { position: relative; order: 1; aspect-ratio: 1; pointer-events: none; }
-.place canvas { position: absolute; left: -16%; top: -16%; width: 132%; height: 132%; }
+.place { position: relative; order: 1; display: grid; place-items: center; aspect-ratio: 1; pointer-events: none; }
+.place canvas { position: absolute; left: -14%; top: -14%; width: 128%; height: 128%; }
+.flat { width: 62%; height: auto; animation: come .45s; }
 .words h2 { font-size: clamp(1.2rem, 1rem + .8vw, 1.6rem); font-weight: 600; color: #d5ece6; }
 .roll { --line: clamp(54px, 5.4vw, 76px); position: relative; height: calc(var(--line) * 5); margin-top: 6px; perspective: 700px; user-select: none; -webkit-mask: linear-gradient(transparent, #000 30% 70%, transparent); mask: linear-gradient(transparent, #000 30% 70%, transparent); }
 .roll button { position: absolute; left: 0; top: calc(var(--line) * 2); display: flex; align-items: center; height: var(--line); padding: 0; border: 0; background: none; font-size: clamp(2.3rem, 1.2rem + 3.6vw, 4.1rem); font-weight: 750; letter-spacing: -.035em; line-height: 1; white-space: nowrap; color: #fff; cursor: pointer; transform-origin: 0 50%; transform: translateY(calc(var(--line) * var(--away) * (1 - .06 * var(--far)))) rotateX(calc(var(--away) * -24deg)) scale(calc(1 - .16 * var(--far))); opacity: calc(1 - .36 * var(--far)); transition: transform .65s cubic-bezier(.3, 1.15, .4, 1), opacity .4s, color .3s; }
@@ -20,6 +21,9 @@
 @media (max-width: 860px) {
   .inner { grid-template-columns: minmax(0, 1fr); gap: 20px; width: calc(100% - 32px); }
   .place { order: 0; width: min(66vw, 280px); margin-inline: auto; }
+  .words { text-align: center; }
+  .roll button { right: 0; justify-content: center; transform-origin: 50% 50%; }
   .shown { min-height: 150px; }
+  .shown p { margin-inline: auto; }
 }
-@media (prefers-reduced-motion: reduce) { .section .shown { animation: none; } .roll button { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .section :is(.shown, .flat) { animation: none; } .roll button { transition: none; } }

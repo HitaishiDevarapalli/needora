@@ -57,7 +57,7 @@ function PageMenu({ page, admin, waiting, onOpen, autoFocus = false }: Pick<Prop
           className="min-h-10 w-full rounded-lg border border-[#CFDDD8] bg-white pl-9 pr-3 text-base placeholder:text-[#546C68] focus:border-[#0B7268] focus:outline-none focus:ring-2 focus:ring-[#0B7268]/25 sm:text-sm"
         />
       </label>
-      <nav aria-label="Admin pages" className="min-h-0 flex-1 overflow-y-auto px-3 pb-6 [scrollbar-color:#CFDDD8_transparent] [scrollbar-width:thin]">
+      <nav aria-label="Admin pages" className="min-h-0 flex-1 overflow-y-auto px-3 pb-6">
         {ADMIN_NAV.map(({ group, pages }) => {
           const list = pages.filter(
             (item) => canOpenPage(admin.role, item) && (!wanted || `${item.label} ${group}`.toLowerCase().includes(wanted))

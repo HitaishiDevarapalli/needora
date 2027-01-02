@@ -17,6 +17,10 @@ function isBlank(video: HTMLVideoElement) {
 }
 const PLACES = [0.1, 1, 2, 3];
 
+const moments = new Map<string, number>();
+/** Where in the video its still picture was taken, so that playing can go on from there. */
+export const coverMoment = (src: string) => moments.get(src) || 0;
+
 /** The first real picture of a video, or nothing when every one is empty or can't be read. */
 function pictureOf(src: string) {
   return new Promise<string>((done) => {
@@ -51,6 +55,7 @@ function pictureOf(src: string) {
         canvas.width = Math.round(video.videoWidth * part);
         canvas.height = Math.round(video.videoHeight * part);
         canvas.getContext('2d')!.drawImage(video, 0, 0, canvas.width, canvas.height);
+        moments.set(src, video.currentTime);
         finish(canvas.toDataURL('image/jpeg', 0.82));
       } catch { finish(''); }
     };
