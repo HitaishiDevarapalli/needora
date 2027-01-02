@@ -5,6 +5,8 @@ import { getOpenState, type OpenState } from '@/lib/businessHours';
 export interface RatingSummary { rating: number; count: number }
 export interface ListingSignals {
   ratings: Map<string, RatingSummary>;
+  /** Reviews left for one product, by its id. */
+  products: Map<string, RatingSummary>;
   openStates: Map<string, OpenState>;
   /** Retailers on a paid plan with priority placement. Always disclosed as sponsored. */
   sponsored: Set<string>;
@@ -41,8 +43,9 @@ export async function loadRatings(database: SupabaseClient) {
  * read the card simply omits that fact rather than showing a made-up value.
  */
 export async function loadListingSignals(database: SupabaseClient): Promise<ListingSignals> {
-  const [ratings, hours, subscriptions] = await Promise.all([
+  const [ratings, reviewed, hours, subscriptions] = await Promise.all([
     loadRatings(database),
+    database.from('retailer_reviews').select('product_id,rating').eq('is_approved', true).not('product_id', 'is', null).limit(5000),
     database.from('retailer_profiles').select('id,business_hours,temporarily_closed').eq('is_active', true).limit(1000),
     database
       .from('subscriptions')
@@ -59,5 +62,10 @@ export async function loadListingSignals(database: SupabaseClient): Promise<List
     const state = getOpenState(row.business_hours, Boolean(row.temporarily_closed));
     if (state) openStates.set(String(row.id), state);
   }
-  return { ratings, openStates, sponsored: new Set((subscriptions.data || []).map((row) => String(row.retailer_id))) };
+  const products = new Map<string, RatingSummary>();
+  for (const row of reviewed.data || []) {
+    const old = products.get(String(row.product_id)) || { rating: 0, count: 0 };
+    products.set(String(row.product_id), { rating: (old.rating * old.count + Number(row.rating)) / (old.count + 1), count: old.count + 1 });
+  }
+  return { ratings, products, openStates, sponsored: new Set((subscriptions.data || []).map((row) => String(row.retailer_id))) };
 }

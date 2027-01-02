@@ -54,6 +54,13 @@ export function useDoraVoice(language: DoraLanguage) {
     setListening(false);
   };
 
+  /** Ends the recording and uses what was said. */
+  const finish = () => {
+    try { recognition.current?.stop(); } catch { /* Already stopped. */ }
+    if (recorder.current?.state === 'recording') recorder.current.stop();
+    if (timer.current) clearTimeout(timer.current);
+  };
+
   useEffect(() => {
     return () => {
       cancelled.current = true;
@@ -190,5 +197,5 @@ export function useDoraVoice(language: DoraLanguage) {
     await startMediaRecorder(onText);
   };
 
-  return { listening, speaking, error, speak, listen, stopSpeaking, stopListening };
+  return { listening, speaking, error, speak, listen, stopSpeaking, stopListening, finish };
 }

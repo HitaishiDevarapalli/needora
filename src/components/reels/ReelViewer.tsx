@@ -242,8 +242,8 @@ export default function ReelViewer({ reels: given, startId, onClose }: { reels: 
   );
 }
 
-/** A square or wide picture is shown whole. Only one close to a phone's shape fills the screen. */
-const fit = (media: HTMLElement, width: number, height: number) => media.classList.toggle(styles.wide, height > 0 && width / height > 0.7);
+/** A square or wide picture is shown whole. An upright one fills the screen on a phone. */
+const fit = (media: HTMLElement, width: number, height: number) => media.classList.toggle(styles.wide, height > 0 && width / height > (window.innerWidth <= 700 ? 1 : 0.7));
 
 function Clip({ src, poster, muted, paused, onProgress }: { src: string; poster?: string; muted: boolean; paused: boolean; onProgress: (part: number) => void }) {
   const video = useRef<HTMLVideoElement>(null);

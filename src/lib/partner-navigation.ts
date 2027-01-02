@@ -1,13 +1,13 @@
 /** Every section of the business dashboard. Which ones show depends on what the business offers. */
 export const BUSINESS_TABS = [
-  'overview', 'orders', 'appointments', 'products', 'services', 'enquiries', 'jobs', 'offer', 'offline-customers', 'availability', 'reviews',
+  'overview', 'stock', 'orders', 'appointments', 'products', 'services', 'enquiries', 'jobs', 'offer', 'offline-customers', 'availability', 'reviews',
   'shop-profile', 'shop-location', 'storefront-builder', 'kyc', 'profile', 'agreements', 'gold', 'photos', 'price-card', 'reels',
 ] as const;
 export type BusinessTab = typeof BUSINESS_TABS[number];
 
 /** Other words people use in a dashboard address, such as /business/settings. */
 const OTHER_NAMES: Record<'retailer' | 'service-partner', Record<string, BusinessTab>> = {
-  retailer: { leads: 'enquiries', settings: 'shop-profile', profile: 'shop-profile', location: 'shop-location', storefront: 'storefront-builder', customers: 'offline-customers', order: 'orders', product: 'products', bookings: 'appointments' },
+  retailer: { leads: 'enquiries', settings: 'shop-profile', profile: 'shop-profile', location: 'shop-location', storefront: 'storefront-builder', inventory: 'stock', customers: 'offline-customers', order: 'orders', product: 'products', bookings: 'appointments' },
   'service-partner': { bookings: 'appointments', leads: 'appointments', settings: 'profile', location: 'shop-location', storefront: 'storefront-builder' },
 };
 

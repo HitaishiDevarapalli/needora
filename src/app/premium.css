@@ -465,3 +465,18 @@
 
 /* No path at the top on phones or in the app. */
 @media (max-width:1000px),(display-mode:standalone){.premium-site .directory-breadcrumb{display:none}}
+.price-range{border:0;padding:0;margin:0}
+.price-range legend{font-weight:600;font-size:13px;padding:0}
+.price-range-boxes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.price-range-boxes input{width:100%;min-height:44px;padding:0 12px;border:1px solid #CFDDD8;border-radius:10px;background:#fff;color:#0C2422;font-size:16px}
+.price-range-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.price-range-quick button{min-height:38px;padding:0 12px;border:1px solid #CFDDD8;border-radius:10px;background:#fff;color:#2C4643;font-size:14px;font-weight:600;cursor:pointer}
+.price-range-quick button[aria-pressed='true']{border-color:#0B7268;background:#E3F1EC;color:#095A54}
+.google-or{display:flex;align-items:center;gap:12px;margin:18px 0 0;color:#546C68;font-size:14px}
+.google-or::before,.google-or::after{content:'';flex:1;height:1px;background:#DAE5E1}
+.google-sign-in{margin-top:22px}
+.google-sign-in-button{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:50px;border:1px solid #CFDDD8;border-radius:12px;background:#fff;color:#0C2422;font-size:16px;font-weight:600;cursor:pointer}
+.google-sign-in-button:hover{border-color:#0B7268;background:#F5F8F6}
+.google-sign-in-button:disabled{opacity:.6;cursor:wait}
+.google-sign-in+.auth-fields{margin-top:14px}
+.price-range{margin-bottom:20px}

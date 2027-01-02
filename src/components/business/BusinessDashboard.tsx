@@ -4,8 +4,7 @@ import Link from 'next/link';
 import { Fragment, useCallback, useEffect, useState, type ReactNode } from 'react';
 import {
   Award, Briefcase, CalendarCheck, Clapperboard, Download, Clock, FileSignature, Images, LayoutDashboard, MapPin, Megaphone, MessageSquare, Package, ScrollText, ShieldCheck, ShoppingBag, Sparkles, Star, Store,
-  ToggleRight, UserCog, Users, Wrench,
-} from 'lucide-react';
+  ToggleRight, UserCog, Users, Wrench, Mic } from 'lucide-react';
 import OwnerEnquiries from '@/components/OwnerEnquiries';
 import OwnerJobs from '@/components/jobs/OwnerJobs';
 import NeedoraLoader from '@/components/NeedoraLoader';
@@ -28,6 +27,7 @@ import StorePhotos from './StorePhotos';
 import OfferSettings from './OfferSettings';
 import ServiceSections from './ServiceSections';
 import StorefrontEditor from './StorefrontEditor';
+import StockDesk from './StockDesk';
 import ShopSections from './ShopSections';
 
 /** Fetches one half's records, or explains why it could not. */
@@ -149,6 +149,7 @@ export default function BusinessDashboard() {
     { id: 'offer', label: 'What I offer', icon: ToggleRight },
     sells && { id: 'orders', label: 'Orders', short: 'Orders', group: inProducts, icon: ShoppingBag, count: shopStats.ordersCount || 0 },
     sells && { id: 'products', label: 'Products', short: 'Products', group: inProducts, icon: Package },
+    sells && { id: 'stock', label: 'Stock by voice', group: inProducts, icon: Mic },
     sells && { id: 'offline-customers', label: 'Walk-in customers', group: inProducts, icon: Users },
     sells && { id: 'shop-profile', label: 'Shop details and hours', group: inProducts, icon: Store },
     serves && { id: 'appointments', label: 'Bookings', short: 'Bookings', group: inServices, icon: CalendarCheck, count: serviceStats.appointmentsCount || 0 },
@@ -286,6 +287,7 @@ export default function BusinessDashboard() {
           products.state !== 'none' && services.state !== 'none',
         ) || <OwnerProfile kind={products.state !== 'none' ? 'retailer' : 'provider'} part="all" />
       )}
+      {current === 'stock' && <StockDesk />}
       {current === 'jobs' && both(<OwnerJobs portal="retailer" />, <OwnerJobs portal="service" />)}
 
       {current === 'storefront-builder' && (apart
@@ -299,7 +301,7 @@ export default function BusinessDashboard() {
       {current === 'reels' && both(<OwnerReels sells serves={false} />, <OwnerReels sells={false} serves />)}
 
       {shopData?.shop && sells && <ShopSections tab={current} setTab={setTab} data={shopData} reload={load} showToast={setToast} />}
-      {serviceData?.profile && serves && <ServiceSections tab={current} data={serviceData} reload={load} showToast={setToast} />}
+      {serviceData?.profile && serves && <ServiceSections tab={current} data={serviceData} reload={load} />}
     </PartnerShell>
   );
 }

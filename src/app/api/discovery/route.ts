@@ -52,6 +52,7 @@ export async function GET(request: NextRequest) {
         shopId: shop?.id, shopSlug: shop?.slug || shop?.id, shopName: shop?.name,
         shopCity: shop?.city, shopAddress: shop?.address,
         verified: isVerified, goldBadge: Boolean(shop?.goldBadge), sample, shopPhone: shop?.phone || '',
+        rating: signals?.products.get(row.id)?.rating ?? null, reviewsCount: signals?.products.get(row.id)?.count ?? 0,
         latitude: shop?.latitude, longitude: shop?.longitude,
       };
     }),

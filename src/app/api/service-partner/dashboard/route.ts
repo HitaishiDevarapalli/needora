@@ -1,11 +1,13 @@
 import { loadGold } from '@/lib/supabase/goldBadge';
 import { ownHalf } from '@/lib/supabase/ownBusiness';
 import {ownerNotifications} from '@/lib/supabase/ownerNotifications';
-import { NextRequest, NextResponse } from 'next/server';
+import { after, NextRequest, NextResponse } from 'next/server';
 import { GET as loadProvider, POST as mutateProvider } from '@/app/api/sync/provider/route';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { authorizeUserAction } from '@/lib/rbac';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
+import { agreementInput, asAgreement } from '@/lib/agreements';
+import { deliverPushes } from '@/lib/push';
 import { mapReel } from '@/lib/supabase/catalog';
 import { mapEnquiry } from '@/lib/supabase/enquiries';
 import { LOCAL_PROVIDERS, LOCAL_REELS, LOCAL_SERVICES } from '@/lib/catalog/localCatalog';
@@ -58,16 +60,7 @@ export async function GET(request: NextRequest) {
           createdAt: new Date().toISOString(),
         },
       ],
-      agreements: [
-        {
-          id: 'agr-preview-1',
-          providerName: provider.provider_name,
-          customerName: 'Lakshmi Devi',
-          scope: 'Annual Split AC Maintenance (2 visits)',
-          agreementStatus: 'confirmed',
-          createdAt: new Date().toISOString(),
-        },
-      ],
+      agreements: [],
       appointments,
       enquiries,
       reels: providerReels.map(mapReel),
@@ -94,7 +87,7 @@ export async function GET(request: NextRequest) {
         appointmentsCount: appointments.length,
         incomingRequirements: 1 + appointments.length + enquiries.length,
         successfulMatches: 12,
-        activeAgreements: 1,
+        activeAgreements: 0,
         ratingAverage: 4.9,
       },
     });
@@ -105,7 +98,7 @@ export async function GET(request: NextRequest) {
   const profile = data.profile;
   const [notifications, agreements, reels, custEnquiries] = profile ? await Promise.all([
     ownerNotifications(profile.customer_id).catch(() => null),
-    database.from('service_matching_agreements').select('*').eq('provider_id', profile.id),
+    database.from('service_matching_agreements').select('*').eq('provider_id', profile.id).order('created_at', { ascending: false }).limit(200),
     database.from('product_reels').select('*').eq('provider_id', profile.id).order('created_at', { ascending: false }),
     database.from('customer_enquiries').select('*, customer:customers(full_name,mobile_number)').eq('target_merchant_id', profile.id).order('created_at', { ascending: false }).limit(50),
   ]) : [[], { data: [], error: null }, { data: [], error: null }, { data: [], error: null }];
@@ -128,10 +121,7 @@ export async function GET(request: NextRequest) {
       serviceAreas: (profile.service_localities || []).map((locality: string) => ({ locality, city: profile.city })),
     })),
     matches: (data.leads || []).map((row: Record<string, any>) => ({ ...row, matchStatus: row.status, createdAt: row.created_at })),
-    agreements: (agreements.data || []).map((row: Record<string, any>) => ({
-      ...row, agreementStatus: row.agreement_status === 'accepted' ? 'confirmed' : row.agreement_status,
-      providerName: profile?.provider_name, createdAt: row.created_at,
-    })),
+    agreements: (agreements.data || []).map(asAgreement),
     appointments,
     enquiries: mappedEnquiries,
     reels: (reels.data || []).map(mapReel), reviews, notifications,
@@ -189,11 +179,49 @@ export async function POST(request: Request) {
     case 'respond_match': {
       return mutateProvider(new NextRequest(request.url, { method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'respond_lead',payload:{lead_id:body.targetId,status:payload.matchStatus}}) }));
     }
+    case 'save_agreement': {
+      const parsed = agreementInput.safeParse(payload);
+      if (!parsed.success) return NextResponse.json({ error: parsed.error.issues.find((issue) => issue.code === 'custom' || !issue.message.startsWith('Invalid'))?.message || 'Check the details and try again.' }, { status: 400 });
+      const form = parsed.data;
+      // The customer comes from the booking itself, never from what the page sends.
+      let customerId: string | null = null;
+      if (form.appointmentId) {
+        const booking = await database.from('service_appointments').select('customer_id').eq('id', form.appointmentId).eq('provider_id', profile.id).maybeSingle();
+        if (!booking.data) return NextResponse.json({ error: 'That booking wasn’t found.' }, { status: 404 });
+        customerId = booking.data.customer_id;
+      }
+      const row = {
+        appointment_id: form.appointmentId, title: form.title, customer_name: form.customerName, customer_phone: form.customerPhone, customer_address: form.customerAddress || null,
+        scope: form.scope, not_included: form.notIncluded || null, start_date: form.startDate, end_date: form.endDate, agreed_inspection_fee_inr: form.visitFee, estimated_total_inr: form.total,
+        advance_inr: form.advance, payment_terms: form.paymentTerms || null, warranty: form.warranty || null, terms: form.terms || null, updated_at: new Date().toISOString(),
+      };
+      // An agreement the customer has already accepted can't be rewritten. One they refused can be corrected and sent again.
+      const saved = form.id
+        ? await database.from('service_matching_agreements').update({ ...row, ...(customerId ? { customer_id: customerId } : {}), agreement_status: 'proposed', answer_note: null, answered_at: null })
+          .eq('id', form.id).eq('provider_id', profile.id).in('agreement_status', ['proposed', 'declined']).select('*')
+        : await database.from('service_matching_agreements').insert({ ...row, customer_id: customerId, provider_id: profile.id, agreement_status: 'proposed', terms_accepted: false }).select('*');
+      if (saved.error) return NextResponse.json({ error: ['42703', 'PGRST204', '23502'].includes(saved.error.code) ? 'Agreements aren’t switched on yet. Please tell the Needora team.' : 'This wasn’t saved. Please try again.' }, { status: 400 });
+      const agreement = saved.data?.[0];
+      if (!agreement) return NextResponse.json({ error: 'The customer has already accepted this, so it can’t be changed. Write a new one.' }, { status: 409 });
+      if (agreement.customer_id) {
+        after(deliverPushes);
+        await database.from('notifications').insert({ user_id: agreement.customer_id, title: 'An agreement to read', message: `${profile.provider_name} sent you “${form.title}”. Read it and say yes or no.`, action_url: `/agreements/${agreement.share_code}` });
+      }
+      return NextResponse.json({ success: true, agreement: asAgreement(agreement), message: 'Agreement saved.' });
+    }
     case 'update_agreement_status': {
-      const status = payload.agreementStatus === 'confirmed' ? 'accepted' : payload.agreementStatus;
-      if (!body.targetId || !['accepted', 'completed', 'cancelled'].includes(status)) return NextResponse.json({ error: 'Invalid agreement status.' }, { status: 400 });
-      result = await database.from('service_matching_agreements').update({ agreement_status: status })
-        .eq('id', body.targetId).eq('provider_id', profile.id);
+      // Only the customer can accept. The partner finishes the work, or calls it off.
+      const from: Record<string, string[]> = { completed: ['accepted'], cancelled: ['proposed', 'accepted', 'declined'] };
+      const status = String(payload.agreementStatus);
+      if (!body.targetId || !from[status]) return NextResponse.json({ error: 'Choose finished or cancelled.' }, { status: 400 });
+      const changed = await database.from('service_matching_agreements').update({ agreement_status: status, updated_at: new Date().toISOString() })
+        .eq('id', body.targetId).eq('provider_id', profile.id).in('agreement_status', from[status]).select('customer_id,title,share_code');
+      if (!changed.error && !changed.data?.length) return NextResponse.json({ error: 'This agreement has already changed. Refresh the page.' }, { status: 409 });
+      if (changed.data?.[0]?.customer_id) {
+        after(deliverPushes);
+        await database.from('notifications').insert({ user_id: changed.data[0].customer_id, title: status === 'completed' ? 'Work finished' : 'Agreement cancelled', message: `${profile.provider_name} marked “${changed.data[0].title || 'your agreement'}” as ${status === 'completed' ? 'finished' : 'cancelled'}.`, action_url: `/agreements/${changed.data[0].share_code}` });
+      }
+      result = changed;
       break;
     }
     case 'upload_service_reel':

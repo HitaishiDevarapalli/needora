@@ -1,5 +1,6 @@
 'use client';
 
+import AgreementText from '@/components/agreements/AgreementText';
 import { cleanSlug } from '@/lib/urls';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -578,13 +579,15 @@ function Requests({ data, loading, admin, run }: SectionProps) {
 
 function Agreements({ data, loading, admin, run }: SectionProps) {
   const allowed = canPerformAdminAction(admin.role, 'update_agreement');
+  const [open, setOpen] = useState<any>(null);
   return (
+    <>
     <DataTable
       rows={data?.agreements || []}
       loading={loading}
       noun="agreement"
-      empty="No agreements yet."
-      filters={[{ label: 'Proposed', value: 'proposed' }, { label: 'Accepted', value: 'accepted' }, { label: 'Completed', value: 'completed' }, { label: 'Cancelled', value: 'cancelled' }]}
+      empty="No agreements yet. A service partner writes one in their dashboard, under Agreements. The customer reads it and accepts. It shows here as soon as it is written."
+      filters={[{ label: 'Proposed', value: 'proposed' }, { label: 'Accepted', value: 'accepted' }, { label: 'Not accepted', value: 'declined' }, { label: 'Completed', value: 'completed' }, { label: 'Cancelled', value: 'cancelled' }]}
       filterBy={(row) => row.agreementStatus}
       search={(row) => [row.customerName, row.providerName, row.serviceName].join(' ')}
       columns={[
@@ -594,11 +597,13 @@ function Agreements({ data, loading, admin, run }: SectionProps) {
         { key: 'fee', label: 'Visit fee', align: 'right', sort: (row) => row.inspectionFee, render: (row) => money(row.inspectionFee) },
         { key: 'total', label: 'Estimate', align: 'right', sort: (row) => row.estimatedTotal || 0, render: (row) => row.estimatedTotal === null ? 'Not given' : money(row.estimatedTotal) },
         { key: 'status', label: 'Status', render: (row) => <Status value={row.agreementStatus} /> },
-        { key: 'actions', label: '', align: 'right', render: (row) => allowed && ['proposed', 'accepted'].includes(row.agreementStatus) && (
+        { key: 'actions', label: '', align: 'right', render: (row) => <span className="inline-flex gap-2"><Button aria-label={`Read ${row.serviceName || 'agreement'}`} onClick={() => setOpen(row)}>Read</Button>{allowed && ['proposed', 'accepted'].includes(row.agreementStatus) && (
           <Button tone="danger" onClick={() => void run('update_agreement', row.id, { agreementStatus: 'cancelled' }, { title: 'Cancel this agreement?', description: `It ends for both ${row.customerName || 'the customer'} and ${row.providerName || 'the service partner'}.`, confirmLabel: 'Cancel agreement', destructive: true })}>Cancel</Button>
-        ) },
+        )}</span> },
       ]}
     />
+    {open && <Dialog title={open.serviceName || 'Agreement'} onClose={() => setOpen(null)}><AgreementText agreement={{ ...open, partner: open.providerName }} /></Dialog>}
+    </>
   );
 }
 

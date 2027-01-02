@@ -58,7 +58,9 @@ export default function MarketplaceDirectory({
   const [category, setCategory] = useState(categoryName === 'all' ? '' : categoryName);
   const [type, setType] = useState(subcategory);
   const [goldBadgeOnly, setGoldBadgeOnly] = useState(initialGoldBadgeOnly);
+  const [minPrice, setMinPrice] = useState('');
   const [maxPriceFilter, setMaxPriceFilter] = useState('');
+  const priced = Boolean(minPrice || maxPriceFilter);
   const [sort, setSort] = useState('recommended');
   const [filters, setFilters] = useState(false);
   const [active, setActive] = useState<Kind>(kind);
@@ -220,12 +222,10 @@ export default function MarketplaceDirectory({
       const typeOk = !chosenType || chosenType.words.test(text) || chose(item) || data.products.some((row) => row.shopId === item.id && chose(row));
       const cityOk = !city || location.includes(city.trim().toLowerCase());
       const goldOk = !goldBadgeOnly || Boolean(item.verified || item.goldBadge);
-      const maxBudget = Number(maxPriceFilter);
       const itemPrice = Number(item.price ?? item.priceRange);
-      const priceOk =
-        !maxPriceFilter ||
-        !Number.isFinite(maxBudget) ||
-        (Number.isFinite(itemPrice) && itemPrice > 0 && itemPrice <= maxBudget);
+      // Shops have no price of their own, so a price leaves them in only on the shops page.
+      const priceOk = !priced || (active === 'shops' && !(itemPrice > 0))
+        || (itemPrice > 0 && itemPrice >= (Number(minPrice) || 0) && itemPrice <= (Number(maxPriceFilter) || Infinity));
       return (
         (!query || query.toLowerCase().split(/\s+/).every((word) => text.includes(word))) &&
         cityOk &&
@@ -246,8 +246,10 @@ export default function MarketplaceDirectory({
           Number(b.item.price ?? b.item.priceRange ?? Infinity)
       );
     }
+    if (sort === 'price-high') filtered.sort((a, b) => Number(b.item.price ?? b.item.priceRange ?? -1) - Number(a.item.price ?? a.item.priceRange ?? -1));
+    if (sort === 'rating') filtered.sort((a, b) => Number(b.item.rating || 0) - Number(a.item.rating || 0));
     return filtered;
-  }, [data, active, query, city, chosenName, chosenType, goldBadgeOnly, maxPriceFilter, sort]);
+  }, [data, active, query, city, chosenName, chosenType, goldBadgeOnly, minPrice, maxPriceFilter, priced, sort]);
 
   const goldVerifiedCount = useMemo(() => {
     const list = (['shops', 'products', 'services'] as const)
@@ -538,7 +540,7 @@ export default function MarketplaceDirectory({
                 aria-expanded={filters}
                 onClick={() => setFilters((value) => !value)}
               >
-                <SlidersHorizontal size={15} /> Filters{(city || category || goldBadgeOnly) && <span />}
+                <SlidersHorizontal size={15} /> Filters{(city || category || goldBadgeOnly || priced) && <span />}
               </button>
               <select
                 aria-label="Sort listings"
@@ -548,6 +550,8 @@ export default function MarketplaceDirectory({
                 <option value="recommended">Recommended</option>
                 <option value="name">Name, A–Z</option>
                 {active !== 'shops' && <option value="price">Price, low to high</option>}
+                {active !== 'shops' && <option value="price-high">Price, high to low</option>}
+                <option value="rating">Best rated</option>
               </select>
             </div>
           </div>
@@ -580,15 +584,21 @@ export default function MarketplaceDirectory({
                   {chosenGroup && !groups.some((group) => group.key === chosenGroup) && <option value={chosenGroup}>{chosenName}</option>}
                 </select>
               </label>
-              <label>
-                Budget limit
-                <select value={maxPriceFilter} onChange={(event) => setMaxPriceFilter(event.target.value)}>
-                  <option value="">Any price</option>
-                  <option value="500">Under ₹500</option>
-                  <option value="1500">Under ₹1,500</option>
-                  <option value="5000">Under ₹5,000</option>
-                </select>
-              </label>
+              {active !== 'shops' && (
+                <fieldset className="price-range">
+                  <legend>Price range</legend>
+                  <div className="price-range-boxes">
+                    <label><span className="sr-only">Lowest price in rupees</span><input type="number" inputMode="numeric" min={0} value={minPrice} onChange={(event) => setMinPrice(event.target.value)} placeholder="₹ From" /></label>
+                    <label><span className="sr-only">Highest price in rupees</span><input type="number" inputMode="numeric" min={0} value={maxPriceFilter} onChange={(event) => setMaxPriceFilter(event.target.value)} placeholder="₹ To" /></label>
+                  </div>
+                  <div className="price-range-quick">
+                    {([['', '500', 'Under ₹500'], ['500', '2000', '₹500 to ₹2,000'], ['2000', '10000', '₹2,000 to ₹10,000'], ['10000', '', 'Over ₹10,000']] as const).map(([from, to, label]) => {
+                      const on = minPrice === from && maxPriceFilter === to;
+                      return <button key={label} type="button" aria-pressed={on} onClick={() => { setMinPrice(on ? '' : from); setMaxPriceFilter(on ? '' : to); }}>{label}</button>;
+                    })}
+                  </div>
+                </fieldset>
+              )}
               <div className="rounded-2xl border border-[#DAE5E1] bg-[#F5F8F6] p-3.5">
                 <button
                   type="button"
@@ -617,13 +627,14 @@ export default function MarketplaceDirectory({
                   Show only verified businesses.
                 </p>
               </div>
-              {(query || city || category || goldBadgeOnly || maxPriceFilter) && (
+              {(query || city || category || goldBadgeOnly || priced) && (
                 <button
                   className="auth-text-link"
                   onClick={() => {
                     setQuery('');
                     setCity('');
                     chooseCategory('');
+                    setMinPrice('');
                     setMaxPriceFilter('');
                     setGoldBadgeOnly(false);
                   }}

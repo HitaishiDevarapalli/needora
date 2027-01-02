@@ -4,6 +4,7 @@ import { percentOff } from '@/lib/offer';
 import { cleanSlug } from '@/lib/urls';
 import { useState } from 'react';
 import Link from 'next/link';
+import Stars from '@/components/Stars';
 import SaveHeart from '@/components/SaveHeart';
 import {
   ArrowUpRight,
@@ -15,7 +16,6 @@ import {
   Store,
   Wrench,
   Package,
-  Star,
 } from 'lucide-react';
 
 export type ListingKind = 'shops' | 'products' | 'services';
@@ -119,12 +119,6 @@ export default function ListingCard({
             <ShieldCheck size={12} className="text-[#1FB592]" /> Verified
           </span>
         )}
-        {Number(item.rating) > 0 && (
-          <span className="absolute bottom-3 right-12 inline-flex items-center gap-1 rounded-full bg-[#062B2A]/85 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-xs">
-            <Star size={10} className="fill-[#1FB592] text-[#1FB592]" />
-            {Number(item.rating).toFixed(1)}
-          </span>
-        )}
         <span className="listing-image-arrow">
           <ArrowUpRight size={18} />
         </span>
@@ -156,6 +150,7 @@ export default function ListingCard({
         <Link href={href}>
           <h3>{item.name}</h3>
         </Link>
+        <div className="mt-1.5"><Stars rating={Number(item.rating) || 0} count={Number(item.reviewsCount) || 0} /></div>
 
         <p>
           {item.description ||

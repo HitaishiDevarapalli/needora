@@ -37,3 +37,15 @@ export function isShortMapsLink(text: string): boolean {
     return false;
   }
 }
+
+/** Opens the maps app with the way to a place, by its pin when it has one and by its name when it doesn't. */
+export const directionsTo = (latitude: unknown, longitude: unknown, name: string) => {
+  const pin = [Number(latitude), Number(longitude)];
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(isValidCoordinatePair(pin[0], pin[1]) ? pin.join(',') : name)}`;
+};
+
+/** Shows a place on the map. */
+export const placeOnMap = (latitude: unknown, longitude: unknown, name: string) => {
+  const pin = [Number(latitude), Number(longitude)];
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(latitude && longitude && isValidCoordinatePair(pin[0], pin[1]) ? pin.join(',') : name)}`;
+};

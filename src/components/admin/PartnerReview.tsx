@@ -1,5 +1,7 @@
 'use client';
 
+import { placeOnMap } from '@/lib/maps/link';
+
 import GoldBadge from '@/components/GoldBadge';
 import { useState } from 'react';
 import { FileText } from 'lucide-react';
@@ -91,6 +93,7 @@ export function PartnerDialog({ row, role, run, onClose }: { row: any; role: Adm
             ['Email', row.ownerEmail || row.email],
             ['Category', row.category],
             ['Address', joined(row.address, row.city, row.pincode)],
+            ['On the map', <a key="map" className="text-[#0B7268] underline underline-offset-4" target="_blank" rel="noopener noreferrer" href={placeOnMap(row.latitude, row.longitude, joined(nameOf(row), row.address, row.city))}>{row.latitude && row.longitude ? 'Open the exact place they pinned' : 'No pin yet. Search the address'}</a>],
             ['GSTIN', row.gstin],
             ['Skills', row.skills?.join(', ')],
             ['Applied', day(row.createdAt)],

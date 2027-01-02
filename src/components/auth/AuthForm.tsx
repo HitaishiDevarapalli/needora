@@ -3,6 +3,7 @@ import {useEffect,useState} from 'react';
 import Link from 'next/link';
 import {ArrowRight,ArrowUpRight,CheckCircle2,Eye,EyeOff,Loader2,MailCheck,ShieldCheck} from 'lucide-react';
 import AuthShell from './AuthShell';
+import GoogleSignInButton from './GoogleSignInButton';
 import MobileSignIn from './MobileSignIn';
 import {mobileCodesAvailable} from '@/components/register/VerifyMobile';
 import {getSupabaseBrowserClient} from '@/lib/supabase/browser';
@@ -70,6 +71,7 @@ export default function AuthForm({mode='login',adminOnly=false,embedded=false,on
   <p className="auth-description">{waiting?<>{mode==='forgot'?'If there’s an account for this email, we’ve requested a secure password-reset link.':'Open the latest confirmation email to activate your account. Already confirmed? Continue below.'}<strong className="auth-email">{email}</strong></>:admin?'Use your admin email and password. Your Google Authenticator code comes next.':mode==='signup'?partner?partner.join:'One account for shops, services and bookings near you.':mode==='forgot'?'Enter your account email. We’ll send you a secure link to reset your password.':partner?partner.about:'See your orders, bookings and saved shops.'}</p>
   {waiting&&<div className="auth-mail-illustration"><MailCheck size={38}/><span className="auth-mail-dot"><CheckCircle2 size={17}/></span></div>}
   {error&&<div role="alert" className="auth-alert error"><p>{error}</p>{accountExists&&<Link href={'/login?email='+encodeURIComponent(email.trim().toLowerCase())+(typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('next')?'&next='+encodeURIComponent(new URLSearchParams(window.location.search).get('next')!):'')} className="mt-2 inline-flex items-center gap-1 font-bold underline text-[#062B2A]">Go to Sign in <ArrowRight size={14}/></Link>}</div>}{notice&&<div role="status" className="auth-alert success">{notice}</div>}
+  {!waiting&&mode!=='forgot'&&!admin&&<GoogleSignInButton/>}
   {!(waiting&&mode==='forgot')&&<form onSubmit={submit} className="auth-fields">
    {mode==='signup'&&!waiting&&<label htmlFor="auth-name">Your name<input id="auth-name" required minLength={2} maxLength={100} autoComplete="name" value={name} onChange={event=>setName(event.target.value)} placeholder="How should we call you?" aria-invalid={Boolean(name)&&!nameValid} aria-describedby={name&&!nameValid?'auth-name-hint':undefined}/>{name&&!nameValid&&<span id="auth-name-hint" className="auth-field-error">Use letters, spaces, apostrophes, or hyphens only.</span>}</label>}
    {!waiting&&<label htmlFor="auth-email">Email address<input id="auth-email" type="email" required autoComplete="username" value={email} onChange={event=>setEmail(event.target.value)} placeholder="you@example.com"/></label>}

@@ -81,14 +81,14 @@ export default function JobBoard() {
                 return (
                   <li key={job.id} className="border-b border-[#E6EEEB]">
                     <button type="button" onClick={() => setOpen(job)} className="group flex w-full items-start gap-4 py-5 text-left">
-                      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#E3F1EC] text-[#0B7268]"><Icon className="h-6 w-6" aria-hidden="true" /></span>
+                      {job.image ? <img src={job.image} alt="" loading="lazy" className="h-16 w-16 shrink-0 rounded-xl border border-[#DAE5E1] object-cover sm:h-20 sm:w-20" /> : <span className="grid h-16 w-16 shrink-0 place-items-center rounded-xl bg-[#E3F1EC] text-[#0B7268] sm:h-20 sm:w-20"><Icon className="h-7 w-7" aria-hidden="true" /></span>}
                       <span className="min-w-0 flex-1">
                         <span className="block text-lg font-semibold leading-snug group-hover:text-[#0B7268]">{job.title}</span>
                         <span className="mt-0.5 flex flex-wrap items-center gap-2 text-[15px] text-[#2C4643]">{job.business} {job.gold && <GoldBadge />}</span>
                         <span className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[15px] text-[#546C68]">
                           <span className="font-semibold text-[#0C2422]">{jobPay(job)}</span>
                           <span>{JOB_TYPES[job.type]}</span>
-                          {job.city && <span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4" aria-hidden="true" />{job.city}</span>}
+                          {(job.address || job.city) && <span className="inline-flex items-start gap-1.5"><MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />{job.address || job.city}</span>}
                         </span>
                       </span>
                       <span className="hidden shrink-0 pt-1 text-sm text-[#546C68] sm:block">{posted(job.createdAt)}</span>
@@ -139,6 +139,17 @@ function JobDialog({ job, onClose }: { job: Job; onClose: () => void }) {
           <p className="mt-4 text-lg font-bold">{jobPay(job)}</p>
           <p className="text-[#546C68]">{JOB_TYPES[job.type]}, {job.openings === 1 ? '1 opening' : `${job.openings} openings`}. {posted(job.createdAt)}.</p>
           {job.description && <p className="mt-4 whitespace-pre-line leading-relaxed text-[#2C4643]">{job.description}</p>}
+          <div className="mt-5 overflow-hidden rounded-2xl border border-[#DAE5E1]">
+            {job.image && <img src={job.image} alt={job.business} className="h-44 w-full object-cover" />}
+            <div className="p-4">
+              <p className="font-semibold">{job.business}</p>
+              {job.address && <p className="mt-0.5 text-[#546C68]">{job.address}</p>}
+              <div className="mt-3 flex flex-wrap gap-2">
+                {job.directions && <a href={job.directions} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#CFDDD8] px-4 font-semibold hover:border-[#0B7268]"><MapPin className="h-4 w-4 text-[#0B7268]" aria-hidden="true" /> Directions</a>}
+                <Link href={job.href} className="inline-flex min-h-11 items-center rounded-lg border border-[#CFDDD8] px-4 font-semibold hover:border-[#0B7268]">{job.kind === 'shop' ? 'See the shop' : 'See the business'}</Link>
+              </div>
+            </div>
+          </div>
           <p className="mt-5 text-sm text-[#546C68]">Never pay anyone to get a job. If someone asks for money, <Link href="/contact" className="font-semibold text-[#0B7268] underline">tell us</Link>.</p>
           <button type="button" disabled={busy} onClick={() => void start()} className={`${MAIN} mt-5 w-full`}>Apply</button>
         </>

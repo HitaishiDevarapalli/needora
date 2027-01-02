@@ -93,7 +93,7 @@ export async function POST(req: NextRequest) {
   }
   try {
     if(['create_product','update_product'].includes(String(action))){
-      const schema=z.object({id:z.string().uuid().optional(),product_name:z.string().trim().min(2).max(150).optional(),brand:z.string().max(100).optional(),category:z.string().trim().min(2).max(150).optional(),sub_category:z.string().trim().max(40).optional(),description:z.string().max(5000).optional(),base_price:z.number().finite().nonnegative().optional(),mrp:z.number().finite().nonnegative().optional(),stock_qty:z.number().int().nonnegative().nullable().optional(),image_paths:z.array(z.string().max(2000)).max(10).optional(),is_available:z.boolean().optional()});
+      const schema=z.object({id:z.string().uuid().optional(),product_name:z.string().trim().min(2).max(150).optional(),brand:z.string().max(100).optional(),category:z.string().trim().min(2).max(150).optional(),sub_category:z.string().trim().max(40).optional(),description:z.string().max(5000).optional(),base_price:z.number().finite().nonnegative().optional(),mrp:z.number().finite().nonnegative().optional(),stock_qty:z.number().nonnegative().max(10000000).nullable().optional(),image_paths:z.array(z.string().max(2000)).max(10).optional(),is_available:z.boolean().optional()});
       if(!schema.safeParse(payload).success)return NextResponse.json({error:'Check the listing name, category, prices, stock and images.'},{status:400});
     }
     switch (action) {

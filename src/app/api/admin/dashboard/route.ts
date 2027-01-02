@@ -1,3 +1,4 @@
+import { asAgreement } from '@/lib/agreements';
 import { loadGold } from '@/lib/supabase/goldBadge';
 import { NextResponse } from 'next/server';
 import { getServerAdminSession } from '@/lib/admin/session';
@@ -104,8 +105,8 @@ export async function GET(request: Request) {
     latitude: row.latitude, longitude: row.longitude, createdAt: row.created_at, updatedAt: row.updated_at,
   }));
   const kycQueue = [
-    ...rows.retailer_profiles.filter(row=>row.kyc_document_path).map(row=>({id:row.id,businessId:row.id,businessName:row.business_name,ownerName:row.legal_name||customers.find(customer=>customer.id===row.customer_id)?.name||'',gstin:row.gstin,fileUrl:privateDocument(row.kyc_document_path),documentType:row.trade_license_number||'Retailer KYC',ownerPhone:row.contact_phone,ownerEmail:row.contact_email,address:row.address_line,city:row.city,pincode:row.pincode,category:row.primary_category,partnerType:'Retailer',reviewStatus:row.kyc_status==='approved'?'verified':row.kyc_status,reviewNotes:row.kyc_rejection_reason,createdAt:row.created_at})),
-    ...rows.service_provider_profiles.filter(row=>row.kyc_document_path).map(row=>({id:row.id,businessId:row.id,businessName:row.provider_name,ownerName:customers.find(customer=>customer.id===row.customer_id)?.name||'',gstin:'',fileUrl:privateDocument(row.kyc_document_path),documentType:'Service provider KYC',ownerPhone:row.contact_phone,ownerEmail:row.contact_email,address:row.workshop_address,city:row.city,pincode:row.pincode,category:row.primary_category,partnerType:'Service partner',reviewStatus:row.approval_status==='active'?'verified':row.approval_status==='under_review'?'pending':row.approval_status,reviewNotes:row.review_notes,createdAt:row.created_at})),
+    ...rows.retailer_profiles.filter(row=>row.kyc_document_path).map(row=>({id:row.id,businessId:row.id,businessName:row.business_name,ownerName:row.legal_name||customers.find(customer=>customer.id===row.customer_id)?.name||'',gstin:row.gstin,fileUrl:privateDocument(row.kyc_document_path),documentType:row.trade_license_number||'Retailer KYC',ownerPhone:row.contact_phone,ownerEmail:row.contact_email,address:row.address_line,city:row.city,pincode:row.pincode,latitude:row.latitude,longitude:row.longitude,category:row.primary_category,partnerType:'Retailer',reviewStatus:row.kyc_status==='approved'?'verified':row.kyc_status,reviewNotes:row.kyc_rejection_reason,createdAt:row.created_at})),
+    ...rows.service_provider_profiles.filter(row=>row.kyc_document_path).map(row=>({id:row.id,businessId:row.id,businessName:row.provider_name,ownerName:customers.find(customer=>customer.id===row.customer_id)?.name||'',gstin:'',fileUrl:privateDocument(row.kyc_document_path),documentType:'Service provider KYC',ownerPhone:row.contact_phone,ownerEmail:row.contact_email,address:row.workshop_address,city:row.city,pincode:row.pincode,latitude:row.latitude,longitude:row.longitude,category:row.primary_category,partnerType:'Service partner',reviewStatus:row.approval_status==='active'?'verified':row.approval_status==='under_review'?'pending':row.approval_status,reviewNotes:row.review_notes,createdAt:row.created_at})),
   ].sort((a,b)=>Number(b.reviewStatus==='pending')-Number(a.reviewStatus==='pending')||String(b.createdAt).localeCompare(String(a.createdAt)));
   const reels = rows.product_reels.map(row => ({
     ...mapReel(row), playbackUrl: publicAssetUrl('reels-videos', row.video_storage_path), thumbnailUrl: publicAssetUrl('product-images', row.thumbnail_storage_path),
@@ -214,8 +215,8 @@ export async function GET(request: Request) {
       };
     }),
     agreements: rows.service_matching_agreements.map(row => ({
-      id: row.id, agreementStatus: row.agreement_status, customerName: nameOf(row.customer_id), providerName: providerOf(row.provider_id),
-      serviceName: serviceOf(appointmentOf(row.appointment_id)?.service_id), termsAccepted: row.terms_accepted, createdAt: row.created_at,
+      ...asAgreement(row), agreementStatus: row.agreement_status, customerName: row.customer_name || nameOf(row.customer_id), providerName: providerOf(row.provider_id),
+      serviceName: row.title || serviceOf(appointmentOf(row.appointment_id)?.service_id), termsAccepted: row.terms_accepted, createdAt: row.created_at,
       inspectionFee: Number(row.agreed_inspection_fee_inr || 0), estimatedTotal: row.estimated_total_inr == null ? null : Number(row.estimated_total_inr),
     })),
     notifications: rows.notifications.map(row => ({

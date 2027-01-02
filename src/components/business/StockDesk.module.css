@@ -1,0 +1,11 @@
+.talk { display: flex; align-items: center; gap: 24px; padding: 28px 24px; background: #F5F8F6; }
+.mic { position: relative; flex: none; display: grid; place-items: center; width: 96px; height: 96px; border: 0; border-radius: 50%; background: #0B7268; color: #fff; cursor: pointer; transition: background .2s; }
+.mic:hover { background: #095A54; }
+.mic:disabled { opacity: .6; cursor: progress; }
+.mic svg { width: 38px; height: 38px; }
+.on { background: #062B2A; }
+.on svg { width: 28px; height: 28px; fill: currentColor; }
+.on::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 3px solid #0B7268; animation: hear 1.4s ease-out infinite; }
+@keyframes hear { to { transform: scale(1.35); opacity: 0; } }
+@media (max-width: 640px) { .talk { flex-direction: column; text-align: center; padding: 26px 16px; gap: 16px; } .talk ul { justify-content: center; } .mic { width: 112px; height: 112px; } }
+@media (prefers-reduced-motion: reduce) { .on::after { animation: none; } }

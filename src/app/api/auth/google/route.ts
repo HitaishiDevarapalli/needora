@@ -26,6 +26,19 @@ function pkceClient(url: string, key: string) {
   return {client, storage};
 }
 
+async function googleIsOn(url: string, key: string) {
+  const settings = await fetch(url+'/auth/v1/settings',{headers:{apikey:key},cache:'no-store',signal:AbortSignal.timeout(7000)});
+  return settings.ok && Boolean((await settings.json()).external?.google);
+}
+
+/** Whether to show the Google button. */
+export async function GET() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const enabled = Boolean(url && key && await googleIsOn(url, key).catch(() => false));
+  return NextResponse.json({ enabled }, { headers: { 'Cache-Control': 'public, max-age=60' } });
+}
+
 export async function POST(request: Request) {
   const origin = new URL(request.url).origin;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -38,8 +51,7 @@ export async function POST(request: Request) {
   const jar = await cookies();
   try {
     if (body.data.action === 'start') {
-      const settings = await fetch(url+'/auth/v1/settings',{headers:{apikey:key},cache:'no-store',signal:AbortSignal.timeout(7000)});
-      if (!settings.ok || !(await settings.json()).external?.google)
+      if (!await googleIsOn(url, key))
         return fail('Google sign-in is not enabled yet. Please try again later.',503);
       const auth = pkceClient(url, key);
       const { data, error } = await auth.client.auth.signInWithOAuth({

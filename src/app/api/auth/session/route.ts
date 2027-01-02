@@ -107,15 +107,7 @@ export async function POST(request: Request) {
             { status: 400 }
           );
         }
-        return NextResponse.json(
-          {
-            authenticated: false,
-            signupComplete: true,
-            email,
-            message: 'Account created! Please sign in to continue.',
-          },
-          { status: 201 }
-        );
+        // The account is ready, so they are signed in below without typing the password again.
       }
 
       const result = await auth.auth.signInWithPassword(

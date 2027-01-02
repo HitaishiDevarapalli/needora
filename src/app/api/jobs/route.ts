@@ -9,6 +9,8 @@ import { cleanSlug } from '@/lib/urls';
 import { deliverPushes } from '@/lib/push';
 import { currentPortal } from '@/lib/supabase/session';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
+import { publicAssetUrl } from '@/lib/supabase/catalog';
+import { directionsTo } from '@/lib/maps/link';
 import { loadGold } from '@/lib/supabase/goldBadge';
 import type { Job } from '@/lib/jobs';
 
@@ -24,8 +26,8 @@ const NOT_READY = 'Jobs aren’t switched on yet. The Needora admin needs to run
 async function withBusiness(database: SupabaseClient, rows: Row[], onlyLive: boolean): Promise<(Job & { row: Row })[]> {
   const ids = (key: string) => [...new Set(rows.map((row) => row[key]).filter(Boolean))];
   const [shops, providers, gold] = await Promise.all([
-    database.from('retailer_profiles').select('id,slug,business_name,city,is_active,kyc_status').in('id', ids('retailer_id')),
-    database.from('service_provider_profiles').select('id,slug,provider_name,city,is_active,approval_status').in('id', ids('provider_id')),
+    database.from('retailer_profiles').select('id,slug,business_name,city,is_active,kyc_status,address_line,pincode,latitude,longitude,logo_url,cover_image_url,photo_urls').in('id', ids('retailer_id')),
+    database.from('service_provider_profiles').select('id,slug,provider_name,city,is_active,approval_status,workshop_address,locality,latitude,longitude,logo_url,cover_image_url,photo_urls').in('id', ids('provider_id')),
     loadGold(database),
   ]);
   if (shops.error || providers.error) throw shops.error || providers.error;
@@ -39,6 +41,9 @@ async function withBusiness(database: SupabaseClient, rows: Row[], onlyLive: boo
       row, id: row.id, title: row.title, description: row.description, type: row.job_type, payMin: row.pay_min, payMax: row.pay_max, payPer: row.pay_per,
       openings: row.openings, status: row.status, createdAt: row.created_at, kind: shop ? 'shop' as const : 'service' as const,
       business: shop?.business_name || provider?.provider_name || '', city: owner.city || '', href: `/shops/${cleanSlug(owner.slug || owner.id)}`, gold: gold.has(owner.id),
+      address: [shop ? shop.address_line : provider?.workshop_address || provider?.locality, owner.city, shop?.pincode].filter(Boolean).join(', '),
+      image: publicAssetUrl('product-images', owner.cover_image_url || owner.photo_urls?.[0] || owner.logo_url) || null,
+      directions: directionsTo(owner.latitude, owner.longitude, `${shop?.business_name || provider?.provider_name}, ${owner.city || ''}`),
     }];
   });
 }

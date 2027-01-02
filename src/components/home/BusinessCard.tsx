@@ -1,7 +1,8 @@
 'use client';
 
+import Stars from '@/components/Stars';
 import Link from 'next/link';
-import { BadgeCheck, MapPin, MessageCircle, Send, Star, Tag } from 'lucide-react';
+import { BadgeCheck, MapPin, MessageCircle, Send, Tag } from 'lucide-react';
 import { matchCategory } from './categories';
 import { whatsappHref } from './hooks';
 import styles from './Home.module.css';
@@ -52,13 +53,7 @@ export default function BusinessCard({ item, onEnquire, disclose = false }: { it
           </span>
         </p>
         <p className={styles.businessFacts}>
-          {item.rating ? (
-            <span className={styles.rating}>
-              <Star size={14} aria-hidden="true" /> {item.rating.toFixed(1)} <small>({item.reviews} {item.reviews === 1 ? 'review' : 'reviews'})</small>
-            </span>
-          ) : (
-            <span>No reviews yet</span>
-          )}
+          <Stars rating={item.rating || 0} count={item.reviews} />
           {item.openState && <span data-open={item.openState.open}>{item.openState.label}</span>}
         </p>
         {item.offer && (
