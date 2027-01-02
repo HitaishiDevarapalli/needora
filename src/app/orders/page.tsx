@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { rememberOrders } from '@/components/orders/recentOrders';
 import { payment } from '@/components/orders/payment';
 import AccountShell, { Nothing, StatusTag, Trouble, accountButtonLight } from '@/components/app/AccountShell';
 
@@ -20,6 +21,7 @@ export default function OrdersHistoryPage() {
     fetch('/api/orders', { cache: 'no-store', signal: controller.signal }).then(async response => {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Unable to load orders.');
+      rememberOrders(data.orders);
       setOrders(data.orders);
     }).catch(error => {
       if (!controller.signal.aborted) setError(error.message);
@@ -44,7 +46,7 @@ export default function OrdersHistoryPage() {
             </div>
             <div className="flex items-center gap-4">
               <p className="text-lg font-bold tabular-nums">₹{order.totalInr.toLocaleString('en-IN')}</p>
-              <Link href={'/orders/' + order.orderNumber} className={accountButtonLight}>View order</Link>
+              <Link prefetch href={'/orders/' + order.orderNumber} className={accountButtonLight}>View order</Link>
             </div>
           </li>
         ))}
