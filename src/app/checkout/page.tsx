@@ -32,6 +32,8 @@ export default function CheckoutPage() {
   const [payment, setPayment] = useState('in_store_pickup');
   const[pendingOrders,setPendingOrders]=useState<any[]>([]);const[paymentReady,setPaymentReady]=useState<{configured:boolean;mode:string}|null>(null);
   useEffect(()=>{fetch('/api/payments/create').then(response=>response.json()).then(setPaymentReady).catch(()=>setPaymentReady(null));},[]);
+  // The order button sits low on a long page. The short payment page after it starts from the top, not at the footer.
+  useEffect(() => { if (pendingOrders.length) window.scrollTo({ top: 0, behavior: 'instant' }); }, [pendingOrders]);
   const checkoutKey = useRef<string | null>(null);
 
   useEffect(() => {
@@ -125,7 +127,7 @@ export default function CheckoutPage() {
     }
   };
 
-  if(pendingOrders.length)return <div className="premium-site min-h-screen text-[#062B2A] flex flex-col"><Header/><main className="premium-container flex-1 py-16"><h1 className="text-3xl font-semibold text-[#062B2A]">Complete your payment</h1><p className="my-6 text-sm text-[#546C68]">Your order is reserved. Payment is confirmed only after secure server verification.{paymentReady?.mode==='test'?' This is a Razorpay test payment.':''}</p><PayOrdersButton orderIds={pendingOrders.map(row=>row.id)} requestKey={checkoutKey.current||undefined} name={name} phone={phone} onPaid={()=>router.push('/orders')}/><Link href="/orders" className="mt-8 inline-block text-sm text-[#0B7268] underline">View pending orders</Link></main><Footer/></div>;
+  if(pendingOrders.length)return <div className="premium-site min-h-screen text-[#062B2A] flex flex-col"><Header/><main className="premium-container min-h-[85vh] flex-1 py-16"><h1 className="text-3xl font-semibold text-[#062B2A]">Complete your payment</h1><p className="my-6 text-sm text-[#546C68]">Your order is saved. The payment window opens by itself. If it doesn’t, press the button.{paymentReady?.mode==='test'?' This is a Razorpay test payment.':''}</p><PayOrdersButton openNow orderIds={pendingOrders.map(row=>row.id)} requestKey={checkoutKey.current||undefined} name={name} phone={phone} onPaid={()=>router.push('/orders')}/><Link href="/orders" className="mt-8 inline-block text-sm text-[#0B7268] underline">View pending orders</Link></main><Footer/></div>;
   return (
     <div className="premium-site min-h-screen text-[#062B2A] flex flex-col">
       <Header />
@@ -187,7 +189,7 @@ export default function CheckoutPage() {
               <p className="flex justify-between font-bold text-base"><span>Subtotal</span><span className="text-[#0B7268]">₹{subtotal.toLocaleString('en-IN')}</span></p>
               <p className="text-xs text-[#546C68]">Availability, prices and any coupon discount are verified when you reserve.</p>
               <button disabled={placing} className="nd-3d-btn w-full rounded-xl p-3.5 font-bold disabled:opacity-50 cursor-pointer">
-                {placing ? 'Saving reservation…' : 'Place reservation (₹0 Platform Fee)'}
+                {placing ? 'Placing your order…' : payment === 'card' ? 'Pay securely' : 'Place order'}
               </button>
             </section>
           </form>

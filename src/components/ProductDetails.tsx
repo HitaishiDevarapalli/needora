@@ -1,7 +1,7 @@
 "use client";
 import { percentOff } from '@/lib/offer';
 import { cleanSlug } from '@/lib/urls';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -14,6 +14,9 @@ export default function ProductDetails({initialProduct}:{initialProduct:Record<s
   const [error, setError] = useState('');
   const [adding,setAdding]=useState(false);
   const [notice, setNotice] = useState('');
+  // On a phone this line can be under the bottom tabs, so the page moves just enough to show it.
+  const news = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (notice || error) news.current?.scrollIntoView({ block: 'nearest' }); }, [notice, error]);
   const [saved, toggleSaved] = useSaved('product', initialProduct.id);
   const add = async () => {
     if(adding)return;setAdding(true);setError('');
@@ -36,8 +39,6 @@ export default function ProductDetails({initialProduct}:{initialProduct:Record<s
           <Link href="/products">Products</Link><span aria-hidden="true">/</span>
           <span aria-current="page">{product.name}</span>
         </nav>
-        {error && <p role="alert" className={styles.error}>{error}</p>}
-        {notice && <p role="status" className={styles.notice}>{notice} <Link href="/cart">Open your cart</Link></p>}
         <div className={styles.top} style={{ alignItems: 'start' }}>
           <div>
             {current
@@ -70,6 +71,10 @@ export default function ProductDetails({initialProduct}:{initialProduct:Record<s
               <button type="button" aria-pressed={saved} onClick={() => void toggleSaved()} className={styles.btn}>
                 <Heart aria-hidden="true" fill={saved ? 'currentColor' : 'none'} /> {saved ? 'Saved' : 'Save'}
               </button>
+            </div>
+            <div ref={news} aria-live="polite" className="scroll-mb-40">
+              {error && <p role="alert" className="mt-4 text-[15px] font-semibold text-[#B42318]">{error}</p>}
+              {notice && !error && <p className="mt-4 text-[15px] text-[#095A54]">{notice} <Link href="/cart" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Open your cart</Link></p>}
             </div>
             <ul className={styles.facts}>
               {shop && <li><Store aria-hidden="true" /><Link href={'/shops/' + cleanSlug(shop)} className="font-semibold text-[#0B7268] hover:underline">{product.shopName || 'See the shop'}</Link></li>}
