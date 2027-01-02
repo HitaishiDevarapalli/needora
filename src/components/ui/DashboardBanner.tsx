@@ -6,7 +6,7 @@ interface DashboardBannerProps {
   title: string;
   subtitle: string;
   badgeText?: string;
-  gold?: boolean;
+  gold?: string | false;
   rightSlot?: ReactNode;
 }
 
@@ -18,7 +18,7 @@ export default function DashboardBanner({ eyebrow, title, subtitle, badgeText, g
         <div>
           <div className="flex flex-wrap items-center gap-2.5 text-sm text-[#546C68]">
             <span>{eyebrow}</span>
-            {gold && <GoldBadge />}
+            {gold && <GoldBadge level={gold} />}
             {badgeText && <span className="rounded-md bg-[#E3F1EC] px-2 py-0.5 text-xs font-semibold capitalize text-[#095A54]">{badgeText}</span>}
           </div>
           <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-[28px]">{title}</h1>

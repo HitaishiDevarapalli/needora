@@ -198,7 +198,7 @@ export default function BusinessDashboard() {
         key={half}
         kind={shop ? 'retailer' : 'provider'}
         shop={shop ? shopData?.shop : undefined}
-        gold={Boolean(shop ? shopData?.shop?.goldBadge : serviceData?.profile?.goldBadge)}
+        gold={shop ? shopData?.shop?.goldBadge : serviceData?.profile?.goldBadge}
         products={shop ? shopData?.products || [] : undefined}
         services={!shop || together ? serviceData?.services || [] : undefined}
         reels={(shop ? shopData?.reels : serviceData?.reels) || []}
@@ -226,7 +226,7 @@ export default function BusinessDashboard() {
     <PartnerShell kind="Business" name={name} sections={sections} current={current} onChoose={setTab} signingOut={signingOut} onSignOut={() => void signOut()} toast={toast} switcher={switcher}>
       <DashboardBanner
         eyebrow={sells && serves ? 'Products and services' : sells ? 'Products' : serves ? 'Services' : 'Your business'}
-        gold={Boolean((sells && shopData?.shop?.goldBadge) || (serves && serviceData?.profile?.goldBadge))}
+        gold={(sells && shopData?.shop?.goldBadge) || (serves && serviceData?.profile?.goldBadge)}
         title={name}
         subtitle={sells && serves ? 'Your orders, bookings and customer enquiries in one place.' : sells ? 'Your orders, products and customer enquiries in one place.' : 'Your bookings, services and customer enquiries in one place.'}
       />

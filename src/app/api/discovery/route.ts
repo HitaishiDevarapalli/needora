@@ -1,4 +1,4 @@
-import { loadGold, loadServiceTypes } from '@/lib/supabase/goldBadge';
+import { loadGold, loadServiceTypes, type BadgeLevel } from '@/lib/supabase/goldBadge';
 import { NextRequest, NextResponse } from 'next/server';
 import { GET as synchronizedDiscovery } from '@/app/api/sync/discovery/route';
 import { publicAssetUrl } from '@/lib/supabase/catalog';
@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
       ? database.from('events').select('*').eq('is_published', true).order('starts_at', { ascending: false }).limit(40)
       : { data: LOCAL_EVENTS, error: null },
     database ? loadListingSignals(database) : null,
-    database ? loadGold(database) : new Set<string>(),
+    database ? loadGold(database) : new Map<string, BadgeLevel>(),
     database ? loadServiceTypes(database) : new Map<string, string>(),
   ]);
   // Preview listings are invented, so they are never marked as verified.
@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
     const isVerified = !sample && row.verified !== false && row.verification_status !== 'pending' && row.verification_status !== 'rejected';
     return {
       id: row.id, slug: row.slug, name: row.business_name, businessType: 'retailer',
-      category: row.primary_category, verified: isVerified, goldBadge: gold.has(row.id), city: row.city,
+      category: row.primary_category, verified: isVerified, goldBadge: gold.get(row.id) || false, city: row.city,
       address: row.address_line, latitude: row.latitude, longitude: row.longitude,
       phone: row.contact_phone || '', pincode: row.pincode, description: row.description || '',
       coverImage: row.cover_image_url || row.logo_url, sample,
@@ -66,7 +66,7 @@ export async function GET(request: NextRequest) {
         businessId: row.provider_id, providerSlug: provider?.slug, providerName: provider?.provider_name,
         businessName: provider?.provider_name, city: provider?.city, address: provider?.workshop_address,
         phone: provider?.contact_phone || '', sample, rating: review?.rating ?? null, reviewsCount: review?.count ?? 0,
-        verified: isVerified, goldBadge: gold.has(row.provider_id),
+        verified: isVerified, goldBadge: gold.get(row.provider_id) || false,
         latitude: provider?.latitude, longitude: provider?.longitude, serviceAreas: provider?.service_localities || [],
       };
     }),

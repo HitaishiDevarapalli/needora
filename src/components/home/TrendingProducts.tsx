@@ -39,7 +39,7 @@ export default function TrendingProducts({ products, onEnquire }: { products: Re
               </Link>
               {!p.sample && <SaveHeart kind="product" id={p.id} name={p.name} />}
               <h3><Link href={href}>{p.name}</Link></h3>
-              <p className={styles.productShop}>{p.shopName} {p.goldBadge && <GoldBadge className="ml-1" />}</p>
+              <p className={styles.productShop}>{p.shopName} {p.goldBadge && <GoldBadge level={p.goldBadge} className="ml-1" />}</p>
               <p className={styles.price}>
                 {price > 0 ? rupees.format(price) : 'Ask for price'}
                 {off > 0 && <s>{rupees.format(mrp)}</s>}

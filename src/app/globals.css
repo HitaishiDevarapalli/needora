@@ -48,8 +48,8 @@
   --premium-line: var(--nd-border);
 
   /* Typography */
-  --font-sans: var(--font-anek), var(--font-anek-telugu), var(--font-anek-devanagari), system-ui, -apple-system, sans-serif;
-  --font-display: var(--font-anek), var(--font-anek-telugu), var(--font-anek-devanagari), system-ui, sans-serif;
+  --font-sans: var(--font-anek), var(--font-anek-rupee), var(--font-anek-telugu), var(--font-anek-devanagari), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-anek), var(--font-anek-rupee), var(--font-anek-telugu), var(--font-anek-devanagari), system-ui, sans-serif;
   --font-serif: var(--font-display);
 
   /* Fluid Type Scale */

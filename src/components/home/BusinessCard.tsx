@@ -1,5 +1,6 @@
 'use client';
 
+import GoldBadge from '@/components/GoldBadge';
 import Stars from '@/components/Stars';
 import Link from 'next/link';
 import { BadgeCheck, MapPin, MessageCircle, Send, Star, Tag } from 'lucide-react';
@@ -22,6 +23,7 @@ export interface Business {
   sponsored: boolean;
   /** Pays for the gold badge. */
   gold: boolean;
+  badge?: unknown;
   rating: number | null;
   reviews: number;
   openState: { open: boolean; label: string } | null;
@@ -49,6 +51,7 @@ export default function BusinessCard({ item, onEnquire, disclose = false }: { it
         <h3>
           <Link href={item.href}>{item.name}</Link>
           {item.verified && <BadgeCheck size={18} aria-label="Verified business" />}
+          {(item.badge === 'silver' || item.badge === 'diamond') && <GoldBadge level={item.badge} className="ml-1" />}
         </h3>
         <p className={styles.businessMeta}>
           {item.category}

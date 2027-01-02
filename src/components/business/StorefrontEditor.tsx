@@ -39,7 +39,7 @@ export default function StorefrontEditor({ kind, shop, products, services, reels
   products?: any[];
   services?: any[];
   reels: any[];
-  gold?: boolean;
+  gold?: string | false;
   onOpen: (tab: BusinessTab) => void;
   onSaved: (message: string) => void;
 }) {
@@ -209,7 +209,7 @@ export default function StorefrontEditor({ kind, shop, products, services, reels
             {pictureButton('image', form.image ? 'Change logo' : 'Add logo', '-bottom-2 -right-2 h-11 w-11 sm:bottom-0 sm:right-0 rounded-full', true)}
           </div>
           <div className={styles.who}>
-            <h2>{form.name || 'Your business name'} <BadgeCheck className={styles.tick} role="img" aria-label="Verified" /> {gold && <GoldBadge />}</h2>
+            <h2>{form.name || 'Your business name'} <BadgeCheck className={styles.tick} role="img" aria-label="Verified" /> {gold && <GoldBadge level={gold} />}</h2>
             {form.category && <p className={styles.kind}>{form.category}</p>}
           </div>
           <ul className={styles.counts}>

@@ -40,7 +40,7 @@ async function withBusiness(database: SupabaseClient, rows: Row[], onlyLive: boo
     return [{
       row, id: row.id, title: row.title, description: row.description, type: row.job_type, payMin: row.pay_min, payMax: row.pay_max, payPer: row.pay_per,
       openings: row.openings, status: row.status, createdAt: row.created_at, kind: shop ? 'shop' as const : 'service' as const,
-      business: shop?.business_name || provider?.provider_name || '', city: owner.city || '', href: `/shops/${cleanSlug(owner.slug || owner.id)}`, gold: gold.has(owner.id),
+      business: shop?.business_name || provider?.provider_name || '', city: owner.city || '', href: `/shops/${cleanSlug(owner.slug || owner.id)}`, gold: gold.get(owner.id) || false,
       address: [shop ? shop.address_line : provider?.workshop_address || provider?.locality, owner.city, shop?.pincode].filter(Boolean).join(', '),
       image: publicAssetUrl('product-images', owner.cover_image_url || owner.photo_urls?.[0] || shop?.logo_url) || null,
       directions: directionsTo(owner.latitude, owner.longitude, `${shop?.business_name || provider?.provider_name}, ${owner.city || ''}`),

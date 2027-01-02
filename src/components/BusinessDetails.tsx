@@ -268,7 +268,7 @@ export default function BusinessDetails({ businessId }: { businessId: string }) 
               </button>
             ) : <span className={styles.face} aria-hidden="true">{business.name.slice(0, 1).toUpperCase()}</span>}
             <div className={styles.who}>
-              <h1>{business.name} {business.verified && <BadgeCheck className={styles.tick} role="img" aria-label="Verified" />} {business.goldBadge && <GoldBadge />}</h1>
+              <h1>{business.name} {business.verified && <BadgeCheck className={styles.tick} role="img" aria-label="Verified" />} {business.goldBadge && <GoldBadge level={business.goldBadge} />}</h1>
               {business.category && <p className={styles.kind}>{business.category}</p>}
             </div>
             <ul className={styles.counts}>

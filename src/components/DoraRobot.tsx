@@ -14,12 +14,13 @@ function Dora3D({ play }: { play: 'idle' | 'wave' | 'walk' | 'sitwave' | 'sitthi
   return <span className="dora-robot"><span className="dora-film" data-play={play} /></span>;
 }
 
-/** Fetches the strips early, so changing from one movement to the next never blinks. */
+/** Fetches the strips once the page has settled, so changing from one movement to the next never blinks and the page itself comes first. */
 function usePreload(...names: string[]) {
   const list = names.join();
   useEffect(() => {
-    const images = list.split(',').map((name) => Object.assign(new Image(), { src: `/images/dora/${name}.webp` }));
-    return () => images.forEach((image) => { image.src = ''; });
+    let images: HTMLImageElement[] = [];
+    const timer = setTimeout(() => { images = list.split(',').map((name) => Object.assign(new Image(), { src: `/images/dora/${name}.webp` })); }, 4000);
+    return () => { clearTimeout(timer); images.forEach((image) => { image.src = ''; }); };
   }, [list]);
 }
 

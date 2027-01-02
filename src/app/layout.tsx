@@ -40,7 +40,18 @@ const anekDevanagari = localFont({
   display: 'swap',
   preload: false,
   adjustFontFallback: false,
-  declarations: [{ prop: 'unicode-range', value: 'U+0900-097F, U+1CD0-1CF9, U+20B9, U+A8E0-A8FF' }],
+  declarations: [{ prop: 'unicode-range', value: 'U+0900-097F, U+1CD0-1CF9, U+A8E0-A8FF' }],
+});
+
+/* Only the ₹ sign. Without this, every price made the phone fetch the whole Devanagari file. */
+const anekRupee = localFont({
+  src: './fonts/anek-rupee.woff2',
+  weight: '100 800',
+  variable: '--font-anek-rupee',
+  display: 'swap',
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [{ prop: 'unicode-range', value: 'U+20B9' }],
 });
 
 export const viewport: Viewport = {
@@ -82,7 +93,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`scroll-smooth ${anek.variable} ${anekTelugu.variable} ${anekDevanagari.variable}`}
+      className={`scroll-smooth ${anek.variable} ${anekTelugu.variable} ${anekDevanagari.variable} ${anekRupee.variable}`}
       data-scroll-behavior="smooth"
     >
       <body className="min-h-screen bg-white font-sans text-[#0C2422] antialiased selection:bg-[#0B7268] selection:text-white">

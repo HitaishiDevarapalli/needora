@@ -7,7 +7,7 @@ export interface Job {
   id: string; title: string; description: string; type: keyof typeof JOB_TYPES;
   payMin: number | null; payMax: number | null; payPer: keyof typeof PAY_PER; openings: number;
   status: 'open' | 'closed' | 'removed'; createdAt: string;
-  kind: 'shop' | 'service'; business: string; city: string; href: string; gold?: boolean; address?: string; image?: string | null; directions?: string;
+  kind: 'shop' | 'service'; business: string; city: string; href: string; gold?: string | false; address?: string; image?: string | null; directions?: string;
   applicants?: number; applications?: JobApplication[]; applied?: keyof typeof APPLICATION;
 }
 

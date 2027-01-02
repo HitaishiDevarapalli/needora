@@ -111,7 +111,7 @@ export async function GET(request: NextRequest) {
     dbConnected: data.dbConnected,
     profile: profile ? {
       id: profile.id, name: profile.provider_name, description: profile.description,
-      status: profile.approval_status, verified: profile.approval_status === 'active', goldBadge: (await loadGold(database, profile.id)).has(profile.id),
+      status: profile.approval_status, verified: profile.approval_status === 'active', goldBadge: (await loadGold(database, profile.id)).get(profile.id) || false,
       branch: { address: profile.workshop_address, locality: profile.locality, city: profile.city, latitude: profile.latitude, longitude: profile.longitude },
     } : null,
     services: (data.services || []).map((row: Record<string, any>) => ({

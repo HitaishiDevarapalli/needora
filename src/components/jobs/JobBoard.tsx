@@ -84,7 +84,7 @@ export default function JobBoard() {
                       {job.image ? <img src={job.image} alt="" loading="lazy" className="h-16 w-16 shrink-0 rounded-xl border border-[#DAE5E1] object-cover sm:h-20 sm:w-20" /> : <span className="grid h-16 w-16 shrink-0 place-items-center rounded-xl bg-[#E3F1EC] text-[#0B7268] sm:h-20 sm:w-20"><Icon className="h-7 w-7" aria-hidden="true" /></span>}
                       <span className="min-w-0 flex-1">
                         <span className="block text-lg font-semibold leading-snug group-hover:text-[#0B7268]">{job.title}</span>
-                        <span className="mt-0.5 flex flex-wrap items-center gap-2 text-[15px] text-[#2C4643]">{job.business} {job.gold && <GoldBadge />}</span>
+                        <span className="mt-0.5 flex flex-wrap items-center gap-2 text-[15px] text-[#2C4643]">{job.business} {job.gold && <GoldBadge level={job.gold} />}</span>
                         <span className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[15px] text-[#546C68]">
                           <span className="font-semibold text-[#0C2422]">{jobPay(job)}</span>
                           <span>{JOB_TYPES[job.type]}</span>

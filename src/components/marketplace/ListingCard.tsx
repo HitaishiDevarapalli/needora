@@ -114,7 +114,7 @@ export default function ListingCard({
           {item.category || (kind === 'services' ? 'Local service' : 'Local discovery')}
         </span>
         {kind === 'products' && item.availabilityStatus && item.availabilityStatus !== 'available' && <span className="sold-out">Out of stock</span>}
-        {item.goldBadge ? <GoldBadge className="absolute bottom-3 left-3 shadow-md" /> : item.verified && (
+        {item.goldBadge ? <GoldBadge level={item.goldBadge} className="absolute bottom-3 left-3 shadow-md" /> : item.verified && (
           <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full border border-[#1FB592]/35 bg-[#062B2A]/90 px-2.5 py-1 text-[10px] font-bold tracking-wide text-[#F5F8F6] shadow-md backdrop-blur-xs">
             <ShieldCheck size={12} className="text-[#1FB592]" /> Verified
           </span>

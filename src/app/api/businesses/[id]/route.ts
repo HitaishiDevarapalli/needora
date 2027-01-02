@@ -54,7 +54,7 @@ async function serviceBusiness(request: Request, database: Database, column: 'id
   if (services.error) return NextResponse.json({ error: 'Unable to load business records.' }, { status: 503 });
   return NextResponse.json({ business: {
     id: provider.id, slug: provider.slug, kind: 'service', name: provider.provider_name, followersCount: 0, description: provider.description,
-    verified: true, goldBadge: (await loadGold(database, provider.id)).has(provider.id), logo: publicAssetUrl('user-avatars', provider.profile_image_url), coverImage: full.data?.cover_image_url || null, category: provider.primary_category ? { name: provider.primary_category } : null,
+    verified: true, goldBadge: (await loadGold(database, provider.id)).get(provider.id) || false, logo: publicAssetUrl('user-avatars', provider.profile_image_url), coverImage: full.data?.cover_image_url || null, category: provider.primary_category ? { name: provider.primary_category } : null,
     workingHours: provider.working_hours, areas: provider.service_localities || [], businessHours: null, temporarilyClosed: false,
     branches: [{ id: provider.id, address: '', city: provider.city, phone: provider.contact_phone, hours: [] }],
     products: [],
@@ -131,7 +131,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   if (products.error || branches.error || categories.error || followers.error) return NextResponse.json({ error: 'Unable to load business records.' }, { status: 503 });
   const row = profile.data;
   return NextResponse.json({ business: {
-    id: row.id, slug: row.slug, name: row.business_name, followersCount: followers.count || 0, description: row.description, verified: true, goldBadge: gold.has(row.id),
+    id: row.id, slug: row.slug, name: row.business_name, followersCount: followers.count || 0, description: row.description, verified: true, goldBadge: gold.get(row.id) || false,
     logo: row.logo_url, coverImage: row.cover_image_url, category: categories.data || (row.primary_category ? { name: row.primary_category } : null),
     businessHours: row.business_hours || null,
     temporarilyClosed: Boolean(row.temporarily_closed),

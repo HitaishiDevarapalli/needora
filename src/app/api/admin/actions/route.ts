@@ -1,4 +1,5 @@
 import { after, NextResponse } from 'next/server';
+import { BADGE_SETTING } from '@/lib/supabase/goldBadge';
 import { deliverPushes } from '@/lib/push';
 import { randomUUID } from 'crypto';
 import { PATCH as updateOrder } from '@/app/api/orders/route';
@@ -121,14 +122,22 @@ export async function POST(request: Request) {
         break;
       }
       case 'set_gold_badge': {
-        const gold = Boolean(payload.gold);
+        const level = ['silver', 'gold', 'diamond'].includes(String(payload.level)) ? String(payload.level) : null;
+        const gold = level === 'gold';
         const shop = await database.from('retailer_profiles').select('id,customer_id').eq('id', targetId!).maybeSingle();
         const partner = shop.data || (await database.from('service_provider_profiles').select('id,customer_id').eq('id', targetId!).maybeSingle()).data;
         if (!partner) return NextResponse.json({ error: 'This business could not be found.' }, { status: 404 });
         itemType = shop.data ? 'shop' : 'technician';
         result = await update(shop.data ? 'retailer_profiles' : 'service_provider_profiles', { is_gold: gold });
         if (result.error && /is_gold/.test(result.error.message)) return NextResponse.json({ error: 'The gold badge is not set up yet. Run the latest SQL file in Supabase first.' }, { status: 503 });
-        if (!result.error && gold) await database.from('notifications').insert({ user_id: partner.customer_id, title: 'You have the Needora gold badge', message: 'Customers now see a gold badge next to your business name.' });
+        if (!result.error) {
+          const name = BADGE_SETTING + targetId;
+          const kept = level && !gold
+            ? await database.from('platform_settings').upsert({ setting_name: name, setting_value: { level }, change_reason: 'Badge given in the admin console' }, { onConflict: 'setting_name' })
+            : await database.from('platform_settings').delete().eq('setting_name', name);
+          if (kept.error) return NextResponse.json({ error: 'The badge could not be saved. Please try again.' }, { status: 503 });
+        }
+        if (!result.error && level) await database.from('notifications').insert({ user_id: partner.customer_id, title: `You have the Needora ${level} badge`, message: `Customers now see a ${level} badge next to your business name.` });
         break;
       }
       case 'update_provider_status': {

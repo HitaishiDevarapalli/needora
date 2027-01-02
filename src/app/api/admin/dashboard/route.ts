@@ -1,5 +1,5 @@
 import { asAgreement } from '@/lib/agreements';
-import { loadGold } from '@/lib/supabase/goldBadge';
+import { chosenBadges, loadGold } from '@/lib/supabase/goldBadge';
 import { NextResponse } from 'next/server';
 import { getServerAdminSession } from '@/lib/admin/session';
 import { canAccessModule, type AdminModuleId } from '@/lib/admin/rbac';
@@ -73,12 +73,13 @@ export async function GET(request: Request) {
       : path && /^https?:/i.test(path)
         ? path
         : null;
+  const given = chosenBadges(rows.platform_settings as any);
   const retailers = rows.retailer_profiles.map(row => ({
     id: row.id, businessId: row.id, groupId: row.business_id || row.id, businessName: row.business_name, name: row.business_name,
     ownerName: row.legal_name || customers.find(customer => customer.id === row.customer_id)?.name || '',
     ownerEmail: row.contact_email, ownerPhone: row.contact_phone, email: row.contact_email,
     address: row.address_line || '', locality: row.locality || '', category: row.primary_category, city: row.city, gstin: row.gstin,
-    goldBadge: gold.has(row.id), goldGiven: Boolean(row.is_gold), verified: row.kyc_status === 'approved', status: row.is_active ? row.kyc_status === 'approved' ? 'active' : row.kyc_status : 'suspended',
+    goldBadge: gold.get(row.id) || false, badgeGiven: given[row.id] || (row.is_gold ? 'gold' : null), verified: row.kyc_status === 'approved', status: row.is_active ? row.kyc_status === 'approved' ? 'active' : row.kyc_status : 'suspended',
     kycStatus: row.kyc_status, documentType: row.trade_license_number || 'Retailer KYC', publicPhoto: row.logo_url || null, publicCover: row.cover_image_url || null,
     kycDocumentPath: row.kyc_document_path || null,
     documentUrl: privateDocument(row.kyc_document_path), fileUrl: privateDocument(row.kyc_document_path),
@@ -94,7 +95,7 @@ export async function GET(request: Request) {
     address: row.workshop_address || row.locality || '',
     locality: row.locality || row.city || '',
     category: row.primary_category, city: row.city, phone: row.contact_phone, email: row.contact_email,
-    goldBadge: gold.has(row.id), goldGiven: Boolean(row.is_gold), verified: row.approval_status === 'active', status: row.approval_status,
+    goldBadge: gold.get(row.id) || false, badgeGiven: given[row.id] || (row.is_gold ? 'gold' : null), verified: row.approval_status === 'active', status: row.approval_status,
     kycStatus: row.approval_status, kycDocumentPath: row.kyc_document_path || null,
     documentUrl: privateDocument(row.kyc_document_path), fileUrl: privateDocument(row.kyc_document_path), documentType: 'Service partner KYC', publicPhoto: publicAssetUrl('user-avatars', row.profile_image_url), publicCover: row.cover_image_url || null,
     ownerName: customers.find(customer => customer.id === row.customer_id)?.name || '', ownerPhone: row.contact_phone, ownerEmail: row.contact_email,

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import styles from './Home.module.css';
 
 const MOST_RIPPLES = 160;
@@ -204,27 +204,32 @@ function startLiquid(canvas: HTMLCanvasElement) {
 
 /** Teal liquid that follows the pointer or a finger across the green area it is placed in, then settles. */
 export default function LiquidCursor() {
+  const place = useRef<HTMLSpanElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const [near, setNear] = useState(false);
 
+  // Made when the green area is close to being seen and given back after it has gone,
+  // because a phone that holds many of these at once runs out of memory and closes the page.
   useEffect(() => {
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let end: (() => void) | null = null;
-    let near = false;
-    const change = () => {
-      end?.();
-      end = still.matches || !near || !canvas.current ? null : startLiquid(canvas.current);
-    };
-    // Nothing is set up until the green area is close to being seen.
-    const watcher = new IntersectionObserver((entries) => { const entry = entries[entries.length - 1];
-      if (!entry.isIntersecting) return;
-      near = true;
-      watcher.disconnect();
-      change();
-    }, { rootMargin: '200px 0px' });
-    if (canvas.current) watcher.observe(canvas.current);
-    still.addEventListener('change', change);
-    return () => { watcher.disconnect(); still.removeEventListener('change', change); end?.(); };
+    const watcher = new IntersectionObserver((entries) => setNear(entries[entries.length - 1].isIntersecting), { rootMargin: '200px 0px' });
+    if (place.current) watcher.observe(place.current);
+    return () => watcher.disconnect();
   }, []);
 
-  return <canvas ref={canvas} className={styles.liquid} aria-hidden="true" />;
+  useEffect(() => {
+    const board = canvas.current;
+    if (!near || !board) return;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let end: (() => void) | null = null;
+    const change = () => { end?.(); end = still.matches ? null : startLiquid(board); };
+    change();
+    still.addEventListener('change', change);
+    return () => {
+      still.removeEventListener('change', change);
+      if (end) board.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
+      end?.();
+    };
+  }, [near]);
+
+  return <span ref={place} className={styles.liquid} aria-hidden="true">{near && <canvas ref={canvas} />}</span>;
 }
