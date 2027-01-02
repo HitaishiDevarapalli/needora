@@ -6,30 +6,37 @@ import { Button, Dialog, INPUT, Status, day, plural } from '@/components/admin/k
 import { APPLICATION, JOB_TYPES, PAY_PER, jobPay, type Job } from '@/lib/jobs';
 
 const LABEL = 'mb-1.5 block text-sm font-semibold text-[#0C2422]';
-const BLANK = { id: '', title: '', description: '', type: 'full_time', payMin: '', payMax: '', payPer: 'month', openings: '1' };
+const BLANK = { id: '', portal: '', title: '', description: '', type: 'full_time', payMin: '', payMax: '', payPer: 'month', openings: '1' };
 
 /** Jobs a shop or service partner is hiring for, and who applied. */
-export default function OwnerJobs({ portal }: { portal: 'retailer' | 'service' }) {
-  const [jobs, setJobs] = useState<Job[] | null>(null);
+export default function OwnerJobs({ portals }: { /** With products and services, both with a comma between. New jobs are posted by the first. */ portals: 'retailer' | 'service' | 'retailer,service' }) {
+  const [jobs, setJobs] = useState<(Job & { portal: string })[] | null>(null);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState<typeof BLANK | null>(null);
-  const url = `/api/jobs?portal=${portal}`;
+  const first = portals.split(',')[0];
 
   const load = useCallback(async () => {
-    const response = await fetch(`${url}&view=mine`, { cache: 'no-store' }).catch(() => null);
-    const body = await response?.json().catch(() => null);
-    if (!response?.ok) { setError(body?.error || 'We couldn’t load your jobs. Try again.'); return; }
-    setJobs(body.jobs);
-    setNotice(body.notice || '');
-  }, [url]);
+    try {
+      const found = await Promise.all(portals.split(',').map(async (portal) => {
+        const response = await fetch(`/api/jobs?portal=${portal}&view=mine`, { cache: 'no-store' });
+        const body = await response.json();
+        if (!response.ok) throw new Error(body.error);
+        return { notice: body.notice as string, jobs: (body.jobs as Job[]).map((job) => ({ ...job, portal })) };
+      }));
+      setJobs(found.flatMap((part) => part.jobs).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))));
+      setNotice(found[0].notice || '');
+    } catch (problem) {
+      setError(problem instanceof Error && problem.message && !(problem instanceof TypeError) ? problem.message : 'We couldn’t load your jobs. Try again.');
+    }
+  }, [portals]);
   useEffect(() => { void load(); }, [load]);
 
-  const send = async (values: Record<string, unknown>) => {
+  const send = async (portal: string, values: Record<string, unknown>) => {
     setBusy(true);
     setError('');
-    const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(values) }).catch(() => null);
+    const response = await fetch(`/api/jobs?portal=${portal}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(values) }).catch(() => null);
     const body = await response?.json().catch(() => null);
     if (response?.ok) { setForm(null); await load(); } else setError(body?.error || 'We couldn’t save that. Check your connection and try again.');
     setBusy(false);
@@ -37,10 +44,10 @@ export default function OwnerJobs({ portal }: { portal: 'retailer' | 'service' }
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     if (!form) return;
-    const { id, payMin, payMax, openings, ...rest } = form;
-    void send({ action: 'save', ...(id ? { id } : {}), ...rest, payMin: payMin ? Number(payMin) : null, payMax: payMax ? Number(payMax) : null, openings: Number(openings) });
+    const { id, portal, payMin, payMax, openings, ...rest } = form;
+    void send(portal || first, { action: 'save', ...(id ? { id } : {}), ...rest, payMin: payMin ? Number(payMin) : null, payMax: payMax ? Number(payMax) : null, openings: Number(openings) });
   };
-  const edit = (job: Job) => setForm({ id: job.id, title: job.title, description: job.description, type: job.type, payMin: String(job.payMin ?? ''), payMax: String(job.payMax ?? ''), payPer: job.payPer, openings: String(job.openings) });
+  const edit = (job: Job & { portal: string }) => setForm({ id: job.id, portal: job.portal, title: job.title, description: job.description, type: job.type, payMin: String(job.payMin ?? ''), payMax: String(job.payMax ?? ''), payPer: job.payPer, openings: String(job.openings) });
   const change = (patch: Partial<typeof BLANK>) => setForm((now) => now && { ...now, ...patch });
 
   return (
@@ -64,7 +71,7 @@ export default function OwnerJobs({ portal }: { portal: 'retailer' | 'service' }
             {job.status !== 'removed' && (
               <span className="inline-flex gap-2">
                 <Button disabled={busy} aria-label={`Edit ${job.title}`} onClick={() => { setError(''); edit(job); }}>Edit</Button>
-                <Button disabled={busy} aria-label={`${job.status === 'open' ? 'Close' : 'Open'} ${job.title}`} onClick={() => void send({ action: 'status', id: job.id, status: job.status === 'open' ? 'closed' : 'open' })}>{job.status === 'open' ? 'Close job' : 'Open again'}</Button>
+                <Button disabled={busy} aria-label={`${job.status === 'open' ? 'Close' : 'Open'} ${job.title}`} onClick={() => void send(job.portal, { action: 'status', id: job.id, status: job.status === 'open' ? 'closed' : 'open' })}>{job.status === 'open' ? 'Close job' : 'Open again'}</Button>
               </span>
             )}
           </header>
@@ -76,7 +83,7 @@ export default function OwnerJobs({ portal }: { portal: 'retailer' | 'service' }
                   <span className="min-w-0 flex-1 basis-56"><strong className="font-semibold">{person.name}</strong><span className="block text-sm text-[#546C68]">Applied {day(person.createdAt)}</span>{person.note && <span className="mt-1 block whitespace-pre-line text-sm text-[#2C4643]">{person.note}</span>}</span>
                   <span className="inline-flex items-center gap-2">
                     <a href={`tel:+91${person.phone}`} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[#BFD0CB] px-3.5 text-sm font-semibold text-[#0A3B39] hover:border-[#0B7268]"><Phone className="h-4 w-4" /> {person.phone}</a>
-                    <select aria-label={`Status of ${person.name}`} disabled={busy} value={person.status} onChange={(event) => void send({ action: 'applicant', id: person.id, status: event.target.value })} className={`${INPUT} !w-auto !text-sm`}>{Object.entries(APPLICATION).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
+                    <select aria-label={`Status of ${person.name}`} disabled={busy} value={person.status} onChange={(event) => void send(job.portal, { action: 'applicant', id: person.id, status: event.target.value })} className={`${INPUT} !w-auto !text-sm`}>{Object.entries(APPLICATION).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
                   </span>
                 </li>
               ))}
@@ -88,7 +95,7 @@ export default function OwnerJobs({ portal }: { portal: 'retailer' | 'service' }
       {form && (
         <Dialog title={form.id ? 'Edit job' : 'Post a job'} onClose={() => setForm(null)}>
           <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
-            <label className="sm:col-span-2"><span className={LABEL}>Job</span><input required minLength={3} maxLength={80} value={form.title} onChange={(event) => change({ title: event.target.value })} placeholder={portal === 'retailer' ? 'Shop assistant' : 'AC technician'} className={INPUT} /></label>
+            <label className="sm:col-span-2"><span className={LABEL}>Job</span><input required minLength={3} maxLength={80} value={form.title} onChange={(event) => change({ title: event.target.value })} placeholder={first === 'retailer' ? 'Shop assistant' : 'AC technician'} className={INPUT} /></label>
             <label><span className={LABEL}>Kind of job</span><select value={form.type} onChange={(event) => change({ type: event.target.value })} className={INPUT}>{Object.entries(JOB_TYPES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
             <label><span className={LABEL}>People needed</span><input required type="number" min={1} max={500} value={form.openings} onChange={(event) => change({ openings: event.target.value })} className={INPUT} /></label>
             <label><span className={LABEL}>Pay from (₹)</span><input type="number" min={0} max={1000000} step={1} value={form.payMin} onChange={(event) => change({ payMin: event.target.value })} className={INPUT} /></label>

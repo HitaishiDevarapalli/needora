@@ -18,7 +18,7 @@ export async function renameTogether(database: SupabaseClient, userId: string, c
   if (other.id) await database.from(other.table).update({ [other.column]: after }).eq('id', other.id);
 }
 
-/** One business has one address: moving it moves its products and its services. False when the second part could not be saved. */
+/** One business has one address, phone and email: changing them changes its products and its services. False when the second part could not be saved. */
 export async function moveTogether(database: SupabaseClient, userId: string, changed: OfferKind, name: string, place: Record<string, unknown>) {
   const other = await otherHalf(database, userId, changed, name);
   if (other.error) return false;

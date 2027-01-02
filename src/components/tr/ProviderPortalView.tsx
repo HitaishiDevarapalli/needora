@@ -352,7 +352,7 @@ export default function ProviderPortalView({ initialTab = 'dashboard' }: { initi
         {tab === 'subscription' && <MerchantSubscriptionPanel merchantRole="service_provider" />}
 
         {(tab === 'profile' || tab === 'settings') && <OwnerProfile kind="provider"/>}
-        {tab === 'leads' && liveProvider?.id && <OwnerEnquiries merchantId={liveProvider.id}/>}
+        {tab === 'leads' && liveProvider?.id && <OwnerEnquiries businessIds={liveProvider.id}/>}
       </main>
     </div>
   );

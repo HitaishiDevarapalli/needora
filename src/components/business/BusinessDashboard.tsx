@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Fragment, useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import {
   Award, Briefcase, CalendarCheck, Clapperboard, Download, Clock, FileSignature, Images, LayoutDashboard, MapPin, Megaphone, MessageSquare, Package, ScrollText, ShieldCheck, ShoppingBag, Sparkles, Star, Store,
   ToggleRight, UserCog, Users, Wrench, Mic } from 'lucide-react';
@@ -49,6 +49,7 @@ export default function BusinessDashboard() {
   const [serviceData, setServiceData] = useState<any>(null);
   const [problem, setProblem] = useState('');
   const [half, setHalf] = useState<'products' | 'services'>('products');
+  const [show, setShow] = useState<'all' | 'products' | 'services'>('all');
   const [toast, setToast] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
 
@@ -142,40 +143,39 @@ export default function BusinessDashboard() {
   const serviceStats = serviceData?.stats || {};
   const enquiries = (sells ? shopStats.customerEnquiries || 0 : 0) + (serves ? serviceStats.serviceEnquiries || 0 : 0);
   const pair = sells && serves;
-  const inProducts = pair ? 'Products' : undefined;
-  const inServices = pair ? 'Services' : undefined;
-  const inAll = pair ? 'Whole business' : undefined;
   const sections = ([
     { id: 'overview', label: 'Dashboard', short: 'Home', icon: LayoutDashboard },
     { id: 'offer', label: 'What I offer', icon: ToggleRight },
-    sells && { id: 'orders', label: 'Orders', short: 'Orders', group: inProducts, icon: ShoppingBag, count: shopStats.ordersCount || 0 },
-    sells && { id: 'products', label: 'Products', short: 'Products', group: inProducts, icon: Package },
-    sells && { id: 'stock', label: 'Stock by voice', group: inProducts, icon: Mic },
-    sells && { id: 'offline-customers', label: 'Walk-in customers', group: inProducts, icon: Users },
-    sells && { id: 'shop-profile', label: 'Shop details and hours', group: inProducts, icon: Store },
-    serves && { id: 'appointments', label: 'Bookings', short: 'Bookings', group: inServices, icon: CalendarCheck, count: serviceStats.appointmentsCount || 0 },
-    serves && { id: 'services', label: 'Services', short: 'Services', group: inServices, icon: Wrench },
-    serves && { id: 'availability', label: 'Working hours', group: inServices, icon: Clock },
-    serves && { id: 'reviews', label: 'Reviews', group: inServices, icon: Star },
-    serves && { id: 'profile', label: 'Service details', group: inServices, icon: UserCog },
-    serves && { id: 'agreements', label: 'Agreements', group: inServices, icon: FileSignature },
-    open && { id: 'enquiries', label: 'Enquiries', short: 'Enquiries', group: inAll, icon: MessageSquare, count: enquiries },
-    open && (sells || serves) && { id: 'storefront-builder', label: 'Storefront page', group: inAll, icon: Sparkles },
-    open && (sells || serves) && { id: 'photos', label: sells ? 'Store photos' : 'Work photos', group: inAll, icon: Images },
-    open && (sells || serves) && { id: 'price-card', label: 'Menu or rate card', group: inAll, icon: ScrollText },
-    open && { id: 'gold', label: 'Gold badge', group: inAll, icon: Award },
-    open && { id: 'reels', label: 'Reels and stories', group: inAll, icon: Clapperboard },
-    open && { id: 'jobs', label: 'Jobs', group: inAll, icon: Briefcase },
-    open && (sells || serves) && { id: 'shop-location', label: 'Location', group: inAll, icon: MapPin },
-    { id: 'kyc', label: 'Documents', group: inAll, icon: ShieldCheck },
+    sells && { id: 'orders', label: pair ? 'Orders and bookings' : 'Orders', short: 'Orders', icon: ShoppingBag, count: (shopStats.ordersCount || 0) + (pair ? serviceStats.appointmentsCount || 0 : 0) },
+    sells && { id: 'products', label: pair ? 'Products and services' : 'Products', short: pair ? 'Items' : 'Products', icon: Package },
+    sells && { id: 'stock', label: 'Stock by voice', icon: Mic },
+    sells && { id: 'offline-customers', label: 'Walk-in customers', icon: Users },
+    sells && { id: 'shop-profile', label: pair ? 'Business details and hours' : 'Shop details and hours', icon: Store },
+    // With products as well, these three sit inside the pages above.
+    serves && !pair && { id: 'appointments', label: 'Bookings', short: 'Bookings', icon: CalendarCheck, count: serviceStats.appointmentsCount || 0 },
+    serves && !pair && { id: 'services', label: 'Services', short: 'Services', icon: Wrench },
+    serves && !pair && { id: 'availability', label: 'Working hours', icon: Clock },
+    serves && { id: 'reviews', label: 'Reviews', icon: Star },
+    serves && !pair && { id: 'profile', label: 'Service details', icon: UserCog },
+    serves && { id: 'agreements', label: 'Agreements', icon: FileSignature },
+    open && { id: 'enquiries', label: 'Enquiries', short: 'Enquiries', icon: MessageSquare, count: enquiries },
+    open && (sells || serves) && { id: 'storefront-builder', label: 'Storefront page', icon: Sparkles },
+    open && (sells || serves) && { id: 'photos', label: sells ? 'Store photos' : 'Work photos', icon: Images },
+    open && (sells || serves) && { id: 'price-card', label: 'Menu or rate card', icon: ScrollText },
+    open && { id: 'gold', label: 'Gold badge', icon: Award },
+    open && { id: 'reels', label: 'Reels and stories', icon: Clapperboard },
+    open && { id: 'jobs', label: 'Jobs', icon: Briefcase },
+    open && (sells || serves) && { id: 'shop-location', label: 'Location', icon: MapPin },
+    { id: 'kyc', label: 'Documents', icon: ShieldCheck },
   ] as (PartnerSection<BusinessTab> | false)[]).filter((section): section is PartnerSection<BusinessTab> => Boolean(section));
   // An old link can name a section this business doesn't have.
-  const current = sections.some((section) => section.id === tab) ? tab : tab === 'profile' ? 'kyc' : 'overview';
+  const joined = (pair && ({ appointments: 'orders', services: 'products', availability: 'shop-profile', profile: 'shop-profile' } as Partial<Record<BusinessTab, BusinessTab>>)[tab]) || tab;
+  const current = sections.some((section) => section.id === joined) ? joined : tab === 'profile' ? 'kyc' : 'overview';
 
   const name = (sells || !serves ? products.name || services.name : services.name) || 'Your business';
   const apart = sells && serves && !sameBusiness(products.name, services.name);
-  /** One half at a time. With products and services, the owner switches between them. */
-  const both = (shop: ReactNode, service: ReactNode, switching = pair) => (switching
+  /** One half at a time, for a business whose products and services carry different names and so have a page each. */
+  const both = (shop: ReactNode, service: ReactNode) => (pair
     ? (
       <div className="space-y-6">
         <div role="tablist" aria-label="Products or services" className="inline-flex rounded-xl bg-[#E3F1EC] p-1">
@@ -189,6 +189,20 @@ export default function BusinessDashboard() {
       </div>
     )
     : sells ? shop : serves ? service : null);
+
+  /** Products and services on one page, with a way to see only one of them. */
+  const together = (shopName: string, shop: ReactNode, serviceName: string, service: ReactNode) => (pair ? (
+    <div className="space-y-8">
+      <div role="group" aria-label="Show" className="inline-flex max-w-full overflow-x-auto rounded-xl bg-[#E3F1EC] p-1">
+        {([['all', 'All'], ['products', shopName], ['services', serviceName]] as const).map(([id, label]) => (
+          <button key={id} type="button" aria-pressed={show === id} onClick={() => setShow(id)} className={`min-h-11 whitespace-nowrap rounded-lg px-5 font-semibold ${show === id ? 'bg-white text-[#0C2422] shadow-sm' : 'text-[#546C68] hover:text-[#0C2422]'}`}>{label}</button>
+        ))}
+      </div>
+      <div hidden={show === 'services'}>{shop}</div>
+      <div hidden={show === 'products'}>{service}</div>
+    </div>
+  ) : sells ? shop : service);
+  const openPart = (id: BusinessTab, part: typeof show) => { setShow(part); setTab(id); window.scrollTo(0, 0); };
 
   /** A shop and a service with one name share one customer page. */
   const storefront = (half: 'products' | 'services', together = false) => {
@@ -210,16 +224,19 @@ export default function BusinessDashboard() {
 
   const waiting = (['products', 'services'] as const).filter((kind) => offers[kind].state === 'waiting' || offers[kind].state === 'rejected');
   const productStats: Stat[] = [
-    { label: 'Orders', value: shopStats.ordersCount || 0, onOpen: () => setTab('orders') },
-    { label: 'Products', value: shopStats.productListings || 0, onOpen: () => setTab('products') },
-    { label: 'Enquiries', value: shopStats.customerEnquiries || 0, onOpen: () => { setHalf('products'); setTab('enquiries'); } },
+    { label: 'Orders', value: shopStats.ordersCount || 0, onOpen: () => openPart('orders', 'products') },
+    { label: 'Products', value: shopStats.productListings || 0, onOpen: () => openPart('products', 'products') },
+    { label: 'Enquiries', value: shopStats.customerEnquiries || 0, onOpen: () => setTab('enquiries') },
   ];
   const serviceStatsRow: Stat[] = [
-    { label: 'Bookings', value: serviceStats.appointmentsCount || 0, onOpen: () => setTab('appointments') },
-    { label: 'Services', value: (serviceData?.services || []).length, onOpen: () => setTab('services') },
-    { label: 'Enquiries', value: serviceStats.serviceEnquiries || 0, onOpen: () => { setHalf('services'); setTab('enquiries'); } },
+    { label: 'Bookings', value: serviceStats.appointmentsCount || 0, onOpen: () => openPart('appointments', 'services') },
+    { label: 'Services', value: (serviceData?.services || []).length, onOpen: () => openPart('services', 'services') },
+    { label: 'Enquiries', value: serviceStats.serviceEnquiries || 0, onOpen: () => setTab('enquiries') },
     { label: 'Average rating', value: serviceStats.ratingAverage ? Number(serviceStats.ratingAverage).toFixed(1) : 'None yet', onOpen: () => setTab('reviews') },
   ];
+  const allStats: Stat[] = pair
+    ? [productStats[0], serviceStatsRow[0], productStats[1], serviceStatsRow[1], { label: 'Enquiries', value: enquiries, onOpen: () => setTab('enquiries') }, serviceStatsRow[3]]
+    : sells ? productStats : serviceStatsRow;
   const tiles = sections.filter((section) => !section.short);
 
   return (
@@ -242,21 +259,23 @@ export default function BusinessDashboard() {
       ))}
 
       {current === 'overview' && open && <GoldReminder onOpen={() => setTab('gold')} />}
-      {current === 'overview' && sells && <section>{pair && <h2 className="mb-3 text-xl font-bold">Products</h2>}<StatRow stats={productStats} /></section>}
-      {current === 'overview' && serves && <section>{pair && <h2 className="mb-3 text-xl font-bold">Services</h2>}<StatRow stats={serviceStatsRow} /></section>}
+      {current === 'overview' && (sells || serves) && <StatRow stats={allStats} />}
+      {current === 'overview' && pair && (['products', 'services'] as const).filter((kind) => !(kind === 'products' ? shopStats.productListings : serviceData?.services?.length)).map((kind) => (
+        <div key={kind} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#F5F8F6] p-4">
+          <p className="min-w-0 flex-1 basis-60 text-[15px]"><strong>You haven’t added any {kind} yet.</strong> <span className="text-[#546C68]">Customers see {kind} on your page after you add them.</span></p>
+          <button type="button" onClick={() => openPart('products', kind)} className="min-h-11 rounded-xl bg-[#0B7268] px-4 font-semibold text-white hover:bg-[#095A54]">Add a {kind.slice(0, -1)}</button>
+        </div>
+      ))}
       {current === 'overview' && open && (
         <section>
           <h2 className="mb-3 text-xl font-bold">Manage your business</h2>
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
-            {tiles.map(({ id, label, icon: Icon, group }, index) => (
-              <Fragment key={id}>
-                {pair && group && group !== tiles[index - 1]?.group && <li className="col-span-full pt-3 font-semibold text-[#546C68]">{group}</li>}
-                <li>
+            {tiles.map(({ id, label, icon: Icon }) => (
+                <li key={id}>
                   <button type="button" onClick={() => { setTab(id); window.scrollTo(0, 0); }} className="flex h-full min-h-16 w-full items-center gap-3 rounded-2xl border border-[#DAE5E1] p-3 text-left text-[15px] font-semibold leading-snug hover:border-[#0B7268] hover:bg-[#F5F8F6] sm:p-4">
                     <Icon className="h-5 w-5 shrink-0 text-[#0B7268]" /> {label}
                   </button>
                 </li>
-              </Fragment>
             ))}
             {open && (sells || serves) && (
               <li>
@@ -276,20 +295,19 @@ export default function BusinessDashboard() {
       {current === 'overview' && !sells && !serves && <p className="text-[#546C68]">Both parts of your business are off. Open “What I offer” to turn one on.</p>}
       {current === 'gold' && <GoldPlan onChanged={() => void load()} />}
       {current === 'offer' && <OfferSettings offers={offers} onChanged={(message) => { setToast(message); void load(); }} />}
-      {current === 'enquiries' && both(shopData?.shop && <OwnerEnquiries merchantId={shopData.shop.id} />, serviceData?.profile && <OwnerEnquiries merchantId={serviceData.profile.id} />)}
+      {current === 'enquiries' && <OwnerEnquiries key={openId} businessIds={[sells && shopData?.shop?.id, serves && serviceData?.profile?.id].filter(Boolean).join()} />}
       {current === 'shop-location' && (apart
         ? both(<OwnerProfile kind="retailer" part="location" />, <OwnerProfile kind="provider" part="location" />)
         : <OwnerProfile kind={sells ? 'retailer' : 'provider'} part="location" shared={sells && serves} />)}
       {current === 'kyc' && (
         /* A half still being checked can be corrected here in full. */
-        both(
-          products.state !== 'none' && <OwnerProfile kind="retailer" part={sells ? 'documents' : 'all'} />,
-          services.state !== 'none' && <OwnerProfile kind="provider" part={serves ? 'documents' : 'all'} />,
-          products.state !== 'none' && services.state !== 'none',
-        ) || <OwnerProfile kind={products.state !== 'none' ? 'retailer' : 'provider'} part="all" />
+        <div className="space-y-6">
+          {products.state !== 'none' && <OwnerProfile kind="retailer" part={sells ? 'documents' : 'all'} heading={services.state !== 'none' ? 'Products' : undefined} />}
+          {services.state !== 'none' && <OwnerProfile kind="provider" part={serves ? 'documents' : 'all'} heading={products.state !== 'none' ? 'Services' : undefined} />}
+        </div>
       )}
       {current === 'stock' && <StockDesk />}
-      {current === 'jobs' && both(<OwnerJobs portal="retailer" />, <OwnerJobs portal="service" />)}
+      {current === 'jobs' && <OwnerJobs portals={pair ? 'retailer,service' : sells ? 'retailer' : 'service'} />}
 
       {current === 'storefront-builder' && (apart
         ? both(storefront('products'), storefront('services'))
@@ -298,12 +316,24 @@ export default function BusinessDashboard() {
       {current === 'photos' && (apart
         ? both(<StorePhotos key="shop" kind="retailer" onSaved={setToast} />, <StorePhotos key="service" kind="provider" onSaved={setToast} />)
         : <StorePhotos kind={sells ? 'retailer' : 'provider'} onSaved={setToast} />)}
-      {current === 'price-card' && both(<PriceCardEditor kind="retailer" onSaved={setToast} />, <PriceCardEditor kind="provider" onSaved={setToast} />)}
+      {current === 'price-card' && (
+        /* One card for the whole business. A second one saved earlier can still be changed. */
+        <div className="space-y-12">
+          <PriceCardEditor key="first" kind={sells ? 'retailer' : 'provider'} onSaved={setToast} />
+          {pair && serviceData?.profile?.hasCard && <PriceCardEditor key="second" kind="provider" onSaved={setToast} />}
+        </div>
+      )}
       {current === 'reels' && (sells || serves) && <StoryDesk name={name} />}
-      {current === 'reels' && both(<OwnerReels sells serves={false} />, <OwnerReels sells={false} serves />)}
+      {current === 'reels' && (sells || serves) && <OwnerReels sells={sells} serves={serves} />}
 
-      {shopData?.shop && sells && <ShopSections tab={current} setTab={setTab} data={shopData} reload={load} showToast={setToast} />}
-      {serviceData?.profile && serves && <ServiceSections tab={current} data={serviceData} reload={load} />}
+      {(() => {
+        const shopPart = (id: BusinessTab) => shopData?.shop && sells && <ShopSections tab={id} setTab={setTab} data={shopData} reload={load} showToast={setToast} />;
+        const servicePart = (id: BusinessTab) => serviceData?.profile && serves && <ServiceSections tab={id} data={serviceData} reload={load} joined={pair && !apart} />;
+        if (pair && current === 'orders') return together('Orders', shopPart('orders'), 'Bookings', servicePart('appointments'));
+        if (pair && current === 'products') return together('Products', shopPart('products'), 'Services', servicePart('services'));
+        if (pair && current === 'shop-profile') return <>{shopPart('shop-profile')}{servicePart('profile')}{servicePart('availability')}</>;
+        return <>{shopPart(current)}{servicePart(current)}</>;
+      })()}
     </PartnerShell>
   );
 }

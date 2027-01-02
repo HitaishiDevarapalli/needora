@@ -27,12 +27,13 @@ const initial = {
   document: '',
 };
 
-export type ProfilePart = 'all' | 'details' | 'contact' | 'location' | 'documents';
+export type ProfilePart = 'all' | 'details' | 'service' | 'contact' | 'location' | 'documents';
 type Field = keyof typeof initial;
 
 /** What each page shows and saves. A detail belongs to one page only. */
 const PARTS: Record<Exclude<ProfilePart, 'all'>, { title: string; fields: Field[] }> = {
   details: { title: 'Service details', fields: ['name', 'phone', 'email', 'category', 'description', 'skills', 'areas', 'workingHours', 'radius', 'image'] },
+  service: { title: 'About your services', fields: ['category', 'skills', 'areas', 'workingHours', 'radius'] },
   contact: { title: 'Contact and category', fields: ['phone', 'email', 'category'] },
   location: { title: 'Location', fields: ['address', 'locality', 'city', 'state', 'pincode', 'latitude', 'longitude'] },
   documents: { title: 'Documents', fields: ['document'] },

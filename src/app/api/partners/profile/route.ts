@@ -38,7 +38,7 @@ export async function PUT(request:Request){
  const result=await db.from(table).update(patch).eq('id',current.data.id).select('id').single();
  if(result.error)return NextResponse.json({error:result.error.code==='23505'?'Another business already uses this email address.':'Unable to save partner profile.'},{status:400});
  const oldName=body.kind==='retailer'?current.data.business_name:current.data.provider_name;
- const moved=body.address?await moveTogether(db,session.userId,body.kind==='retailer'?'products':'services',oldName,given(body.kind==='retailer'?providerPlace:retailerPlace)):true;
+ const reach={contact_phone:body.phone,contact_email:body.email};const moved=body.address||body.phone?await moveTogether(db,session.userId,body.kind==='retailer'?'products':'services',oldName,given({...(body.kind==='retailer'?providerPlace:retailerPlace),...reach})):true;
  if(!moved)return NextResponse.json({error:'Saved for one part of your business only. Please save again.'},{status:503});
  await renameTogether(db,session.userId,body.kind==='retailer'?'products':'services',oldName,body.name||'');
  return NextResponse.json({success:true,message:documentChanged?'Saved. Verification document submitted for review.':'Saved.'});

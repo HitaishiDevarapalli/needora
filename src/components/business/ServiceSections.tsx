@@ -9,10 +9,10 @@ import { StatusBadge } from '@/components/admin/AdminUiPrimitives';
 import type { SectionProps } from './ShopSections';
 
 /** The parts of the dashboard for a business that offers services. */
-export default function ServiceSections({ tab, data, reload }: Omit<SectionProps, 'setTab' | 'showToast'>) {
+export default function ServiceSections({ tab, data, reload, joined = false }: Omit<SectionProps, 'setTab' | 'showToast'> & { /** The shop's page already asks for the name, phone and email. */ joined?: boolean }) {
   return (
     <>
-        {tab === 'profile' && <OwnerProfile kind="provider" part="details" />}
+        {tab === 'profile' && <OwnerProfile kind="provider" part={joined ? 'service' : 'details'} />}
 
         {tab === 'agreements' && <ServiceAgreements agreements={data?.agreements || []} bookings={data?.appointments || []} partner={data?.profile?.name || ''} reload={reload} />}
 
