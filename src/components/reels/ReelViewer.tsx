@@ -13,6 +13,7 @@ import { isClip } from './reels';
 import styles from './ReelViewer.module.css';
 
 type Reel = StoredVideo & { reelType?: string };
+const LIKED = 'needora_liked_clips';
 
 /** Instagram and YouTube Shorts style: full screen, one reel at a time. */
 export default function ReelViewer({ reels: given, startId, onClose }: { reels: Reel[]; startId: string; onClose: () => void }) {
@@ -22,6 +23,7 @@ export default function ReelViewer({ reels: given, startId, onClose }: { reels: 
   const [paused, setPaused] = useState(false);
   const [userId, setUserId] = useState('');
   const [saved, setSaved] = useState<string[]>([]);
+  const [liked, setLiked] = useState<string[]>([]);
   const [comments, setComments] = useState(false);
   const [text, setText] = useState('');
   const [enquiry, setEnquiry] = useState<Reel | null>(null);
@@ -39,6 +41,7 @@ export default function ReelViewer({ reels: given, startId, onClose }: { reels: 
 
   useEffect(() => {
     setSaved(getCurrentUser()?.savedReels || []);
+    try { setLiked([JSON.parse(localStorage.getItem(LIKED) || '[]')].flat().map(String)); } catch { /* Nothing readable was kept. */ }
     void getClientAuthSession().then((state) => setUserId(state?.session?.userId || '')).catch(() => {});
     const page = document.documentElement;
     const before = page.style.overflow;
@@ -95,13 +98,21 @@ export default function ReelViewer({ reels: given, startId, onClose }: { reels: 
     setMessage(/sign in/i.test(why) ? { text: 'Sign in first.', signIn: true } : { text: why });
   };
   const like = async (row: Reel, onlyAdd = false) => {
-    if (houseHref(row.id)) return;
+    // Needora's own clips are not in the database, so a like on one is kept on this phone or computer.
+    if (houseHref(row.id)) {
+      const on = onlyAdd || !liked.includes(row.id);
+      const next = on ? [...new Set([...liked, row.id])] : liked.filter((id) => id !== row.id);
+      setLiked(next);
+      try { localStorage.setItem(LIKED, JSON.stringify(next)); } catch { /* Private browsing: kept until the page closes. */ }
+      if (on) noteTaste(topicsOf(row), 3);
+      return;
+    }
     if (onlyAdd && userId && row.likes.includes(userId)) return;
     try {
-      const liked = await toggleVideoLike(row.id, userId);
+      const added = await toggleVideoLike(row.id, userId);
       const mine = userId || 'me';
-      if (liked) noteTaste(topicsOf(row), 3);
-      setReels((all) => all.map((item) => (item.id === row.id ? { ...item, likes: liked ? [...new Set([...item.likes, mine])] : item.likes.filter((id) => id !== mine) } : item)));
+      if (added) noteTaste(topicsOf(row), 3);
+      setReels((all) => all.map((item) => (item.id === row.id ? { ...item, likes: added ? [...new Set([...item.likes, mine])] : item.likes.filter((id) => id !== mine) } : item)));
     } catch (error) {
       failed(error, 'Your like could not be saved.');
     }
@@ -173,7 +184,7 @@ export default function ReelViewer({ reels: given, startId, onClose }: { reels: 
           const active = at === index;
           // Needora's own clips have no business to contact and nothing saved about them.
           const house = houseHref(row.id);
-          const mine = row.likes.includes(userId || 'me');
+          const mine = house ? liked.includes(row.id) : row.likes.includes(userId || 'me');
           return (
             <section key={at} className={styles.slide} aria-label={row.title} inert={!active}>
               <div className={styles.frame}>
@@ -195,15 +206,13 @@ export default function ReelViewer({ reels: given, startId, onClose }: { reels: 
                     </>}
                   </div>
                 </div>
-                {active && isClip(row.videoUrl) && <div className={styles.progress} aria-hidden="true"><i ref={bar} style={{ transform: 'scaleX(0)' }} /></div>}
-              </div>
-              <div className={styles.rail}>
-                {!house && <>
-                <button type="button" aria-pressed={mine} aria-label={mine ? 'Unlike' : 'Like'} onClick={() => void like(row)}><Heart />{row.likes.length || 'Like'}</button>
-                <button type="button" aria-label="Comments" onClick={() => setComments(!comments)}><MessageCircle />{row.comments.length || 'Comment'}</button>
-                </>}
+                <div className={styles.rail}>
+                  <button type="button" className={styles.love} aria-pressed={mine} aria-label={mine ? 'Unlike' : 'Like'} onClick={() => void like(row)}><Heart />{house ? (mine ? 'Liked' : 'Like') : row.likes.length || 'Like'}</button>
+                  {!house && <button type="button" aria-label="Comments" onClick={() => setComments(!comments)}><MessageCircle />{row.comments.length || 'Comment'}</button>}
                 <button type="button" onClick={() => void share(row)}><Send />Share</button>
                 {!house && <button type="button" aria-pressed={saved.includes(row.id)} onClick={() => void save(row)}><Bookmark />{saved.includes(row.id) ? 'Saved' : 'Save'}</button>}
+              </div>
+                {active && isClip(row.videoUrl) && <div className={styles.progress} aria-hidden="true"><i ref={bar} style={{ transform: 'scaleX(0)' }} /></div>}
               </div>
             </section>
           );

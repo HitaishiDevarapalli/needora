@@ -1,10 +1,10 @@
 /* Full-screen reels: one video at a time, swipe or scroll for the next. */
-.viewer { position: fixed; inset: 0; z-index: 70; background: #06201F; color: #fff; }
+.viewer { position: fixed; inset: 0; z-index: 70; background: radial-gradient(70% 90% at 0% 100%, #0b72684d, transparent 70%), radial-gradient(60% 80% at 100% 0%, #0b726838, transparent 70%), #fff; color: #fff; }
 .feed { height: 100%; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: contain; outline: none; }
 .feed::-webkit-scrollbar { display: none; }
 .withComments .feed { padding-right: 400px; }
-.slide { position: relative; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; display: flex; justify-content: center; align-items: center; gap: 18px; }
-.frame { position: relative; height: calc(100% - 48px); aspect-ratio: 9 / 16; max-width: 100%; border-radius: 14px; overflow: hidden; background: #0A2E2C; }
+.slide { position: relative; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; display: flex; justify-content: center; align-items: center; }
+.frame { position: relative; height: calc(100% - 48px); aspect-ratio: 9 / 16; max-width: 100%; border-radius: 14px; overflow: hidden; background: #0A2E2C; box-shadow: 0 18px 50px #0c242233; }
 .media { width: 100%; height: 100%; object-fit: cover; display: block; }
 .wide { object-fit: contain; }
 .tap { position: absolute; inset: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; color: #fff; }
@@ -14,6 +14,7 @@
 .about { position: absolute; left: 0; right: 0; bottom: 0; padding: 90px 16px 18px; background: linear-gradient(transparent, #0009); pointer-events: none; font-size: 15px; line-height: 1.45; }
 .about > * { pointer-events: auto; }
 .shop { display: flex; align-items: center; gap: 10px; font-weight: 600; color: #fff; }
+.shop, .caption { max-width: calc(100% - 62px); }
 .avatar { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 50%; background: #0B7268; border: 2px solid #fff; font-weight: 700; }
 .caption { display: block; width: 100%; margin: 10px 0 12px; padding: 0; border: 0; background: none; color: #fff; text-align: left; cursor: pointer; white-space: pre-line; }
 .short { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -22,20 +23,23 @@
 .links button { background: #0B7268; color: #fff; }
 .progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #fff3; }
 .progress i { display: block; height: 100%; background: #fff; transform-origin: left; }
-.rail { display: flex; flex-direction: column; gap: 16px; align-self: flex-end; margin-bottom: 40px; }
+.rail { position: absolute; z-index: 1; right: 6px; bottom: 84px; display: flex; flex-direction: column; gap: 14px; filter: drop-shadow(0 0 1px #000a) drop-shadow(0 1px 4px #000a); }
 .rail button { display: grid; justify-items: center; gap: 4px; width: 56px; padding: 0; border: 0; background: none; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
 .rail svg { width: 29px; height: 29px; }
 .rail [aria-pressed='true'] svg { fill: currentColor; }
 .rail [aria-pressed='true'] { color: #5FE0C0; }
-.corner { position: absolute; z-index: 3; top: 16px; display: grid; place-items: center; width: 46px; height: 46px; border: 0; border-radius: 50%; background: #0006; color: #fff; cursor: pointer; }
-.corner:hover { background: #000a; }
+.rail .love[aria-pressed='true'] svg { color: #FF3B5C; animation: love .35s ease-out; }
+.rail .love[aria-pressed='true'] { color: #fff; }
+@keyframes love { 40% { transform: scale(1.3); } }
+.corner { position: absolute; z-index: 3; top: 16px; display: grid; place-items: center; width: 46px; height: 46px; border: 0; border-radius: 50%; background: #fff; color: #0B7268; box-shadow: 0 2px 12px #0c242226; cursor: pointer; }
+.corner:hover { background: #E3F1EC; }
 .steps { position: absolute; z-index: 3; right: 24px; top: 50%; transform: translateY(-50%); display: grid; gap: 12px; }
-.steps button { display: grid; place-items: center; width: 50px; height: 50px; border: 0; border-radius: 50%; background: #fff2; color: #fff; cursor: pointer; }
-.steps button:hover { background: #fff4; }
+.steps button { display: grid; place-items: center; width: 50px; height: 50px; border: 0; border-radius: 50%; background: #0B7268; color: #fff; cursor: pointer; }
+.steps button:hover { background: #095A54; }
 .steps button:disabled { opacity: .3; cursor: default; }
 .toast { position: absolute; z-index: 5; left: 50%; bottom: 90px; transform: translateX(-50%); padding: 11px 18px; border-radius: 9px; background: #fff; color: #0C2422; font-size: 15px; font-weight: 500; text-align: center; box-shadow: 0 8px 30px #0005; }
 .toast a { color: #0B7268; font-weight: 600; text-decoration: underline; }
-.comments { position: absolute; z-index: 4; right: 24px; top: 24px; bottom: 24px; width: 380px; display: flex; flex-direction: column; border-radius: 14px; background: #fff; color: #0C2422; overflow: hidden; }
+.comments { position: absolute; z-index: 4; right: 24px; top: 24px; bottom: 24px; width: 380px; box-shadow: 0 18px 50px #0c242233; display: flex; flex-direction: column; border-radius: 14px; background: #fff; color: #0C2422; overflow: hidden; }
 .comments header { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 20px; border-bottom: 1px solid #DAE5E1; }
 .comments h2 { margin: 0; font-size: 17px; font-weight: 700; }
 .comments header button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; cursor: pointer; }
@@ -51,15 +55,15 @@
 .comments form button { border: 0; background: none; padding: 0 10px; color: #0B7268; font-size: 15px; font-weight: 700; cursor: pointer; }
 .comments form button:disabled { opacity: .4; }
 @media (max-width: 700px) {
-  .frame { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
-  .rail { position: absolute; right: 6px; bottom: 150px; margin: 0; filter: drop-shadow(0 1px 4px #0007); }
+  .frame { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
+  .rail { bottom: calc(76px + max(20px, env(safe-area-inset-bottom))); }
   .about { padding-right: 16px; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
-  .shop, .caption { max-width: calc(100% - 62px); }
   .steps { display: none; }
   .withComments .feed { padding-right: 0; }
-  .corner { top: max(10px, env(safe-area-inset-top)); }
+  .corner, .corner:hover { top: max(10px, env(safe-area-inset-top)); background: #0006; color: #fff; box-shadow: none; }
   .comments { left: 0; right: 0; top: auto; bottom: 0; width: auto; height: 55%; border-radius: 16px 16px 0 0; }
   /* The reel moves up, so it can still be watched above the comments. */
+  .withComments .frame { background: #E3F1EC; }
   .withComments .media { height: 45%; object-fit: contain; }
   .withComments .tap { bottom: 55%; }
   .withComments :is(.about, .rail, .progress) { visibility: hidden; }
