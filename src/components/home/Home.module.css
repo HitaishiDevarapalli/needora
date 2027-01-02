@@ -71,13 +71,11 @@
 
 /* ---------- Categories ---------- */
 .tiles { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; }
-.tiles button { display: flex; flex-direction: column; width: 100%; height: 100%; padding: 0; border: 1px solid var(--nd-border); border-radius: 14px; overflow: hidden; background: #fff; color: inherit; text-align: center; cursor: pointer; }
-.tiles img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-.tiles button > svg { width: 100%; height: auto; aspect-ratio: 4 / 3; padding: 24%; }
+.tiles button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 100%; min-height: 112px; padding: 16px 6px; border: 1px solid var(--nd-border); border-radius: 14px; background: #fff; color: inherit; text-align: center; cursor: pointer; }
 .tiles button[aria-pressed='true'] { border-color: var(--nd-electric); background: var(--nd-electric); color: #fff; box-shadow: 0 0 0 2px var(--nd-electric); }
 .tiles button[aria-pressed='false']:hover { border-color: var(--nd-electric); background: var(--nd-pearl); }
 .tiles button[aria-pressed='false'] svg { color: var(--nd-electric); }
-.tiles span { flex: 1; display: grid; place-items: center; min-height: 48px; padding: 8px 6px; font-size: 15px; font-weight: 600; line-height: 1.2; }
+.tiles span { font-size: 15px; font-weight: 600; line-height: 1.2; }
 
 /* ---------- Popular services ---------- */
 .photoCards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; }
@@ -184,8 +182,8 @@
 @media (max-width: 720px) {
   .inner, .section, .hero, .ways { width: calc(100% - 32px); }
   .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
-  .tiles span { padding-inline: 3px; font-size: 13px; }
-  .tiles img, .tiles button > svg { aspect-ratio: 1; }
+  .tiles button { min-height: 92px; padding: 12px 3px; gap: 8px; }
+  .tiles span { font-size: 13px; }
   .ways { grid-template-columns: 1fr 1fr; }
   .ways a { justify-content: flex-start; min-height: 56px; padding-inline: 14px; font-size: 15px; }
   .ways a:nth-child(3) { border-left: 0; }

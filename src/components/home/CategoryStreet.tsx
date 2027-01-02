@@ -2,12 +2,11 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { categoryImage } from '@/lib/catalog/pictures';
 import ServiceShelf from '../marketplace/ServiceShelf';
 import { HOME_CATEGORIES } from './categories';
 import styles from './Home.module.css';
 
-/** Every category with its picture. The chosen one shows its reels and services below. */
+/** Every category with its icon. The chosen one shows its reels and services below. */
 export default function CategoryStreet({ listings }: { listings: Record<string, any>[] }) {
   const [chosen, setChosen] = useState(HOME_CATEGORIES[0]);
   return (
@@ -18,12 +17,11 @@ export default function CategoryStreet({ listings }: { listings: Record<string, 
       </div>
       <ul className={styles.tiles}>
         {HOME_CATEGORIES.map((category) => {
-          const { kind, icon: Icon, name, short } = category;
-          const image = categoryImage(name);
+          const { kind, icon: Icon, short } = category;
           return (
             <li key={kind}>
               <button type="button" aria-pressed={kind === chosen.kind} onClick={() => setChosen(category)}>
-                {image ? <img src={image} alt="" loading="lazy" /> : <Icon size={26} strokeWidth={1.6} aria-hidden="true" />}
+                <Icon size={30} strokeWidth={1.6} aria-hidden="true" />
                 <span>{short}</span>
               </button>
             </li>
