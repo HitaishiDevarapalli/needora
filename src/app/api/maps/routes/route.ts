@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { sayDistance, saySteps, sayTime } from '@/lib/maps/directions';
 import { MAP_CONFIG, getCachedMapValue, setCachedMapValue } from '@/lib/maps/config';
 
 export const dynamic = 'force-dynamic';
@@ -54,24 +55,14 @@ export async function POST(req: NextRequest) {
             : [];
           const coordinates: [number, number][] = rawCoords.map(([lon, lat]) => [lat, lon]);
           const rawSteps = Array.isArray(route.legs?.[0]?.steps) ? route.legs[0].steps : [];
-          const steps = rawSteps.slice(0, 12).map((s: any) => ({
-            instruction:
-              [s.maneuver?.type, s.maneuver?.modifier, s.name ? `onto ${s.name}` : '']
-                .filter(Boolean)
-                .join(' ')
-                .replace(/\b\w/g, (c: string) => c.toUpperCase()) || 'Continue',
-            distanceText:
-              Number(s.distance) >= 1000
-                ? `${(Number(s.distance) / 1000).toFixed(1)} km`
-                : `${Math.round(Number(s.distance || 0))} m`,
-          }));
+          const steps = saySteps(rawSteps).map(({ instruction, metres }) => ({ instruction, distanceText: metres ? sayDistance(metres) : '' }));
 
           const payload = {
             provider: 'osrm',
             distanceMeters: meters,
-            distanceText: meters >= 1000 ? `${(meters / 1000).toFixed(1)} km` : `${meters} m`,
+            distanceText: sayDistance(meters),
             durationSeconds: seconds,
-            durationText: `${Math.max(1, Math.round(seconds / 60))} mins`,
+            durationText: sayTime(seconds),
             coordinates,
             steps,
           };
@@ -93,7 +84,7 @@ export async function POST(req: NextRequest) {
       distanceMeters: Math.round(roadKm * 1000),
       distanceText: `${roadKm.toFixed(1)} km`,
       durationSeconds: mins * 60,
-      durationText: `${mins} mins`,
+      durationText: sayTime(mins * 60),
       coordinates: [
         [originLat, originLng],
         [destLat, destLng],

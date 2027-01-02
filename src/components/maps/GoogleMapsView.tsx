@@ -147,6 +147,7 @@ export default function GoogleMapsView({
   });
   const [detecting, setDetecting] = useState(false);
   const [geocoding, setGeocoding] = useState(false);
+  const [routeProblem, setRouteProblem] = useState('');
   const [activeMarker, setActiveMarker] = useState<MapMarkerItem | null>(null);
   const [routeSummary, setRouteSummary] = useState<{
     distanceText: string;
@@ -415,10 +416,16 @@ export default function GoogleMapsView({
   };
 
   const calculateOsrmRoute = async (dest: MapMarkerItem) => {
-    const originLat = customerPosition?.latitude ?? pinPos[0];
-    const originLng = customerPosition?.longitude ?? pinPos[1];
     setRoutingBusy(true);
+    setRouteProblem('');
     try {
+      // Without a known place, the customer is asked where they are. A route from anywhere else would be wrong.
+      const start = customerPosition || await new Promise<{ latitude: number; longitude: number } | null>((found) => {
+        if (!navigator.geolocation) return found(null);
+        navigator.geolocation.getCurrentPosition(({ coords }) => found(coords), () => found(null), { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+      });
+      if (!start) return setRouteProblem('We need your location to show the way. Allow location in your browser, or open Google Maps.');
+      const originLat = start.latitude, originLng = start.longitude;
       const res = await fetch('/api/maps/routes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -431,6 +438,7 @@ export default function GoogleMapsView({
         }),
       });
       const json = await res.json();
+      if (!res.ok) setRouteProblem('We couldn’t find the way just now. Try again, or open Google Maps.');
       if (res.ok) {
         setRouteSummary({
           distanceText: json.distanceText,
@@ -452,14 +460,12 @@ export default function GoogleMapsView({
           map.fitBounds(poly.getBounds(), { padding: [44, 44] });
         }
       }
+    } catch {
+      setRouteProblem('We couldn’t find the way just now. Try again, or open Google Maps.');
     } finally {
       setRoutingBusy(false);
     }
   };
-
-  const osmExternalUrl = activeMarker
-    ? `https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${customerPosition?.latitude ?? pinPos[0]}%2C${customerPosition?.longitude ?? pinPos[1]}%3B${activeMarker.latitude}%2C${activeMarker.longitude}`
-    : `https://www.openstreetmap.org/?mlat=${pinPos[0]}&mlon=${pinPos[1]}#map=16/${pinPos[0]}/${pinPos[1]}`;
 
   return (
     <div className={`space-y-3 ${className}`}>
@@ -546,35 +552,30 @@ export default function GoogleMapsView({
                 className="inline-flex items-center gap-1.5 rounded-full bg-[#062B2A] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#0B7268] transition cursor-pointer disabled:opacity-60"
               >
                 {routingBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Route className="h-3.5 w-3.5" />}
-                <span>{routingBusy ? 'Routing…' : 'OSRM Directions'}</span>
+                <span>{routingBusy ? 'Finding the way…' : 'Show the way'}</span>
               </button>
               <a
-                href={osmExternalUrl}
+                href={`https://www.google.com/maps/dir/?api=1&destination=${activeMarker.latitude},${activeMarker.longitude}&travelmode=driving`}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1 rounded-full border border-[#062B2A]/25 bg-white px-3 py-1.5 text-xs font-semibold text-[#062B2A] hover:bg-[#F5F8F6]"
               >
-                <Navigation className="h-3 w-3" /> OpenStreetMap <ExternalLink className="h-3 w-3" />
+                <Navigation className="h-3 w-3" /> Google Maps <ExternalLink className="h-3 w-3" />
               </a>
             </div>
           </div>
 
+          {routeProblem && <p role="alert" className="text-sm font-semibold text-[#B42318]">{routeProblem}</p>}
           {routeSummary && (
             <div className="rounded-xl border border-[#0B7268]/30 bg-[#F5F8F6]/60 p-3 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2 font-bold text-[#062B2A]">
-                <span>
-                  Distance: {routeSummary.distanceText} · ETA: {routeSummary.durationText}
-                </span>
-                <span className="text-[10px] uppercase tracking-wider text-[#0B7268]">
-                  Powered by {routeSummary.provider.toUpperCase()}
-                </span>
+                <span className="text-sm">{routeSummary.provider === 'osrm' ? '' : 'About '}{routeSummary.distanceText}, {routeSummary.durationText} by car</span>
               </div>
+              {!routeSummary.steps.length && <p className="text-sm text-[#546C68]">The turn-by-turn way isn’t available right now. Open Google Maps instead.</p>}
               {routeSummary.steps.length > 0 && (
-                <ol className="space-y-1 text-[11px] text-[#546C68] list-decimal list-inside">
-                  {routeSummary.steps.slice(0, 5).map((st, idx) => (
-                    <li key={idx}>
-                      {st.instruction} <span className="font-semibold text-[#062B2A]">({st.distanceText})</span>
-                    </li>
+                <ol className="max-h-64 space-y-2 overflow-y-auto text-sm text-[#2C4643] list-decimal pl-5">
+                  {routeSummary.steps.map((st, idx) => (
+                    <li key={idx}>{st.instruction}{st.distanceText && <span className="text-[#546C68]">, {st.distanceText}</span>}</li>
                   ))}
                 </ol>
               )}

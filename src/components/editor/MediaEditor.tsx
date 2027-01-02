@@ -2,9 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Crop as CropIcon, FlipHorizontal2, Loader2, Pause, Play, RotateCcw, RotateCw, Scissors, SlidersHorizontal, Sparkles, Type, Volume2, VolumeX, X } from 'lucide-react';
-import { LOOKS, NO_WORDS, PLAIN, WHOLE, drag, inside, leastZoom, makePainter, writeWords, type Crop, type Look, type Painter, type Size, type Words } from '@/lib/picturePaint';
+import { LOOKS, PLAIN, WHOLE, drag, inside, leastZoom, makePainter, type Crop, type Look, type Painter, type Size } from '@/lib/picturePaint';
 import { recordVideo, videoKind } from '@/lib/recordVideo';
+import { addFonts, fontsReady, writeWords, type Words, type WordsPlace } from '@/lib/pictureWords';
 import { SHAPES, type PictureShape } from '@/lib/pictureShapes';
+import WordTools, { newWords } from './WordTools';
 import styles from './MediaEditor.module.css';
 
 /** What comes out. `free` lets the owner choose; `tall` is the shape of a phone, for reels and stories. */
@@ -56,7 +58,12 @@ export default function MediaEditor({ file, shape, round = false, seconds: limit
   const [ratio, setRatio] = useState(0);
   const [crop, setCrop] = useState<Crop>(WHOLE);
   const [look, setLook] = useState<Look>(PLAIN);
-  const [words, setWords] = useState<Words>(NO_WORDS);
+  const [words, setWords] = useState<Words[]>([]);
+  /** The writing that is being changed. */
+  const [chosen, setChosen] = useState(0);
+  const [letters, setLetters] = useState(0);
+  const places = useRef<WordsPlace[]>([]);
+  const ring = useRef<HTMLDivElement>(null);
   const [part, setPart] = useState<[number, number]>([0, 0]);
   const [sound, setSound] = useState(true);
   const [playing, setPlaying] = useState(true);
@@ -160,9 +167,20 @@ export default function MediaEditor({ file, shape, round = false, seconds: limit
   useEffect(() => {
     if (!picture) return;
     sheet.current ??= document.createElement('canvas');
-    writeWords(sheet.current, frame, words);
+    places.current = writeWords(sheet.current, frame, words);
     painter.current?.words(sheet.current);
-  }, [words, frame, picture]);
+    const place = places.current.find((item) => item.id === chosen), box = ring.current;
+    if (!box) return;
+    box.hidden = !place;
+    if (place) Object.assign(box.style, { left: `${(place.x / frame.width) * 100}%`, top: `${(place.y / frame.height) * 100}%`, width: `${(place.wide / frame.width) * 100}%`, height: `${(place.high / frame.height) * 100}%`, transform: `translate(-50%, -50%) rotate(${place.turn}deg)` });
+  }, [words, frame, picture, letters, chosen, tool]);
+  // New letters arrive after they are first used, and the words are drawn again with them.
+  useEffect(() => {
+    addFonts();
+    const again = () => setLetters((count) => count + 1);
+    document.fonts.addEventListener('loadingdone', again);
+    return () => document.fonts.removeEventListener('loadingdone', again);
+  }, []);
   useEffect(() => { if (playing && making === null) void video.current?.play().catch(() => undefined); else video.current?.pause(); }, [playing, making, picture]);
 
   const shape2 = (next: Partial<Crop>) => setCrop((now) => {
@@ -174,6 +192,24 @@ export default function MediaEditor({ file, shape, round = false, seconds: limit
 
   // One finger moves the picture, two fingers zoom it, and the mouse wheel zooms too.
   const fingers = useRef(new Map<number, { x: number; y: number }>());
+  const change = (next: (old: Words) => Partial<Words>) => setWords((all) => all.map((item) => (item.id === chosen ? { ...item, ...next(item) } : item)));
+  /** True while the corner of the chosen words is held: that makes them bigger and turns them. */
+  const corner = useRef(false);
+  const press = (event: React.PointerEvent<HTMLDivElement>) => {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    fingers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    corner.current = (event.target as HTMLElement).dataset.corner !== undefined;
+    if (tool !== 'words' || corner.current || fingers.current.size > 1) return;
+    const box = board.current!.getBoundingClientRect(), scale = frame.width / box.width;
+    const x = (event.clientX - box.left) * scale, y = (event.clientY - box.top) * scale;
+    const hit = [...places.current].reverse().find((place) => {
+      const turn = (-place.turn * Math.PI) / 180, dx = x - place.x, dy = y - place.y;
+      // Small words still get a place big enough for a finger.
+      return Math.abs(dx * Math.cos(turn) - dy * Math.sin(turn)) < Math.max(place.wide / 2, 22 * scale) && Math.abs(dx * Math.sin(turn) + dy * Math.cos(turn)) < Math.max(place.high / 2, 22 * scale);
+    });
+    if (hit) setChosen(hit.id);
+  };
+  const stretch = (grew: number, turned: number) => change((old) => ({ size: Math.max(0, Math.min(100, ((0.03 + (old.size / 100) ** 1.4 * 0.24) * grew - 0.03 > 0 ? (((0.03 + (old.size / 100) ** 1.4 * 0.24) * grew - 0.03) / 0.24) ** (1 / 1.4) * 100 : 0))), turn: ((old.turn + turned + 540) % 360) - 180 }));
   const move = (event: React.PointerEvent) => {
     const before = fingers.current.get(event.pointerId);
     if (!before || !picture || making !== null) return;
@@ -183,23 +219,36 @@ export default function MediaEditor({ file, shape, round = false, seconds: limit
     if (all.length === 2) {
       const other = all.find((finger) => finger !== before)!;
       const grew = Math.hypot(now.x - other.x, now.y - other.y) / Math.max(20, Math.hypot(before.x - other.x, before.y - other.y));
-      shape2({ zoom: crop.zoom * grew });
-    } else if (tool === 'words' && words.text.trim()) {
-      setWords((old) => ({ ...old, x: Math.max(0.05, Math.min(0.95, old.x + (now.x - before.x) / box.width)), y: Math.max(0.04, Math.min(0.96, old.y + (now.y - before.y) / box.height)) }));
+      const turned = (Math.atan2(now.y - other.y, now.x - other.x) - Math.atan2(before.y - other.y, before.x - other.x)) * (180 / Math.PI);
+      if (tool === 'words' && words.length) stretch(grew, turned); else shape2({ zoom: crop.zoom * grew });
+    } else if (tool === 'words' && corner.current) {
+      const place = places.current.find((item) => item.id === chosen);
+      if (place) {
+        const centre = { x: box.left + (place.x / frame.width) * box.width, y: box.top + (place.y / frame.height) * box.height };
+        stretch(Math.hypot(now.x - centre.x, now.y - centre.y) / Math.max(8, Math.hypot(before.x - centre.x, before.y - centre.y)), (Math.atan2(now.y - centre.y, now.x - centre.x) - Math.atan2(before.y - centre.y, before.x - centre.x)) * (180 / Math.PI));
+      }
+    } else if (tool === 'words' && words.length) {
+      change((old) => ({ x: Math.max(0.05, Math.min(0.95, old.x + (now.x - before.x) / box.width)), y: Math.max(0.04, Math.min(0.96, old.y + (now.y - before.y) / box.height)) }));
     } else setCrop((old) => drag(picture, frame, old, (now.x - before.x) / box.width, (now.y - before.y) / box.height));
     fingers.current.set(event.pointerId, now);
   };
 
   const cut = (next: [number, number]) => { setPart(next); setPlaying(true); };
-  const changed = JSON.stringify([crop, look, words.text.trim()]) !== JSON.stringify([WHOLE, PLAIN, '']);
+  const changed = JSON.stringify([crop, look, words]) !== JSON.stringify([WHOLE, PLAIN, []]);
   const taken = part[1] - part[0];
   const touched = changed || (film && (part[0] > 0 || part[1] < length || !sound || (shape === 'free' && ratio > 0)));
-  const reset = () => { setCrop(WHOLE); setLook(PLAIN); setWords(NO_WORDS); setRatio(0); setSound(true); setPart([0, Math.min(length, longest)]); };
+  const reset = () => { setCrop(WHOLE); setLook(PLAIN); setWords([]); setRatio(0); setSound(true); setPart([0, Math.min(length, longest)]); };
 
   const finish = async () => {
     if (!picture) return;
     setProblem('');
-    const written = words.text.trim() ? sheet.current : null;
+    const said = words.some((item) => item.text.trim());
+    if (said) {
+      await fontsReady(words);
+      writeWords(sheet.current!, frame, words);
+      painter.current?.words(sheet.current!);
+    }
+    const written = said ? sheet.current : null;
     if (film) {
       // Nothing was changed, so the video goes up as it is, at its full quality.
       if (!touched && file.size <= MOST_BYTES && ['video/mp4', 'video/webm'].includes(file.type)) return onDone({ file, seconds: Math.ceil(length - 0.05), ...picture });
@@ -259,12 +308,13 @@ export default function MediaEditor({ file, shape, round = false, seconds: limit
       <div className={styles.stage}>
         <div
           className={styles.frame} style={{ '--ratio': frame.width / frame.height } as React.CSSProperties} data-round={round || undefined} data-tool={tool}
-          onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); fingers.current.set(event.pointerId, { x: event.clientX, y: event.clientY }); }}
+          onPointerDown={press}
           onPointerMove={move} onPointerUp={(event) => fingers.current.delete(event.pointerId)} onPointerCancel={(event) => fingers.current.delete(event.pointerId)}
           onWheel={(event) => { if (!busy) shape2({ zoom: crop.zoom * Math.exp(-event.deltaY * 0.0015) }); }}
         >
           <canvas ref={board} role="img" aria-label="How it will look" />
           {tool === 'crop' && <i className={styles.grid} aria-hidden="true" />}
+          {tool === 'words' && <div ref={ring} className={styles.ring} hidden><i data-corner aria-hidden="true" /></div>}
           {round && <i className={styles.circle} aria-hidden="true" />}
         </div>
         {!picture && !problem && <Loader2 className={`${styles.wait} animate-spin`} aria-label="Opening" />}
@@ -321,15 +371,10 @@ export default function MediaEditor({ file, shape, round = false, seconds: limit
           )}
           {tool === 'adjust' && <div className={styles.sliders}>{SLIDERS.map(([key, name, low]) => slider(name, look[key], low, 100, 1, String(look[key]), (value) => setLook({ ...look, [key]: value })))}</div>}
           {tool === 'words' && (
-            <>
-              <textarea rows={2} maxLength={120} placeholder="Type your words, for example: 20% off this week" aria-label="Words on the picture" value={words.text} onChange={(event) => setWords({ ...words, text: event.target.value })} />
-              <div className={styles.chips} role="group" aria-label="Style">{([['plain', 'White'], ['dark', 'Dark box'], ['green', 'Green box']] as const).map(([id, name]) => <button key={id} type="button" aria-pressed={words.style === id} onClick={() => setWords({ ...words, style: id })}>{name}</button>)}</div>
-              {slider('Size', words.size, 0, 100, 1, String(words.size), (size) => setWords({ ...words, size }))}
-              <p className={styles.hint}>Drag the words to move them.</p>
-            </>
+            <WordTools words={words} chosen={chosen} slider={slider} onChoose={setChosen} onChange={setWords} />
           )}
         </div>
-        <nav className={styles.tabs} aria-label="Tools">{tools.map(([id, name, Icon]) => <button key={id} type="button" aria-pressed={tool === id} disabled={busy} onClick={() => setTool(id)}><Icon aria-hidden="true" /> {name}</button>)}</nav>
+        <nav className={styles.tabs} aria-label="Tools">{tools.map(([id, name, Icon]) => <button key={id} type="button" aria-pressed={tool === id} disabled={busy} onClick={() => { setTool(id); if (id === 'words' && !words.length) { const first = newWords([]); setWords([first]); setChosen(first.id); } }}><Icon aria-hidden="true" /> {name}</button>)}</nav>
         {film && touched && !videoKind() && <p className={styles.note}>This browser can’t edit videos. Please use the latest Chrome.</p>}
       </div>
     </dialog>
