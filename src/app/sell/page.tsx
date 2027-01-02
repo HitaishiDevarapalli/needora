@@ -7,7 +7,7 @@ const choices = [
     href: '/partner/retailer',
     icon: Package,
     title: 'I sell products',
-    text: 'Kirana, electronics, pharmacy, clothing and other shops. Your dashboard shows orders, products and stock.',
+    text: 'Kirana, electronics, restaurants and other shops. Your dashboard shows orders, products and stock.',
   },
   {
     href: '/partner/service',
@@ -18,8 +18,8 @@ const choices = [
   {
     href: '/partner/retailer?also=services',
     icon: Store,
-    title: 'I do both',
-    text: 'Salons, repair shops and others that sell products and also take bookings. Everything stays in one dashboard.',
+    title: 'I do both products and services',
+    text: 'One business that sells items and also takes bookings, like an AC shop that also repairs ACs. You fill in one form and get one dashboard.',
   },
 ];
 

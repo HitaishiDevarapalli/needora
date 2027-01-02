@@ -74,7 +74,7 @@ export async function GET(request: Request) {
         ? path
         : null;
   const retailers = rows.retailer_profiles.map(row => ({
-    id: row.id, businessId: row.id, businessName: row.business_name, name: row.business_name,
+    id: row.id, businessId: row.id, groupId: row.business_id || row.id, businessName: row.business_name, name: row.business_name,
     ownerName: row.legal_name || customers.find(customer => customer.id === row.customer_id)?.name || '',
     ownerEmail: row.contact_email, ownerPhone: row.contact_phone, email: row.contact_email,
     address: row.address_line || '', locality: row.locality || '', category: row.primary_category, city: row.city, gstin: row.gstin,
@@ -88,7 +88,7 @@ export async function GET(request: Request) {
     latitude: row.latitude, longitude: row.longitude, createdAt: row.created_at, updatedAt: row.updated_at,
   }));
   const providers = rows.service_provider_profiles.map(row => ({
-    id: row.id, businessId: row.id, providerName: row.provider_name, businessName: row.provider_name,
+    id: row.id, businessId: row.id, groupId: row.business_id || row.id, providerName: row.provider_name, businessName: row.provider_name,
     serviceName: row.skills?.[0] || row.primary_category || 'Local Service',
     contactPerson: customers.find(customer => customer.id === row.customer_id)?.name || row.provider_name,
     address: row.workshop_address || row.locality || '',

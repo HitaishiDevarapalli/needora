@@ -49,6 +49,14 @@ const SERVER_NAMES: Record<string, keyof Form> = {
   kycDocType: 'documentType', workingHours: 'hours', serviceLocations: 'areas', imageUrl: 'image', profileImage: 'image',
 };
 
+/** What a business offers decides which form it gets, so this is asked first. */
+const OFFERS = [
+  { id: 'products', title: 'Products', about: 'I sell items. Customers order them.', path: '/partner/retailer' },
+  { id: 'services', title: 'Services', about: 'I do work for people. Customers book me.', path: '/partner/service' },
+  { id: 'both', title: 'Products and services', about: 'The same business sells items and also takes bookings. One form, one dashboard.', path: '/partner/retailer?also=services' },
+] as const;
+const OTHER = 'Other (not in this list)';
+
 const list = (value: string) => value.split(',').map((item) => item.trim()).filter(Boolean);
 /** The unfinished form stays in this tab only, per account, so a refresh does not lose it. */
 const draftKey = (kind: string, userId: string) => `needora_register_draft_v2:${kind}:${userId}`;
@@ -87,6 +95,7 @@ export default function PartnerRegistration({ kind }: { kind: Kind }) {
   const [problem, setProblem] = useState<React.ReactNode>('');
   const [sending, setSending] = useState(false);
   const [service, setService] = useState('');
+  const [otherService, setOtherService] = useState('');
   const [firstService, setFirstService] = useState({ name: '', price: '' });
 
   const change = (values: Partial<Form>) => {
@@ -277,7 +286,7 @@ export default function PartnerRegistration({ kind }: { kind: Kind }) {
       }
       // The shop is saved by now. If this part fails it can be turned on later, in the dashboard.
       if (both && service) {
-        await fetch('/api/business/offer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'services', on: true, category: service, items: [{ name: firstService.name, price: Number(firstService.price) }] }) }).catch(() => null);
+        await fetch('/api/business/offer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'services', on: true, category: service === 'Other' ? otherService.trim() : service, items: [{ name: firstService.name, price: Number(firstService.price) }] }) }).catch(() => null);
       }
       saveAutofillDetails({
         name: form.ownerName, phone: form.phone, email: form.email, address: form.address, locality: form.locality,
@@ -299,6 +308,14 @@ export default function PartnerRegistration({ kind }: { kind: Kind }) {
     }
   };
 
+  const switchOffer = (id: (typeof OFFERS)[number]['id']) => {
+    const next = OFFERS.find((item) => item.id === id)!.path;
+    // What is typed so far goes along to the other form.
+    if (userId) try { sessionStorage.setItem(draftKey((id === 'services' ? 'service' : 'retailer') + (another ? '-new' : ''), userId), JSON.stringify(form)); } catch { /* They can type it again. */ }
+    router.replace(another ? next + (next.includes('?') ? '&' : '?') + 'new=1' : next);
+  };
+  const offer = both ? 'both' : shop ? 'products' : 'services';
+
   const back = () => (step === 2 ? go(1) : navigateBackSafely(router, '/sell'));
   const approved = status === 'approved' || status === 'active';
   const waiting = status === 'pending' || status === 'under_review';
@@ -310,6 +327,8 @@ export default function PartnerRegistration({ kind }: { kind: Kind }) {
       {!ready ? (
         <p role="status" className="flex items-center justify-center gap-2 py-20 text-[15px] text-[#546C68]"><Loader2 className="h-5 w-5 animate-spin" /> Getting your details…</p>
       ) : step === 1 ? (
+        <>
+        {!status && <div className="mb-8"><ChoiceCards label="What does your business offer?" name="offer" options={[...OFFERS]} value={offer} onChange={switchOffer} /></div>}
         <AccountStep
           signedIn={Boolean(userId)}
           values={{ name: form.ownerName, email: form.email, phone: form.phone }}
@@ -321,6 +340,7 @@ export default function PartnerRegistration({ kind }: { kind: Kind }) {
           onSession={(session) => setUserId(session.userId)}
           onDone={() => { setProblem(''); go(2); }}
         />
+        </>
       ) : step === 2 ? (
         <form ref={formRef} onSubmit={submit} className="space-y-6">
           <StepTitle title="Business details" about="Help customers find and contact your business." />
@@ -333,21 +353,21 @@ export default function PartnerRegistration({ kind }: { kind: Kind }) {
           <TextField label={shop ? 'Shop name' : 'Business name'} icon={shop ? Store : Wrench} required minLength={2} maxLength={150} autoComplete="organization" placeholder={shop ? 'Name on your board' : 'For example, Ramesh AC Care'} hint="This is what customers see on Needora." {...bind('businessName')} />
 
           {shop ? (
-            <SelectField label="Category" icon={Briefcase} name="categories" required value={form.categories[0] || ''} onChange={(event) => change({ categories: [event.target.value] })} error={errors.categories}>
+            <SelectField label={both ? 'What do you sell?' : 'Category'} icon={Briefcase} name="categories" required value={form.categories[0] || ''} onChange={(event) => change({ categories: [event.target.value] })} error={errors.categories}>
               <option value="" disabled>Select category</option>
               {categories.map((category) => <option key={category.id}>{category.name}</option>)}
-              {form.categories[0] === 'Other' && <option value="Other">Something else</option>}
+              <option value="Other">{OTHER}</option>
             </SelectField>
           ) : (
             <fieldset data-field="categories" tabIndex={-1} className="outline-none">
               <legend className="mb-2 text-[14px] font-semibold">What do you do? Choose all that fit</legend>
               <div className="flex flex-wrap gap-2">
-                {[...categories.map((category) => category.name), ...(form.categories.includes('Other') ? ['Other'] : [])].map((name) => {
+                {[...categories.map((category) => category.name), 'Other'].map((name) => {
                   const on = form.categories.includes(name);
                   return (
                     <label key={name} className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-[14px] font-semibold transition has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-[#0B7268]/20 ${on ? 'border-[#0B7268] bg-[#F1F8F5] text-[#0B7268]' : 'border-[#CFDDD8] hover:border-[#8FB0A8]'}`}>
                       <input type="checkbox" className="sr-only" checked={on} onChange={() => change({ categories: on ? form.categories.filter((item) => item !== name) : [...form.categories, name] })} />
-                      {on && <CheckCircle2 className="h-4 w-4" />}{name === 'Other' ? 'Something else' : name}
+                      {on && <CheckCircle2 className="h-4 w-4" />}{name === 'Other' ? OTHER : name}
                     </label>
                   );
                 })}
@@ -355,13 +375,15 @@ export default function PartnerRegistration({ kind }: { kind: Kind }) {
               <Note error={errors.categories} />
             </fieldset>
           )}
-          {form.categories.includes('Other') && <TextField label={shop ? 'What do you sell?' : 'What service do you offer?'} icon={Briefcase} required minLength={2} maxLength={100} placeholder={shop ? 'For example, pet supplies' : 'For example, CCTV repair'} {...bind('otherCategory')} />}
+          {form.categories.includes('Other') && <TextField label={shop ? 'Write what you sell' : 'Write the service you offer'} icon={Briefcase} required minLength={2} maxLength={100} placeholder={shop ? 'For example, pet supplies' : 'For example, CCTV repair'} {...bind('otherCategory')} />}
           {both && (
             <SelectField label="Main service you offer" icon={Wrench} name="service" required value={service} onChange={(event) => setService(event.target.value)} hint="You can add all your services later.">
               <option value="" disabled>Select service</option>
               {SERVICE_CATEGORIES.map((item) => <option key={item.id}>{item.name}</option>)}
+              <option value="Other">{OTHER}</option>
             </SelectField>
           )}
+          {both && service === 'Other' && <TextField label="Write the service you offer" icon={Wrench} name="otherService" required minLength={2} maxLength={100} placeholder="For example, CCTV repair" value={otherService} onChange={(event) => setOtherService(event.target.value)} />}
           {both && (
             <div className="grid gap-6 sm:grid-cols-2 sm:gap-4">
               <TextField label="Your first service" icon={Wrench} name="firstService" required minLength={2} maxLength={150} placeholder="For example, Haircut" value={firstService.name} onChange={(event) => setFirstService({ ...firstService, name: event.target.value })} />

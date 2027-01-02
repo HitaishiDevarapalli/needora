@@ -94,12 +94,15 @@ export default function AdminHome({ data, loading, role, waiting, onOpen }: {
     ['Products', 'product-moderation', 'products', data?.kpis?.totalProducts, recent(data?.products)],
   ] as [string, AdminModuleSlug, AdminModuleId, number | undefined, number][]).filter((figure) => allowed(figure[2]));
 
+  // One business that sells products and takes bookings is two records, but one change.
+  const shopGroups = new Set((allowed('retailers') ? data?.retailers || [] : []).map((row: any) => row.groupId));
+  const serviceGroups = new Set((data?.providers || []).map((row: any) => row.groupId));
   // Newest first, whether a partner added the listing or changed it.
   const changes = ([
     ...(allowed('products') ? data?.products || [] : []).map((row: any) => ({ id: row.id, at: row.updatedAt || row.createdAt, isNew: row.updatedAt === row.createdAt, name: row.name, by: row.retailerName, slug: 'product-moderation', out: row.availabilityStatus === 'out_of_stock' })),
     ...(allowed('services') ? data?.services || [] : []).map((row: any) => ({ id: row.id, at: row.updatedAt || row.createdAt, isNew: row.updatedAt === row.createdAt, name: row.name, by: row.providerName, slug: 'service-moderation' })),
-    ...(allowed('retailers') ? data?.retailers || [] : []).map((row: any) => ({ id: row.id, at: row.updatedAt || row.createdAt, isNew: row.updatedAt === row.createdAt, name: row.businessName, by: 'Shop details', slug: 'merchants' })),
-    ...(allowed('providers') ? data?.providers || [] : []).map((row: any) => ({ id: row.id, at: row.updatedAt || row.createdAt, isNew: row.updatedAt === row.createdAt, name: row.providerName, by: 'Service partner details', slug: 'service-partners' })),
+    ...(allowed('retailers') ? data?.retailers || [] : []).map((row: any) => ({ id: row.id, at: row.updatedAt || row.createdAt, isNew: row.updatedAt === row.createdAt, name: row.businessName, by: serviceGroups.has(row.groupId) ? 'Business details: products and services' : 'Business details: products', slug: 'merchants' })),
+    ...(allowed('providers') ? data?.providers || [] : []).filter((row: any) => !shopGroups.has(row.groupId)).map((row: any) => ({ id: row.id, at: row.updatedAt || row.createdAt, isNew: row.updatedAt === row.createdAt, name: row.providerName, by: 'Business details: services', slug: 'service-partners' })),
   ] as { id: string; at: string; isNew: boolean; name: string; by?: string; slug: AdminModuleSlug; out?: boolean }[])
     .filter((row) => row.at).sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime()).slice(0, 8);
 
