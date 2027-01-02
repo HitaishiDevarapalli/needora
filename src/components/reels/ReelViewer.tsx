@@ -14,12 +14,20 @@ import styles from './ReelViewer.module.css';
 
 type Reel = StoredVideo & { reelType?: string };
 const LIKED = 'needora_liked_clips';
+const QUIET = 'needora_reels_quiet';
 
 /** Instagram and YouTube Shorts style: full screen, one reel at a time. */
 export default function ReelViewer({ reels: given, startId, onClose }: { reels: Reel[]; startId: string; onClose: () => void }) {
   const [reels, setReels] = useState(given);
   const [index, setIndex] = useState(() => Math.max(0, given.findIndex((reel) => reel.id === startId)));
-  const [muted, setMuted] = useState(true);
+  // With sound, as the reel was tapped. A browser that refuses (a link opened from outside) plays it without, and says so.
+  const [muted, setMuted] = useState(() => { try { return localStorage.getItem(QUIET) === '1'; } catch { return false; } });
+  const [refused, setRefused] = useState(false);
+  const sound = useCallback(() => setMuted((now) => {
+    try { localStorage.setItem(QUIET, now ? '0' : '1'); } catch { /* Private browsing. */ }
+    return !now;
+  }), []);
+  const blocked = useCallback(() => { setMuted(true); setRefused(true); }, []);
   const [paused, setPaused] = useState(false);
   const [userId, setUserId] = useState('');
   const [saved, setSaved] = useState<string[]>([]);
@@ -81,7 +89,7 @@ export default function ReelViewer({ reels: given, startId, onClose }: { reels: 
       if (event.key === 'Escape') { if (comments) setComments(false); else onClose(); }
       else if (event.key === 'ArrowDown') { event.preventDefault(); go(Math.min(index + 1, slides.length - 1)); }
       else if (event.key === 'ArrowUp') { event.preventDefault(); go(Math.max(index - 1, 0)); }
-      else if (event.key === 'm') setMuted((now) => !now);
+      else if (event.key === 'm') { setRefused(false); sound(); }
     };
     window.addEventListener('keydown', keys);
     return () => window.removeEventListener('keydown', keys);
@@ -167,7 +175,7 @@ export default function ReelViewer({ reels: given, startId, onClose }: { reels: 
     <div className={`${styles.viewer} ${comments ? styles.withComments : ''}`} role="dialog" aria-modal="true" aria-label="Reels">
       <button type="button" className={styles.corner} style={{ left: 16 }} onClick={onClose} aria-label="Close reels"><ArrowLeft /></button>
       {isClip(reel.videoUrl) && !comments && (
-        <button type="button" className={styles.corner} style={{ right: 16 }} onClick={() => setMuted(!muted)} aria-label={muted ? 'Turn sound on' : 'Turn sound off'}>{muted ? <VolumeX /> : <Volume2 />}</button>
+        <button type="button" className={`${styles.corner} ${refused && muted ? styles.ask : ''}`} style={{ right: 16 }} onClick={() => { setRefused(false); sound(); }} aria-label={muted ? 'Turn sound on' : 'Turn sound off'}>{muted ? <VolumeX /> : <Volume2 />}{refused && muted && 'Tap for sound'}</button>
       )}
 
       <div
@@ -190,7 +198,7 @@ export default function ReelViewer({ reels: given, startId, onClose }: { reels: 
               <div className={styles.frame}>
                 {/* Only the reel on screen is downloaded; its neighbours show their cover. */}
                 {isClip(row.videoUrl) && active
-                  ? <Clip src={row.videoUrl} poster={row.thumbnailUrl} muted={muted} paused={paused || Boolean(enquiry)} onProgress={showProgress} />
+                  ? <Clip src={row.videoUrl} poster={row.thumbnailUrl} muted={muted} paused={paused || Boolean(enquiry)} onProgress={showProgress} onBlocked={blocked} />
                   : Math.abs(at - index) < 3 && (row.thumbnailUrl || !isClip(row.videoUrl)) && <img src={row.thumbnailUrl || row.videoUrl} alt="" className={styles.media} onLoad={(event) => fit(event.currentTarget, event.currentTarget.naturalWidth, event.currentTarget.naturalHeight)} />}
                 <button type="button" className={styles.tap} onClick={(event) => tap(row, event.timeStamp)} aria-label={paused ? 'Play' : 'Pause'}>{active && paused && isClip(row.videoUrl) && <Play fill="currentColor" />}</button>
                 {active && burst > 0 && <Heart key={burst} className={styles.heart} aria-hidden="true" />}
@@ -262,12 +270,12 @@ export default function ReelViewer({ reels: given, startId, onClose }: { reels: 
 /** A square or wide picture is shown whole. An upright one fills the screen on a phone. */
 const fit = (media: HTMLElement, width: number, height: number) => media.classList.toggle(styles.wide, height > 0 && width / height > (window.innerWidth <= 700 ? 1 : 0.7));
 
-function Clip({ src, poster, muted, paused, onProgress }: { src: string; poster?: string; muted: boolean; paused: boolean; onProgress: (part: number) => void }) {
+function Clip({ src, poster, muted, paused, onProgress, onBlocked }: { src: string; poster?: string; muted: boolean; paused: boolean; onProgress: (part: number) => void; onBlocked: () => void }) {
   const video = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     if (paused) video.current?.pause();
-    else void video.current?.play().catch(() => {});
-  }, [paused]);
+    else void video.current?.play().catch((error: Error) => { if (error.name === 'NotAllowedError') onBlocked(); });
+  }, [paused, muted, onBlocked]);
   return (
     <video
       ref={video}

@@ -16,11 +16,16 @@ export function idRange(slug: string): [string, string] | null {
 const words = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60).replace(/-$/, '');
 
 /** /reels/fresh-biryani-9e745f65 */
-export const reelPath = (reel: { id: string; title?: string | null }) => `/reels/${[words(reel.title || ''), reel.id.slice(0, 8)].filter(Boolean).join('-')}`;
+// Needora's own clips have short ids that differ only at the end, so those are never cut.
+const reelCode = (id: string) => (id.includes('-') ? id.slice(0, 8) : id);
+export const reelPath = (reel: { id: string; title?: string | null }) => `/reels/${[words(reel.title || ''), reelCode(reel.id)].filter(Boolean).join('-')}`;
 
 /** Finds the reel an address or an older link names. */
-export const reelFromPath = <T extends { id: string }>(reels: T[], value: string) =>
-  reels.find((reel) => reel.id === value) || reels.find((reel) => value.split('-').pop() === reel.id.slice(0, 8));
+export const reelFromPath = <T extends { id: string; title?: string | null }>(reels: T[], value: string) =>
+  reels.find((reel) => reel.id === value)
+  || reels.find((reel) => value.split('-').pop() === reelCode(reel.id))
+  // Links to Needora's clips shared before their code was complete.
+  || (/-needora[01]$/.test(value) ? reels.find((reel) => words(reel.title || '') === value.replace(/-needora[01]$/, '')) : undefined);
 
 /** The sign-in page, coming back to this page afterwards. */
 export const signInPath = (next: string) => (next === '/' ? '/login' : `/login?next=${encodeURIComponent(next).replace(/%2F/g, '/')}`);
