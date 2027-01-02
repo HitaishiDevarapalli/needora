@@ -1,3 +1,4 @@
+import { createHash, randomBytes } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
@@ -9,7 +10,7 @@ import { POST as establishSession } from '../session/route';
 
 const flowCookie = process.env.NODE_ENV === 'production' ? '__Host-needora_oauth' : 'needora_oauth';
 const start = z.object({ action:z.literal('start'), admin:z.boolean(), next:z.string().max(1024).nullable() });
-const finish = z.object({ action:z.literal('finish'), code:z.string().min(8).max(2048) });
+const finish = z.object({ action:z.literal('finish'), code:z.string().min(8).max(2048).optional(), idToken:z.string().min(20).max(8192).optional() });
 const pending = z.object({ verifier:z.string().max(512), admin:z.boolean(), next:z.string(), expires:z.number() });
 const fail = (error:string,status:number) => NextResponse.json({error},{status,headers:{'Cache-Control':'no-store'}});
 
@@ -29,6 +30,13 @@ function pkceClient(url: string, key: string) {
 async function googleIsOn(url: string, key: string) {
   const settings = await fetch(url+'/auth/v1/settings',{headers:{apikey:key},cache:'no-store',signal:AbortSignal.timeout(7000)});
   return settings.ok && Boolean((await settings.json()).external?.google);
+}
+
+// The client ID is public and lives in Supabase, which puts it in the address it sends people to.
+async function googleClientId(url: string) {
+  const answer = await fetch(url+'/auth/v1/authorize?provider=google',{redirect:'manual',cache:'no-store',signal:AbortSignal.timeout(7000)});
+  const target = answer.headers.get('location');
+  return target ? new URL(target).searchParams.get('client_id') : null;
 }
 
 /** Whether to show the Google button. */
@@ -53,6 +61,23 @@ export async function POST(request: Request) {
     if (body.data.action === 'start') {
       if (!await googleIsOn(url, key))
         return fail('Google sign-in is not enabled yet. Please try again later.',503);
+      const next = safeReturnPath(body.data.next,'');
+      const keep = (verifier: string, admin: boolean) => jar.set(flowCookie,Buffer.from(JSON.stringify({verifier,admin,next,expires:Date.now()+600000})).toString('base64url'),{
+        secure:process.env.NODE_ENV==='production',httpOnly:true,sameSite:'lax',path:'/',maxAge:600,
+      });
+      if (!body.data.admin) {
+        // Google sends people straight back to this site, so its page names Needora's address and not Supabase's.
+        const clientId = await googleClientId(url);
+        if (!clientId) return fail('Unable to start Google sign-in.', 503);
+        const nonce = randomBytes(32).toString('base64url');
+        keep(nonce, false);
+        const google = new URL('https://accounts.google.com/o/oauth2/v2/auth');
+        google.search = new URLSearchParams({
+          client_id: clientId, redirect_uri: origin + '/auth/callback', response_type: 'id_token',
+          scope: 'openid email profile', nonce: createHash('sha256').update(nonce).digest('hex'), prompt: 'select_account',
+        }).toString();
+        return NextResponse.json({url:google.toString()},{headers:{'Cache-Control':'no-store'}});
+      }
       const auth = pkceClient(url, key);
       const { data, error } = await auth.client.auth.signInWithOAuth({
         provider: 'google',
@@ -61,10 +86,7 @@ export async function POST(request: Request) {
       });
       const verifier = auth.storage.get('needora-code-verifier');
       if (error || !data.url || !verifier) return fail('Unable to start Google sign-in.', 503);
-      const flow = {verifier,admin:body.data.admin,next:safeReturnPath(body.data.next,''),expires:Date.now()+600000};
-      jar.set(flowCookie,Buffer.from(JSON.stringify(flow)).toString('base64url'),{
-        secure:process.env.NODE_ENV==='production',httpOnly:true,sameSite:'lax',path:'/',maxAge:600,
-      });
+      keep(verifier, true);
       return NextResponse.json({url:data.url},{headers:{'Cache-Control':'no-store'}});
     }
     const value = jar.get(flowCookie)?.value;
@@ -73,13 +95,24 @@ export async function POST(request: Request) {
     const flow = pending.safeParse(JSON.parse(Buffer.from(value,'base64url').toString('utf8')));
     if (!flow.success || flow.data.expires <= Date.now()) return fail('Please restart Google sign-in.',401);
     const auth = pkceClient(url, key);
-    // Cookies issued by the previous version contain the raw verifier.
-    const stored = flow.data.verifier;
-    auth.storage.set('needora-code-verifier', stored.startsWith('"') ? stored : JSON.stringify(stored));
-    const { data: exchange, error } = await auth.client.auth.exchangeCodeForSession(body.data.code);
+    const finished = async () => {
+      if (!flow.data.admin) {
+        // Supabase checks Google's signature, and that the token was made for the value kept in this browser's cookie.
+        return body.data.action === 'finish' && body.data.idToken
+          ? auth.client.auth.signInWithIdToken({ provider: 'google', token: body.data.idToken, nonce: flow.data.verifier }) : null;
+      }
+      if (body.data.action !== 'finish' || !body.data.code) return null;
+      // Cookies issued by the previous version contain the raw verifier.
+      const stored = flow.data.verifier;
+      auth.storage.set('needora-code-verifier', stored.startsWith('"') ? stored : JSON.stringify(stored));
+      return auth.client.auth.exchangeCodeForSession(body.data.code);
+    };
+    const answer = await finished();
+    if (!answer) return fail('Please restart Google sign-in.',400);
+    const { data: exchange, error } = answer;
     if (error || !exchange.session) return fail('Google sign-in expired or was already used. Please try again.',401);
     const session = exchange.session;
-    if (!session.access_token || !session.refresh_token || !session.provider_token) return fail('Missing Google identity. Please try again.',401);
+    if (!session.access_token || !session.refresh_token || (flow.data.admin && !session.provider_token)) return fail('Missing Google identity. Please try again.',401);
     if (flow.data.admin) return finishAdminGoogle(session);
     const result = await establishSession(new Request(request.url,{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({accessToken:session.access_token,refreshToken:session.refresh_token,loginBoard:portalOf(flow.data.next||'/')})}));

@@ -11,6 +11,8 @@ export default function AuthCallbackPage(){
   void(async()=>{
    try{
     const url=new URL(window.location.href);const hash=new URLSearchParams(url.hash.slice(1));
+    const idToken=hash.get('id_token');
+    if(sessionStorage.getItem('needora_google_pending')&&(hash.get('error')||url.searchParams.get('error'))){sessionStorage.removeItem('needora_google_pending');throw new Error('Google sign-in was cancelled. You can try again.');}
     const failure=url.searchParams.get('error_description')||hash.get('error_description');if(failure)throw new Error('This email link has expired or has already been used. Sign in if you already confirmed, or request a new link.');
     const client=getSupabaseBrowserClient();if(!client)throw new Error('Authentication is temporarily unavailable.');
     const type=hash.get('type')||url.searchParams.get('type')||url.searchParams.get('flow');
@@ -19,11 +21,12 @@ export default function AuthCallbackPage(){
       const allowed=['signup','invite','recovery','magiclink','email','email_change'] as const;
       if(!allowed.some(value=>value===type))throw new Error('This email link is invalid. Please request a new link.');
       result=await client.auth.verifyOtp({token_hash:url.searchParams.get('token_hash')!,type:type as typeof allowed[number]});
-    }else if(url.searchParams.has('code')){
+    }else if(idToken||url.searchParams.has('code')){
+      if(idToken&&!sessionStorage.getItem('needora_google_pending'))throw new Error('Please start Google sign-in again.');
       const googlePending=sessionStorage.getItem('needora_google_pending');
       if(googlePending){
         sessionStorage.removeItem('needora_google_pending');
-        const gRes=await fetch('/api/auth/google',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'finish',code:url.searchParams.get('code')!})});
+        const gRes=await fetch('/api/auth/google',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'finish',...(idToken?{idToken}:{code:url.searchParams.get('code')})})});
         const gData=await gRes.json();
         window.history.replaceState(null,'','/auth/callback');
         if(!gRes.ok)throw new Error(gData.error||'Unable to complete Google sign-in.');
