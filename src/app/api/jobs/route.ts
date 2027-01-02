@@ -27,7 +27,7 @@ async function withBusiness(database: SupabaseClient, rows: Row[], onlyLive: boo
   const ids = (key: string) => [...new Set(rows.map((row) => row[key]).filter(Boolean))];
   const [shops, providers, gold] = await Promise.all([
     database.from('retailer_profiles').select('id,slug,business_name,city,is_active,kyc_status,address_line,pincode,latitude,longitude,logo_url,cover_image_url,photo_urls').in('id', ids('retailer_id')),
-    database.from('service_provider_profiles').select('id,slug,provider_name,city,is_active,approval_status,workshop_address,locality,latitude,longitude,logo_url,cover_image_url,photo_urls').in('id', ids('provider_id')),
+    database.from('service_provider_profiles').select('id,slug,provider_name,city,is_active,approval_status,workshop_address,locality,latitude,longitude,cover_image_url,photo_urls').in('id', ids('provider_id')),
     loadGold(database),
   ]);
   if (shops.error || providers.error) throw shops.error || providers.error;
@@ -42,7 +42,7 @@ async function withBusiness(database: SupabaseClient, rows: Row[], onlyLive: boo
       openings: row.openings, status: row.status, createdAt: row.created_at, kind: shop ? 'shop' as const : 'service' as const,
       business: shop?.business_name || provider?.provider_name || '', city: owner.city || '', href: `/shops/${cleanSlug(owner.slug || owner.id)}`, gold: gold.has(owner.id),
       address: [shop ? shop.address_line : provider?.workshop_address || provider?.locality, owner.city, shop?.pincode].filter(Boolean).join(', '),
-      image: publicAssetUrl('product-images', owner.cover_image_url || owner.photo_urls?.[0] || owner.logo_url) || null,
+      image: publicAssetUrl('product-images', owner.cover_image_url || owner.photo_urls?.[0] || shop?.logo_url) || null,
       directions: directionsTo(owner.latitude, owner.longitude, `${shop?.business_name || provider?.provider_name}, ${owner.city || ''}`),
     }];
   });
