@@ -361,7 +361,7 @@ export default function MarketplaceDirectory({
             </span>
           </div>
 
-          {types.length > 0 && categoryName !== 'all' && <SubcategoryRow items={types} value={chosenType?.slug || ''} onChange={chooseType} imageOf={(item) => serviceImage(chosenName, item, uploads).src} />}
+          {types.length > 0 && categoryName !== 'all' && subcategory && <SubcategoryRow items={types} value={chosenType?.slug || ''} onChange={chooseType} imageOf={(item) => serviceImage(chosenName, item, uploads).src} />}
 
           {categoryName !== 'all' && !subcategory && <ServiceShelf category={categoryName} listings={uploads} />}
 
@@ -450,8 +450,6 @@ export default function MarketplaceDirectory({
           {kind !== 'all' && groups.length > 0 && <CategoryBar groups={groups} value={chosenGroup} onChange={chooseGroup} />}
 
           {types.length > 0 && categoryName === 'all' && <SubcategoryRow items={types} value={chosenType?.slug || ''} onChange={chooseType} imageOf={(item) => serviceImage(chosenName, item, uploads).src} />}
-
-          {categoryName !== 'all' && !subcategory && <ServiceShelf category={categoryName} listings={uploads} />}
 
           {kind === 'all' && (
             <div className="editorial-tabs directory-tabs" role="tablist" aria-label="Listing types">

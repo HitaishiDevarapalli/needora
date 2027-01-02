@@ -9,13 +9,10 @@
   "file": "/images/catalog/dining-artisan-coffee.jpg"
  },
  "grocery/vegetables": {
-  "file": "/images/catalog/grocery-fresh-produce.webp"
- },
- "grocery/spices-and-oil": {
   "file": "/images/catalog/grocery-spices-grains.webp"
  },
  "grocery/kirana-stores": {
-  "file": "/images/catalog/grocery-organic-basket.webp"
+  "file": "/images/services/grocery-kirana-stores.webp"
  },
  "electronics/tvs": {
   "file": "/images/catalog/electronics-smart-tv.jpg"
@@ -33,9 +30,150 @@
   "file": "/images/catalog/service-beauty-serum.jpg"
  },
  "hospitals/doctors": {
-  "file": "/images/catalog/pharmacy-bp-kit.webp"
+  "file": "/images/services/hospitals-doctors.webp"
  },
  "hospitals/skin": {
-  "file": "/images/catalog/pharmacy-skincare-care.jpg"
+  "file": "/images/services/hospitals-skin.webp"
+ },
+ "grocery/fruits": {
+  "file": "/images/catalog/grocery-fresh-produce.webp"
+ },
+ "restaurants/tiffins": {
+  "file": "/images/services/restaurants-tiffins.webp"
+ },
+ "restaurants/bakeries": {
+  "file": "/images/services/restaurants-bakeries.webp"
+ },
+ "restaurants/fast-food": {
+  "file": "/images/services/restaurants-fast-food.webp"
+ },
+ "restaurants/ice-cream": {
+  "file": "/images/services/restaurants-ice-cream.webp"
+ },
+ "restaurants/catering": {
+  "file": "/images/services/restaurants-catering.webp"
+ },
+ "restaurants/sweets": {
+  "file": "/images/services/restaurants-sweets.webp"
+ },
+ "hospitals/dentists": {
+  "file": "/images/services/hospitals-dentists.webp"
+ },
+ "hospitals/children": {
+  "file": "/images/services/hospitals-children.webp"
+ },
+ "hospitals/women": {
+  "file": "/images/services/hospitals-women.webp"
+ },
+ "hospitals/eye-care": {
+  "file": "/images/services/hospitals-eye-care.webp"
+ },
+ "hospitals/bones-and-joints": {
+  "file": "/images/services/hospitals-bones-and-joints.webp"
+ },
+ "hospitals/lab-tests": {
+  "file": "/images/services/hospitals-lab-tests.webp"
+ },
+ "flexi-printing/flexi-banners": {
+  "file": "/images/services/flexi-printing-flexi-banners.webp"
+ },
+ "flexi-printing/boards": {
+  "file": "/images/services/flexi-printing-boards.webp"
+ },
+ "flexi-printing/posters": {
+  "file": "/images/services/flexi-printing-posters.webp"
+ },
+ "flexi-printing/visiting-cards": {
+  "file": "/images/services/flexi-printing-visiting-cards.webp"
+ },
+ "flexi-printing/wedding-cards": {
+  "file": "/images/services/flexi-printing-wedding-cards.webp"
+ },
+ "flexi-printing/stickers": {
+  "file": "/images/services/flexi-printing-stickers.webp"
+ },
+ "flexi-printing/t-shirts-and-mugs": {
+  "file": "/images/services/flexi-printing-t-shirts-and-mugs.webp"
+ },
+ "flexi-printing/xerox-and-prints": {
+  "file": "/images/services/flexi-printing-xerox-and-prints.webp"
+ },
+ "education/tuition": {
+  "file": "/images/services/education-tuition.webp"
+ },
+ "education/coaching": {
+  "file": "/images/services/education-coaching.webp"
+ },
+ "education/schools": {
+  "file": "/images/services/education-schools.webp"
+ },
+ "education/computer": {
+  "file": "/images/services/education-computer.webp"
+ },
+ "education/languages": {
+  "file": "/images/services/education-languages.webp"
+ },
+ "education/music-and-dance": {
+  "file": "/images/services/education-music-and-dance.webp"
+ },
+ "education/driving": {
+  "file": "/images/services/education-driving.webp"
+ },
+ "education/books": {
+  "file": "/images/services/education-books.webp"
+ },
+ "electronics/fridges": {
+  "file": "/images/services/electronics-fridges.webp"
+ },
+ "electronics/washing-machines": {
+  "file": "/images/services/electronics-washing-machines.webp"
+ },
+ "electronics/mobiles": {
+  "file": "/images/services/electronics-mobiles.webp"
+ },
+ "electronics/laptops": {
+  "file": "/images/services/electronics-laptops.webp"
+ },
+ "electronics/kitchen": {
+  "file": "/images/services/electronics-kitchen.webp"
+ },
+ "beauty-spa/bridal-makeup": {
+  "file": "/images/services/beauty-spa-bridal-makeup.webp"
+ },
+ "beauty-spa/massage-centres": {
+  "file": "/images/services/beauty-spa-massage-centres.webp"
+ },
+ "beauty-spa/hair-stylists": {
+  "file": "/images/services/beauty-spa-hair-stylists.webp"
+ },
+ "beauty-spa/makeup-artists": {
+  "file": "/images/services/beauty-spa-makeup-artists.webp"
+ },
+ "beauty-spa/nail-art": {
+  "file": "/images/services/beauty-spa-nail-art.webp"
+ },
+ "beauty-spa/unisex-salons": {
+  "file": "/images/services/beauty-spa-unisex-salons.webp"
+ },
+ "grocery/rice-and-dal": {
+  "file": "/images/services/grocery-rice-and-dal.webp"
+ },
+ "grocery/milk-and-eggs": {
+  "file": "/images/services/grocery-milk-and-eggs.webp"
+ },
+ "grocery/meat-and-fish": {
+  "file": "/images/services/grocery-meat-and-fish.webp"
+ },
+ "grocery/spices-and-oil": {
+  "file": "/images/services/grocery-spices-and-oil.webp"
+ },
+ "grocery/snacks": {
+  "file": "/images/services/grocery-snacks.webp"
+ },
+ "beauty-spa/mehendi": {
+  "file": "/images/services/beauty-spa-mehendi.webp",
+  "by": "Mary Carson",
+  "licence": "CC BY-SA 2.5",
+  "page": "https://commons.wikimedia.org/wiki/File:HandHenna.JPG"
  }
 }

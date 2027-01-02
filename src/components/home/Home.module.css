@@ -183,8 +183,9 @@
 }
 @media (max-width: 720px) {
   .inner, .section, .hero, .ways { width: calc(100% - 32px); }
-  .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-  .tiles span { font-size: 14px; }
+  .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+  .tiles span { padding-inline: 3px; font-size: 13px; }
+  .tiles img, .tiles button > svg { aspect-ratio: 1; }
   .ways { grid-template-columns: 1fr 1fr; }
   .ways a { justify-content: flex-start; min-height: 56px; padding-inline: 14px; font-size: 15px; }
   .ways a:nth-child(3) { border-left: 0; }
