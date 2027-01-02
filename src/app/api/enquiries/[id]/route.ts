@@ -1,4 +1,5 @@
-import { NextResponse } from 'next/server';
+import { after, NextResponse } from 'next/server';
+import { deliverPushes } from '@/lib/push';
 import { z } from 'zod';
 import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
@@ -63,5 +64,14 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     status, ...(merchant ? { response_notes: body.responseNotes || body.quoteDetails, quote_amount_inr: body.quoteAmount } : {}),
   }).eq('id', id).select().single();
   if (error) return NextResponse.json({ error: 'Unable to update enquiry.' }, { status: 400 });
+  if (merchant && result.data.customer_id && result.data.customer_id !== session.userId && ['quoted', 'accepted', 'declined'].includes(status)) {
+    after(deliverPushes);
+    await database.from('notifications').insert({
+      user_id: result.data.customer_id,
+      title: status === 'declined' ? 'Your enquiry was declined' : 'A business answered you',
+      message: (body.responseNotes || body.quoteDetails || (status === 'declined' ? 'The business can’t help with this one.' : 'Open your enquiries to read the answer.')).slice(0, 300),
+      action_url: '/enquiries',
+    });
+  }
   return NextResponse.json({ success: true, enquiry: mapEnquiry(data) });
 }

@@ -99,7 +99,7 @@ export async function POST(req: NextRequest) {
           const appointment=await accountTransaction(session.userId,async tx=>{
             const created=await tx.$queryRaw<Array<{appointment:Record<string,unknown>}>>`SELECT to_jsonb(public.needora_book_appointment(${session.userId}::uuid,${JSON.stringify(parsed.data)}::jsonb)) AS appointment`;
             await tx.$executeRaw`INSERT INTO public.notifications(user_id,title,message) VALUES(${session.userId}::uuid,'Booking requested','Your service booking is awaiting provider confirmation.')`;
-            await tx.$executeRaw`INSERT INTO public.notifications(user_id,title,message) SELECT customer_id,'New service booking','Open your partner dashboard to accept, decline or reschedule this request.' FROM public.service_provider_profiles WHERE id=${parsed.data.provider_id}::uuid AND customer_id<>${session.userId}::uuid`;
+            // The database tells the partner about a new booking.
             return created[0].appointment;
           });
           return NextResponse.json({ok:true,appointment},{status:201});

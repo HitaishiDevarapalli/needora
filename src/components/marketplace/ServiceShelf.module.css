@@ -1,5 +1,5 @@
-.shelf { margin-top: 20px; }
-.shelf ul { display: flex; gap: 16px; margin: 0; padding: 3px 3px 6px; overflow-x: auto; list-style: none; scroll-snap-type: x mandatory; scroll-padding: 3px; scrollbar-width: none; overscroll-behavior-x: contain; }
+.shelf { margin-top: 40px; }
+.shelf ul { display: flex; gap: 16px; margin: 0 -3px; padding: 3px 3px 6px; overflow-x: auto; list-style: none; scroll-snap-type: x mandatory; scroll-padding: 3px; scrollbar-width: none; overscroll-behavior-x: contain; }
 .shelf ul::-webkit-scrollbar { display: none; }
 .shelf li { flex: 0 0 calc((100% - 80px) / 5.5); min-width: 168px; scroll-snap-align: start; }
 .shelf li > :is(a, button) { display: block; width: 100%; padding: 0; border: 0; border-radius: 14px; background: none; color: #0c2422; text-align: left; cursor: pointer; }
@@ -17,6 +17,7 @@
 .arrows button:hover:not(:disabled) { border-color: #0b7268; background: #e3f1ec; }
 .arrows button:disabled { opacity: 0.4; }
 @media (max-width: 700px) {
+  .shelf { margin-top: 30px; }
   .shelf li { flex-basis: 42%; min-width: 144px; }
   .arrows { display: none; }
 }

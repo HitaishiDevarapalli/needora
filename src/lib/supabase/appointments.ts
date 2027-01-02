@@ -26,7 +26,8 @@ export async function changeAppointment(actor:string,id:string,action:string,pay
    await transaction.$executeRaw`UPDATE public.service_appointments SET status=${status},updated_by=${actor}::uuid,change_note=${String(payload.note||'Booking status updated')},updated_at=now() WHERE id=${id}::uuid`;
    if(status==='cancelled')await transaction.$executeRaw`UPDATE public.provider_leads SET status='expired',updated_at=now() WHERE appointment_id=${id}::uuid AND status='pending'`;
   }
-  await transaction.$executeRaw`INSERT INTO public.notifications(user_id,title,message) SELECT recipient,'Service booking updated',${action==='reschedule'?'The booking date changed. Open appointments for the new date and confirmation status.':action==='payment'?'Your provider recorded the amount collected for your completed service.':'Open appointments to see the latest booking status.'} FROM (SELECT CASE WHEN ${Boolean(providerId)} THEN ${row.customer_id}::uuid ELSE customer_id END AS recipient FROM public.service_provider_profiles WHERE id=${row.provider_id}::uuid) AS notice WHERE recipient<>${actor}::uuid`;
+  // The database itself tells the customer about each new status, so the partner's own steps need no second message.
+  if(!providerId||['reschedule','payment'].includes(action))await transaction.$executeRaw`INSERT INTO public.notifications(user_id,title,message) SELECT recipient,'Service booking updated',${action==='reschedule'?'The booking date changed. Open appointments for the new date and confirmation status.':action==='payment'?'Your provider recorded the amount collected for your completed service.':'Open appointments to see the latest booking status.'} FROM (SELECT CASE WHEN ${Boolean(providerId)} THEN ${row.customer_id}::uuid ELSE customer_id END AS recipient FROM public.service_provider_profiles WHERE id=${row.provider_id}::uuid) AS notice WHERE recipient<>${actor}::uuid`;
   return {id};
  });
 }

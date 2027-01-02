@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { payment } from '@/components/orders/payment';
 import AccountShell, { Nothing, StatusTag, Trouble, accountButtonLight } from '@/components/app/AccountShell';
 
 interface OrderSummary {
@@ -39,7 +40,7 @@ export default function OrdersHistoryPage() {
             <div className="min-w-0 flex-1 basis-64">
               <h2 className="font-bold">{order.items.map(item => `${item.title} × ${item.quantity}`).join(', ')}</h2>
               <p className="mt-1 text-[15px] text-[#546C68]">{order.orderNumber} · {new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
-              <p className="mt-2.5 flex flex-wrap items-center gap-2 text-[15px] text-[#546C68]"><StatusTag status={order.orderStatus} /> Payment {order.paymentStatus.replaceAll('_', ' ')}</p>
+              <p className="mt-2.5 flex flex-wrap items-center gap-2 text-[15px] text-[#546C68]"><StatusTag status={order.orderStatus} /> {payment(order)}</p>
             </div>
             <div className="flex items-center gap-4">
               <p className="text-lg font-bold tabular-nums">₹{order.totalInr.toLocaleString('en-IN')}</p>

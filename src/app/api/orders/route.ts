@@ -7,6 +7,7 @@ import { getServerUnifiedSession } from '@/lib/auth/unifiedSession';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { mapOrder } from '@/lib/supabase/catalog';
 import { createPreviewOrder, getPreviewOrders, updatePreviewOrderStatus } from '@/lib/catalog/previewStore';
+import { afterOrderMove } from '@/lib/supabase/orderNews';
 import { directoryUnavailable, previewCatalogAllowed } from '@/lib/catalog/previewGate';
 
 export const dynamic = 'force-dynamic';
@@ -110,6 +111,7 @@ export async function PATCH(request: Request) {
   }
   const session = await getServerUnifiedSession();
   if (!session) return NextResponse.json({ error: 'Sign in required.' }, { status: 401 });
+  const before = await database.from('orders').select('order_status').eq('id', body.orderId).maybeSingle();
   const { data, error } = await database.rpc('needora_update_order', {
     p_actor_id: session.userId, p_order_id: body.orderId, p_status: status, p_note: body.note,
   });
@@ -126,5 +128,7 @@ export async function PATCH(request: Request) {
     if (reason.startsWith('The order could not')) console.error('Order update failed:', error);
     return NextResponse.json({ error: reason }, { status: /access denied/i.test(error.message) ? 403 : 409 });
   }
+  // The same step sent twice changes nothing, so nobody is told twice.
+  if (before.data?.order_status !== status) await afterOrderMove(database, data, session.userId).catch((reason) => console.error('Order news not sent:', reason));
   return NextResponse.json({ success: true, order: mapOrder(data), message: 'Order status updated.' });
 }

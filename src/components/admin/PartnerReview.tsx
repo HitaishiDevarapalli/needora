@@ -54,6 +54,11 @@ export function PartnerDialog({ row, role, run, onClose }: { row: any; role: Adm
       destructive: !active,
     });
 
+  const removePhoto = (which: 'photo' | 'cover') =>
+    act('photo', 'remove_public_photo', row.id, { which }, {
+      title: `Remove this ${which} from ${name}?`, description: 'Customers stop seeing it at once. The business can add another one from its dashboard.', confirmLabel: 'Remove', destructive: true,
+    });
+
   const setGold = (gold: boolean) =>
     act('gold', 'set_gold_badge', row.id, { gold }, {
       title: gold ? `Give ${name} the gold badge?` : `Remove the gold badge from ${name}?`,
@@ -100,7 +105,21 @@ export function PartnerDialog({ row, role, run, onClose }: { row: any; role: Adm
           ]}
         />
         <div>
-          <h3 className="mb-2 font-bold text-[#0A3B39]">KYC document</h3>
+          <h3 className="font-bold text-[#0A3B39]">Public photos</h3>
+          <p className="mb-2 text-sm text-[#546C68]">Everyone sees these. If one shows an Aadhaar, PAN or other ID, remove it before you approve.</p>
+          {row.publicPhoto || row.publicCover ? (
+            <div className="flex flex-wrap gap-4">
+              {([['photo', row.publicPhoto], ['cover', row.publicCover]] as const).filter(([, src]) => src).map(([which, src]) => (
+                <div key={which} className="w-56">
+                  <img src={src} alt={`Public ${which} of ${name}`} className="h-40 w-full rounded-lg border border-[#DAE5E1] bg-[#F5F8F6] object-contain" />
+                  {canReview && <Button tone="danger" className="mt-2" disabled={Boolean(busy)} busy={busy === 'photo'} onClick={() => void removePhoto(which)}>Remove {which}</Button>}
+                </div>
+              ))}
+            </div>
+          ) : <p className="text-sm text-[#2C4643]">None added.</p>}
+        </div>
+        <div>
+          <h3 className="mb-2 font-bold text-[#0A3B39]">KYC document (private)</h3>
           {row.fileUrl ? (
             <div className="space-y-3">
               {isImage && <img src={row.fileUrl} alt={`KYC document from ${name}`} className="max-h-[420px] w-full rounded-lg border border-[#DAE5E1] bg-[#F5F8F6] object-contain" />}

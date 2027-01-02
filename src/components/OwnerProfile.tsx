@@ -258,7 +258,7 @@ export default function OwnerProfile({ kind, part = 'all', heading, shared }: {
 
           {has('image') && (
             <div className="sm:col-span-2">
-              <MediaUpload onUploaded={(value) => setForm((previous) => ({ ...previous, image: value.url }))} label="Business picture" />
+              <MediaUpload onUploaded={(value) => setForm((previous) => ({ ...previous, image: value.url }))} label="Business picture. Everyone can see it, so never add an ID here" />
             </div>
           )}
           {has('document') && (

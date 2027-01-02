@@ -102,6 +102,24 @@ export async function POST(request: Request) {
         }
         break;
       }
+      case 'remove_public_photo': {
+        const cover = payload.which === 'cover';
+        const shop = await database.from('retailer_profiles').select('id,business_id,logo_url,cover_image_url').eq('id', targetId!).maybeSingle();
+        const partner = shop.data ? null : (await database.from('service_provider_profiles').select('id,business_id,profile_image_url,cover_image_url').eq('id', targetId!).maybeSingle()).data;
+        const row = shop.data || partner;
+        if (!row) return NextResponse.json({ error: 'This business could not be found.' }, { status: 404 });
+        itemType = shop.data ? 'shop' : 'technician';
+        const photo = cover ? row.cover_image_url : shop.data ? shop.data.logo_url : partner!.profile_image_url;
+        result = await update(shop.data ? 'retailer_profiles' : 'service_provider_profiles', { [cover ? 'cover_image_url' : shop.data ? 'logo_url' : 'profile_image_url']: null });
+        // A business that also has the other kind of record shows the same photo there.
+        if (!result.error && photo && row.business_id) {
+          const other = shop.data ? 'service_provider_profiles' : 'retailer_profiles';
+          const column = cover ? 'cover_image_url' : shop.data ? 'profile_image_url' : 'logo_url';
+          const also = await database.from(other).update({ [column]: null }).eq('business_id', row.business_id).eq(column, photo);
+          if (also.error) return NextResponse.json({ error: 'The photo was removed from one page only. Please try again.' }, { status: 503 });
+        }
+        break;
+      }
       case 'set_gold_badge': {
         const gold = Boolean(payload.gold);
         const shop = await database.from('retailer_profiles').select('id,customer_id').eq('id', targetId!).maybeSingle();

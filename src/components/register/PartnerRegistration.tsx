@@ -425,8 +425,8 @@ export default function PartnerRegistration({ kind }: { kind: Kind }) {
 
           <section className="space-y-4 rounded-2xl border border-[#CFDDD8] p-4 sm:p-5" data-field="document" tabIndex={-1} aria-label="Business proof">
             <div>
-              <h2 className="flex items-center gap-2 text-[15px] font-bold"><FileText className="h-[18px] w-[18px] text-[#0B7268]" /> Business proof</h2>
-              <p className="mt-1.5 text-[13px] text-[#546C68]">Only you and Needora’s reviewers can open it.</p>
+              <h2 className="flex items-center gap-2 text-[15px] font-bold"><FileText className="h-[18px] w-[18px] text-[#0B7268]" /> Private ID or business document</h2>
+              <p className="mt-1.5 text-[13px] text-[#546C68]">Only you and Needora’s reviewers can open it. Customers never see it.</p>
             </div>
             {shop && documents.length > 0 && (
               <div className="grid gap-4 sm:grid-cols-2">
@@ -445,13 +445,14 @@ export default function PartnerRegistration({ kind }: { kind: Kind }) {
             )}
           </section>
           <div>
-            <Label>{shop ? 'Shop photo' : 'Photo of you or your work'} <span className="font-normal text-[#546C68]">(optional)</span></Label>
+            <Label>{shop ? 'Shop photo for customers' : 'Photo of your work for customers'} <span className="font-normal text-[#546C68]">(optional)</span></Label>
+            <p className="mb-3 rounded-xl bg-[#FEF3F2] px-4 py-3 text-[14px] text-[#8A1C12]"><strong>Everyone can see this photo.</strong> Add your shop, your work or your logo. Never add Aadhaar, PAN or any other ID here.</p>
             {form.image ? (
-              <div className="flex items-center gap-4">
-                <img src={form.image} alt="" className="h-16 w-24 rounded-xl object-cover" />
+              <div className="flex flex-wrap items-center gap-4">
+                <img src={form.image} alt="The photo customers will see" className="h-32 w-48 rounded-xl border border-[#CFDDD8] object-cover" />
                 <button type="button" onClick={() => change({ image: '' })} className="min-h-11 text-[14px] font-semibold text-[#0B7268] underline">Remove photo</button>
               </div>
-            ) : <MediaUpload purpose="image" label="Upload a photo" onUploaded={({ url }) => change({ image: url })} />}
+            ) : <MediaUpload purpose="image" label="Upload a photo of your business" onUploaded={({ url }) => change({ image: url })} />}
           </div>
 
           <ConfirmBox checked={confirmed} onChange={setConfirmed}>

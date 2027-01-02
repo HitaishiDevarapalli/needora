@@ -2,6 +2,7 @@
 
 import { useId, useState } from 'react';
 import { uploadMedia, type UploadPurpose } from '@/lib/uploadMedia';
+import { usedOnOtherSide } from '@/lib/pictureLook';
 import MediaEditor from '@/components/editor/MediaEditor';
 import { shapeHint, type PictureShape } from '@/lib/pictureShapes';
 import { CheckCircle2, FileText, ImageIcon, Loader2, ShieldCheck, UploadCloud, XCircle } from 'lucide-react';
@@ -44,9 +45,13 @@ export default function MediaUpload({
     }
   };
 
-  const choose = (file: File) => {
+  const choose = async (file: File) => {
     setError('');
     setSuccess(false);
+    if (await usedOnOtherSide(file, purpose === 'kyc')) {
+      setError(purpose === 'kyc' ? 'You added this same picture as a public photo. Choose your document here, and a photo of your business there.' : 'This is your ID document. It must stay private. Choose a photo of your business instead.');
+      return;
+    }
     if (purpose === 'kyc') void upload(file);
     else setEditing(file);
   };
@@ -87,7 +92,7 @@ export default function MediaUpload({
           accept={accept}
           onChange={(event) => {
             const file = event.target.files?.[0];
-            if (file) choose(file);
+            if (file) void choose(file);
             event.currentTarget.value = '';
           }}
           className="sr-only"

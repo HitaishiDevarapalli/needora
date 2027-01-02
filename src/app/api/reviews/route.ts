@@ -2,6 +2,7 @@ import {NextResponse} from 'next/server';
 import {z} from 'zod';
 import {getServerUnifiedSession} from '@/lib/auth/unifiedSession';
 import {getSupabaseServiceClient} from '@/lib/supabase/server';
+import {tellAdmins} from '@/lib/supabase/orderNews';
 import {loadPublicListing} from '@/lib/supabase/publicCatalog';
 export async function GET(request:Request){
  const db=getSupabaseServiceClient();
@@ -55,5 +56,6 @@ export async function POST(request:Request){
   result=await db.from('retailer_reviews').insert({order_id:order.data.id,retailer_id:order.data.retailer_id,product_id:body.productId||null,customer_id:session.userId,rating:body.rating,review_text:body.text,is_approved:false}).select('id').single();
  }else return NextResponse.json({error:'Select a completed booking or delivered order.'},{status:400});
  if(result.error)return NextResponse.json({error:result.error.code==='23505'?'You have already reviewed this booking or purchase.':'Unable to save review.'},{status:result.error.code==='23505'?409:400});
+ await tellAdmins(db,'A review to check',`${body.rating} out of 5: ${body.text.slice(0,200)}`,'/admin/reviews').catch(()=>undefined);
  return NextResponse.json({success:true,id:result.data.id,message:'Review saved for moderation.'},{status:201});
 }

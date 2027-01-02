@@ -202,6 +202,7 @@ export function canPerformAdminAction(role: AdminRoleKey, action: string): boole
   if (role === 'verification_manager') {
     return [
       'moderate_kyc',
+      'remove_public_photo',
       'toggle_business_verify',
       'reject_partner_application',
       'update_provider_status',

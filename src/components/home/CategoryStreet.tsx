@@ -6,7 +6,7 @@ import ServiceShelf from '../marketplace/ServiceShelf';
 import { HOME_CATEGORIES } from './categories';
 import styles from './Home.module.css';
 
-/** Every category with its icon. The chosen one shows its reels and services below. */
+/** Every category with its icon. The chosen one shows its services below. */
 export default function CategoryStreet({ listings }: { listings: Record<string, any>[] }) {
   const [chosen, setChosen] = useState(HOME_CATEGORIES[0]);
   return (

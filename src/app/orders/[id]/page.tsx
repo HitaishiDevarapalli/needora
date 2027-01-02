@@ -4,7 +4,10 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import PayOrdersButton from '@/components/PayOrdersButton';
+import OrderSteps from '@/components/orders/OrderSteps';
+import { ConfirmActionDialog } from '@/components/admin/AdminUiPrimitives';
 import ReviewForm from '@/components/ReviewForm';
+import { payment } from '@/components/orders/payment';
 import AccountShell, { StatusTag, Trouble } from '@/components/app/AccountShell';
 
 interface OrderDetail {
@@ -20,6 +23,21 @@ export default function OrderTrackingDetailPage() {
   const [order, setOrder] = useState<OrderDetail | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState('');
+  const cancel = async () => {
+    setBusy(true);
+    setProblem('');
+    try {
+      const response = await fetch('/api/orders', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderId: order!.id, status: 'cancelled', note: 'Cancelled by customer' }) });
+      const body = await response.json().catch(() => null);
+      if (response.ok) setOrder((now) => now && { ...now, orderStatus: 'cancelled' });
+      else setProblem(body?.error || 'The order could not be cancelled. Please try again.');
+    } catch { setProblem('We couldn’t reach Needora. Check your connection and try again.'); }
+    setBusy(false);
+    setAsking(false);
+  };
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
@@ -46,9 +64,10 @@ export default function OrderTrackingDetailPage() {
         {order && (
           <article className="space-y-6">
             <header>
-              <p className="flex flex-wrap items-center gap-2"><StatusTag status={order.orderStatus} /> <span className="text-[#546C68]">Payment {order.paymentStatus.replaceAll('_', ' ')}</span></p>
+              <p className="flex flex-wrap items-center gap-2"><StatusTag status={order.orderStatus} /> <span className="text-[#546C68]">{payment(order)}</span></p>
               <p className="mt-2 text-sm text-[#546C68]">{order.deliveryAddress}, {order.city}</p>
             </header>
+            <OrderSteps status={order.orderStatus} pickup={order.paymentMethod === 'in_store_pickup'} />
             {order.items.map(item => (
               <div key={item.id} className="flex justify-between gap-4 border-b border-[#062B2A]/20 pb-3 text-sm">
                 <p className="text-[#062B2A]">{item.title} × {item.quantity}</p>
@@ -57,6 +76,9 @@ export default function OrderTrackingDetailPage() {
             ))}
             <p className="text-lg font-bold text-[#062B2A]">Total <span className="text-[#0B7268]">₹{order.totalInr.toLocaleString('en-IN')}</span></p>
             {order.paymentMethod==='card'&&['pending','failed'].includes(order.paymentStatus)&&order.orderStatus!=='cancelled'&&<PayOrdersButton orderIds={[order.id]} onPaid={()=>window.location.reload()}/>}
+            {problem && <Trouble>{problem}</Trouble>}
+            {['placed', 'confirmed'].includes(order.orderStatus) && <button type="button" onClick={() => setAsking(true)} className="min-h-11 rounded-xl border border-[#F3B8B8] px-5 font-semibold text-[#B42318] hover:bg-[#FEF3F2]">Cancel order</button>}
+            <ConfirmActionDialog open={asking} title="Cancel this order?" description={`The shop is told at once.${order.paymentStatus === 'paid' ? ' Needora is asked to return your payment.' : ''} This can’t be undone.`} confirmLabel="Cancel order" busy={busy} onConfirm={() => void cancel()} onCancel={() => setAsking(false)} />
             {order.orderStatus==='delivered'&&<ReviewForm orderId={order.id}/>}
             <section className="space-y-3">
               <h2 className="font-bold text-[#062B2A]">Status history</h2>
